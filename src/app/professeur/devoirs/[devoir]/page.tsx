@@ -14,6 +14,7 @@ import { jetonAccesDe, sessionCourante } from "@/lib/session-serveur";
 import { coursDuProfesseur } from "@/lib/studio";
 import { clientUtilisateur } from "@/lib/supabase-serveur";
 import { NotionsDevoir } from "@/components/professeur/NotionsDevoir";
+import { notionsMentionneesDansDevoir } from "@/lib/revision/notions-de-devoir";
 
 export const metadata: Metadata = pagePrivee({
   titre: "Devoir",
@@ -70,6 +71,7 @@ export default async function PageDevoirProfesseur({
     client.from("assignments").select("revision_notions").eq("id", identifiant).single(),
   ]);
   const selection: string[] = choix.data?.revision_notions ?? [];
+  const suggestions = notionsMentionneesDansDevoir(leDevoir.titre, leDevoir.consigne, notions.data ?? []);
 
   return (
     <article>
@@ -115,6 +117,11 @@ export default async function PageDevoirProfesseur({
         <p>Destinataires · {libelle}</p>
         <p>À rendre · {leDevoir.echeance ? instantLisible(leDevoir.echeance) : "Sans échéance"}</p>
         <p>Notions · {(notions.data ?? []).filter(n => selection.includes(n.id)).map(n => n.label).join(", ") || "Aucune notion sélectionnée"}</p>
+        {leDevoir.seance ? <p className="mt-3">
+          <Link href={`/studio/${leDevoir.seance}/exercices?devoir=${leDevoir.id}`} className="bouton bouton-secondaire bouton-compact">
+            Préparer des exercices à partir de la séance
+          </Link>
+        </p> : <p className="mt-3"><Link href="/studio" className="bouton bouton-secondaire bouton-compact">Choisir une séance et créer des exercices</Link></p>}
         <details className="mb-4 rounded-xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface-douce)] p-4" data-testid="devoir-apercu-eleve">
           <summary className="cursor-pointer font-bold text-[color:var(--color-accent)]">Voir exactement la fiche côté élève</summary>
           <div className="mt-5 rounded-xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-4 sm:p-6">
@@ -136,7 +143,7 @@ export default async function PageDevoirProfesseur({
           archive={leDevoir.etat === "archive"}
         />
       </div>
-      <NotionsDevoir key={selection.join(",")} devoir={identifiant} notions={notions.data ?? []} selection={selection} />
+      <NotionsDevoir key={selection.join(",")} devoir={identifiant} notions={notions.data ?? []} selection={selection} suggestions={suggestions} />
 
       <section className="mt-10 print:hidden">
         <h2 className="m-0 mb-4 text-[length:var(--text-h2-app)] leading-[var(--text-h2-app--line-height)]">
