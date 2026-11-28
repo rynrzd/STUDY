@@ -322,9 +322,15 @@ function dessinerImageManuel(pdf: PDFKit.PDFDocument, bloc: Extract<BlocCours, {
       // Disponible dans PDFKit (ImageMixin), absent des déclarations @types/pdfkit.
       const source = (pdf as PDFKit.PDFDocument & { openImage(source: Buffer): { width: number; height: number } }).openImage(octets);
       const ratio = source.width / source.height;
-      const hauteur = Math.min(220, largeur / ratio);
+      let hauteur = Math.min(bloc.source === "page-originale" ? 535 : 290, largeur / ratio);
+      if (bloc.source === "page-originale") {
+        // Une page de référence peut occuper l'espace blanc laissé par un OCR
+        // court, au lieu de provoquer une seconde feuille presque vide.
+        const disponible = pdf.page.height - MARGE - 25 - pdf.y - 45;
+        if (disponible >= 260 && hauteur > disponible) hauteur = disponible;
+      }
       const largeurImage = hauteur * ratio;
-      assurerPlace(pdf, hauteur + 45);
+      assurerPlace(pdf, hauteur + 50);
       const y = pdf.y;
       pdf.roundedRect(MARGE, y, largeur, hauteur + 14, 5).fill("#edf5f1");
       pdf.image(octets, MARGE + (largeur - largeurImage) / 2, y + 7, { width: largeurImage, height: hauteur });

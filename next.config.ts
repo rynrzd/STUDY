@@ -44,10 +44,19 @@ const nextConfig: NextConfig = {
   // Les images distantes ne sont pas autorisees : tout support vient du stockage prive via le BFF.
   images: { remotePatterns: [] },
   // Fontkit lit ses tables Unicode à partir de fichiers propres au paquet.
-  serverExternalPackages: ["pdfkit"],
+  serverExternalPackages: ["pdfkit", "@napi-rs/canvas", "pdfjs-dist", "tesseract.js"],
+  // Le worker d'import exécute PDF.js, le Canvas natif et l'OCR hors réseau.
   outputFileTracingIncludes: {
     "/professeur/studio/[document]/pdf": ["./node_modules/dejavu-fonts-ttf/ttf/*.ttf"],
     "/exemple-pdf/fichier/[version]": ["./node_modules/dejavu-fonts-ttf/ttf/*.ttf"],
+    // Tesseract lance un worker Node dynamique : le traçage statique ne voit
+    // pas ses sous-modules ni les fichiers WebAssembly. Sans eux l'OCR marche
+    // localement mais échoue après le déploiement serverless.
+    "/api/v1/travaux": [
+      "./node_modules/tesseract.js/src/worker-script/**/*",
+      "./node_modules/tesseract.js-core/*",
+      "./node_modules/@tesseract.js-data/fra/4.0.0_best_int/fra.traineddata.gz",
+    ],
   },
   async redirects() {
     // Anciennes adresses publiques, conservees pour ne pas casser un lien

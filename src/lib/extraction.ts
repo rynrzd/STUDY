@@ -5,6 +5,7 @@ import mammoth from "mammoth";
 import sharp from "sharp";
 import { extractImages, extractText, getDocumentProxy, getResolvedPDFJS } from "unpdf";
 import { analyserImageStudio, imageDocxValide, MAX_IMAGES_DOCX, MAX_OCTETS_IMAGES } from "./images-studio.ts";
+import { MAX_PAGES_OCR, ouvrirOcrFrancais, ouvrirRasterPdf, recadrerFigureCouleur, zoneFigureVectorielle } from "./raster-pdf.ts";
 import {
   VERSION_DOCUMENT,
   type AlerteConversion,
@@ -24,10 +25,9 @@ import {
  *
  * Ce qui n'est PAS fait, et qu'il faut savoir :
  *
- *  - **Aucun OCR.** Un PDF sans couche de texte — une photocopie numérisée —
- *    est refusé avec un message qui le dit. Le cahier prévoit l'OCR (S06) ;
- *    tant qu'aucun moteur n'est raccordé, refuser est la seule réponse honnête.
- *    Prétendre convertir un scan produirait un cours vide.
+ *  - **OCR français borné.** Une page numérisée passe par PDF.js puis
+ *    Tesseract en local. Les mots reconnus restent à vérifier, notamment les
+ *    nombres et les formules ; une page illisible ne devient pas un faux cours.
  *  - **Les images hors PNG/JPEG ou au-delà des budgets restent à reprendre.**
  *    Leur emplacement et une alerte explicite sont conservés.
  */
@@ -124,6 +124,7 @@ async function extrairePdf(octets: Buffer, options: OptionsExtraction): Promise<
   let imagesConservees = 0;
   let octetsImages = 0;
   let imagesVues = 0;
+  const cartes = new Map<number, { x: number; y: number; largeur: number; hauteur: number }>();
 
   try {
     pdf = await getDocumentProxy(donnees, { maxImageSize: 4_000_000 });
@@ -142,9 +143,13 @@ async function extrairePdf(octets: Buffer, options: OptionsExtraction): Promise<
         const peintures = ops.fnArray.filter((op: number) => op === OPS.paintImageXObject).length;
         const autres = ops.fnArray.some((op: number) => [OPS.paintInlineImageXObject, OPS.paintImageMaskXObject,
           OPS.paintImageXObjectRepeat, OPS.paintInlineImageXObjectGroup].includes(op));
+        if (pages[numero - 1]?.trim() && options.conserverImage) {
+          const zone = zoneFigureVectorielle(ops, OPS, pagePdf.getViewport({ scale: 1 }));
+          if (zone) cartes.set(numero, zone);
+        }
         if (!pages[numero - 1]?.trim()) continue;
-        if (ops.fnArray.includes(OPS.constructPath) || ops.fnArray.includes(OPS.shadingFill)) {
-          alertesFigures.push({ gravite: "verifier", page: numero, message: `Les tracés vectoriels de la page ${numero} sont visibles dans le PDF original. Vérifiez les schémas dans la version transformée.` });
+        if ((ops.fnArray.includes(OPS.constructPath) || ops.fnArray.includes(OPS.shadingFill)) && !cartes.has(numero)) {
+          alertesFigures.push({ gravite: "verifier", page: numero, message: `Certains tracés vectoriels de la page ${numero} restent à vérifier dans le PDF original.` });
         }
         if (!peintures && !autres) continue;
         imagesVues += peintures;
@@ -181,6 +186,83 @@ async function extrairePdf(octets: Buffer, options: OptionsExtraction): Promise<
     await pdf?.loadingTask.destroy();
   }
 
+  const pagesSansTexte = pages.flatMap((texte, i) => texte.trim() ? [] : [i + 1]);
+  if (pagesSansTexte.length > MAX_PAGES_OCR) {
+    throw new ImportRefuse(
+      `Ce PDF contient ${pagesSansTexte.length} pages numérisées. Le Studio peut reconnaître jusqu'à ${MAX_PAGES_OCR} pages scannées par import : divisez le PDF en plusieurs documents.`,
+    );
+  }
+
+  if (pagesSansTexte.length || cartes.size) {
+    let rendu: Awaited<ReturnType<typeof ouvrirRasterPdf>> | undefined;
+    let ocr: Awaited<ReturnType<typeof ouvrirOcrFrancais>> | undefined;
+    try {
+      rendu = await ouvrirRasterPdf(octets);
+      if (pagesSansTexte.length) ocr = await ouvrirOcrFrancais();
+      for (const numero of pagesSansTexte) {
+        try {
+          const image = await rendu.page(numero);
+          const resultat = await ocr!.reconnaitre(image);
+          const texte = resultat.texte.replace(/\r/g, "").trim();
+          if (texte.length >= 10) pages[numero - 1] = texte;
+          alertesFigures.push({
+            gravite: "verifier", page: numero,
+            message: texte.length >= 10
+              ? `Page ${numero} reconnue par OCR français (${Math.round(resultat.confiance)} % de confiance). Relisez les chiffres, accents et formules avant de publier.`
+              : `Page ${numero} : l'OCR n'a pas trouvé assez de texte fiable. Vérifiez le document original.`,
+          });
+          const illustration = options.conserverImage ? await recadrerFigureCouleur(image) : null;
+          const visuel = illustration ?? image;
+          if (options.conserverImage && imagesConservees < MAX_IMAGES_DOCX && octetsImages + visuel.length <= MAX_OCTETS_IMAGES && imageDocxValide(visuel, "image/jpeg")) {
+            const ref = await options.conserverImage(visuel, "jpg");
+            if (ref && analyserImageStudio(ref)) {
+              octetsImages += visuel.length;
+              imagesConservees++;
+              figures.set(numero, [...(figures.get(numero) ?? []), {
+                type: "image", fileId: ref, ...(illustration ? {} : { source: "page-originale" as const }),
+                alt: illustration ? `Illustration de la page scannée ${numero}` : `Page numérisée ${numero} du PDF original`,
+                legende: illustration ? `Illustration conservée depuis la page ${numero}` : `Page ${numero} du document d'origine · comparer les figures et les formules`,
+                origine: { page: numero },
+              }]);
+            }
+          }
+        } catch {
+          alertesFigures.push({ gravite: "verifier", page: numero, message: `La reconnaissance de la page ${numero} a échoué. Elle reste consultable dans le PDF original.` });
+        }
+      }
+
+      for (const [numero, zone] of cartes) {
+        if (!options.conserverImage || imagesConservees >= MAX_IMAGES_DOCX || octetsImages >= MAX_OCTETS_IMAGES) break;
+        try {
+          const image = await rendu.page(numero, zone);
+          if (!imageDocxValide(image, "image/jpeg") || octetsImages + image.length > MAX_OCTETS_IMAGES) continue;
+          const ref = await options.conserverImage(image, "jpg");
+          if (!ref || !analyserImageStudio(ref)) continue;
+          octetsImages += image.length;
+          imagesConservees++;
+          figures.set(numero, [...(figures.get(numero) ?? []), {
+            type: "image", fileId: ref, alt: `Carte ou schéma de la page ${numero}`,
+            legende: `Figure vectorielle conservée depuis la page ${numero}`, origine: { page: numero },
+          }]);
+          cartes.delete(numero);
+        } catch {
+          // La figure originale reste accessible et l'alerte est conservée.
+        }
+      }
+    } catch {
+      // Si un moteur natif est indisponible, ne pas livrer de page supposée reconnue.
+      for (const numero of pagesSansTexte) {
+        alertesFigures.push({ gravite: "verifier", page: numero, message: `L'OCR est indisponible pour la page ${numero}. Le PDF original est conservé.` });
+      }
+    } finally {
+      await ocr?.fermer();
+      await rendu?.fermer();
+    }
+    for (const numero of cartes.keys()) {
+      alertesFigures.push({ gravite: "verifier", page: numero, message: `La carte ou le schéma vectoriel de la page ${numero} n'a pas pu être recadré. Consultez l'original.` });
+    }
+  }
+
   const alertes: AlerteConversion[] = [];
   const blocs: BlocCours[] = [];
 
@@ -192,10 +274,15 @@ async function extrairePdf(octets: Buffer, options: OptionsExtraction): Promise<
       .filter((ligne) => ligne !== "");
 
     if (lignes.length === 0) {
+      if ((figures.get(page)?.length ?? 0) > 0) {
+        blocs.push(...figures.get(page)!);
+        alertes.push({ gravite: "verifier", page, message: `La page ${page} n'a pas de texte exploitable : son image est conservée, mais elle n'est pas modifiable.` });
+        return;
+      }
       alertes.push({
         gravite: "verifier",
         page,
-        message: `La page ${page} ne contient aucun texte : c'est probablement une image.`,
+        message: `La page ${page} ne contient aucun texte exploitable.`,
       });
       return;
     }
@@ -205,18 +292,16 @@ async function extrairePdf(octets: Buffer, options: OptionsExtraction): Promise<
 
   if (blocs.length === 0) {
     throw new ImportRefuse(
-      "Ce PDF ne contient aucun texte sélectionnable : c'est un document numérisé. " +
-        "La reconnaissance de caractères n'est pas encore disponible.",
+      "La reconnaissance des caractères de ce PDF numérisé n'a trouvé aucun texte lisible. Essayez un scan plus net ou conservez l'original.",
     );
   }
 
   // Un document dont la moitié des pages est muette est un scan partiel : on le
   // dit, plutôt que de livrer un cours à trous sans prévenir.
-  const pagesMuettes = alertes.filter((alerte) => alerte.gravite === "verifier").length;
-  if (pagesMuettes > 0 && pagesMuettes >= pages.length / 2) {
+  const pagesMuettes = alertes.filter((alerte) => alerte.page && !pages[alerte.page - 1]?.trim()).length;
+  if (pagesMuettes > 0 && pagesMuettes >= pages.length / 2 && blocs.every((bloc) => bloc.type === "image")) {
     throw new ImportRefuse(
-      "La plupart des pages de ce PDF sont des images. La reconnaissance de " +
-        "caractères n'est pas encore disponible.",
+      "Le PDF est trop peu lisible pour être refait automatiquement. Son original reste disponible ; essayez un scan plus net.",
     );
   }
 
