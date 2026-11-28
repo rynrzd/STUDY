@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect } from "react";
-import { Check, MailCheck, Sparkles } from "lucide-react";
+import { Check, MailCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { confirmerAdresse, confirmerCodeProfesseur, envoyerLienProfesseur, reinitialiserProfesseur } from "./actions";
 import { ETAT_INSCRIPTION_PROFESSEUR } from "./etats";
@@ -17,7 +17,7 @@ function AdresseConfirmee() {
     // reste utilisable si la navigation automatique est interrompue.
     const prefereReduit = window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
       document.querySelector('[data-effets="reduits"], [data-effets="desactives"]') !== null;
-    const minuterie = window.setTimeout(() => routeur.replace(DESTINATION_PROFESSEUR), prefereReduit ? 100 : 1150);
+    const minuterie = window.setTimeout(() => routeur.replace(DESTINATION_PROFESSEUR), prefereReduit ? 100 : 1550);
     return () => window.clearTimeout(minuterie);
   }, [routeur]);
 
@@ -30,7 +30,7 @@ function AdresseConfirmee() {
         <span className={styles.paillette} /><span className={styles.paillette} />
         <span className={styles.medaille}><Check size={40} strokeWidth={2.5} /></span>
       </div>
-      <p className={styles.surtitre}><Sparkles size={15} aria-hidden="true" /> C&apos;est validé !</p>
+      <p className={styles.surtitre}>C&apos;est validé !</p>
       <h2 id="confirmation-reussie-titre" className={styles.titreReussi}>Ton adresse est confirmée !</h2>
       <p className={styles.texteReussi} role="status">Bienvenue chez AvecStudy. Ton espace professeur s&apos;ouvre…</p>
       <a className={`bouton bouton-primaire ${styles.accesDirect}`} href={DESTINATION_PROFESSEUR}>Entrer dans mon espace</a>
@@ -79,7 +79,7 @@ export function UtiliserCode({ adresse }: { adresse?: string }) {
         {attente ? <p className={styles.messageAttente} role="status">On vérifie ton code en toute sécurité<span className={styles.pointsAttente} aria-hidden="true">…</span></p> : null}
         {etat.message ? <p role="alert" className="m-0 text-sm text-[color:var(--color-erreur)]">{etat.message}</p> : null}
         <button className={`bouton bouton-primaire w-full ${styles.boutonValidation}`} disabled={attente}>
-          {attente ? "Un instant, ça arrive…" : "Confirmer mon adresse"}
+          {attente ? "Vérification…" : "Confirmer mon adresse"}
         </button>
       </form>
     </section>
