@@ -16,6 +16,7 @@ export function FormulaireExercice({
   propositions = [],
   lot = 0,
   passagesLus = 0,
+  capacite = 0,
   devoir = null,
   notionParDefaut = null,
 }: {
@@ -24,6 +25,7 @@ export function FormulaireExercice({
   propositions?: readonly PropositionExercice[];
   lot?: number;
   passagesLus?: number;
+  capacite?: number;
   devoir?: string | null;
   notionParDefaut?: string | null;
   /** Pour créer la version suivante d'un exercice existant. */
@@ -48,8 +50,9 @@ export function FormulaireExercice({
           <p className="my-2 text-sm leading-6 text-[color:var(--color-encre-faible)]">
             {passagesLus === 0
               ? "Ajoute du texte lisible à cette séance ou importe un cours pour obtenir des propositions."
-              : `${passagesLus} passages lus. Choisis une proposition pour remplir le formulaire, puis vérifie l'énoncé, la correction et la notion avant de publier.`}
+              : `${passagesLus} passages lisibles · ${capacite.toLocaleString("fr-FR")} variantes indexées à partir de ces sources. Choisis une proposition, puis vérifie la question, la correction et la notion avant de publier.`}
           </p>
+          {passagesLus > 0 && capacite < 5_000 ? <p className="mb-3 text-sm text-[color:var(--color-encre-faible)]">La matière accepte davantage d'exercices : ajoute des passages précis au cours pour enrichir la banque sans fabriquer de faux doublons.</p> : null}
           {propositions.length > 0 ? <div className="grid max-h-[380px] gap-2 overflow-y-auto pr-1">
             {propositions.map((proposition) => <button
               key={proposition.id}
@@ -82,7 +85,8 @@ export function FormulaireExercice({
               <span className="block text-sm font-medium leading-5">{proposition.enonce}</span>
             </button>)}
           </div> : null}
-          {passagesLus > 0 ? <Link href={`/studio/${seance}/exercices?lot=${(lot + 1) % 1000}${devoir ? `&devoir=${devoir}` : ""}`} className="bouton bouton-secondaire bouton-compact mt-3">Voir d&apos;autres variantes</Link> : null}
+          {capacite > (lot + 1) * 12 ? <Link href={`/studio/${seance}/exercices?lot=${lot + 1}${devoir ? `&devoir=${devoir}` : ""}`} className="bouton bouton-secondaire bouton-compact mt-3">Voir d&apos;autres variantes</Link> : null}
+          {lot > 0 ? <Link href={`/studio/${seance}/exercices?lot=0${devoir ? `&devoir=${devoir}` : ""}`} className="bouton bouton-discret bouton-compact mt-3">Revenir aux premières propositions</Link> : null}
           <p className="meta m-0 mt-3">Chaque question doit être relue par un professeur. Une question rédigée n&apos;est pas notée automatiquement. Aucun texte n&apos;est envoyé à une IA externe.</p>
         </section>
       ) : null}

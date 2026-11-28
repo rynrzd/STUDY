@@ -32,9 +32,13 @@ export interface LotPropositions {
   readonly propositions: readonly PropositionExercice[];
   readonly passagesLus: number;
   readonly relationsReconnues: number;
+  /** Nombre de questions distinctes indexables dans les sources fournies. */
+  readonly capacite: number;
 }
 
-type Relation = "ohm" | "puissance" | "rendement" | "periode" | "vitesse" | "pythagore";
+export const VARIANTES_PAR_RELATION = 5_000;
+
+type Relation = "ohm" | "puissance" | "rendement" | "periode" | "vitesse" | "pythagore" | "affine" | "proportion" | "energie" | "masse_volumique";
 
 const RELATIONS: readonly { id: Relation; expression: RegExp }[] = [
   { id: "ohm", expression: /(?:loi\s+d['’\s]*ohm|u\s*=\s*r\s*[×*x·]\s*i)/iu },
@@ -43,6 +47,10 @@ const RELATIONS: readonly { id: Relation; expression: RegExp }[] = [
   { id: "periode", expression: /(?:t\s*=\s*1\s*[/÷]\s*f|p[ée]riode\s+et\s+fr[ée]quence)/iu },
   { id: "vitesse", expression: /(?:v\s*=\s*d\s*[/÷]\s*t|vitesse\s*=\s*distance\s*[/÷]\s*(?:temps|dur[ée]e))/iu },
   { id: "pythagore", expression: /(?:pythagore|a\s*[²^2]+\s*\+\s*b\s*[²^2]+\s*=\s*c\s*[²^2]+)/iu },
+  { id: "affine", expression: /(?:fonction\s+affine|f\s*\(\s*x\s*\)\s*=\s*[+-]?\d+\s*x\s*[+-]\s*\d+)/iu },
+  { id: "proportion", expression: /(?:pourcentage|taux\s+d['’]?[ée]volution|calcul\s+de\s+proportion)/iu },
+  { id: "energie", expression: /(?:e\s*=\s*p\s*[×*x·]\s*t|[ée]nergie\s*=\s*puissance\s*[×*x·]\s*(?:temps|dur[ée]e))/iu },
+  { id: "masse_volumique", expression: /(?:masse\s+volumique|ρ\s*=\s*m\s*[/÷]\s*v)/iu },
 ];
 
 const borne = (valeur: number, mini: number, maxi: number) => Math.max(mini, Math.min(maxi, valeur));
@@ -52,8 +60,7 @@ function sourceDe(passage: PassagePourExercice): string {
   return [passage.titre.trim(), passage.origine?.trim()].filter(Boolean).join(" · ").slice(0, 180);
 }
 
-function proposerCalcul(relation: Relation, passage: PassagePourExercice, indice: number, lot: number): PropositionExercice {
-  const variante = lot * 7 + indice;
+function proposerCalcul(relation: Relation, passage: PassagePourExercice, variante: number): PropositionExercice {
   let enonce: string;
   let resultat: number;
   let indiceCalcul: string;
@@ -62,8 +69,8 @@ function proposerCalcul(relation: Relation, passage: PassagePourExercice, indice
 
   switch (relation) {
     case "ohm": {
-      const resistance = 5 * (2 + (variante * 7) % 19);
-      const intensite = (2 + (variante * 3) % 13) / 10;
+      const resistance = 10 + variante % 125;
+      const intensite = (1 + Math.floor(variante / 125)) / 10;
       resultat = resistance * intensite;
       enonce = `Une résistance de ${resistance} Ω est parcourue par un courant de ${nombre(intensite)} A. Quelle tension U mesure-t-on en volts ?`;
       indiceCalcul = "Applique la loi d’Ohm : U = R × I.";
@@ -71,8 +78,8 @@ function proposerCalcul(relation: Relation, passage: PassagePourExercice, indice
       break;
     }
     case "puissance": {
-      const tension = 5 * (2 + (variante * 5) % 23);
-      const intensite = (1 + (variante * 7) % 16) / 10;
+      const tension = 12 + 2 * (variante % 125);
+      const intensite = (1 + Math.floor(variante / 125)) / 10;
       resultat = tension * intensite;
       enonce = `Un appareil fonctionne sous ${tension} V et consomme ${nombre(intensite)} A. Calcule sa puissance électrique en watts.`;
       indiceCalcul = "Utilise P = U × I.";
@@ -80,8 +87,8 @@ function proposerCalcul(relation: Relation, passage: PassagePourExercice, indice
       break;
     }
     case "rendement": {
-      const recue = 100 * (1 + (variante * 3) % 9);
-      const pourcentage = 50 + 5 * ((variante * 7) % 10);
+      const recue = 100 + 5 * (variante % 100);
+      const pourcentage = 40 + Math.floor(variante / 100);
       const utile = recue * pourcentage / 100;
       resultat = pourcentage;
       enonce = `Un dispositif reçoit ${recue} J et fournit ${nombre(utile)} J utiles. Quel est son rendement en % ?`;
@@ -90,8 +97,7 @@ function proposerCalcul(relation: Relation, passage: PassagePourExercice, indice
       break;
     }
     case "periode": {
-      const frequences = [10, 20, 25, 40, 50, 100, 125, 200];
-      const frequence = frequences[variante % frequences.length]!;
+      const frequence = variante + 1;
       resultat = 1 / frequence;
       enonce = `Un signal a une fréquence de ${frequence} Hz. Quelle est sa période T en secondes ?`;
       indiceCalcul = "T = 1 ÷ f, en secondes quand f est en hertz.";
@@ -100,8 +106,8 @@ function proposerCalcul(relation: Relation, passage: PassagePourExercice, indice
       break;
     }
     case "vitesse": {
-      const duree = 2 + (variante * 3) % 15;
-      const vitesse = 2 + (variante * 7) % 23;
+      const duree = 2 + variante % 100;
+      const vitesse = 1 + Math.floor(variante / 100);
       const distance = vitesse * duree;
       resultat = vitesse;
       enonce = `Un objet parcourt ${distance} m en ${duree} s. Quelle est sa vitesse moyenne en m/s ?`;
@@ -112,17 +118,55 @@ function proposerCalcul(relation: Relation, passage: PassagePourExercice, indice
     case "pythagore": {
       const triples = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25]] as const;
       const [a, b, c] = triples[variante % triples.length]!;
-      const facteur = 1 + (Math.floor(variante / triples.length) % 8);
+      const facteur = 1 + Math.floor(variante / triples.length);
       resultat = c * facteur;
       enonce = `Un triangle rectangle a deux côtés de l’angle droit de ${a * facteur} cm et ${b * facteur} cm. Calcule la longueur de l’hypoténuse en cm.`;
       indiceCalcul = "Théorème de Pythagore : c² = a² + b².";
       calcul = `c = √(${a * facteur}² + ${b * facteur}²) = ${nombre(resultat)} cm.`;
       break;
     }
+    case "affine": {
+      const pente = 1 + variante % 25;
+      const origine = -10 + Math.floor(variante / 25) % 20;
+      const x = -5 + Math.floor(variante / 500);
+      resultat = pente * x + origine;
+      enonce = `Une fonction affine est définie par f(x) = ${pente}x ${origine < 0 ? "−" : "+"} ${Math.abs(origine)}. Calcule f(${x}).`;
+      indiceCalcul = "Remplace x par la valeur donnée et effectue la multiplication avant l'addition.";
+      calcul = `f(${x}) = ${pente} × (${x}) ${origine < 0 ? "−" : "+"} ${Math.abs(origine)} = ${nombre(resultat)}.`;
+      break;
+    }
+    case "proportion": {
+      const effectif = 100 * (1 + variante % 100);
+      const pourcentage = 1 + Math.floor(variante / 100);
+      resultat = effectif * pourcentage / 100;
+      enonce = `Dans une étude portant sur ${effectif} personnes, ${pourcentage} % appartiennent à un groupe. Combien de personnes cela représente-t-il ?`;
+      indiceCalcul = "Multiplie l'effectif total par le pourcentage, puis divise par 100.";
+      calcul = `${effectif} × ${pourcentage} ÷ 100 = ${nombre(resultat)} personnes.`;
+      break;
+    }
+    case "energie": {
+      const puissance = 10 + variante % 100;
+      const duree = 10 + Math.floor(variante / 100);
+      resultat = puissance * duree;
+      enonce = `Un appareil de puissance ${puissance} W fonctionne pendant ${duree} s. Quelle énergie utilise-t-il en joules ?`;
+      indiceCalcul = "Utilise E = P × t avec la durée en secondes.";
+      calcul = `E = ${puissance} × ${duree} = ${nombre(resultat)} J.`;
+      break;
+    }
+    case "masse_volumique": {
+      const volume = 2 + variante % 250;
+      const masseVolumique = 1 + Math.floor(variante / 250);
+      const masse = volume * masseVolumique;
+      resultat = masseVolumique;
+      enonce = `Un matériau a une masse de ${masse} g pour un volume de ${volume} cm³. Quelle est sa masse volumique en g/cm³ ?`;
+      indiceCalcul = "Masse volumique = masse ÷ volume.";
+      calcul = `ρ = ${masse} ÷ ${volume} = ${nombre(resultat)} g/cm³.`;
+      break;
+    }
   }
 
   return {
-    id: `${relation}-${lot}-${indice}-${sourceDe(passage)}`,
+    id: `${relation}-${variante}-${sourceDe(passage)}`,
     kind: "numerique", enonce, choix: [], bonne: nombre(resultat), tolerance,
     explication: `${calcul} Relation travaillée dans « ${sourceDe(passage)} ».`,
     indice: indiceCalcul, source: sourceDe(passage), extrait: passage.texte.trim().slice(0, 180),
@@ -154,15 +198,112 @@ function definitionsDes(passages: readonly PassagePourExercice[]): Definition[] 
 }
 
 /**
- * Produit des brouillons de questions à relire, pas des devoirs publiés.
- * Le numéro de lot offre d'autres variantes sans hasard ni coût d'API.
+ * Consignes transversales : français, langues, sciences humaines, matières
+ * technologiques, artistiques et professionnelles. Chaque consigne demande un
+ * geste cognitif distinct, toujours appliqué à un passage identifiable.
+ * Jamais de correction automatique pour ce type de réponse.
+ */
+const CONSIGNES: readonly string[] = [
+  "résume l'idée principale en deux phrases sans ajouter de fait extérieur au texte.",
+  "repère trois mots importants et explique leur rôle dans le passage.",
+  "reformule le raisonnement pour un camarade de seconde.",
+  "identifie la question à laquelle ce passage apporte une réponse.",
+  "présente une courte définition des notions qui y apparaissent.",
+  "distingue les informations essentielles des détails secondaires.",
+  "explique une relation de cause à conséquence, si le passage en contient une.",
+  "propose un exemple d'application et justifie son lien avec le texte.",
+  "identifie une difficulté que pourrait rencontrer un élève et explique comment l'éviter.",
+  "construis une carte mentale des idées réellement présentes dans le passage.",
+  "organise les idées en une introduction, deux points et une conclusion.",
+  "écris une question de vérification précise, puis réponds-y à l'aide de la source.",
+  "explique en quoi ce contenu peut être utile pour répondre à un devoir sur le sujet.",
+  "repère une méthode ou une étape mentionnée et explique son intérêt, si elle existe.",
+  "écris une explication courte avec un vocabulaire rigoureux et adapté à la matière.",
+  "propose une illustration concrète de la notion présentée, sans contredire le cours.",
+  "identifie ce qui doit être mémorisé et ce qui doit surtout être compris.",
+  "transforme les informations importantes en une fiche de trois points.",
+  "formule une hypothèse ou une interprétation puis précise ce que la source permet de vérifier.",
+  "explique la différence entre une observation et une conclusion lorsque la distinction est possible.",
+  "présente une explication en utilisant deux connecteurs logiques appropriés.",
+  "repère une erreur d'interprétation possible et montre comment le passage permet de la corriger.",
+  "prépare une réponse orale d'une minute centrée sur ce passage.",
+  "décris les limites de ce que le passage affirme, sans lui faire dire davantage.",
+];
+
+type Groupe =
+  | { readonly type: "calcul"; readonly relation: Relation; readonly passage: PassagePourExercice; readonly nombre: number }
+  | { readonly type: "definition"; readonly definition: Definition; readonly distracteurs: readonly Definition[]; readonly nombre: number }
+  | { readonly type: "redaction"; readonly passages: readonly PassagePourExercice[]; readonly nombre: number };
+
+/** Nombre d'éléments des premiers tours : sert à indexer sans créer 5 000 objets en mémoire. */
+function nombreAvantTour(groupes: readonly Groupe[], tour: number): number {
+  return groupes.reduce((somme, groupe) => somme + Math.min(tour, groupe.nombre), 0);
+}
+
+/** Un aller-retour équilibré : une variante de chaque famille disponible. */
+function elementAuRang(groupes: readonly Groupe[], rang: number): { groupe: Groupe; variante: number } {
+  let min = 0;
+  let max = Math.max(...groupes.map((g) => g.nombre));
+  while (min < max) {
+    const milieu = Math.floor((min + max + 1) / 2);
+    if (nombreAvantTour(groupes, milieu) <= rang) min = milieu;
+    else max = milieu - 1;
+  }
+  let reste = rang - nombreAvantTour(groupes, min);
+  for (const groupe of groupes) {
+    if (groupe.nombre <= min) continue;
+    if (reste === 0) return { groupe, variante: min };
+    reste--;
+  }
+  throw new RangeError("Rang d'exercice en dehors du catalogue");
+}
+
+function construireProposition(groupe: Groupe, variante: number): PropositionExercice {
+  if (groupe.type === "calcul") return proposerCalcul(groupe.relation, groupe.passage, variante);
+
+  if (groupe.type === "definition") {
+    const { definition, distracteurs } = groupe;
+    const choix = [definition.description, ...distracteurs.map((d) => d.description)];
+    const rotation = variante % choix.length;
+    const tournes = [...choix.slice(rotation), ...choix.slice(0, rotation)];
+    return {
+      id: `definition-${definition.terme}-${sourceDe(definition.passage)}`,
+      kind: "qcm", enonce: `Quelle définition du cours correspond à « ${definition.terme} » ?`,
+      choix: tournes, bonne: String(tournes.indexOf(definition.description) + 1), tolerance: "0",
+      indice: `Recherche le terme « ${definition.terme} » dans la séance.`,
+      explication: `D’après « ${sourceDe(definition.passage)} » : ${definition.terme} : ${definition.description}`.slice(0, 4000),
+      source: sourceDe(definition.passage), extrait: `${definition.terme} : ${definition.description}`,
+    };
+  }
+
+  const passageIndex = Math.floor(variante / CONSIGNES.length);
+  const consigneIndex = variante % CONSIGNES.length;
+  const passage = groupe.passages[passageIndex]!;
+  const extrait = passage.texte.trim().slice(0, 280);
+  const extraitEnonce = passage.texte.trim().replace(/\s+/gu, " ").slice(0, 160);
+  return {
+    id: `redaction-${passageIndex}-${consigneIndex}-${sourceDe(passage)}`,
+    kind: "texte",
+    enonce: `À partir de l'extrait « ${extraitEnonce}${passage.texte.trim().length > 160 ? "…" : ""} », ${CONSIGNES[consigneIndex]}`,
+    choix: [], bonne: "", tolerance: "0",
+    indice: "Appuie chaque idée sur une information réellement présente dans l'extrait.",
+    explication: `Passage de référence à relire et à valider par le professeur (« ${sourceDe(passage)} ») : ${extrait}`.slice(0, 4000),
+    source: sourceDe(passage), extrait,
+  };
+}
+
+/**
+ * Indexe les variantes réellement disponibles sans les stocker en masse.
+ * Une formule reconnue apporte 5 000 jeux de valeurs distincts. Pour les
+ * autres matières, chaque passage lisible offre 24 gestes de travail distincts.
+ * Une séance trop courte affiche sa capacité réelle : aucun quota fictif.
  */
 export function proposerExercicesDepuisCours(
   sources: readonly PassagePourExercice[],
-  options: { lot?: number; limite?: number } = {},
+  options: { lot?: number; limite?: number; matiere?: string } = {},
 ): LotPropositions {
-  const lot = borne(Number.isInteger(options.lot) ? options.lot! : 0, 0, 999);
-  const limite = borne(Number.isInteger(options.limite) ? options.limite! : 10, 1, 24);
+  const lot = borne(Number.isInteger(options.lot) ? options.lot! : 0, 0, 9_999);
+  const limite = borne(Number.isInteger(options.limite) ? options.limite! : 12, 1, 24);
   const vus = new Set<string>();
   const passages = sources.filter((p) => {
     if (p.texte.trim().length < 20 || p.texte.length > 12_000) return false;
@@ -170,57 +311,29 @@ export function proposerExercicesDepuisCours(
     if (vus.has(empreinte)) return false;
     vus.add(empreinte);
     return true;
-  }).slice(0, 120);
+  }).slice(0, 300);
   const trouves = RELATIONS.flatMap((relation) => {
     const passage = passages.find((p) => relation.expression.test(p.texte));
     return passage ? [{ relation: relation.id, passage }] : [];
   });
   const definitions = definitionsDes(passages);
+  const redactions = passages.filter((p) => p.texte.trim().length >= 50);
+  const groupes: Groupe[] = [
+    ...trouves.map((t) => ({ type: "calcul" as const, relation: t.relation, passage: t.passage, nombre: VARIANTES_PAR_RELATION })),
+    ...(definitions.length >= 3 ? definitions.flatMap((definition) => {
+      const distracteurs = definitions.filter((d) => d !== definition && d.description !== definition.description).slice(0, 3);
+      return distracteurs.length >= 2 ? [{ type: "definition" as const, definition, distracteurs, nombre: 1 }] : [];
+    }) : []),
+    ...(redactions.length ? [{ type: "redaction" as const, passages: redactions, nombre: redactions.length * CONSIGNES.length }] : []),
+  ];
+  const capacite = groupes.reduce((total, groupe) => total + groupe.nombre, 0);
   const propositions: PropositionExercice[] = [];
-
-  // D'abord une question de chaque relation, puis des variantes différentes.
-  const placesRedigees = Math.min(3, passages.filter((p) => p.texte.trim().length >= 50).length);
-  for (let i = 0; i < 64 && propositions.length < limite - placesRedigees; i++) {
-    for (const trouve of trouves) {
-      if (propositions.length >= limite - placesRedigees) break;
-      propositions.push(proposerCalcul(trouve.relation, trouve.passage, i, lot));
-    }
-    if (i === 0 && definitions.length >= 3) {
-      for (const [position, definition] of definitions.slice(0, 3).entries()) {
-        if (propositions.length >= limite) break;
-        const distracteurs = definitions.filter((d) => d !== definition && d.description !== definition.description).slice(0, 3);
-        if (distracteurs.length < 2) continue;
-        const choix = [definition.description, ...distracteurs.map((d) => d.description)];
-        const rotation = (lot + position) % choix.length;
-        const tournes = [...choix.slice(rotation), ...choix.slice(0, rotation)];
-        propositions.push({
-          id: `definition-${position}-${lot}`, kind: "qcm",
-          enonce: `Quelle définition du cours correspond à « ${definition.terme} » ?`,
-          choix: tournes, bonne: String(tournes.indexOf(definition.description) + 1), tolerance: "0",
-          indice: `Recherche le terme « ${definition.terme} » dans la séance.`,
-          explication: `D’après « ${sourceDe(definition.passage)} » : ${definition.terme} : ${definition.description}`.slice(0, 4000),
-          source: sourceDe(definition.passage), extrait: `${definition.terme} : ${definition.description}`,
-        });
-      }
-    }
+  // Le nom de la matière n'est jamais une liste blanche. Toutes les matières
+  // passent par la même validation des sources et des propositions.
+  void options.matiere;
+  for (let rang = lot * limite; rang < Math.min((lot + 1) * limite, capacite); rang++) {
+    const { groupe, variante } = elementAuRang(groupes, rang);
+    propositions.push(construireProposition(groupe, variante));
   }
-
-  // Toutes les matières peuvent proposer une question d'explication. Elle
-  // reste à corriger humainement : on ne prétend pas noter un texte libre.
-  for (const [position, passage] of passages.entries()) {
-    if (propositions.length >= limite) break;
-    if (position > 10) break;
-    if (passage.texte.trim().length < 50) continue;
-    const extrait = passage.texte.trim().slice(0, 280);
-    propositions.push({
-      id: `explication-${position}-${lot}`, kind: "texte",
-      enonce: `Explique avec tes mots l'idée principale du passage « ${sourceDe(passage)} ». Donne un exemple si tu peux.`,
-      choix: [], bonne: "", tolerance: "0",
-      indice: "Relis le passage du cours et repère les mots importants.",
-      explication: `Éléments de référence du cours (à vérifier par le professeur) : ${extrait}`,
-      source: sourceDe(passage), extrait,
-    });
-  }
-
-  return { propositions, passagesLus: passages.length, relationsReconnues: trouves.length };
+  return { propositions, passagesLus: passages.length, relationsReconnues: trouves.length, capacite };
 }
