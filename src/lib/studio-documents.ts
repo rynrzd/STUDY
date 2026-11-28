@@ -378,7 +378,9 @@ export async function convertir(options: {
     .from("content_versions")
     .insert({
       organization_id: options.organisation,
-      body: { document: contenu, reglages: REGLAGES_PAR_DEFAUT },
+      // Un PDF importé démarre en véritable maquette de manuel scolaire ;
+      // les anciens documents gardent leur réglage enregistré.
+      body: { document: contenu, reglages: { ...REGLAGES_PAR_DEFAUT, modele: contenu.format === "pdf" ? "manuel" : "classique" } },
       version_number: numero + 1,
       created_by: options.proprietaire,
       studio_document_id: options.document,

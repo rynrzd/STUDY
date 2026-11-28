@@ -1,5 +1,25 @@
 # Lot 1 — Moderniser un PDF
 
+## Modèle « Manuel scolaire » — novembre 2026
+
+- Les nouveaux PDF textuels importés ouvrent directement le modèle `manuel` ;
+  les révisions existantes gardent leur choix, avec une action pour basculer.
+- L'aperçu HTML et le fichier PDF disposent de compositions dédiées : bandeau,
+  rubriques colorées, articles en deux colonnes, illustrations conservées,
+  tableaux et listes d'activités. Les blocs, mots et images ne sont pas
+  inventés ou reformulés. Le texte de l'export reste sélectionnable.
+- Les paragraphes sont équilibrés entre deux colonnes quand ils tiennent dans
+  la feuille ; les longs articles se poursuivent sur plusieurs pages. Une
+  liste courte ne se coupe pas entre deux pages. Le nombre total de feuilles
+  peut changer pour garder une taille de lecture correcte.
+- Le lecteur PDF contient sa largeur et affiche une erreur de rendu explicite
+  plutôt qu'une zone blanche sur téléphone. L'exemple public utilise le modèle
+  pour permettre de comparer avant/après sans compte.
+- **Limites encore réelles :** pas d'OCR pour les scans, certains schémas
+  vectoriels ne sont pas récupérés et la position exacte des illustrations
+  d'un PDF complexe n'est pas toujours restituée. L'original reste accessible
+  et les figures concernées doivent être vérifiées avant publication.
+
 ## Expérience professeur
 
 1. Depuis le Studio, ouvrir **Moderniser un PDF**. Réutiliser le dépôt, la validation et les états existants. Afficher les limites effectives avant la sélection. Sur la base de préparation, l’interface annonce 4 Mo et 50 pages. Conserver le parcours DOCX.

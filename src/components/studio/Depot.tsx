@@ -73,7 +73,7 @@ export function Depot() {
         <div className="grid gap-3 sm:grid-cols-2" data-testid="studio-choix-import">
           {([
             ["conserver", "Le garder tel quel", "Consulter ou télécharger ton original intact, même si le PDF ne contient pas de texte."],
-            ["transformer", "Le rendre plus beau", "Créer une version modifiable, choisir une mise en page et exporter un nouveau PDF."],
+            ["transformer", "Le refaire comme un manuel scolaire", "Recomposer chaque page avec rubriques colorées, colonnes, tableaux et illustrations récupérables, puis exporter un nouveau PDF."],
           ] as const).map(([valeur, titre, description]) => (
             <label key={valeur} className={`flex min-h-36 cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-colors ${intention === valeur ? "border-[color:var(--color-accent)] bg-[color:var(--color-rose-clair)]" : "border-[color:var(--color-bordure)] bg-[color:var(--color-surface)]"}`}>
               <input
@@ -129,7 +129,7 @@ export function Depot() {
 
         <p className="m-0 mt-4 text-[length:var(--text-aide)] text-[color:var(--color-encre-tres-faible)]">
           PDF avec texte ou .docx · 4 Mo · 50 pages maximum.
-          Relis les tableaux et formules après conversion.
+          Vérifie les tableaux, formules et schémas : certaines figures vectorielles ne sont pas récupérables automatiquement.
         </p>
 
         {!pending && (erreur || etat.etat === "erreur") ? (

@@ -65,9 +65,10 @@ export async function fabriquerPdfCours(
     bufferPages: true,
     info: { Title: document.titre, Creator: "AvecStudy Studio" },
   });
-  const classique = reglages.modele === "classique";
+  const classique = reglages.modele === "classique" || reglages.modele === "manuel";
   pdf.registerFont("AvecStudy", classique ? path.join(dossierPolices, "ttf", "DejaVuSerif.ttf") : POLICE_REGULIERE);
   pdf.registerFont("AvecStudy Gras", classique ? path.join(dossierPolices, "ttf", "DejaVuSerif-Bold.ttf") : POLICE_GRASSE);
+  if (reglages.modele === "manuel") pdf.registerFont("AvecStudy Sans Gras", POLICE_GRASSE);
   pdf.font("AvecStudy").fillColor(COULEUR_TEXTE);
 
   const morceaux: Buffer[] = [];
@@ -77,6 +78,9 @@ export async function fabriquerPdfCours(
     pdf.once("error", reject);
   });
 
+  if (reglages.modele === "manuel") {
+    dessinerManuelScolaire(pdf, document, reglages, images);
+  } else {
   pdf.font("AvecStudy Gras").fontSize((reglages.modele === "projection" ? 32 : 24) * reglages.taille);
   if (reglages.modele === "synthese") {
     const largeur = pdf.page.width - 2 * MARGE;
@@ -102,6 +106,7 @@ export async function fabriquerPdfCours(
     pdf.x = MARGE;
     dessinerBloc(pdf, bloc, reglages, images);
   }
+  }
 
   const pages = pdf.bufferedPageRange();
   for (let index = pages.start; index < pages.start + pages.count; index += 1) {
@@ -109,9 +114,9 @@ export async function fabriquerPdfCours(
     const largeur = pdf.page.width;
     const hauteur = pdf.page.height;
     pdf.save();
-    pdf.fillColor(COULEUR_ACCENT).font("AvecStudy Gras").fontSize(8)
-      .text("AVECSTUDY · COURS", MARGE, 20, { lineBreak: false });
-    pdf.strokeColor("#e8d4dc").lineWidth(0.5).moveTo(MARGE, hauteur - 51).lineTo(largeur - MARGE, hauteur - 51).stroke();
+    pdf.fillColor(reglages.modele === "manuel" ? "#376b55" : COULEUR_ACCENT).font("AvecStudy Gras").fontSize(8)
+      .text(reglages.modele === "manuel" ? "STUDY STUDIO · DOCUMENT" : "AVECSTUDY · COURS", MARGE, 20, { lineBreak: false });
+    pdf.strokeColor(reglages.modele === "manuel" ? "#b4cabd" : "#e8d4dc").lineWidth(0.5).moveTo(MARGE, hauteur - 51).lineTo(largeur - MARGE, hauteur - 51).stroke();
     if (reglages.numerosDePage) {
       const numero = `${index - pages.start + 1} / ${pages.count}`;
       pdf.font("AvecStudy Gras").fontSize(8).fillColor(COULEUR_ACCENT);
@@ -124,6 +129,221 @@ export async function fabriquerPdfCours(
 
   pdf.end();
   return fini;
+}
+
+/**
+ * Véritable maquette de manuel scolaire. Texte dense en deux colonnes entre
+ * les rubriques, figures et tableaux sur toute la largeur, listes en panneau
+ * pédagogique. Les blocs restent intégralement présents et dans leur ordre
+ * d'origine : aucune synthèse, aucune image générée.
+ */
+function dessinerManuelScolaire(
+  pdf: PDFKit.PDFDocument,
+  document: DocumentCours,
+  reglages: ReglagesPresentation,
+  images: ReadonlyMap<string, Buffer>,
+) {
+  const largeur = pdf.page.width - MARGE * 2;
+  const haut = pdf.y;
+  const titreTaille = Math.min(21 * reglages.taille, 29);
+  pdf.font("AvecStudy Sans Gras").fontSize(titreTaille);
+  const hauteurTitre = pdf.heightOfString(document.titre, { width: largeur - 30, lineGap: 3 });
+  const hauteurEntete = Math.max(88, hauteurTitre + 60);
+  pdf.roundedRect(MARGE, haut, largeur, hauteurEntete, 7).fill("#73445e");
+  pdf.fillColor("#f6e8ef").font("AvecStudy Sans Gras").fontSize(8)
+    .text("STUDY STUDIO   ·   DOCUMENT MIS EN PAGE", MARGE + 16, haut + 17, { width: largeur - 32, lineBreak: false });
+  pdf.fillColor("#ffffff").font("AvecStudy Sans Gras").fontSize(titreTaille)
+    .text(document.titre, MARGE + 16, haut + 38, { width: largeur - 32, lineGap: 3 });
+  pdf.rect(MARGE, haut + hauteurEntete - 5, largeur, 5).fill("#88aa9a");
+  pdf.y = haut + hauteurEntete + 17;
+
+  if (reglages.sommaire) dessinerSommaire(pdf, document, reglages);
+
+  const blocs = document.blocs[0]?.type === "titre" && document.blocs[0].texte.trim() === document.titre.trim()
+    ? document.blocs.slice(1) : document.blocs;
+  let ligne = 0;
+  for (let index = 0; index < blocs.length;) {
+    const bloc = blocs[index]!;
+    if (bloc.type === "paragraphe" || bloc.type === "brut") {
+      const pageSource = bloc.origine?.page;
+      const paragraphes: string[] = [];
+      while (index < blocs.length) {
+        const suivant = blocs[index]!;
+        if ((suivant.type !== "paragraphe" && suivant.type !== "brut") || suivant.origine?.page !== pageSource) break;
+        paragraphes.push(suivant.texte);
+        index++;
+      }
+      dessinerTexteEnColonnes(pdf, paragraphes, reglages);
+      continue;
+    }
+    index++;
+    if (bloc.type === "titre") {
+      // Une rubrique suivie d'une carte ne doit pas rester orpheline au pied
+      // de la feuille précédente.
+      assurerPlace(pdf, blocs[index]?.type === "image" ? 310 : 82);
+      const taille = (bloc.niveau === 1 ? 14 : 12) * reglages.taille;
+      pdf.font("AvecStudy Sans Gras").fontSize(taille);
+      const hauteur = Math.max(34, pdf.heightOfString(bloc.texte, { width: largeur - 48 }) + 16);
+      assurerPlace(pdf, hauteur + 10);
+      const base = pdf.y + 5;
+      pdf.rect(MARGE, base, 36, hauteur).fill("#dbe9de");
+      pdf.fillColor("#376b55").font("AvecStudy Sans Gras").fontSize(9)
+        .text(String(++ligne).padStart(2, "0"), MARGE + 9, base + 11, { lineBreak: false });
+      pdf.fillColor("#376b55").font("AvecStudy Sans Gras").fontSize(taille)
+        .text(bloc.texte, MARGE + 45, base + 8, { width: largeur - 55 });
+      pdf.strokeColor("#a9c1b1").lineWidth(1).moveTo(MARGE, base + hauteur + 2).lineTo(MARGE + largeur, base + hauteur + 2).stroke();
+      pdf.y = base + hauteur + 9;
+    } else if (bloc.type === "encadre") {
+      // Le moteur commun sait étendre les encadrés trop longs sur plusieurs
+      // pages sans perdre la fin du texte.
+      dessinerEncadreManuel(pdf, bloc, reglages);
+    } else if (bloc.type === "liste") {
+      dessinerListeManuel(pdf, bloc, reglages);
+    } else if (bloc.type === "tableau") {
+      dessinerTableau(pdf, bloc, 10 * reglages.taille);
+      pdf.moveDown(1);
+    } else if (bloc.type === "image") {
+      dessinerImageManuel(pdf, bloc, images);
+    }
+  }
+}
+
+function dessinerTexteEnColonnes(pdf: PDFKit.PDFDocument, paragraphes: readonly string[], reglages: ReglagesPresentation) {
+  const largeur = pdf.page.width - MARGE * 2;
+  const ecart = 21;
+  const colonne = (largeur - ecart) / 2;
+  const interligne = Math.max(2, (reglages.interligne - 1) * 5);
+  const options = { width: colonne, lineGap: interligne, align: "justify" as const };
+  pdf.font("AvecStudy").fillColor("#292b2e").fontSize(9.5 * reglages.taille);
+
+  let textes = [...paragraphes];
+  if (textes.length === 1 && textes[0]!.length > 145) {
+    const complet = textes[0]!;
+    const point = complet.lastIndexOf(" ", Math.floor(complet.length / 2));
+    if (point > 55 && point < complet.length - 55) textes = [complet.slice(0, point), complet.slice(point + 1)];
+  }
+  const mesurer = (texte: string) => pdf.heightOfString(texte, options) + 7;
+  const longueurs = textes.map(mesurer);
+  let coupe = textes.length;
+  if (textes.length >= 2) {
+    let meilleur = Infinity;
+    for (let i = 1; i < textes.length; i++) {
+      const gauche = longueurs.slice(0, i).reduce((a, b) => a + b, 0);
+      const droite = longueurs.slice(i).reduce((a, b) => a + b, 0);
+      if (Math.abs(gauche - droite) < meilleur) {
+        meilleur = Math.abs(gauche - droite);
+        coupe = i;
+      }
+    }
+  }
+  const gauches = textes.slice(0, coupe);
+  const droites = textes.slice(coupe);
+  const calculerHauteur = (lignes: readonly string[]) => lignes.reduce((a, s) => a + mesurer(s), 0);
+  const besoin = Math.max(calculerHauteur(gauches), calculerHauteur(droites)) + 10;
+  const espace = () => pdf.page.height - MARGE - 24 - pdf.y;
+  if (besoin > espace()) pdf.addPage();
+
+  if (besoin > espace()) {
+    // Texte exceptionnellement long : PDFKit gère les sauts de page plutôt
+    // que de rogner la fin de l'article.
+    pdf.font("AvecStudy").fillColor("#292b2e").fontSize(9.5 * reglages.taille)
+      .text(paragraphes.join("\n\n"), MARGE, pdf.y, { width: largeur, columns: 2, columnGap: ecart, lineGap: interligne, paragraphGap: 6, align: "justify" });
+    pdf.moveDown(0.5);
+    return;
+  }
+
+  const debut = pdf.y;
+  let finGauche = debut;
+  let finDroite = debut;
+  for (const texte of gauches) {
+    pdf.font("AvecStudy").fontSize(9.5 * reglages.taille).fillColor("#292b2e")
+      .text(texte, MARGE, finGauche, options);
+    finGauche = pdf.y + 7;
+  }
+  for (const texte of droites) {
+    pdf.font("AvecStudy").fontSize(9.5 * reglages.taille).fillColor("#292b2e")
+      .text(texte, MARGE + colonne + ecart, finDroite, options);
+    finDroite = pdf.y + 7;
+  }
+  pdf.y = Math.max(finGauche, finDroite) + 3;
+}
+
+function dessinerEncadreManuel(pdf: PDFKit.PDFDocument, bloc: Extract<BlocCours, { type: "encadre" }>, reglages: ReglagesPresentation) {
+  const largeur = pdf.page.width - MARGE * 2;
+  const corps = 10 * reglages.taille;
+  pdf.font("AvecStudy").fontSize(corps);
+  const hauteur = pdf.heightOfString(bloc.texte, { width: largeur - 30, lineGap: 3 }) + 48;
+  if (hauteur > pdf.page.height - MARGE * 2 - 40) {
+    assurerPlace(pdf, 70);
+    pdf.fillColor("#936330").font("AvecStudy Gras").fontSize(11).text(bloc.intitule);
+    pdf.fillColor(COULEUR_TEXTE).font("AvecStudy").fontSize(corps).text(bloc.texte, { width: largeur, lineGap: 3 });
+    pdf.moveDown(0.7);
+    return;
+  }
+  assurerPlace(pdf, hauteur + 12);
+  const y = pdf.y;
+  pdf.roundedRect(MARGE, y, largeur, hauteur, 5).fill("#faf0df");
+  pdf.rect(MARGE, y, 4, hauteur).fill("#bb8548");
+  pdf.fillColor("#8b5b2e").font("AvecStudy Sans Gras").fontSize(9)
+    .text(bloc.intitule.toUpperCase(), MARGE + 15, y + 10, { width: largeur - 30 });
+  pdf.fillColor(COULEUR_TEXTE).font("AvecStudy").fontSize(corps)
+    .text(bloc.texte, MARGE + 15, y + 30, { width: largeur - 30, lineGap: 3 });
+  pdf.y = y + hauteur + 16;
+}
+
+function dessinerListeManuel(pdf: PDFKit.PDFDocument, bloc: Extract<BlocCours, { type: "liste" }>, reglages: ReglagesPresentation) {
+  const largeur = pdf.page.width - MARGE * 2;
+  const corps = 10 * reglages.taille;
+  pdf.font("AvecStudy").fontSize(corps);
+  const hauteurListe = 29 + bloc.elements.reduce((somme, element) => somme + Math.max(25, pdf.heightOfString(element, { width: largeur - 44, lineGap: 3 }) + 9), 0);
+  // Une activité de quelques questions reste sur une même feuille. Si elle
+  // dépasse une feuille entière, la pagination normale reprend par item.
+  assurerPlace(pdf, hauteurListe < pdf.page.height - MARGE * 2 - 24 ? hauteurListe : 55);
+  const debut = pdf.y;
+  pdf.rect(MARGE, debut, largeur, 4).fill("#73445e");
+  pdf.y = debut + 13;
+  for (const [i, element] of bloc.elements.entries()) {
+    assurerPlace(pdf, 34);
+    const y = pdf.y;
+    pdf.fillColor("#73445e").font("AvecStudy Gras").fontSize(corps)
+      .text(bloc.ordonnee ? `${i + 1}.` : "•", MARGE + 10, y, { lineBreak: false });
+    pdf.fillColor(COULEUR_TEXTE).font("AvecStudy").fontSize(corps)
+      .text(element, MARGE + 32, y, { width: largeur - 44, lineGap: 3 });
+    pdf.moveDown(0.4);
+  }
+  pdf.moveDown(0.6);
+}
+
+function dessinerImageManuel(pdf: PDFKit.PDFDocument, bloc: Extract<BlocCours, { type: "image" }>, images: ReadonlyMap<string, Buffer>) {
+  const octets = bloc.fileId ? images.get(bloc.fileId) : undefined;
+  const largeur = pdf.page.width - MARGE * 2;
+  if (octets) {
+    try {
+      // Disponible dans PDFKit (ImageMixin), absent des déclarations @types/pdfkit.
+      const source = (pdf as PDFKit.PDFDocument & { openImage(source: Buffer): { width: number; height: number } }).openImage(octets);
+      const ratio = source.width / source.height;
+      const hauteur = Math.min(220, largeur / ratio);
+      const largeurImage = hauteur * ratio;
+      assurerPlace(pdf, hauteur + 45);
+      const y = pdf.y;
+      pdf.roundedRect(MARGE, y, largeur, hauteur + 14, 5).fill("#edf5f1");
+      pdf.image(octets, MARGE + (largeur - largeurImage) / 2, y + 7, { width: largeurImage, height: hauteur });
+      pdf.y = y + hauteur + 18;
+      if (bloc.legende) {
+        pdf.fillColor("#4d6859").font("AvecStudy").fontSize(8.5).text(bloc.legende, { width: largeur, align: "center" });
+      }
+      pdf.moveDown(0.8);
+      return;
+    } catch {
+      // Image invalide ou dimension incohérente : conserver un emplacement.
+    }
+  }
+  assurerPlace(pdf, 85);
+  const y = pdf.y;
+  pdf.roundedRect(MARGE, y, largeur, 70, 5).fill("#edf5f1");
+  pdf.fillColor("#4d6859").font("AvecStudy").fontSize(9)
+    .text(bloc.legende ?? bloc.alt ?? "Illustration à vérifier dans le PDF original", MARGE + 18, y + 26, { width: largeur - 36, align: "center" });
+  pdf.y = y + 82;
 }
 
 function dessinerSommaire(pdf: PDFKit.PDFDocument, document: DocumentCours, reglages: ReglagesPresentation) {

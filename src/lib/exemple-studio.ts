@@ -5,7 +5,7 @@ import { REGLAGES_PAR_DEFAUT } from "./document-cours.ts";
 import { extraire } from "./extraction.ts";
 import { fabriquerPdfCours } from "./export-pdf.ts";
 
-export const REGLAGES_EXEMPLE = { ...REGLAGES_PAR_DEFAUT, sommaire: true, numerosDePage: true };
+export const REGLAGES_EXEMPLE = { ...REGLAGES_PAR_DEFAUT, modele: "manuel" as const, sommaire: true, numerosDePage: true };
 
 export function pdfOriginalExemple(): Promise<Buffer> {
   const pdf = new PDFDocument({ size: "A4", margin: 38, info: { Title: "Fonctions affines - notes de cours" } });

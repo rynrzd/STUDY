@@ -155,7 +155,10 @@ export function LecteurPdf({ fichier, nom, source, pageInitiale = 1 }: { fichier
       const p = await doc.getPage(page);
       if (annule) return;
       const base = p.getViewport({ scale: 1 });
-      const echelle = (largeur / base.width) * zoom;
+      // La largeur observée inclut le cadre et les marges internes. Sans
+      // retrait, le canevas agrandissait le conteneur sur iPhone et Safari
+      // réduisait alors toute l'interface à une miniature.
+      const echelle = (Math.max(1, largeur - 28) / base.width) * zoom;
       const vue = p.getViewport({ scale: echelle });
       // PDF-10 : une page démesurée (affiche, plan) ne doit pas saturer la
       // mémoire d'un téléphone : la surface dessinée est plafonnée.
@@ -170,7 +173,14 @@ export function LecteurPdf({ fichier, nom, source, pageInitiale = 1 }: { fichier
         cancel: () => void;
         promise: Promise<void>;
       };
-      await tache.promise.catch(() => undefined);
+      try {
+        await tache.promise;
+      } catch (erreur) {
+        // Ne plus laisser un grand rectangle blanc en cas d'échec de rendu.
+        if (!annule && (erreur as { name?: string } | null)?.name !== "RenderingCancelledException") {
+          setEtat({ genre: "erreur", message: "L'affichage de cette page a échoué. Tu peux toujours télécharger le PDF original.", telechargeable: true });
+        }
+      }
     })();
     return () => {
       annule = true;

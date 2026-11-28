@@ -336,7 +336,10 @@ function estTitre(ligne: string, debutDocument: boolean): boolean {
   // La longueur et une majuscule ne suffisent pas : sur les anciens PDF,
   // chaque ligne d'un paragraphe devenait un faux sous-titre. Un signal de
   // structure identifiable est nécessaire pour les lignes suivantes.
-  if (/^(chapitre|partie|leçon|lecon|cours|activité|activite|fiche|séance|seance)\b/iu.test(ligne)) return true;
+  if (/^(chapitre|partie|leçon|lecon|cours|activité|activite|fiche|séance|seance|document|analyser les documents)\b/iu.test(ligne)) return true;
+  // Les manuels scolaires numérotent souvent leurs documents « 3 Londres,
+  // une métropole… » et leurs rubriques « 4 Londres, un hub… ».
+  if (/^\d{1,2}\s+[\p{Lu}][^.!?]{5,78}$/u.test(ligne)) return true;
   if (/^(?:[IVX]+|\d+(?:\.\d+)*)\s*[-–.)]\s+\S/u.test(ligne)) return true;
   const lettres = ligne.replace(/[^\p{L}]/gu, "");
   return lettres.length >= 4 && ligne.length <= 60 && lettres === lettres.toLocaleUpperCase("fr");

@@ -850,6 +850,7 @@
   /* Lecteur de PDF intégré (mode « PDF tel quel »). */
   .lecteur-pdf {
     display: flex; flex-direction: column; overflow: hidden; outline: none;
+    min-width: 0; width: 100%; max-width: 100%; contain: inline-size;
     border: 1px solid var(--bordure-douce, var(--color-bordure)); border-radius: var(--rayon-l, 20px);
     background: var(--color-surface);
   }
@@ -859,7 +860,8 @@
   .lecteur-pdf-barre { border-bottom: 1px solid var(--bordure-douce, var(--color-bordure)); }
   .lecteur-pdf-commandes { flex-wrap: wrap; border-top: 1px solid var(--bordure-douce, var(--color-bordure)); padding-left: 10px; }
   .lecteur-pdf-page {
-    display: flex; justify-content: center; overflow: auto; max-height: min(78vh, 900px);
+    display: flex; justify-content: safe center; overflow: auto; max-height: min(78vh, 900px);
+    min-width: 0; max-width: 100%;
     background: var(--color-fond, #f7f4f6); padding: 12px;
   }
   .lecteur-pdf-page canvas { display: block; max-width: none; background: #fff; box-shadow: 0 1px 3px rgba(33, 23, 35, 0.12); }
