@@ -1,19 +1,31 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useRef, useState } from "react";
 import { BoutonEnvoi, Champ, Liste, RetourFormulaire, ZoneTexte, type EtatFormulaire } from "@/components/study/formulaire";
 import { EchangeExercice } from "./EchangeExercice";
 import { creerExercice } from "./actions";
 import { lireExercice } from "@/lib/revision/validation-exercice";
 import { TestExercice, type ExerciceATester } from "./TestExercice";
+import type { PropositionExercice } from "@/lib/revision/propositions-depuis-cours";
 
 export function FormulaireExercice({
   seance,
   notions,
   base,
+  propositions = [],
+  lot = 0,
+  passagesLus = 0,
+  devoir = null,
+  notionParDefaut = null,
 }: {
   seance: string;
   notions: readonly { id: string; label: string }[];
+  propositions?: readonly PropositionExercice[];
+  lot?: number;
+  passagesLus?: number;
+  devoir?: string | null;
+  notionParDefaut?: string | null;
   /** Pour créer la version suivante d'un exercice existant. */
   base?: { exercice: string; kind: string; enonce: string; choix: readonly string[]; notion: string | null };
 }) {
@@ -25,10 +37,55 @@ export function FormulaireExercice({
   const choix = (v.choix ?? base?.choix.join("\n") ?? "").split("\n");
   const formulaire = useRef<HTMLFormElement>(null);
   const [test, setTest] = useState<{ exercice: ExerciceATester; numero: number } | null>(null);
+  const [selection, setSelection] = useState<string | null>(null);
 
   return (
     <form action={action} ref={formulaire} key={importe?.numero ?? 0} className="min-w-0">
       <RetourFormulaire etat={etat} />
+      {!base ? (
+        <section aria-label="Propositions à partir du cours" className="mb-6 rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface-douce)] p-4">
+          <h3 className="m-0 text-base font-bold">Des idées tirées de ta séance</h3>
+          <p className="my-2 text-sm leading-6 text-[color:var(--color-encre-faible)]">
+            {passagesLus === 0
+              ? "Ajoute du texte lisible à cette séance ou importe un cours pour obtenir des propositions."
+              : `${passagesLus} passages lus. Choisis une proposition pour remplir le formulaire, puis vérifie l'énoncé, la correction et la notion avant de publier.`}
+          </p>
+          {propositions.length > 0 ? <div className="grid max-h-[380px] gap-2 overflow-y-auto pr-1">
+            {propositions.map((proposition) => <button
+              key={proposition.id}
+              type="button"
+              onClick={() => {
+                setKind(proposition.kind);
+                setNbChoix(Math.max(3, proposition.choix.length));
+                setSelection(proposition.id);
+                setTest(null);
+                setImporte((precedent) => ({
+                  valeurs: {
+                    kind: proposition.kind,
+                    enonce: proposition.enonce,
+                    choix: proposition.choix.join("\n"),
+                    bonne: proposition.bonne,
+                    tolerance: proposition.tolerance,
+                    explication: proposition.explication,
+                    indice: proposition.indice,
+                    exemple: "",
+                    notion: notionParDefaut ?? "",
+                    nouvelleNotion: "",
+                  },
+                  numero: (precedent?.numero ?? 0) + 1,
+                }));
+              }}
+              aria-pressed={selection === proposition.id}
+              className={`rounded-xl border p-3 text-left transition-colors ${selection === proposition.id ? "border-[color:var(--color-accent)] bg-[color:var(--color-rose-clair)]" : "border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] hover:border-[color:var(--color-accent)]"}`}
+            >
+              <span className="mb-1 block text-xs font-bold text-[color:var(--color-accent)]">{proposition.kind === "numerique" ? "Calcul" : proposition.kind === "qcm" ? "QCM" : "Explication"} · {proposition.source}</span>
+              <span className="block text-sm font-medium leading-5">{proposition.enonce}</span>
+            </button>)}
+          </div> : null}
+          {passagesLus > 0 ? <Link href={`/studio/${seance}/exercices?lot=${(lot + 1) % 1000}${devoir ? `&devoir=${devoir}` : ""}`} className="bouton bouton-secondaire bouton-compact mt-3">Voir d&apos;autres variantes</Link> : null}
+          <p className="meta m-0 mt-3">Chaque question doit être relue par un professeur. Une question rédigée n&apos;est pas notée automatiquement. Aucun texte n&apos;est envoyé à une IA externe.</p>
+        </section>
+      ) : null}
       {base ? <input type="hidden" name="exercice" value={base.exercice} /> : null}
       <fieldset className="mb-5 min-w-0">
         <legend className="mb-3 font-bold">1. Quel type de question ?</legend>
@@ -106,21 +163,24 @@ export function FormulaireExercice({
       <h3 className="mb-3 text-base font-bold">3. Aide les élèves à comprendre</h3>
       <ZoneTexte libelle="Explication de la réponse" nom="explication" requis lignes={3} maxLength={4000} valeur={v.explication} erreurs={etat.champs?.explication} aide="Affichée après leur réponse, même quand ils se trompent." placeholder="Ex. Rome est la capitale de l'Italie. Milan est une grande ville du nord." />
 
-      <details className="mb-5 rounded-[var(--radius-carte)] border border-[color:var(--color-bordure)] p-3" open={Boolean(etat.champs?.indice || etat.champs?.exemple || etat.champs?.nouvelle_notion) || undefined}>
+      <div className="mb-5 rounded-[var(--radius-carte)] border border-[color:var(--color-bordure)] bg-[color:var(--color-rose-clair)] p-3">
+        <p className="m-0 mb-3 text-sm font-semibold">Associe cet exercice à une notion pour qu&apos;il soit proposé aux élèves quand ils préparent un devoir.</p>
+        <div className="grid gap-x-3 sm:grid-cols-2">
+          <Liste
+            libelle="Notion du cours"
+            nom="notion"
+            requis={false}
+            valeur={v.notion ?? base?.notion ?? notionParDefaut ?? ""}
+            options={[{ valeur: "", libelle: "Nouvelle notion ou à définir" }, ...notions.map((n) => ({ valeur: n.id, libelle: n.label }))]}
+          />
+          <Champ libelle="Créer une notion" nom="nouvelle_notion" maxLength={120} valeur={v.nouvelleNotion} aide="À utiliser si la notion n'existe pas encore." />
+        </div>
+      </div>
+      <details className="mb-5 rounded-[var(--radius-carte)] border border-[color:var(--color-bordure)] p-3" open={Boolean(etat.champs?.indice || etat.champs?.exemple) || undefined}>
         <summary className="cursor-pointer font-semibold">Pour aller plus loin (facultatif)</summary>
         <p className="meta m-0 mt-2 mb-3">Ajoute un indice, un exemple similaire ou la notion à retravailler. Tu pourras aussi le faire plus tard.</p>
         <ZoneTexte libelle="Indice pour débloquer l'élève" nom="indice" lignes={2} maxLength={2000} valeur={v.indice} />
         <ZoneTexte libelle="Exemple similaire" nom="exemple" lignes={2} maxLength={4000} valeur={v.exemple} />
-        <div className="grid gap-x-3 sm:grid-cols-2">
-          <Liste
-            libelle="Notion associée"
-            nom="notion"
-            requis={false}
-            valeur={v.notion ?? base?.notion ?? ""}
-            options={[{ valeur: "", libelle: "Aucune / nouvelle notion" }, ...notions.map((n) => ({ valeur: n.id, libelle: n.label }))]}
-          />
-          <Champ libelle="Nouvelle notion" nom="nouvelle_notion" maxLength={120} valeur={v.nouvelleNotion} aide="Pour les révisions proposées aux élèves." />
-        </div>
       </details>
 
       <button type="button" className="bouton bouton-secondaire mb-4 w-full sm:w-auto" onClick={() => {

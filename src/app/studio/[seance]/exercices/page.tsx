@@ -3,8 +3,11 @@ import { notFound, redirect } from "next/navigation";
 import { Etiquette, Panneau } from "@/components/study/ui";
 import { OngletsSeance } from "@/components/studio/OngletsSeance";
 import { jetonAccesDe, sessionCourante } from "@/lib/session-serveur";
-import { seance as lireSeance } from "@/lib/studio";
+import { blocsDeLaSeance, seance as lireSeance } from "@/lib/studio";
 import { clientUtilisateur } from "@/lib/supabase-serveur";
+import { revision } from "@/lib/studio-documents";
+import { texteDuBloc } from "@/lib/document-cours";
+import { proposerExercicesDepuisCours, type PassagePourExercice } from "@/lib/revision/propositions-depuis-cours";
 import { archiverExercice, publierVersion } from "./actions";
 import { FormulaireExercice } from "./FormulaireExercice";
 
@@ -15,17 +18,18 @@ export const dynamic = "force-dynamic";
  * E21 (exercices) — la banque versionnée d'une séance. Les élèves ne voient
  * que la dernière version publiée ; la correction reste dans sa table.
  */
-export default async function PageExercicesStudio({ params, searchParams }: { params: Promise<{ seance: string }>; searchParams: Promise<{ version?: string }> }) {
+export default async function PageExercicesStudio({ params, searchParams }: { params: Promise<{ seance: string }>; searchParams: Promise<{ version?: string; lot?: string; devoir?: string }> }) {
   const personne = await sessionCourante();
   if (personne === null) redirect("/connexion");
+  if (!personne.roles.includes("professeur")) redirect("/app");
   const jeton = await jetonAccesDe(personne);
   if (jeton === null) redirect("/connexion");
   const { seance: id } = await params;
-  const { version: base } = await searchParams;
+  const { version: base, lot: numeroLot, devoir: devoirId } = await searchParams;
   const s = await lireSeance(jeton, id);
   if (s === null) notFound();
   const client = clientUtilisateur(jeton);
-  const [exercices, notions, agregats] = await Promise.all([
+  const [exercices, notions, agregats, contenu, blocs, devoirCible] = await Promise.all([
     client
       .from("exercices")
       .select("id, notion_id, archived_at, exercice_versions(id, version, kind, enonce, choix, published_at)")
@@ -34,7 +38,39 @@ export default async function PageExercicesStudio({ params, searchParams }: { pa
       .order("created_at"),
     client.from("notions").select("id, label").eq("teaching_space_id", s.teaching_space_id).is("archived_at", null).order("label"),
     client.rpc("revision_agregats", { p_espace: s.teaching_space_id }),
+    client.from("lessons").select("content_version_id").eq("id", id).maybeSingle(),
+    blocsDeLaSeance(jeton, id),
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu.test(devoirId ?? "")
+      ? client.from("assignments").select("id, title, instructions, lesson_id, teaching_space_id, revision_notions")
+          .eq("id", devoirId!).eq("lesson_id", id).eq("teaching_space_id", s.teaching_space_id).maybeSingle()
+      : Promise.resolve({ data: null }),
   ]);
+  const versionDocument = contenu.data?.content_version_id
+    ? await revision(jeton, contenu.data.content_version_id)
+    : null;
+  const passages: PassagePourExercice[] = [
+    ...(devoirCible.data ? [{
+      texte: [devoirCible.data.title, typeof devoirCible.data.instructions === "object" && devoirCible.data.instructions !== null && "consigne" in devoirCible.data.instructions && typeof devoirCible.data.instructions.consigne === "string" ? devoirCible.data.instructions.consigne : ""]
+        .filter(Boolean).join("\n"),
+      titre: `Devoir : ${devoirCible.data.title}`,
+      origine: "consigne du professeur",
+    }] : []),
+    ...(versionDocument?.document.blocs ?? [])
+      .filter((bloc) => bloc.type !== "image" && bloc.type !== "brut")
+      .map((bloc, index) => ({
+        texte: texteDuBloc(bloc),
+        titre: versionDocument?.document.titre ?? s.title,
+        origine: bloc.origine?.page ? `page ${bloc.origine.page}` : `passage ${index + 1}`,
+      })),
+    ...blocs.filter((bloc) => bloc.kind === "texte").map((bloc) => ({
+      texte: [bloc.contenu.titre, bloc.contenu.texte, bloc.contenu.consigne]
+        .filter((texte): texte is string => typeof texte === "string" && texte.trim().length > 0).join("\n"),
+      titre: s.title,
+      origine: `bloc ${bloc.position + 1}`,
+    })),
+  ];
+  const lot = /^\d{1,4}$/u.test(numeroLot ?? "") ? Math.min(999, Number(numeroLot)) : 0;
+  const propositions = proposerExercicesDepuisCours(passages, { lot, limite: 12 });
   const liste = (exercices.data ?? []) as {
     id: string;
     notion_id: string | null;
@@ -49,7 +85,7 @@ export default async function PageExercicesStudio({ params, searchParams }: { pa
       <div className="mb-5 rounded-[var(--radius-carte)] bg-[color:var(--color-rose-clair)] px-5 py-4">
         <h2 className="m-0 text-lg font-bold">Des exercices auxquels les élèves peuvent répondre</h2>
         <p className="m-0 mt-1 text-[length:var(--text-tableau)] text-[color:var(--color-encre-faible)]">
-          Choisis un type, écris ta question et indique la réponse attendue. Tu peux tout garder en brouillon avant de le partager.
+          Pars d'un passage de ton cours ou écris ta propre question. Les propositions restent en brouillon tant que tu ne les as pas relues et publiées.
         </p>
       </div>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_420px]">
@@ -112,6 +148,11 @@ export default async function PageExercicesStudio({ params, searchParams }: { pa
             <FormulaireExercice
               seance={id}
               notions={lesNotions}
+              propositions={versionBase ? [] : propositions.propositions}
+              lot={lot}
+              passagesLus={propositions.passagesLus}
+              devoir={devoirCible.data?.id ?? null}
+              notionParDefaut={devoirCible.data?.revision_notions?.length === 1 ? devoirCible.data.revision_notions[0] : null}
               base={versionBase ? { exercice: versionBase.e.id, kind: versionBase.v.kind, enonce: versionBase.v.enonce, choix: versionBase.v.choix ?? [], notion: versionBase.e.notion_id } : undefined}
             />
           </Panneau>

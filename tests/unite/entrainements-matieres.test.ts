@@ -24,14 +24,23 @@ test("réviser une matière : priorité au devoir, sans mélanger les cours", ()
   assert.deepEqual(resultat[0]?.notions, ["Argumentation", "Métaphore"]);
 });
 
-test("réviser une matière : dédupliquer, limiter à huit et garder les matières vides", () => {
+test("réviser une matière : dédupliquer, limiter à douze et garder les matières vides", () => {
   const resultat = entrainementsParMatiere(
     [{ id: "a", libelle: "A" }, { id: "b", libelle: "B" }],
     [suggestion("a", "N1", ["v1", "v2", "v3"]), suggestion("a", "N2", ["v1", "v4"])],
-    [devoir("a", "N1", ["v1", "v2", "v5", "v6", "v7", "v8", "v9", "v10"])],
+    [devoir("a", "N1", ["v1", "v2", "v5", "v6", "v7", "v8", "v9", "v10", "v11", "v12", "v13", "v14", "v15", "v16"])],
   );
-  assert.equal(resultat[0]?.versions.length, 8);
-  assert.equal(new Set(resultat[0]?.versions).size, 8);
+  assert.equal(resultat[0]?.versions.length, 12);
+  assert.equal(new Set(resultat[0]?.versions).size, 12);
   assert.deepEqual(resultat[1]?.versions, []);
   assert.equal(resultat[1]?.devoirs, 0);
+});
+
+test("réviser une matière : alterner les devoirs pour ne pas en masquer un", () => {
+  const resultat = entrainementsParMatiere(
+    [{ id: "sti", libelle: "STI2D" }],
+    [suggestion("sti", "Capteurs", ["C1", "C2"])],
+    [devoir("sti", "Énergie", ["E1", "E2", "E3"]), devoir("sti", "Électricité", ["P1", "P2", "P3"])],
+  );
+  assert.deepEqual(resultat[0]?.versions, ["E1", "P1", "E2", "P2", "C1", "E3", "P3", "C2"]);
 });
