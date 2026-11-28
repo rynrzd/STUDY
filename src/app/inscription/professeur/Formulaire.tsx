@@ -81,7 +81,7 @@ export function FormulaireInscriptionProfesseur() {
           <p className="mb-0 mt-1 text-sm leading-6 text-[color:var(--color-encre-faible)]">Choisis ta matière et la classe dans laquelle tu interviens. Chaque collègue prépare sa propre matière : vos cours et vos brouillons ne sont pas mélangés.</p>
         </div>
         <label className="flex items-start gap-3 rounded-xl bg-[color:var(--color-rose-clair)] p-3 text-sm">
-          <input className="mt-1 h-5 w-5 shrink-0" type="checkbox" checked={classesPlusTard} onChange={(e) => {
+          <input className="mt-1 h-5 w-5 shrink-0 accent-[color:var(--color-accent)]" type="checkbox" checked={classesPlusTard} onChange={(e) => {
             setClassesPlusTard(e.target.checked);
             if (e.target.checked) setEnseignements([{ id: 0, classe: "", matiere: "" }]);
           }} />
