@@ -1,32 +1,37 @@
 "use client";
 
-import tissu from "@/components/site/bouton-tissu.module.css";
 import Link from "next/link";
 import { Check, Search } from "lucide-react";
 import { flushSync } from "react-dom";
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import { matieres, trouverMatiere, type Exercice } from "./matieres";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { corrigerExercice, matieres, trouverMatiere, type Exercice } from "./matieres";
 import { ResultatsFrancais, trouverMethodeFrancais } from "./ResultatsFrancais";
+import { CircuitElectrique, FluxEnergie, Triangle } from "./SchemasExercice";
 import s from "./accueil.module.css";
 
-function Triangle({ solution }: { solution: boolean }) {
-  return (
-    <svg
-      aria-label={solution
-        ? "Le côté adjacent à l’angle est en bas. L’hypoténuse est le côté oblique."
-        : "Triangle rectangle. L’angle étudié est en bas à gauche."}
-      className={s.triangle}
-      data-solution={solution}
-      role="img"
-      viewBox="0 0 320 145"
-    >
-      <path className={s.segment} d="M 40 126 L 260 126" pathLength="1" />
-      <path className={s.verticale} d="M 260 126 L 260 19" pathLength="1" />
-      <path className={s.segment} d="M 260 19 L 40 126" pathLength="1" />
-      <path className={s.angle} d="M 73 110 Q 78 117 78 126 M 247 126 V 113 H 260" />
-    </svg>
-  );
-}
+const PRESENTATION_MATIERE: Record<string, { titre: ReactNode; description: string }> = {
+  Mathématiques: {
+    titre: <>On commence <em>par un exemple</em>&nbsp;?</>,
+    description: "Tu peux essayer, même si tu hésites.",
+  },
+  "Physique-chimie": {
+    titre: <>On met la théorie <em>en pratique</em>&nbsp;?</>,
+    description: "Un calcul, une idée, puis tu progresses.",
+  },
+  STI2D: {
+    titre: <>Comprendre ce qui se passe <em>vraiment.</em></>,
+    description: "Teste une idée, regarde le résultat.",
+  },
+  Anglais: {
+    titre: <>Et si on jouait avec <em>les mots</em>&nbsp;?</>,
+    description: "Une phrase à construire, sans pression.",
+  },
+};
+
+const PRESENTATION_PAR_DEFAUT = {
+  titre: <>On commence <em>par un exemple</em>&nbsp;?</>,
+  description: "Un exemple pour comprendre, puis à toi d’essayer.",
+};
 
 function ExerciceInteractif({ exercice, suivant }: {
   exercice: Exercice;
@@ -40,14 +45,23 @@ function ExerciceInteractif({ exercice, suivant }: {
   const phrase = ordre.map((index) => mots[index]).join(" ");
   const reponse = exercice.format === "ordre" ? phrase : choix;
   const tentativeComplete = exercice.format === "ordre" ? ordre.length === mots.length : choix !== "";
-  const solution = tentativeComplete && reponse === exercice.bonneReponse;
+  const solution = tentativeComplete && corrigerExercice(exercice, reponse);
   const incorrecte = tentativeComplete && !solution;
 
   return (
-    <section className={s.exercice} data-extrait={exercice.extrait ? "" : undefined} aria-labelledby="question-exercice">
+    <section
+      className={s.exercice}
+      data-extrait={exercice.extrait ? "" : undefined}
+      data-format={exercice.format ?? "choix"}
+      aria-labelledby="question-exercice"
+    >
+      <p className={s.etiquetteExercice}>{exercice.etiquette ?? exercice.titre}</p>
       {exercice.figure === "triangle" && <Triangle solution={solution} />}
+      {exercice.figure === "circuit" && <CircuitElectrique />}
+      {exercice.figure === "energie" && <FluxEnergie />}
       {exercice.extrait && <blockquote className={s.extrait}>{exercice.extrait}</blockquote>}
       <h2 id="question-exercice">{exercice.question}</h2>
+      {exercice.formule && <p className={s.formule}>{exercice.formule}</p>}
       {exercice.format === "ordre" ? (
         <div className={s.reconstituer}>
           <p className={s.aideExercice}>Touche les mots dans le bon ordre. Tu peux en retirer un pour corriger ta phrase.</p>
@@ -68,10 +82,13 @@ function ExerciceInteractif({ exercice, suivant }: {
           {ordre.length > 0 && !solution ? <button className={s.recommencer} type="button" onClick={() => setOrdre([])}>Recommencer</button> : null}
         </div>
       ) : exercice.format === "numerique" ? (
-        <form className={s.reponseNombre} onSubmit={(event) => { event.preventDefault(); setChoix(saisie.trim().replace(",", ".")); }}>
+        <form className={s.reponseNombre} onSubmit={(event) => { event.preventDefault(); setChoix(saisie.trim()); }}>
           <label htmlFor="nombre-exercice">Ta réponse</label>
-          <div>
-            <input id="nombre-exercice" type="text" inputMode="decimal" required autoComplete="off" value={saisie} onChange={(event) => { setSaisie(event.target.value); setChoix(""); }} placeholder="Ex. 7" />
+          <div className={s.ligneNombre}>
+            <div className={s.champNombre}>
+              <input id="nombre-exercice" type="text" inputMode="decimal" required autoComplete="off" value={saisie} onChange={(event) => { setSaisie(event.target.value); setChoix(""); }} placeholder="Ex. 7" aria-describedby={exercice.unite ? "unite-exercice" : undefined} />
+              {exercice.unite && <span id="unite-exercice">{exercice.unite}</span>}
+            </div>
             <button type="submit">Vérifier</button>
           </div>
         </form>
@@ -84,7 +101,7 @@ function ExerciceInteractif({ exercice, suivant }: {
           ))}
         </div>
       )}
-      <div className={s.retour} aria-live="polite">
+      <div className={s.retour} data-etat={solution ? "succes" : incorrecte ? "erreur" : undefined} aria-live="polite">
         {solution ? (
           <p><Check size={19} aria-hidden="true" />{exercice.explication}</p>
         ) : (
@@ -97,7 +114,7 @@ function ExerciceInteractif({ exercice, suivant }: {
       {solution ? (
         <div className={s.suite}>
           <span>Tu as une invitation de ton établissement ?</span>
-          <Link href="/activer">{exercice.extrait ? "Créer un compte" : "Activer mon accès"}</Link>
+          <Link href="/activer">Activer mon accès</Link>
           {suivant && <button className={s.exerciceSuivant} type="button" onClick={suivant}>Exercice suivant</button>}
         </div>
       ) : (
@@ -143,9 +160,14 @@ export function AccueilImmersif() {
     }
   }
 
-  const prochainExercice = apercu?.exercice.extrait
-    ? apercu.matiere.exercices[apercu.matiere.exercices.indexOf(apercu.exercice) + 1]
+  const prochainExercice = apercu && apercu.matiere.exercices.length > 1
+    ? apercu.matiere.exercices[
+      (apercu.matiere.exercices.indexOf(apercu.exercice) + 1) % apercu.matiere.exercices.length
+    ]
     : undefined;
+  const presentation = apercu
+    ? PRESENTATION_MATIERE[apercu.matiere.titre] ?? PRESENTATION_PAR_DEFAUT
+    : PRESENTATION_PAR_DEFAUT;
   const methodeFrancais = trouverMethodeFrancais(recherche);
   const estFrancais = apercu?.matiere.titre === "Français";
   const afficherFrancais = Boolean(
@@ -165,9 +187,9 @@ export function AccueilImmersif() {
           chercher("");
           champ.current?.focus({ preventScroll: true });
         }}>
-          study<span>.</span>
+          AvecStudy<span>.</span>
         </Link>
-        <Link className={tissu.tissu} href="/connexion">Se connecter</Link>
+        <Link className={s.connexion} href="/connexion">Se connecter</Link>
       </header>
 
       <main id="contenu" className={s.contenu}>
@@ -190,15 +212,11 @@ export function AccueilImmersif() {
         ) : apercu ? (
           <div className={s.matiere} key={apercu.matiere.titre}>
             <div className={s.intro}>
-              {apercu.exercice.extrait ? (
-                <h1 ref={titre} tabIndex={-1}>{apercu.matiere.titre}</h1>
-              ) : (
-                <>
-                  <p className={s.nomMatiere}>{apercu.matiere.titre}</p>
-                  <h1 ref={titre} tabIndex={-1}>On commence<br className={s.coupure} /> par un exemple&nbsp;?</h1>
-                  <p>Tu peux essayer, même si tu hésites.</p>
-                </>
-              )}
+              <p className={s.nomMatiere}>{apercu.matiere.titre}</p>
+              <h1 ref={titre} tabIndex={-1}>
+                {apercu.exercice.extrait ? <>À toi de jouer <em>avec les mots.</em></> : presentation.titre}
+              </h1>
+              <p>{apercu.exercice.extrait ? "Lis la phrase, prends le temps de réfléchir." : presentation.description}</p>
               {estFrancais && (
                 <button className={s.indice} type="button" onClick={() => chercher("français")}>
                   Revenir aux méthodes de français
@@ -216,6 +234,7 @@ export function AccueilImmersif() {
                   </button>
                 ))}
               </div>
+              <p className={s.aideNotions}>Choisis une notion pour changer d’exercice.</p>
             </div>
             <ExerciceInteractif
               key={apercu.exercice.titre}
@@ -225,21 +244,29 @@ export function AccueilImmersif() {
           </div>
         ) : (
           <div className={s.accueil}>
-            <h1 ref={titre} tabIndex={-1}>Tu veux travailler quoi<br className={s.coupure} /> aujourd’hui&nbsp;?</h1>
+            <h1 ref={titre} tabIndex={-1}>Tu veux travailler quoi <em className={s.heroAccent}>aujourd’hui&nbsp;?</em></h1>
             {recherche ? (
               <div className={s.aideRecherche}>
                 <p role="status">On n’a pas d’exemple pour « {recherche} ». Essaie une de ces matières.</p>
-                <div className={s.chapitres} role="group" aria-label="Matières à essayer">
+                <div className={`${s.chapitres} ${s.suggestionsToutes}`} role="group" aria-label="Matières à essayer">
                   {matieres.map((matiere) => (
-                    <button type="button" key={matiere.titre} onClick={() => chercher(matiere.motsCles[0]!)}>{matiere.titre}</button>
+                    <button type="button" key={matiere.titre} onClick={() => chercher(matiere.motsCles[0] ?? matiere.titre)}>{matiere.titre}</button>
                   ))}
                 </div>
               </div>
             ) : (
               <div className={s.aideRecherche}>
-                <p>Même si tu ne sais pas par où commencer.</p>
-                <Link className={s.creerCompte} href="/activer" aria-describedby="acces-etablissement">Créer un compte</Link>
-                <small id="acces-etablissement">Avec une invitation ou une fiche de ton établissement.</small>
+                <p>Un exercice pour commencer, même si tu ne sais pas par où commencer.</p>
+                <div className={s.suggestions} role="group" aria-label="Essayer une matière">
+                  {matieres.filter((matiere) => ["Mathématiques", "Français", "Physique-chimie", "STI2D"].includes(matiere.titre)).map((matiere) => (
+                    <button key={matiere.titre} type="button" onClick={() => chercher(matiere.motsCles[0] ?? matiere.titre)}>{matiere.titre}</button>
+                  ))}
+                </div>
+                <div className={s.acces}>
+                  <Link className={s.accesPrincipal} href="/activer">J’ai une invitation</Link>
+                  <Link className={s.accesSecondaire} href="/inscription/professeur">Je suis professeur</Link>
+                </div>
+                <p className={s.noteAcces}>Élève : active l’accès donné par ton établissement. Professeur : crée ton espace.</p>
               </div>
             )}
           </div>

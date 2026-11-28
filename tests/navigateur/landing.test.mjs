@@ -54,6 +54,9 @@ test("L01 — accueil, recherche et connexion au premier rendu", async () => {
   const connexion = onglet.getByRole("link", { name: "Se connecter" });
   assert.equal(await connexion.getAttribute("href"), "/connexion");
   assert.equal(await connexion.isVisible(), true);
+  assert.equal(await onglet.getByRole("link", { name: "J’ai une invitation" }).getAttribute("href"), "/activer");
+  assert.equal(await onglet.getByRole("link", { name: "Je suis professeur" }).getAttribute("href"), "/inscription/professeur");
+  assert.equal(await onglet.getByRole("button", { name: "Physique-chimie" }).isVisible(), true);
   for (const [nom, href] of [["La plateforme", "/produit"], ["Établissements", "/etablissements"]]) {
     assert.equal(await onglet.getByRole("link", { name: nom }).getAttribute("href"), href);
   }
@@ -95,7 +98,7 @@ test("L03 — le sujet peut changer depuis la recherche ou les notions", async (
 
 test("L04 — à 390 px, la recherche sans exemple propose un sujet accessible", async () => {
   const onglet = await page("/", { largeur: 390, hauteur: 844 });
-  await champ(onglet).fill("chimie");
+  await champ(onglet).fill("astronomie");
   await champ(onglet).press("Enter");
   await onglet.getByText(/On n’a pas d’exemple/).waitFor();
   await onglet.getByRole("button", { name: "Histoire-géographie" }).click();
@@ -126,21 +129,41 @@ test("L05 — calcul numerique et phrase a reconstituer sans QCM", async () => {
   await onglet.close();
 });
 
+test("L05b — schémas de physique et STI2D, calculs et corrections sur mobile", async () => {
+  const onglet = await page("/", { largeur: 390, hauteur: 844 });
+  await champ(onglet).fill("physique");
+  await champ(onglet).press("Enter");
+  assert.equal(await onglet.getByRole("img", { name: /Circuit en série/ }).isVisible(), true);
+  const nombre = onglet.getByRole("textbox", { name: "Ta réponse" });
+  await nombre.fill("2,0");
+  await onglet.getByRole("button", { name: "Vérifier" }).click();
+  assert.equal(await onglet.getByText(/U = 10 × 0,2 = 2 V/).isVisible(), true);
+  await onglet.getByRole("button", { name: "Exercice suivant" }).click();
+  assert.equal(await onglet.getByRole("heading", { name: /équation chimique équilibrée/ }).isVisible(), true);
+  await champ(onglet).fill("STI2D");
+  await champ(onglet).press("Enter");
+  assert.equal(await onglet.getByRole("img", { name: /100 joules/ }).isVisible(), true);
+  await onglet.getByRole("textbox", { name: "Ta réponse" }).fill("80 %");
+  await onglet.getByRole("button", { name: "Vérifier" }).click();
+  assert.equal(await onglet.getByText(/80 ÷ 100 × 100 = 80 %/).isVisible(), true);
+  assert.equal(await onglet.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await onglet.close();
+});
+
 test("L06 — la recherche français propose des méthodes avec un exemple", async () => {
   const onglet = await page("/", { largeur: 390, hauteur: 844 });
   await champ(onglet).fill("français");
   await champ(onglet).press("Enter");
   assert.equal(await onglet.getByRole("heading", { name: "Qu'est-ce que tu veux travailler ?" }).isVisible(), true);
-  await onglet.getByText("Commentaire de texte", { exact: true }).click();
-  const commentaire = onglet.locator('details[name="methodes-francais"]').filter({
-    has: onglet.getByText("Commentaire de texte", { exact: true }),
-  });
-  await commentaire.getByText("Voir un exemple de réponse").click();
+  await onglet.getByRole("button", { name: "Commentaire de texte" }).click();
+  await onglet.getByText("Voir un exemple de réponse").click();
   assert.equal(await onglet.getByText(/personnifie la nuit/).isVisible(), true);
+  await onglet.getByRole("button", { name: "Dissertation" }).click();
+  assert.equal(await onglet.getByText(/Le rire sert-il seulement/).isVisible(), true);
   await onglet.getByRole("button", { name: "Figures de style" }).click();
   assert.equal(await onglet.getByRole("heading", { name: /figure de style reconnais-tu/ }).isVisible(), true);
   await onglet.getByRole("button", { name: "Revenir aux méthodes de français" }).click();
-  assert.equal(await onglet.getByText("Dissertation", { exact: true }).isVisible(), true);
+  assert.equal(await onglet.getByRole("button", { name: "Dissertation" }).isVisible(), true);
   assert.equal(await onglet.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   await onglet.close();
 });
