@@ -12,6 +12,7 @@ test("la loi d'Ohm donne des calculs corrects, variés et sourcés", () => {
   const premier = proposerExercicesDepuisCours(source, { limite: 7, lot: 0 });
   const deuxieme = proposerExercicesDepuisCours(source, { limite: 7, lot: 1 });
   assert.equal(premier.relationsReconnues, 1);
+  assert.ok(premier.capacite >= 5_000);
   assert.equal(premier.propositions.length, 7);
   assert.equal(new Set(premier.propositions.map((p) => p.enonce)).size, 7);
   assert.notEqual(premier.propositions[0]!.enonce, deuxieme.propositions[0]!.enonce);
@@ -19,7 +20,7 @@ test("la loi d'Ohm donne des calculs corrects, variés et sourcés", () => {
     assert.equal(proposition.kind, "numerique");
     assert.match(proposition.source, /page 3/u);
     const nombres = /résistance de (\d+) Ω.*courant de (\d+(?:,\d+)?) A/u.exec(proposition.enonce)!;
-    assert.equal(Number(proposition.bonne.replace(",", ".")), Number(nombres[1]) * Number(nombres[2]!.replace(",", ".")));
+    assert.ok(Math.abs(Number(proposition.bonne.replace(",", ".")) - Number(nombres[1]) * Number(nombres[2]!.replace(",", "."))) < 1e-9);
   }
   assert.deepEqual(proposerExercicesDepuisCours(source, { limite: 7, lot: 0 }), premier);
 });
@@ -56,16 +57,86 @@ test("les sujets non reconnus restent des questions rédigées, jamais corrigée
     texte: "Les acteurs de la révolution industrielle ont profondément transformé les paysages et les activités économiques.",
   }]);
   assert.equal(resultat.relationsReconnues, 0);
-  assert.equal(resultat.propositions.length, 1);
-  assert.equal(resultat.propositions[0]?.kind, "texte");
-  assert.match(resultat.propositions[0]!.explication, /référence du cours/u);
+  assert.equal(resultat.capacite, 24);
+  assert.equal(resultat.propositions.length, 12);
+  assert.ok(resultat.propositions.every((p) => p.kind === "texte"));
+  assert.match(resultat.propositions[0]!.explication, /Passage de référence/u);
 });
 
 test("borne les lots, les passages et le nombre de propositions", () => {
   const sources = Array.from({ length: 300 }, () => ({ titre: "Maths", texte: "Théorème de Pythagore : dans un triangle rectangle, le carré de l'hypoténuse est la somme des deux carrés." }));
-  const resultat = proposerExercicesDepuisCours(sources, { limite: 500, lot: 99999 });
+  const resultat = proposerExercicesDepuisCours(sources, { limite: 500, lot: 0 });
   assert.equal(resultat.passagesLus, 1); // mêmes passages dédupliqués
   assert.equal(resultat.propositions.length, 24);
+  assert.deepEqual(proposerExercicesDepuisCours(sources, { limite: 24, lot: 99_999 }).propositions, []);
+});
+
+test("5 000 variantes numériques indexées sans dupliquer les énoncés", () => {
+  const source = [{ titre: "Physique", texte: "La loi d’Ohm indique U = R × I pour une résistance." }];
+  const capacite = proposerExercicesDepuisCours(source, { limite: 24 }).capacite;
+  assert.equal(capacite, 5_024);
+  const identifiants = new Set<string>();
+  const enonces = new Set<string>();
+  let numeriques = 0;
+  for (let lot = 0; lot < Math.ceil(capacite / 24); lot++) {
+    for (const p of proposerExercicesDepuisCours(source, { lot, limite: 24 }).propositions) {
+      identifiants.add(p.id);
+      enonces.add(p.enonce);
+      if (p.kind === "numerique") numeriques++;
+    }
+  }
+  assert.equal(numeriques, 5_000);
+  assert.equal(identifiants.size, capacite);
+  assert.equal(enonces.size, capacite);
+});
+
+test("les dix familles de calcul produisent chacune 5 000 exercices différents", () => {
+  const familles = [
+    "Loi d'Ohm : U = R × I.",
+    "La puissance électrique suit P = U × I.",
+    "Le rendement énergétique compare l'énergie utile et reçue.",
+    "La période et fréquence sont reliées par T = 1 / f.",
+    "La vitesse moyenne est v = d / t.",
+    "Le théorème de Pythagore s'applique aux triangles rectangles.",
+    "Une fonction affine est une fonction de la forme ax+b.",
+    "Le pourcentage mesure une proportion de l'ensemble.",
+    "L'énergie électrique est E = P × t.",
+    "La masse volumique vaut ρ = m / v.",
+  ];
+  for (const [index, texte] of familles.entries()) {
+    const sources = [{ titre: `Formule ${index}`, texte: `${texte} Appliquer la relation à une situation donnée.` }];
+    const catalogue = proposerExercicesDepuisCours(sources);
+    assert.equal(catalogue.relationsReconnues, 1, texte);
+    assert.ok(catalogue.capacite >= 5_000, texte);
+    const enonces = new Set<string>();
+    for (let lot = 0; lot < Math.ceil(catalogue.capacite / 24); lot++) {
+      for (const proposition of proposerExercicesDepuisCours(sources, { lot, limite: 24 }).propositions) {
+        if (proposition.kind === "numerique") {
+          assert.ok(!enonces.has(proposition.enonce), `Question répétée : ${texte}`);
+          enonces.add(proposition.enonce);
+        }
+      }
+    }
+    assert.equal(enonces.size, 5_000, texte);
+  }
+});
+
+test("une matière rédactionnelle peut fournir 5 000 tâches distinctes avec assez de sources", () => {
+  const passages = Array.from({ length: 250 }, (_, i) => ({
+    titre: `Chapitre ${i + 1}`,
+    texte: `Ce passage ${i + 1} décrit l'évolution des pratiques, les débats et les conséquences observées dans un contexte historique documenté.`,
+  }));
+  const exemple = proposerExercicesDepuisCours(passages, { matiere: "HGGSP" });
+  assert.equal(exemple.relationsReconnues, 0);
+  assert.equal(exemple.capacite, 6_000);
+  const noms = new Set<string>();
+  for (let lot = 0; lot < 209; lot++) {
+    for (const p of proposerExercicesDepuisCours(passages, { lot, limite: 24, matiere: "HGGSP" }).propositions) noms.add(p.enonce);
+  }
+  assert.equal(noms.size, 5_016);
+  for (const matiere of ["Histoire", "Philosophie", "Anglais", "SES", "NSI", "STMG", "STL", "STI2D", "ST2S", "STD2A", "STHR", "S2TMD", "STAV", "Latin", "Atelier professionnel spécifique"]) {
+    assert.equal(proposerExercicesDepuisCours(passages, { matiere }).capacite, 6_000, matiere);
+  }
 });
 
 test("toutes les propositions peuvent être enregistrées par le formulaire existant", () => {

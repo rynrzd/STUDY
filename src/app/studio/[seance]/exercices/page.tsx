@@ -69,7 +69,7 @@ export default async function PageExercicesStudio({ params, searchParams }: { pa
       origine: `bloc ${bloc.position + 1}`,
     })),
   ];
-  const lot = /^\d{1,4}$/u.test(numeroLot ?? "") ? Math.min(999, Number(numeroLot)) : 0;
+  const lot = /^\d{1,4}$/u.test(numeroLot ?? "") ? Math.min(9_999, Number(numeroLot)) : 0;
   const propositions = proposerExercicesDepuisCours(passages, { lot, limite: 12 });
   const liste = (exercices.data ?? []) as {
     id: string;
@@ -151,6 +151,7 @@ export default async function PageExercicesStudio({ params, searchParams }: { pa
               propositions={versionBase ? [] : propositions.propositions}
               lot={lot}
               passagesLus={propositions.passagesLus}
+              capacite={propositions.capacite}
               devoir={devoirCible.data?.id ?? null}
               notionParDefaut={devoirCible.data?.revision_notions?.length === 1 ? devoirCible.data.revision_notions[0] : null}
               base={versionBase ? { exercice: versionBase.e.id, kind: versionBase.v.kind, enonce: versionBase.v.enonce, choix: versionBase.v.choix ?? [], notion: versionBase.e.notion_id } : undefined}
