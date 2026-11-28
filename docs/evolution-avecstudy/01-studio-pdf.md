@@ -2,6 +2,14 @@
 
 ## OCR français et figures vectorielles — novembre 2026, lot suivant
 
+- Un document déjà importé peut être **réanalysé depuis son éditeur** avec le
+  moteur amélioré ; un import en échec propose aussi « Réessayer ». Une nouvelle
+  version prend la place de la version courante, mais les anciennes versions
+  restent dans l'historique et les publications ne sont pas modifiées.
+- La reprogrammation idempotente du job remet son compteur d'essais à zéro.
+  Sans cette migration, une troisième analyse manuelle pouvait laisser un job
+  bloqué définitivement en file malgré l'affichage « traitement ».
+
 - Les pages scannées (jusqu'à **4 pages sans couche de texte** par import) sont
   rendues localement par PDF.js puis reconnues par Tesseract.js en français.
   Le modèle `fra` est empaqueté : aucune page, image ou donnée OCR n'est envoyée
