@@ -1,5 +1,33 @@
 # Lot 1 — Moderniser un PDF
 
+## OCR français et figures vectorielles — novembre 2026, lot suivant
+
+- Les pages scannées (jusqu'à **4 pages sans couche de texte** par import) sont
+  rendues localement par PDF.js puis reconnues par Tesseract.js en français.
+  Le modèle `fra` est empaqueté : aucune page, image ou donnée OCR n'est envoyée
+  à un service externe. Les autres pages textuelles suivent le chemin existant.
+- Toute page reconnue reçoit une **alerte de vérification** avec une estimation
+  de confiance : les nombres, exposants, unités, tableaux et formules peuvent
+  être mal lus. Si le stockage privé est disponible, une image de référence de
+  la page scannée accompagne les blocs éditables, pour comparer le résultat.
+  Lorsqu'une grande carte ou illustration colorée est identifiable, l'image
+  est **recadrée sur cette figure** plutôt que de dupliquer toute la page.
+  Les scans en noir et blanc ou trop complexes restent des fac-similés.
+- Sur les pages textuelles avec de nombreux tracés vectoriels, le moteur
+  calcule leur zone dans la géométrie PDF, en fait une **figure recadrée** et
+  la conserve dans les sidecars privés, pour éviter de perdre une carte, un
+  diagramme ou une illustration dessinée dans le PDF. Les PDF peu complexes
+  ne sont pas dupliqués arbitrairement.
+- Traitement borné : au plus 50 pages dans un PDF, 4 pages OCR, 24 figures,
+  3 Mo par image, 12 Mo cumulés. Le moteur de rendu est chargé à la demande,
+  et les canevas sont libérés après chaque page. Un scan vide ou illisible est
+  refusé explicitement plutôt que converti en cours factice.
+- Le manuel exporté distingue le fac-similé d'une page scannée d'une figure
+  ordinaire et lui donne plus de place. L'original demeure consultable.
+- Limite résiduelle : l'OCR ne garantit pas la justesse de chaque symbole.
+  Certains diagrammes très atypiques peuvent échapper au recadrage et les
+  images d'une page ne retrouvent pas toujours leur emplacement exact.
+
 ## Modèle « Manuel scolaire » — novembre 2026
 
 - Les nouveaux PDF textuels importés ouvrent directement le modèle `manuel` ;
@@ -15,10 +43,10 @@
 - Le lecteur PDF contient sa largeur et affiche une erreur de rendu explicite
   plutôt qu'une zone blanche sur téléphone. L'exemple public utilise le modèle
   pour permettre de comparer avant/après sans compte.
-- **Limites encore réelles :** pas d'OCR pour les scans, certains schémas
-  vectoriels ne sont pas récupérés et la position exacte des illustrations
-  d'un PDF complexe n'est pas toujours restituée. L'original reste accessible
-  et les figures concernées doivent être vérifiées avant publication.
+- **Limites encore réelles :** l'OCR ne reconnaît pas forcément les formules,
+  certains schémas vectoriels ne sont pas récupérés et la position exacte des
+  illustrations d'un PDF complexe n'est pas toujours restituée. L'original
+  reste accessible et les figures doivent être vérifiées avant publication.
 
 ## Expérience professeur
 

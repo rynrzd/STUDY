@@ -128,10 +128,13 @@ export function RenduManuel({
             const source = urlImageStudio(revisionId, bloc.fileId);
             return (
               <figure key={index} className="m-0 min-w-0 border border-[#c4d5ca] bg-[#edf5f1] p-2 sm:p-3">
+                {bloc.source === "page-originale" ? (
+                  <p className="m-0 mb-2 font-sans text-[0.75em] font-bold uppercase tracking-wide text-[#527060]">Page originale · Référence pour vérifier l’OCR</p>
+                ) : null}
                 {source ? (
                   // Image privée issue du PDF, non reconstruite et non envoyée à un tiers.
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={source} alt={bloc.alt} loading="lazy" className="mx-auto block max-h-[520px] max-w-full object-contain" />
+                  <img src={source} alt={bloc.alt} loading="lazy" className={`mx-auto block max-w-full object-contain ${bloc.source === "page-originale" ? "max-h-[780px]" : "max-h-[520px]"}`} />
                 ) : (
                   <div className="flex min-h-28 items-center justify-center border border-dashed border-[#9fb5a8] p-4 text-center font-sans text-sm text-[#526b5c]">
                     {bloc.legende ?? bloc.alt ?? "Illustration à vérifier dans l’original"}

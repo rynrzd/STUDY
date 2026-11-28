@@ -77,6 +77,85 @@ test("un PDF numérisé est refusé, pas converti en page blanche", async () => 
   });
 });
 
+test("une page réellement scannée est reconnue en français, avec une alerte de vérification", async () => {
+  const { default: PDFDocument } = await import("pdfkit");
+  const { default: sharp } = await import("sharp");
+  const { referenceImageStudio } = await import("../../src/lib/images-studio.ts");
+  const image = await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1300">
+    <rect width="1000" height="1300" fill="white"/>
+    <text x="80" y="165" font-family="sans-serif" font-size="66" fill="black">Leçon de physique</text>
+    <text x="80" y="290" font-family="sans-serif" font-size="45" fill="black">Calculer la tension efficace.</text>
+    <text x="80" y="400" font-family="sans-serif" font-size="45" fill="black">Le courant est alternatif.</text>
+  </svg>`)).png().toBuffer();
+  const source = new PDFDocument({ size: "A4" });
+  const morceaux: Buffer[] = [];
+  const termine = new Promise<Buffer>((resolve) => {
+    source.on("data", (morceau: Buffer) => morceaux.push(morceau));
+    source.on("end", () => resolve(Buffer.concat(morceaux)));
+  });
+  source.image(image, 0, 0, { width: 595 });
+  source.end();
+  const uuid = "11111111-1111-4111-8111-111111111111";
+  const cours = await extraire(await termine, {
+    async conserverImage(octets, extension) {
+      assert.equal(extension, "jpg");
+      return referenceImageStudio(uuid, uuid, octets, extension);
+    },
+  });
+  assert.ok(cours.blocs.some((bloc) => "texte" in bloc && /physique/i.test(bloc.texte)));
+  assert.ok(cours.blocs.some((bloc) => bloc.type === "image" && bloc.source === "page-originale"));
+  assert.ok(cours.rapport.alertes.some((alerte) => /OCR français/.test(alerte.message)));
+});
+
+test("un lot de scans trop long est arrêté avant l'OCR, avec une limite compréhensible", async () => {
+  const { default: PDFDocument } = await import("pdfkit");
+  const source = new PDFDocument({ size: "A4" });
+  const morceaux: Buffer[] = [];
+  const termine = new Promise<Buffer>((resolve) => {
+    source.on("data", (morceau: Buffer) => morceaux.push(morceau));
+    source.on("end", () => resolve(Buffer.concat(morceaux)));
+  });
+  for (let i = 1; i < 5; i++) source.addPage();
+  source.end();
+  const octets = await termine;
+  await assert.rejects(() => extraire(octets), (erreur: unknown) => {
+    assert.ok(erreur instanceof ImportRefuse);
+    assert.match(erreur.message, /4 pages scannées/i);
+    return true;
+  });
+});
+
+test("les tracés d'une carte vectorielle sont recadrés et conservés comme figure", async () => {
+  const { default: PDFDocument } = await import("pdfkit");
+  const { default: sharp } = await import("sharp");
+  const { referenceImageStudio } = await import("../../src/lib/images-studio.ts");
+  const source = new PDFDocument({ size: "A4" });
+  const morceaux: Buffer[] = [];
+  const termine = new Promise<Buffer>((resolve) => {
+    source.on("data", (morceau: Buffer) => morceaux.push(morceau));
+    source.on("end", () => resolve(Buffer.concat(morceaux)));
+  });
+  source.fontSize(18).text("Les échanges mondiaux et les transports", 65, 65);
+  source.fontSize(11).text("Une carte illustre les liaisons entre différentes villes.", 65, 100);
+  for (let i = 0; i < 22; i++) {
+    source.moveTo(100, 350).lineTo(110 + 15 * i, 430 + (i % 4) * 24).stroke("#456878");
+  }
+  source.end();
+  const uuid = "11111111-1111-4111-8111-111111111111";
+  let dimensions: { width?: number; height?: number } = {};
+  const cours = await extraire(await termine, {
+    async conserverImage(octets, extension) {
+      const metadata = await sharp(octets).metadata();
+      dimensions = { width: metadata.width, height: metadata.height };
+      return referenceImageStudio(uuid, uuid, octets, extension);
+    },
+  });
+  assert.equal(cours.rapport.imagesConservees, 1);
+  assert.ok(cours.blocs.some((bloc) => bloc.type === "image" && /Figure vectorielle/.test(bloc.legende ?? "")));
+  assert.ok((dimensions.height ?? 9999) < (dimensions.width ?? 0), "la carte doit être recadrée, pas la page entière");
+  assert.ok(cours.blocs.some((bloc) => "texte" in bloc && /échanges mondiaux/.test(bloc.texte)));
+});
+
 test("chaque bloc sait de quelle page il vient", async () => {
   const document = await extraire(pdf(["Chapitre 1", "Une phrase de cours."]));
   for (const bloc of document.blocs) {

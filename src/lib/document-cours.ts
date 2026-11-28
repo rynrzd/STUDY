@@ -57,6 +57,8 @@ export type BlocCours =
       readonly fileId: string | null;
       readonly alt: string;
       readonly legende?: string;
+      /** Fac-similé conservé pour vérifier une page reconnue par OCR. */
+      readonly source?: "page-originale";
       readonly origine?: Origine;
     }
   | {

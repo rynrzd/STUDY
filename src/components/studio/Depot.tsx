@@ -128,8 +128,8 @@ export function Depot() {
         {pending && <p role="status" className="mt-2 break-words">Transfert de {nom}…</p>}
 
         <p className="m-0 mt-4 text-[length:var(--text-aide)] text-[color:var(--color-encre-tres-faible)]">
-          PDF avec texte ou .docx · 4 Mo · 50 pages maximum.
-          Vérifie les tableaux, formules et schémas : certaines figures vectorielles ne sont pas récupérables automatiquement.
+          PDF, même scanné, ou .docx · 4 Mo · 50 pages maximum (OCR jusqu’à 4 pages scannées).
+          Relis les chiffres et formules reconnus : une carte ou un schéma complexe peut demander une vérification.
         </p>
 
         {!pending && (erreur || etat.etat === "erreur") ? (
