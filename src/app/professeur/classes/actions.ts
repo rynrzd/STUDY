@@ -32,7 +32,12 @@ export async function creerClasse(_precedent: EtatCreationClasse, donnees: FormD
     p_libelle: saisie.data.classe,
     p_matiere: saisie.data.matiere,
   });
-  if (error) return { ok: false, message: "La classe n’a pas pu être créée. Vérifie les informations puis réessaie." };
+  if (error) {
+    if (error.message?.includes("CLASSE_EXISTANTE_REJOINDRE")) {
+      return { ok: false, message: "Cette classe existe déjà. Demande un code au professeur responsable : chaque enseignant rejoint sa matière sans toucher aux cours de ses collègues." };
+    }
+    return { ok: false, message: "La classe n’a pas pu être créée. Vérifie les informations puis réessaie." };
+  }
   if (retour.success) {
     redirect(`/professeur/studio/${retour.data.document}/publication?revision=${retour.data.revision}`);
   }

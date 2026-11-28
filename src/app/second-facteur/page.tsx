@@ -4,8 +4,10 @@ import { SecondFacteur } from "@/components/site/SecondFacteur";
 import { pagePrivee } from "@/lib/metadonnees";
 import {
   etapeSecondFacteur,
+  etapeSecondFacteurVolontaire,
   facteurVerifieDe,
   preparerEnrolement,
+  secondFacteurExige,
 } from "@/lib/second-facteur";
 import { destinationApresConnexion, sessionCourante } from "@/lib/session-serveur";
 
@@ -26,13 +28,15 @@ export const metadata: Metadata = pagePrivee({
  */
 export const dynamic = "force-dynamic";
 
-export default async function PageSecondFacteur() {
+export default async function PageSecondFacteur({ searchParams }: { searchParams: Promise<{ activer?: string }> }) {
   const personne = await sessionCourante();
   if (personne === null) redirect("/connexion");
   if (personne.activationRequise) redirect("/activation");
 
-  const etape = await etapeSecondFacteur(personne);
-  const destination = destinationApresConnexion(personne);
+  const { activer } = await searchParams;
+  const volontaire = activer === "1" && personne.roles.includes("professeur") && !(await secondFacteurExige(personne));
+  const etape = volontaire ? await etapeSecondFacteurVolontaire(personne) : await etapeSecondFacteur(personne);
+  const destination = volontaire ? "/app/reglages" : destinationApresConnexion(personne);
 
   // Rien à faire ici : soit le second facteur n'est pas exigé, soit cette
   // session l'a déjà présenté. On ne laisse pas une page d'enrôlement ouverte
@@ -84,9 +88,9 @@ export default async function PageSecondFacteur() {
         Vérification en deux étapes
       </h1>
       <p className="m-0 mt-3 max-w-[62ch] text-[color:var(--color-encre-faible)]">
-        Votre compte administre {personne.portee === "editeur" ? "le site" : "un établissement"}.
-        Un mot de passe seul ne suffit pas : il faut aussi un code produit par
-        votre téléphone, qui change toutes les trente secondes.
+        {volontaire
+          ? "Active une protection supplémentaire pour ton compte professeur. Une fois le code confirmé, il sera demandé à chaque nouvelle connexion. Garde une copie sécurisée de ta clé de récupération."
+          : `Votre compte administre ${personne.portee === "editeur" ? "le site" : "un établissement"}. Un mot de passe seul ne suffit pas : il faut aussi un code produit par votre téléphone, qui change toutes les trente secondes.`}
       </p>
 
       <div className="mt-9 max-w-[52rem]">
@@ -96,6 +100,7 @@ export default async function PageSecondFacteur() {
           secret={enrolement === null ? null : enrolement.secret}
           dejaEnrole={etape === "a_verifier"}
           destination={destination}
+          activationVolontaire={volontaire}
         />
       </div>
     </div>

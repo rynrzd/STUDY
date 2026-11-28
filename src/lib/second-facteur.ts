@@ -55,6 +55,23 @@ export async function etapeSecondFacteur(personne: Personne): Promise<EtapeSecon
   return facteurs.some((facteur) => facteur.verifie) ? "a_verifier" : "a_enroler";
 }
 
+/** Le parcours volontaire d'un professeur ne doit pas être court-circuité par « sans_objet ». */
+export async function etapeSecondFacteurVolontaire(personne: Personne): Promise<EtapeSecondFacteur> {
+  const jetons = await jetonsDe(personne);
+  if (jetons === null) return "a_enroler";
+  const facteurs = await new FournisseurSupabase().listerFacteurs(jetons);
+  return facteurs.some((facteur) => facteur.verifie) ? "a_verifier" : "a_enroler";
+}
+
+/** Après un TOTP valide seulement, l'option devient obligatoire aux connexions suivantes. */
+export async function activerSecondFacteurVolontaire(personne: Personne): Promise<boolean> {
+  const { data, error } = await clientExploitation("administration_des_comptes").rpc(
+    "auth_activer_second_facteur_volontaire",
+    { p_profile: personne.profileId, p_empreinte: `\\x${personne.empreinte.toString("hex")}` },
+  );
+  return error === null && data === true;
+}
+
 /**
  * Le second facteur est-il exigé ?
  *

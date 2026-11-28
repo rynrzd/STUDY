@@ -14,17 +14,18 @@ export const ONGLETS = [
 ] as const;
 
 /** Vue de la page, rendue avec des données réelles (page.tsx) ou fictives (aperçu de développement). */
-export function VueReglages({ onglet, ctx, p, initiales, role }: {
+export function VueReglages({ onglet, ctx, p, initiales, role, mfaActive = false }: {
   onglet: string;
   ctx: ContexteApp;
   p: { categories?: Record<string, boolean>; calme_debut?: string; calme_fin?: string; copies_locales?: boolean };
   initiales: string;
   role: string;
+  mfaActive?: boolean;
 }) {
   return (
     <div className="mx-auto max-w-[960px]">
       <EnTetePage sourcil="Réglages" titre="Paramètres" sousTitre="Personnalise ton expérience de Study." />
-      <OngletsLiens etiquette="Sections des réglages" onglets={ONGLETS.map((o) => ({ href: o.cle === "compte" ? "/app/reglages" : `/app/reglages?onglet=${o.cle}`, libelle: o.libelle, actif: o.cle === onglet }))} />
+      <div className="reglages-navigation"><OngletsLiens etiquette="Sections des réglages" onglets={ONGLETS.map((o) => ({ href: o.cle === "compte" ? "/app/reglages" : `/app/reglages?onglet=${o.cle}`, libelle: o.libelle, actif: o.cle === onglet }))} /></div>
 
       <div className="onglet-entree" key={onglet}>
       {onglet === "compte" ? (
@@ -58,11 +59,11 @@ export function VueReglages({ onglet, ctx, p, initiales, role }: {
                 <KeyRound {...ICONE} /> Mot de passe et sessions
               </Link>
               {ctx.roles.admin || ctx.roles.professeur ? (
-                <Link href="/second-facteur" className="bouton bouton-secondaire">
-                  <ShieldCheck {...ICONE} /> Double authentification
-                </Link>
+                mfaActive ? <span role="status" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[color:var(--color-succes-fond)] px-4 py-2 font-semibold text-[color:var(--color-succes)]"><ShieldCheck {...ICONE} /> Double authentification activée</span>
+                  : <Link href="/second-facteur?activer=1" className="bouton bouton-secondaire"><ShieldCheck {...ICONE} /> Activer la double authentification</Link>
               ) : null}
             </div>
+            <p className="mb-0 mt-3 text-sm text-[color:var(--color-encre-faible)]">Protège ton compte avec un code à six chiffres généré par ton téléphone, en plus du mot de passe.</p>
           </Panneau>
         </div>
       ) : null}

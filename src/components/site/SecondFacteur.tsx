@@ -26,12 +26,14 @@ export function SecondFacteur({
   secret,
   dejaEnrole,
   destination,
+  activationVolontaire = false,
 }: {
   facteurId: string;
   qrCode: string | null;
   secret: string | null;
   dejaEnrole: boolean;
   destination: string;
+  activationVolontaire?: boolean;
 }) {
   const [etat, verifier, attente] = useActionState<EtatSecondFacteur, FormData>(
     verifierSecondFacteur,
@@ -45,7 +47,7 @@ export function SecondFacteur({
           Second facteur actif
         </h2>
         <p className="m-0 mt-2 max-w-[60ch] text-[length:var(--text-tableau)]">
-          Cette session est maintenant vérifiée.
+          {activationVolontaire ? "La double authentification est activée. Un code sera demandé lors de tes prochaines connexions." : "Cette session est maintenant vérifiée."}
           {etat.sessionsFermees !== undefined && etat.sessionsFermees > 0
             ? ` ${etat.sessionsFermees} autre${etat.sessionsFermees > 1 ? "s" : ""} session${
                 etat.sessionsFermees > 1 ? "s ont" : " a"
@@ -113,6 +115,7 @@ export function SecondFacteur({
 
       <form action={verifier} className="carte p-6">
         <input type="hidden" name="facteur" value={facteurId} />
+        {activationVolontaire ? <input type="hidden" name="activationVolontaire" value="oui" /> : null}
 
         <h2 className="m-0 text-[length:var(--text-h3)] leading-[var(--text-h3--line-height)]">
           {dejaEnrole ? "Entrez le code de votre application" : "2. Recopiez le code affiché"}

@@ -85,8 +85,8 @@ export default async function PageClasses({
 
       {creationAutonome ? (
         <details className="mt-3 rounded-xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-5">
-          <summary className="cursor-pointer font-bold text-[color:var(--color-accent)]">Ajouter une classe ou une nouvelle matière</summary>
-          <p className="mt-4 text-sm text-[color:var(--color-encre-faible)]">Choisis la classe dans la liste, puis indique la matière.</p>
+          <summary className="cursor-pointer font-bold text-[color:var(--color-accent)]">Créer une autre classe</summary>
+          <p className="mt-4 text-sm text-[color:var(--color-encre-faible)]">Pour qu'un autre professeur ajoute sa matière à une classe existante, il doit la rejoindre avec un code puis être accepté.</p>
           <FormulaireCreationClasse classesExistantes={classes} />
         </details>
       ) : null}
@@ -146,12 +146,15 @@ export default async function PageClasses({
 
           <section aria-label="Enseignements de la classe" className="my-6">
             <h3 className="mb-2 text-lg font-bold">Préparer pour {choisie.label}</h3>
+            <p className="mb-3 mt-0 text-sm leading-6 text-[color:var(--color-encre-faible)]">Tu ne peux préparer des contenus que dans les matières qui te sont attribuées. Les cours d'un collègue restent dans son espace.</p>
             <ul className="m-0 list-none divide-y divide-[color:var(--color-bordure)] p-0">
               {choisie.enseignements.map(({ id, matiere }) => (
-                <li key={id} className="flex flex-wrap items-center gap-2 py-3">
-                  <strong className="mr-auto">{matiere}</strong>
-                  <Link className="bouton bouton-secondaire bouton-compact" href={`/studio?cours=${id}#creer-une-seance`}>Préparer une séance</Link>
-                  <Link className="bouton bouton-discret bouton-compact" href={`/professeur/devoirs?cours=${id}#donner`}>Donner un devoir</Link>
+                <li key={id} className="grid min-w-0 gap-3 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+                  <strong className="min-w-0 break-words">{matiere}</strong>
+                  <div className="grid min-w-0 gap-2 min-[430px]:grid-cols-2 sm:flex sm:flex-wrap">
+                    <Link className="bouton bouton-secondaire bouton-compact justify-center text-center" href={`/studio?cours=${id}#creer-une-seance`}>Préparer une séance</Link>
+                    <Link className="bouton bouton-discret bouton-compact justify-center text-center" href={`/professeur/devoirs?cours=${id}#donner`}>Donner un devoir</Link>
+                  </div>
                 </li>
               ))}
             </ul>

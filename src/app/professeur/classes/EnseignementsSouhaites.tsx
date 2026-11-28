@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
-import { classerEnseignements, type ProjetProfesseur } from "@/lib/projet-professeur";
+import { classerEnseignements, nomNormalise, type ProjetProfesseur } from "@/lib/projet-professeur";
 import { FormulaireCreationClasse } from "./FormulaireCreation";
 
 export function EnseignementsSouhaites({ projet, classes, creationAutonome }: {
@@ -28,7 +28,9 @@ export function EnseignementsSouhaites({ projet, classes, creationAutonome }: {
           <p className="mt-0 text-sm leading-6 text-[#65545e]">{creationAutonome ? "Choisis seulement celles que tu veux ouvrir maintenant. Les autres resteront dans ta liste." : "Ton lycée gère la création officielle de ses classes. Adresse-toi à son responsable pour les faire ouvrir ou pour recevoir une affectation."}</p>
           <div className="grid gap-3 sm:grid-cols-2">
             {aCreer.map((souhait) => (
-              creationAutonome ? <FormulaireCreationClasse key={`${souhait.classe}-${souhait.matiere}`} proposition={souhait} />
+              creationAutonome && classes.some((c) => nomNormalise(c.label) === nomNormalise(souhait.classe))
+                ? <div key={`${souhait.classe}-${souhait.matiere}`} className="rounded-xl border border-[color:var(--color-bordure)] bg-white p-4"><span className="block font-bold">{souhait.classe}</span><span className="block text-sm text-[color:var(--color-encre-faible)]">{souhait.matiere} · cette classe est déjà ouverte.</span><Link className="mt-2 inline-block text-sm font-semibold underline" href="/rejoindre">Rejoindre la matière avec un code et une approbation</Link></div>
+                : creationAutonome ? <FormulaireCreationClasse key={`${souhait.classe}-${souhait.matiere}`} proposition={souhait} />
                 : <div key={`${souhait.classe}-${souhait.matiere}`} className="rounded-xl border border-[color:var(--color-bordure)] bg-white p-4"><span className="block font-bold">{souhait.classe}</span><span className="text-sm text-[color:var(--color-encre-faible)]">{souhait.matiere} · En attente de l&apos;établissement</span></div>
             ))}
           </div>

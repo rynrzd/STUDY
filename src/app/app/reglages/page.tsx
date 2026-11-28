@@ -1,5 +1,6 @@
 import { clientUtilisateur } from "@/lib/supabase-serveur";
 import { contexteApp } from "@/lib/v6/contexte";
+import { secondFacteurExige } from "@/lib/second-facteur";
 import { ONGLETS } from "./vue";
 import { VueReglages } from "./vue";
 
@@ -24,6 +25,7 @@ export default async function PageReglages({ searchParams }: { searchParams: Pro
   const p = (data ?? {}) as { categories?: Record<string, boolean>; calme_debut?: string; calme_fin?: string; copies_locales?: boolean };
   const initiales = `${ctx.personne.prenom[0] ?? ""}${ctx.personne.nom[0] ?? ""}`.toUpperCase();
   const role = ctx.roles.admin ? "Administration" : ctx.roles.professeur ? "Professeur" : "Élève";
+  const mfaActive = ctx.roles.professeur || ctx.roles.admin ? await secondFacteurExige(ctx.personne) : false;
 
-  return <VueReglages onglet={onglet} ctx={ctx} p={p} initiales={initiales} role={role} />;
+  return <VueReglages onglet={onglet} ctx={ctx} p={p} initiales={initiales} role={role} mfaActive={mfaActive} />;
 }
