@@ -6,6 +6,7 @@ import { FilAriane } from "@/components/study/ui";
 import { EditeurDocument } from "@/components/studio/EditeurDocument";
 import { LecteurPdf } from "@/components/seance/LecteurPdf";
 import { SuiviTraitement } from "@/components/studio/SuiviTraitement";
+import { reanalyserOriginal } from "@/app/professeur/studio/actions";
 import { jetonAccesDe, sessionCourante } from "@/lib/session-serveur";
 import { document as lireDocument, revision } from "@/lib/studio-documents";
 import { clientUtilisateur } from "@/lib/supabase-serveur";
@@ -31,7 +32,7 @@ export default async function PageMiseEnPage({
   searchParams,
 }: {
   params: Promise<{ document: string }>;
-  searchParams: Promise<{ deja?: string; vue?: string }>;
+  searchParams: Promise<{ deja?: string; vue?: string; reanalyse?: string }>;
 }) {
   const personne = await sessionCourante();
   if (personne === null) redirect("/connexion");
@@ -42,7 +43,7 @@ export default async function PageMiseEnPage({
   const { document: id } = await params;
   const doc = await lireDocument(jeton, id);
   if (doc === null) notFound();
-  const { deja: dejaParam, vue } = await searchParams;
+  const { deja: dejaParam, vue, reanalyse } = await searchParams;
 
   // L'original est deja disponible apres le transfert. Pas besoin d'attendre
   // l'extraction, qui peut echouer sur un PDF scanne sans couche de texte.
@@ -107,7 +108,14 @@ export default async function PageMiseEnPage({
           <Link href="/professeur/studio" className="bouton bouton-primaire mt-5">
             Importer un autre document
           </Link>
+          {doc.fichierSourceId ? (
+            <form action={reanalyserOriginal} className="mt-4">
+              <input type="hidden" name="document" value={doc.id} />
+              <button type="submit" className="bouton bouton-primaire">Réessayer avec le nouveau Studio</button>
+            </form>
+          ) : null}
           {doc.fichierSourceId ? <a href={`/documents/${doc.fichierSourceId}`} className="bouton bouton-secondaire mt-5 ml-2">Télécharger l’original</a> : null}
+          {reanalyse === "erreur" ? <p role="alert" className="mt-3 text-sm text-[color:var(--color-erreur)]">La relance a échoué. Réessaie dans un instant.</p> : null}
         </div>
       </>
     );
@@ -138,6 +146,23 @@ export default async function PageMiseEnPage({
         <p className="encadre-seance mt-4" role="status">
           Ce fichier était déjà importé : votre document existant est rouvert, sans seconde copie. Ses publications et ses versions restent les mêmes.
         </p>
+      ) : null}
+      {reanalyse === "erreur" ? (
+        <p role="alert" className="mt-4 rounded-xl bg-[color:var(--color-erreur-fond)] p-4 text-sm text-[color:var(--color-erreur)]">
+          La nouvelle analyse n&apos;a pas pu démarrer. Vérifie que le fichier original est toujours disponible, puis réessaie.
+        </p>
+      ) : null}
+      {doc.fichierSourceId ? (
+        <details className="mt-4 rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] px-4 py-3 sm:px-5" data-testid="studio-reanalyser-original">
+          <summary className="cursor-pointer text-sm font-semibold text-[color:var(--color-accent)]">Refaire ce document avec le moteur amélioré</summary>
+          <p className="mb-3 mt-3 text-sm leading-relaxed text-[color:var(--color-encre-faible)]">
+            Le Studio relira ton fichier d&apos;origine pour récupérer les cartes, les schémas et les pages scannées. Une nouvelle version remplacera la version courante, mais tes anciennes versions et tes cours déjà publiés resteront intacts dans l&apos;historique.
+          </p>
+          <form action={reanalyserOriginal}>
+            <input type="hidden" name="document" value={doc.id} />
+            <button className="bouton bouton-secondaire" type="submit">Lancer une nouvelle analyse</button>
+          </form>
+        </details>
       ) : null}
       <div className="mt-4">
         <EditeurDocument

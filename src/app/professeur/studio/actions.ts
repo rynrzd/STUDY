@@ -1,10 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
 import { relireDocument, relireReglages } from "@/lib/document-cours";
-import { importer, restaurerVersion } from "@/lib/studio-documents";
+import { importer, relancerAnalyseSource, restaurerVersion } from "@/lib/studio-documents";
 import { jetonAccesDe, sessionCourante } from "@/lib/session-serveur";
 import { heureLisible, parisVersIso } from "@/lib/evaluations/dates";
 import { annulerProgrammation, ciblesPublication, destinatairesUniques, programmerPlusieurs, publierPlusieurs } from "@/lib/publication";
@@ -85,6 +86,34 @@ export async function importerDocument(
 
   revalidatePath("/professeur/studio");
   return { etat: "envoi", document: resultat.document, deja: resultat.deja === true };
+}
+
+/** Relire un fichier déjà importé avec les améliorations du moteur Studio. */
+export async function reanalyserOriginal(donnees: FormData): Promise<void> {
+  const id = String(donnees.get("document") ?? "");
+  if (!z.string().uuid().safeParse(id).success) redirect("/professeur/studio");
+  const session = await professeur();
+  if (session === null) redirect("/connexion");
+
+  const resultat = await relancerAnalyseSource({
+    jeton: session.jeton,
+    organisation: session.organisation,
+    proprietaire: session.profileId,
+    document: id,
+  });
+  if (!resultat.ok) redirect(`/professeur/studio/${id}?reanalyse=erreur`);
+
+  after(async () => {
+    try {
+      const { drainer } = await import("@/lib/travaux");
+      await drainer({ budgetMs: 5_000, nom: "studio-reanalyse-immediat" });
+    } catch {
+      console.error("studio.reanalyse.declenchement_immediat");
+    }
+  });
+  revalidatePath(`/professeur/studio/${id}`);
+  revalidatePath("/professeur/studio");
+  redirect(`/professeur/studio/${id}`);
 }
 
 /* -------------------------------------------------------- Sauvegarde ---- */

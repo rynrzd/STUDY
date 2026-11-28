@@ -299,6 +299,63 @@ function titreDepuisNom(nom: string): string {
   return base === "" ? "Document sans titre" : base;
 }
 
+/**
+ * Relance volontairement l'analyse d'un original déjà importé.
+ * La nouvelle conversion crée une révision : les versions antérieures (et les
+ * supports déjà publiés) ne sont pas détruites ou réécrites.
+ */
+export async function relancerAnalyseSource(options: {
+  jeton: string;
+  organisation: string;
+  proprietaire: string;
+  document: string;
+}): Promise<{ ok: true } | { ok: false; message: string }> {
+  const client = clientUtilisateur(options.jeton);
+  const { data: ligne, error: lecture } = await client
+    .from("studio_documents")
+    .select("id, organization_id, owner_id, source_file_id, state")
+    .eq("id", options.document)
+    .maybeSingle();
+  const doc = ligne as {
+    id: string; organization_id: string; owner_id: string;
+    source_file_id: string | null; state: EtatDocument;
+  } | null;
+  if (lecture || !doc || doc.organization_id !== options.organisation || doc.owner_id !== options.proprietaire) {
+    return { ok: false, message: "Ce document ne t'appartient pas ou n'est plus disponible." };
+  }
+  if (!doc.source_file_id) return { ok: false, message: "Le fichier original est introuvable." };
+  if (doc.state === "importe" || doc.state === "traitement") {
+    return { ok: false, message: "L'analyse est déjà en cours." };
+  }
+  const { data: fichier } = await client.from("files")
+    .select("id, state, attached_id, owner_id, organization_id")
+    .eq("id", doc.source_file_id).maybeSingle();
+  if (!fichier || fichier.state !== "disponible" || fichier.attached_id !== doc.id ||
+      fichier.owner_id !== options.proprietaire || fichier.organization_id !== options.organisation) {
+    return { ok: false, message: "L'original n'est plus disponible pour une nouvelle analyse." };
+  }
+
+  const { data: changee, error: miseAJour } = await client.from("studio_documents")
+    .update({ state: "traitement", erreur: null, updated_at: new Date().toISOString() })
+    .eq("id", doc.id).eq("state", doc.state).select("id").maybeSingle();
+  if (miseAJour || !changee) return { ok: false, message: "Le document a changé entre-temps. Recharge la page." };
+
+  const { error: programmation } = await clientExploitation("stockage_des_supports")
+    .rpc("programmer_import_cours", {
+      p_organisation: options.organisation,
+      p_document: doc.id,
+      p_fichier: doc.source_file_id,
+    });
+  if (programmation) {
+    await client.from("studio_documents")
+      .update({ state: doc.state, updated_at: new Date().toISOString() })
+      .eq("id", doc.id).eq("state", "traitement");
+    return { ok: false, message: "La nouvelle analyse n'a pas pu démarrer. Réessaie." };
+  }
+  reveiller();
+  return { ok: true };
+}
+
 /* -------------------------------------------------------------------------- */
 /* Traitement (appelé par le worker)                                          */
 /* -------------------------------------------------------------------------- */
