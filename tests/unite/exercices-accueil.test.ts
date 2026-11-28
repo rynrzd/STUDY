@@ -27,3 +27,29 @@ test("une recherche cible l'exercice numerique et la phrase a reconstituer", () 
   assert.equal(trouverMatiere("fonctions")?.exercice.format, "numerique");
   assert.equal(trouverMatiere("anglais")?.exercice.format, "ordre");
 });
+
+test("les aperçus publics couvrent les matières générales, technologiques et les spécialités", () => {
+  const recherches = new Map([
+    ["physique", "Physique-chimie"],
+    ["chimie", "Physique-chimie"],
+    ["électricité", "Physique-chimie"],
+    ["SVT", "SVT"],
+    ["sciences économiques", "SES"],
+    ["philo", "Philosophie"],
+    ["HGGSP", "HGGSP"],
+    ["Python", "NSI"],
+    ["sciences de l'ingénieur", "Sciences de l’ingénieur"],
+    ["STI2D", "STI2D"],
+    ["espagnol", "Espagnol"],
+    ["allemand", "Allemand"],
+    ["STMG", "STMG"],
+    ["enseignement scientifique", "Enseignement scientifique"],
+    ["HLP", "Humanités, littérature et philosophie"],
+    ["EMC", "EMC"],
+  ]);
+  for (const [recherche, titre] of recherches) {
+    assert.equal(trouverMatiere(recherche)?.matiere.titre, titre, recherche);
+  }
+  assert.equal(trouverMatiere("astronomie"), undefined);
+  assert.ok(matieres.length >= 18);
+});

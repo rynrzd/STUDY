@@ -1,6 +1,5 @@
 "use client";
 
-import tissu from "@/components/site/bouton-tissu.module.css";
 import Link from "next/link";
 import { Check, Search } from "lucide-react";
 import { flushSync } from "react-dom";
@@ -97,7 +96,7 @@ function ExerciceInteractif({ exercice, suivant }: {
       {solution ? (
         <div className={s.suite}>
           <span>Tu as une invitation de ton établissement ?</span>
-          <Link href="/activer">{exercice.extrait ? "Créer un compte" : "Activer mon accès"}</Link>
+          <Link href="/activer">Activer mon accès</Link>
           {suivant && <button className={s.exerciceSuivant} type="button" onClick={suivant}>Exercice suivant</button>}
         </div>
       ) : (
@@ -165,9 +164,9 @@ export function AccueilImmersif() {
           chercher("");
           champ.current?.focus({ preventScroll: true });
         }}>
-          study<span>.</span>
+          AvecStudy<span>.</span>
         </Link>
-        <Link className={tissu.tissu} href="/connexion">Se connecter</Link>
+        <Link className={s.connexion} href="/connexion">Se connecter</Link>
       </header>
 
       <main id="contenu" className={s.contenu}>
@@ -229,17 +228,25 @@ export function AccueilImmersif() {
             {recherche ? (
               <div className={s.aideRecherche}>
                 <p role="status">On n’a pas d’exemple pour « {recherche} ». Essaie une de ces matières.</p>
-                <div className={s.chapitres} role="group" aria-label="Matières à essayer">
+                <div className={`${s.chapitres} ${s.suggestionsToutes}`} role="group" aria-label="Matières à essayer">
                   {matieres.map((matiere) => (
-                    <button type="button" key={matiere.titre} onClick={() => chercher(matiere.motsCles[0]!)}>{matiere.titre}</button>
+                    <button type="button" key={matiere.titre} onClick={() => chercher(matiere.motsCles[0] ?? matiere.titre)}>{matiere.titre}</button>
                   ))}
                 </div>
               </div>
             ) : (
               <div className={s.aideRecherche}>
-                <p>Même si tu ne sais pas par où commencer.</p>
-                <Link className={s.creerCompte} href="/activer" aria-describedby="acces-etablissement">Créer un compte</Link>
-                <small id="acces-etablissement">Avec une invitation ou une fiche de ton établissement.</small>
+                <p>Un exercice pour commencer, même si tu ne sais pas par où commencer.</p>
+                <div className={s.suggestions} role="group" aria-label="Essayer une matière">
+                  {matieres.filter((matiere) => ["Mathématiques", "Français", "Physique-chimie", "STI2D"].includes(matiere.titre)).map((matiere) => (
+                    <button key={matiere.titre} type="button" onClick={() => chercher(matiere.motsCles[0] ?? matiere.titre)}>{matiere.titre}</button>
+                  ))}
+                </div>
+                <div className={s.acces}>
+                  <Link className={s.accesPrincipal} href="/activer">J’ai une invitation</Link>
+                  <Link className={s.accesSecondaire} href="/inscription/professeur">Je suis professeur</Link>
+                </div>
+                <p className={s.noteAcces}>Élève : active l’accès donné par ton établissement. Professeur : crée ton espace.</p>
               </div>
             )}
           </div>
