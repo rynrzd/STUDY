@@ -37,7 +37,8 @@ function EtapesInscription({ verification = false }: { verification?: boolean })
 export function FormulaireInscriptionProfesseur() {
   const [etat, action, attente] = useActionState(inscrireProfesseur, ETAT_INSCRIPTION_PROFESSEUR);
   const [aCorriger, setACorriger] = useState<EtatInscriptionProfesseur | null>(null);
-  const [classesPlusTard, setClassesPlusTard] = useState(true);
+  // Le questionnaire est visible dès l'inscription : « plus tard » reste un choix volontaire.
+  const [classesPlusTard, setClassesPlusTard] = useState(false);
   const [enseignements, setEnseignements] = useState([{ id: 0, classe: "", matiere: "" }]);
   const ajouter = () => setEnseignements((actuels) => actuels.length >= MAX_ENSEIGNEMENTS_SOUHAITES
     ? actuels : [...actuels, { id: Math.max(...actuels.map((e) => e.id)) + 1, classe: "", matiere: "" }]);
@@ -72,21 +73,21 @@ export function FormulaireInscriptionProfesseur() {
       <p className="aide-champ -mt-3">Au moins 12 caractères. Une phrase courte convient.</p>
       <ChampInscription nom="confirmation" label="Confirmer le mot de passe" type="password" autoComplete="new-password" erreurs={etat.champs} />
 
-      <label className={rose.classesLaterToggle}>
-        <input type="checkbox" checked={classesPlusTard} onChange={(e) => {
-          setClassesPlusTard(e.target.checked);
-          if (e.target.checked) setEnseignements([{ id: 0, classe: "", matiere: "" }]);
-        }} />
-        Ajouter mes classes plus tard
-      </label>
-
-      <fieldset className={`mt-2 grid min-w-0 gap-4 border-t border-[color:var(--color-bordure)] pt-5 ${classesPlusTard ? rose.classesLater : ""}`}>
+      <fieldset className="mt-2 grid min-w-0 gap-4 border-t border-[color:var(--color-bordure)] pt-5">
         <legend className="sr-only">Ton établissement, tes classes et tes matières</legend>
         <div>
           <p className="mb-1 text-xs font-bold uppercase tracking-[0.13em] text-[color:var(--color-accent)]">02 · Ton enseignement</p>
           <h2 className="m-0 text-lg font-bold">Tu enseignes quoi et à qui ?</h2>
-          <p className="mb-0 mt-1 text-sm leading-6 text-[color:var(--color-encre-faible)]">Deux petites questions pour te proposer les bonnes classes dès ton arrivée. Tu pourras compléter plus tard.</p>
+          <p className="mb-0 mt-1 text-sm leading-6 text-[color:var(--color-encre-faible)]">Choisis ta matière et la classe dans laquelle tu interviens. Chaque collègue prépare sa propre matière : vos cours et vos brouillons ne sont pas mélangés.</p>
         </div>
+        <label className="flex items-start gap-3 rounded-xl bg-[color:var(--color-rose-clair)] p-3 text-sm">
+          <input className="mt-1 h-5 w-5 shrink-0" type="checkbox" checked={classesPlusTard} onChange={(e) => {
+            setClassesPlusTard(e.target.checked);
+            if (e.target.checked) setEnseignements([{ id: 0, classe: "", matiere: "" }]);
+          }} />
+          <span>Je renseignerai mes classes plus tard. Je pourrai toujours le faire après la vérification de mon e-mail.</span>
+        </label>
+        {!classesPlusTard ? <>
         <div>
           <label className="etiquette" htmlFor="etablissement">Ton établissement (facultatif)</label>
           <input className="champ champ-acces" id="etablissement" name="etablissement" type="text" maxLength={120} placeholder="Ex. Lycée Raoul-Follereau" defaultValue={etat.valeurs?.etablissement} autoComplete="organization" />
@@ -102,7 +103,7 @@ export function FormulaireInscriptionProfesseur() {
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 <div><label className="etiquette" htmlFor={`classe-${enseignement.id}`}>Classe</label><input className="champ" id={`classe-${enseignement.id}`} name="classeSouhaitee" value={enseignement.classe} onChange={(e) => changer(enseignement.id, "classe", e.target.value)} maxLength={80} placeholder="1re générale" list="niveaux-enseignants" /></div>
-                <div><label className="etiquette" htmlFor={`matiere-${enseignement.id}`}>Matière</label><input className="champ" id={`matiere-${enseignement.id}`} name="matiereSouhaitee" value={enseignement.matiere} onChange={(e) => changer(enseignement.id, "matiere", e.target.value)} maxLength={80} placeholder="Français" /></div>
+                <div><label className="etiquette" htmlFor={`matiere-${enseignement.id}`}>Matière</label><input className="champ" id={`matiere-${enseignement.id}`} name="matiereSouhaitee" value={enseignement.matiere} onChange={(e) => changer(enseignement.id, "matiere", e.target.value)} maxLength={80} placeholder="Ex. Mathématiques" list="matieres-enseignants" /></div>
               </div>
             </div>
           ))}
@@ -110,9 +111,13 @@ export function FormulaireInscriptionProfesseur() {
             <option value="Seconde générale" /><option value="Première générale" /><option value="Terminale générale" />
             <option value="Première STI2D" /><option value="Terminale STI2D" />
           </datalist>
+          <datalist id="matieres-enseignants">
+            {['Mathématiques', 'Français', 'Physique-chimie', 'SVT', 'Histoire-géographie', 'Anglais', 'Allemand', 'Espagnol', 'Philosophie', 'SES', 'NSI', 'SI', 'STI2D', 'ETLV', 'EPS', 'Arts'].map((matiere) => <option key={matiere} value={matiere} />)}
+          </datalist>
           {etat.champs?.projet ? <p role="alert" className="m-0 text-sm text-[color:var(--color-erreur)]">{etat.champs.projet}</p> : null}
           <button className="bouton bouton-secondaire justify-self-start" type="button" onClick={ajouter} disabled={enseignements.length >= MAX_ENSEIGNEMENTS_SOUHAITES}><Plus size={17} aria-hidden="true" /> Ajouter une autre classe ou matière</button>
         </div>
+        </> : null}
       </fieldset>
       <button className="bouton bouton-primaire bouton-acces w-full" disabled={attente}>{attente ? "Création…" : <><span className={rose.desktopAction}>Créer mon compte</span><span className={rose.mobileAction}>Continuer</span></>}</button>
       <Link href="/inscription/professeur/acces?mode=confirmation" className="text-center underline">J’ai déjà reçu un code de confirmation</Link>

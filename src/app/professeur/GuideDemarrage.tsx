@@ -79,18 +79,18 @@ export function GuideDemarrage({ prenom, premiereVisite = false, coursCrees = 0,
 
 export function BandeauPremiersPas({ aUneSeance }: { aUneSeance: boolean }) {
   return (
-    <section aria-label="Prochaine étape" className="mb-7 flex flex-wrap items-center gap-4 rounded-2xl border border-[#e7cad6] bg-[#fff3f7] p-5 text-[#44333d] sm:p-6">
+    <section aria-label="Prochaine étape" className="mb-7 grid min-w-0 gap-4 rounded-2xl border border-[#e7cad6] bg-[#fff3f7] p-5 text-[#44333d] sm:grid-cols-[auto_minmax(0,1fr)] sm:items-start sm:p-6">
       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#f2d9e3] text-[#884b63]">
         {aUneSeance ? <Check size={22} /> : <BookOpenText size={22} />}
       </span>
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0">
         <h2 className="m-0 text-base font-bold">{aUneSeance ? "Ton premier cours prend forme !" : "Ta classe est créée. Et maintenant ?"}</h2>
         <p className="mb-0 mt-1 text-sm leading-6">{aUneSeance ? "Vérifie ta séance, puis publie-la lorsque tu souhaites la montrer aux élèves." : "Prépare une séance dans « Mes cours ». Tu pourras la garder en brouillon le temps de la terminer."}</p>
       </div>
-      <Link href="/studio" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#75465a] px-4 font-bold text-white no-underline hover:bg-[#5e3447]">
+      <Link href="/studio" className="inline-flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-xl bg-[#75465a] px-4 py-3 text-center font-bold text-white no-underline hover:bg-[#5e3447] sm:col-start-2 sm:justify-self-start">
         {aUneSeance ? "Voir mes cours" : "Préparer ma séance"}<ArrowRight size={17} />
       </Link>
-      <Link href="/professeur/demarrage" className="inline-flex items-center gap-2 text-sm font-semibold text-[#75465a]"><CircleHelp size={16} /> Voir le guide</Link>
+      <Link href="/professeur/demarrage" className="inline-flex items-center gap-2 text-sm font-semibold text-[#75465a] sm:col-start-2"><CircleHelp size={16} /> Voir le guide</Link>
     </section>
   );
 }

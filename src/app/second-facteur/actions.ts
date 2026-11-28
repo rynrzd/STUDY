@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { verifierCode } from "@/lib/second-facteur";
+import { activerSecondFacteurVolontaire, verifierCode } from "@/lib/second-facteur";
 import { sessionCourante } from "@/lib/session-serveur";
 
 import type { EtatSecondFacteur } from "./etats";
@@ -25,6 +25,11 @@ export async function verifierSecondFacteur(
 
   const facteur = String(donnees.get("facteur") ?? "");
   const code = String(donnees.get("code") ?? "");
+  const activationVolontaire = donnees.get("activationVolontaire") === "oui";
+
+  if (activationVolontaire && !personne.roles.includes("professeur")) {
+    return { etat: "erreur", message: "Cette option est réservée aux comptes professeurs." };
+  }
 
   if (facteur === "") {
     return { etat: "erreur", message: "L'enrôlement a expiré. Rechargez la page." };
@@ -34,6 +39,10 @@ export async function verifierSecondFacteur(
 
   if (!resultat.ok) {
     return { etat: "erreur", message: resultat.message };
+  }
+
+  if (activationVolontaire && !(await activerSecondFacteurVolontaire(personne))) {
+    return { etat: "erreur", message: "Code vérifié, mais l'activation n'a pas pu être enregistrée. Réessaie avant de te déconnecter." };
   }
 
   return { etat: "verifie", sessionsFermees: resultat.sessionsFermees };
