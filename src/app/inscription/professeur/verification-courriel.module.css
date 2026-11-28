@@ -202,3 +202,44 @@
   .medaille svg path, .medaille svg polyline { stroke-dashoffset: 0; }
   .paillette { opacity: .6; }
 }
+
+/* Séquence inspirée de Glassy OTP : grille, convergence, noyau, confirmation. */
+.cadreCode { container-type: inline-size; }
+.cinematique { height: 58px; overflow: visible; }
+.fragment {
+  --colonne: 0px;
+  --ligne: 0px;
+  width: 27px;
+  height: 25px;
+  border-radius: 7px;
+  animation: otp-convergence 760ms cubic-bezier(.22,.8,.22,1) both;
+  animation-delay: 0ms;
+}
+.fragment:nth-child(1) { --depart: -40cqw; --colonne: -34px; --ligne: -15px; }
+.fragment:nth-child(2) { --depart: -24cqw; --colonne: 0px; --ligne: -15px; }
+.fragment:nth-child(3) { --depart: -8cqw; --colonne: 34px; --ligne: -15px; }
+.fragment:nth-child(4) { --depart: 8cqw; --colonne: -34px; --ligne: 15px; }
+.fragment:nth-child(5) { --depart: 24cqw; --colonne: 0px; --ligne: 15px; }
+.fragment:nth-child(6) { --depart: 40cqw; --colonne: 34px; --ligne: 15px; }
+@keyframes otp-convergence {
+  0% { opacity: 0; transform: translate(calc(-50% + var(--depart)), -50%); }
+  12% { opacity: 1; }
+  40%, 55% { opacity: 1; transform: translate(calc(-50% + var(--colonne)), calc(-50% + var(--ligne))); }
+  85% { opacity: 1; transform: translate(-50%, -50%) scale(.75); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(.3); }
+}
+.noyau { animation: noyau-apparait 900ms cubic-bezier(.22,.8,.22,1) both; }
+.carteReussie { animation: otp-carte 380ms cubic-bezier(.22,.8,.22,1) both; }
+.succesVisuel { width: 100px; height: 100px; }
+.medaille { width: 60px; height: 60px; border-radius: 20px; }
+.medaille svg { width: 30px; height: 30px; }
+.paillette { display: none; }
+.titreReussi, .texteReussi, .accesDirect { animation: otp-texte 420ms ease-out 180ms both; }
+@keyframes otp-carte { from { opacity: .7; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes otp-texte { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .fragment, .noyau, .carteReussie, .titreReussi, .texteReussi, .accesDirect { animation: none; }
+}
+:global([data-effets="reduits"]) .fragment, :global([data-effets="desactives"]) .fragment { display: none; }
+:global([data-effets="reduits"]) .noyau, :global([data-effets="desactives"]) .noyau,
+:global([data-effets="reduits"]) .carteReussie, :global([data-effets="desactives"]) .carteReussie { animation: none; }
