@@ -17,8 +17,8 @@ export default async function PageExemplePdf() {
     <main id="contenu" className={s.page}>
       <div className={`${s.wrap} py-10`}>
         <Link href="/">← Accueil</Link>
-        <h1 className="!mt-6">Un cours en deux versions.</h1>
-        <p className="!mt-4">Comparez le texte du PDF original de deux pages et le même cours après extraction et mise en page dans le Studio.</p>
+        <h1 className="!mt-6">Un vieux PDF, une vraie maquette scolaire.</h1>
+        <p className="!mt-4">Le même cours, sans reformulation : titres colorés, composition en colonnes, encadrés et activités. Comparez la version brute et la nouvelle maquette du Studio.</p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Link className={`${s.button} ${s.secondary}`} href="/exemple-pdf/fichier/original" download prefetch={false}>Télécharger le PDF original</Link>
           <Link className={s.button} href="/exemple-pdf/fichier/modernise" download prefetch={false}>Télécharger le PDF modernisé</Link>
@@ -33,7 +33,7 @@ export default async function PageExemplePdf() {
               </div>
             ))}
           </section>
-          <section aria-labelledby="modernise" className={s.card}>
+          <section aria-labelledby="modernise" className={`${s.card} min-w-0 overflow-hidden`}>
             <h2 id="modernise">Après</h2>
             <div className="mt-5"><RenduDocument document={cours} reglages={REGLAGES_EXEMPLE} /></div>
           </section>

@@ -5,6 +5,7 @@ import type {
 } from "@/lib/document-cours";
 import { sommaire } from "@/lib/document-cours";
 import { urlImageStudio } from "@/lib/images-studio-reference";
+import { RenduManuel } from "./RenduManuel";
 
 /**
  * Rendu d'un document de cours — cahier « Refonte fidèle », S08 et S16.
@@ -76,6 +77,9 @@ export function RenduDocument({
   mode?: ModeRendu;
   revisionId?: string;
 }) {
+  if (reglages.modele === "manuel") {
+    return <RenduManuel document={document} reglages={reglages} revisionId={revisionId} />;
+  }
   const style = MODELES[reglages.modele];
   const entrees = reglages.sommaire ? sommaire(document) : [];
 

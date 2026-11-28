@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { extractText, getDocumentProxy } from "unpdf";
+import sharp from "sharp";
 import { fabriquerPdfCours, nomPdf } from "../../src/lib/export-pdf.ts";
 import { REGLAGES_PAR_DEFAUT, type DocumentCours } from "../../src/lib/document-cours.ts";
 
@@ -34,8 +35,8 @@ test("le nom du PDF ne peut pas devenir un chemin", () => {
   assert.equal(nomPdf(" ../Cours : énergie? "), ".. Cours énergie.pdf");
 });
 
-test("les quatre présentations exportent le texte original et la projection en paysage", async () => {
-  for (const modele of ["classique", "fiche", "synthese", "projection"] as const) {
+test("les présentations exportent le texte original et la projection en paysage", async () => {
+  for (const modele of ["manuel", "classique", "fiche", "synthese", "projection"] as const) {
     const octets = await fabriquerPdfCours(cours, { ...REGLAGES_PAR_DEFAUT, modele });
     const pdf = await getDocumentProxy(new Uint8Array(octets));
     const page = await pdf.getPage(1);
@@ -46,6 +47,53 @@ test("les quatre présentations exportent le texte original et la projection en 
       assert.ok(text.includes(passage), `${modele} : passage absent`);
     }
   }
+});
+
+test("manuel scolaire : colonnes, rubriques, exercices et image originale exportables", async () => {
+  const illustration = await sharp({
+    create: { width: 420, height: 220, channels: 3, background: "#7cabb7" },
+  }).png().toBuffer();
+  const document: DocumentCours = {
+    version: 1,
+    titre: "Londres, métropole mondiale",
+    format: "pdf",
+    rapport: { pagesLues: 1, blocsExtraits: 6, imagesConservees: 1, alertes: [] },
+    blocs: [
+      { type: "titre", niveau: 1, texte: "Londres, un hub de rang mondial", origine: { page: 1 } },
+      { type: "paragraphe", texte: "La City demeure un centre financier de premier plan.", origine: { page: 1 } },
+      { type: "paragraphe", texte: "Les échanges internationaux relient Londres à de nombreux continents.", origine: { page: 1 } },
+      { type: "image", fileId: "carte-londres", alt: "Carte des liaisons", legende: "Réseau mondial", origine: { page: 1 } },
+      { type: "encadre", intitule: "À retenir", texte: "Une métropole exerce une influence mondiale.", origine: { page: 1 } },
+      { type: "liste", ordonnee: true, elements: ["Observez la carte.", "Analysez les documents."], origine: { page: 1 } },
+    ],
+  };
+  const octets = await fabriquerPdfCours(document, { ...REGLAGES_PAR_DEFAUT, modele: "manuel" }, async (ref) => ref === "carte-londres" ? illustration : null);
+  const pdf = await getDocumentProxy(new Uint8Array(octets));
+  const texte = String((await extractText(pdf, { mergePages: true })).text);
+  for (const phrase of [document.titre, "Londres, un hub", "La City demeure", "Réseau mondial", "Observez la carte", "Analysez les documents"]) {
+    assert.ok(texte.includes(phrase), `Passage manquant dans le manuel : ${phrase}`);
+  }
+  const { OPS } = await import("unpdf").then((mod) => mod.getResolvedPDFJS());
+  const page = await pdf.getPage(1);
+  const ops = await page.getOperatorList();
+  assert.ok(ops.fnArray.includes(OPS.paintImageXObject), "L'illustration privée doit être réellement intégrée au PDF.");
+});
+
+test("manuel scolaire : une très longue activité garde sa dernière consigne", async () => {
+  const document: DocumentCours = {
+    ...cours,
+    blocs: [
+      { type: "titre", niveau: 1, texte: "Travail documentaire" },
+      ...Array.from({ length: 55 }, (_, i) => ({ type: "paragraphe" as const, texte: `Paragraphe ${i + 1} : analyse du document et des résultats observés.`, origine: { page: 1 } })),
+      { type: "liste", ordonnee: true, elements: Array.from({ length: 34 }, (_, i) => `Question ${i + 1} : justifiez votre réponse.`) },
+      { type: "encadre", intitule: "Conclusion", texte: "FIN DU DOCUMENT INTACTE." },
+    ],
+  };
+  const pdf = await getDocumentProxy(new Uint8Array(await fabriquerPdfCours(document, { ...REGLAGES_PAR_DEFAUT, modele: "manuel" })));
+  const texte = String((await extractText(pdf, { mergePages: true })).text);
+  assert.ok(pdf.numPages >= 2);
+  assert.ok(texte.includes("Question 34"));
+  assert.ok(texte.includes("FIN DU DOCUMENT INTACTE."));
 });
 
 test("numéroter un support de plusieurs pages conserve chaque page et son contenu", async () => {

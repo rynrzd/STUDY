@@ -50,6 +50,7 @@ export interface DocumentInitial {
 type EtatSauvegarde = "repos" | "enregistrement" | "enregistre" | "conflit" | "echec";
 
 const MODELES: readonly { cle: Modele; libelle: string; aide: string }[] = [
+  { cle: "manuel", libelle: "Manuel scolaire · recommandé", aide: "Vraie composition de manuel : textes en colonnes, documents illustrés, encadrés et activités colorées. Le contenu original reste entier." },
   { cle: "classique", libelle: "Cours élégant", aide: "Une page de lecture avec des titres à empattements et des encadrés poudrés." },
   { cle: "fiche", libelle: "Fiche de révision", aide: "Une composition compacte avec des repères en marge des encadrés." },
   { cle: "synthese", libelle: "Synthèse moderne", aide: "Un bandeau de titre et des sections délimitées pour retrouver chaque notion." },
@@ -160,7 +161,7 @@ export function EditeurDocument({ initial }: { initial: DocumentInitial }) {
   );
 
   return (
-    <div className="flex min-h-[calc(100dvh-108px)] flex-col">
+    <div className="flex w-full min-w-0 max-w-full min-h-[calc(100dvh-108px)] flex-col overflow-x-clip">
       {/* ---- Barre de titre ------------------------------------------- */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[color:var(--color-bordure)] pb-4">
         <div className="min-w-0">
@@ -257,14 +258,23 @@ export function EditeurDocument({ initial }: { initial: DocumentInitial }) {
         </p>
       ) : null}
 
+      {initial.document.format === "pdf" && reglages.modele !== "manuel" ? (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#a8c6b5] bg-[#eef6f0] px-4 py-3 text-sm text-[#345e49]">
+          <p className="m-0 min-w-0 flex-1">Tu peux remaquetter ce PDF comme un manuel scolaire, avec des rubriques colorées, des colonnes et des illustrations.</p>
+          <button type="button" className="min-h-11 rounded-full bg-[#416f59] px-4 py-2 font-semibold text-white" onClick={() => changerReglages({ modele: "manuel" })}>
+            Créer ma maquette
+          </button>
+        </div>
+      ) : null}
+
       {/* ---- Trois colonnes -------------------------------------------- */}
-      <div className={`mt-5 grid flex-1 gap-6 lg:items-start ${comparaison ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]" : "lg:grid-cols-[220px_minmax(0,1fr)_240px]"}`}>
+      <div className={`mt-5 grid min-w-0 w-full flex-1 grid-cols-[minmax(0,1fr)] gap-6 lg:items-start ${comparaison ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]" : "lg:grid-cols-[220px_minmax(0,1fr)_240px]"}`}>
         {/* Original */}
         <aside
           ref={documentSource}
           tabIndex={-1}
           hidden={!comparaison && panneau !== "original"}
-          className="lg:!block lg:sticky lg:top-24 lg:max-h-[calc(100dvh-160px)] lg:overflow-y-auto"
+          className="min-w-0 max-w-full lg:!block lg:sticky lg:top-24 lg:max-h-[calc(100dvh-160px)] lg:overflow-y-auto"
         >
           <h2 className="titre-bloc m-0 font-bold">
             Original {comparaison ? "· avant" : ""}
@@ -297,7 +307,7 @@ export function EditeurDocument({ initial }: { initial: DocumentInitial }) {
         {/* Document mis en page */}
         <div hidden={!comparaison && panneau !== "resultat"} className="lg:!block min-w-0">
           {comparaison ? <h2 className="titre-bloc m-0 mb-3 font-bold">Version AvecStudy · après</h2> : null}
-          <div className="rounded-[var(--radius-carte)] border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-6 shadow-[var(--shadow-flottant)] sm:p-10">
+          <div className="min-w-0 overflow-hidden rounded-[var(--radius-carte)] border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-3 shadow-[var(--shadow-flottant)] sm:p-7">
             <div key={reglages.modele} className="studio-apercu-entree">
               <RenduDocument document={document} reglages={reglages} revisionId={revisionId} />
             </div>
