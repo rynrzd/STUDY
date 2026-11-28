@@ -22,11 +22,12 @@ chargerEnv();
 
 export const BASE = (process.env.SITE_BASE ?? "http://localhost:3100").replace(/\/+$/, "");
 const CANAL = process.env.NAVIGATEUR_RECETTE ?? "msedge";
+const EXECUTABLE = process.env.NAVIGATEUR_EXECUTABLE;
 
 let navigateur = null;
 
 export async function ouvrirNavigateur() {
-  navigateur ??= await chromium.launch({ channel: CANAL });
+  navigateur ??= await chromium.launch(EXECUTABLE ? { executablePath: EXECUTABLE } : { channel: CANAL });
   return navigateur;
 }
 

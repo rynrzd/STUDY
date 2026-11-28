@@ -5,10 +5,26 @@ import { Check, MailCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { confirmerAdresse, confirmerCodeProfesseur, envoyerLienProfesseur, reinitialiserProfesseur } from "./actions";
 import { ETAT_INSCRIPTION_PROFESSEUR } from "./etats";
+import type { EtatInscriptionProfesseur } from "./etats";
 import { CodeConfirmation } from "@/components/study/connexion/CodeConfirmation";
+import { delaiRestantConfirmation } from "@/lib/animation-confirmation";
 import styles from "./verification-courriel.module.css";
 
 const DESTINATION_PROFESSEUR = "/professeur?bienvenue=1";
+
+async function confirmerCodeAvecAnimation(etat: EtatInscriptionProfesseur, donnees: FormData): Promise<EtatInscriptionProfesseur> {
+  const debut = performance.now();
+  const resultat = await confirmerCodeProfesseur(etat, donnees);
+  const effetsReduits = window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    document.querySelector('[data-effets="reduits"], [data-effets="desactives"]') !== null;
+  // La confirmation reste liée à la vraie réponse du serveur. Si elle arrive
+  // trop vite, on laisse juste la convergence des six chiffres se terminer.
+  if (resultat.etat === "confirmee" && !effetsReduits) {
+    const reste = delaiRestantConfirmation(debut, performance.now());
+    if (reste > 0) await new Promise<void>((resoudre) => window.setTimeout(resoudre, reste));
+  }
+  return resultat;
+}
 
 function AdresseConfirmee() {
   const routeur = useRouter();
@@ -54,7 +70,7 @@ export function DemandeLien({ mode, adresse }: { mode: "confirmation" | "recuper
 }
 
 export function UtiliserCode({ adresse }: { adresse?: string }) {
-  const [etat, action, attente] = useActionState(confirmerCodeProfesseur, ETAT_INSCRIPTION_PROFESSEUR);
+  const [etat, action, attente] = useActionState(confirmerCodeAvecAnimation, ETAT_INSCRIPTION_PROFESSEUR);
   const [chiffres, setChiffres] = useState("");
   if (etat.etat === "confirmee") return <AdresseConfirmee />;
 
@@ -64,15 +80,12 @@ export function UtiliserCode({ adresse }: { adresse?: string }) {
       <p className={styles.surtitre}>Plus qu&apos;une petite étape</p>
       <h2 id="confirmation-code-titre" className={styles.titre}>Vérifie ton adresse.</h2>
       <p className={styles.introduction}>Recopie les 6 chiffres du mail AvecStudy. Après ça, ton espace est à toi !</p>
-      <form action={action} className="mt-4 grid gap-4" onInput={(event) => {
-        const cible = event.target;
-        if (cible instanceof HTMLInputElement && cible.id === "confirmation-code-valeur") setChiffres(cible.value.replace(/\D/g, "").slice(0, 6));
-      }}>
+      <form action={action} className="mt-4 grid gap-4">
         <label className="etiquette" htmlFor="confirmation-code-email">Adresse e-mail du compte</label>
         <input id="confirmation-code-email" className="champ champ-acces -mt-3" name="email" type="email" autoComplete="email" defaultValue={adresse} maxLength={180} required />
         <label className="etiquette" htmlFor="confirmation-code-valeur">Code à 6 chiffres</label>
         <div className={styles.cadreCode}>
-          <CodeConfirmation id="confirmation-code-valeur" invalide={etat.etat === "refus"} attente={attente} />
+          <CodeConfirmation id="confirmation-code-valeur" invalide={etat.etat === "refus"} attente={attente} onCodeChange={setChiffres} />
           {attente ? (
             <div className={styles.cinematique} aria-hidden="true">
               {Array.from({ length: 6 }, (_, index) => <span key={index} className={styles.fragment}>{chiffres[index]}</span>)}
