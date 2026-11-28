@@ -243,3 +243,8 @@
 :global([data-effets="reduits"]) .fragment, :global([data-effets="desactives"]) .fragment { display: none; }
 :global([data-effets="reduits"]) .noyau, :global([data-effets="desactives"]) .noyau,
 :global([data-effets="reduits"]) .carteReussie, :global([data-effets="desactives"]) .carteReussie { animation: none; }
+
+.fragment { display: grid; place-items: center; color: var(--color-accent-fonce); font-size: .9rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+:global([data-effets="reduits"]) .titreReussi, :global([data-effets="desactives"]) .titreReussi,
+:global([data-effets="reduits"]) .texteReussi, :global([data-effets="desactives"]) .texteReussi,
+:global([data-effets="reduits"]) .accesDirect, :global([data-effets="desactives"]) .accesDirect { animation: none; }
