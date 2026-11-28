@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { Check, MailCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { confirmerAdresse, confirmerCodeProfesseur, envoyerLienProfesseur, reinitialiserProfesseur } from "./actions";
@@ -55,6 +55,7 @@ export function DemandeLien({ mode, adresse }: { mode: "confirmation" | "recuper
 
 export function UtiliserCode({ adresse }: { adresse?: string }) {
   const [etat, action, attente] = useActionState(confirmerCodeProfesseur, ETAT_INSCRIPTION_PROFESSEUR);
+  const [chiffres, setChiffres] = useState("");
   if (etat.etat === "confirmee") return <AdresseConfirmee />;
 
   return (
@@ -63,7 +64,10 @@ export function UtiliserCode({ adresse }: { adresse?: string }) {
       <p className={styles.surtitre}>Plus qu&apos;une petite étape</p>
       <h2 id="confirmation-code-titre" className={styles.titre}>Vérifie ton adresse.</h2>
       <p className={styles.introduction}>Recopie les 6 chiffres du mail AvecStudy. Après ça, ton espace est à toi !</p>
-      <form action={action} className="mt-4 grid gap-4">
+      <form action={action} className="mt-4 grid gap-4" onInput={(event) => {
+        const cible = event.target;
+        if (cible instanceof HTMLInputElement && cible.id === "confirmation-code-valeur") setChiffres(cible.value.replace(/\D/g, "").slice(0, 6));
+      }}>
         <label className="etiquette" htmlFor="confirmation-code-email">Adresse e-mail du compte</label>
         <input id="confirmation-code-email" className="champ champ-acces -mt-3" name="email" type="email" autoComplete="email" defaultValue={adresse} maxLength={180} required />
         <label className="etiquette" htmlFor="confirmation-code-valeur">Code à 6 chiffres</label>
@@ -71,7 +75,7 @@ export function UtiliserCode({ adresse }: { adresse?: string }) {
           <CodeConfirmation id="confirmation-code-valeur" invalide={etat.etat === "refus"} attente={attente} />
           {attente ? (
             <div className={styles.cinematique} aria-hidden="true">
-              {Array.from({ length: 6 }, (_, index) => <span key={index} className={styles.fragment} />)}
+              {Array.from({ length: 6 }, (_, index) => <span key={index} className={styles.fragment}>{chiffres[index]}</span>)}
               <span className={styles.noyau}><MailCheck size={22} strokeWidth={1.8} /></span>
             </div>
           ) : null}
