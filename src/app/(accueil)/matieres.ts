@@ -9,7 +9,11 @@ export interface Exercice {
   /** Les aperçus publics montrent trois gestes pédagogiques distincts, sans enregistrement. */
   format?: "choix" | "numerique" | "ordre";
   mots?: readonly string[];
-  figure?: "triangle";
+  figure?: "triangle" | "circuit" | "energie";
+  /** Le suffixe d’un champ numérique est affiché séparément de la saisie. */
+  unite?: "V" | "%";
+  formule?: string;
+  etiquette?: string;
   extrait?: string;
 }
 
@@ -120,8 +124,11 @@ export const matieres: readonly Matiere[] = [
       {
         titre: "Électricité",
         motsCles: ["electricite", "tension", "intensite", "loi d ohm", "resistance"],
-        question: "Une résistance de 10 Ω est parcourue par un courant de 0,2 A. Quelle tension mesure-t-on à ses bornes, en volts ?",
+        question: "Quelle tension mesure-t-on aux bornes de la résistance ?",
         format: "numerique",
+        figure: "circuit",
+        unite: "V",
+        etiquette: "Électricité · Loi d’Ohm",
         choix: [],
         bonneReponse: "2",
         indice: "Utilise la loi d’Ohm : U = R × I.",
@@ -245,8 +252,12 @@ export const matieres: readonly Matiere[] = [
       {
         titre: "Rendement énergétique",
         motsCles: ["rendement", "energie utile", "energie recue"],
-        question: "Un dispositif reçoit 100 J et fournit 80 J d’énergie utile. Quel est son rendement en pourcentage ?",
+        question: "Quel est le rendement de ce dispositif ?",
         format: "numerique",
+        figure: "energie",
+        unite: "%",
+        formule: "Rendement = énergie utile ÷ énergie reçue × 100",
+        etiquette: "Énergie · Rendement",
         choix: [],
         bonneReponse: "80",
         indice: "Rendement = énergie utile ÷ énergie reçue × 100.",
@@ -373,4 +384,15 @@ export function trouverMatiere(recherche: string): { matiere: Matiere; exercice:
   }
   const matiere = matieres.find((item) => item.motsCles.some(correspond));
   return matiere ? { matiere, exercice: matiere.exercices[0]!, rechercheMatiere: true } : undefined;
+}
+
+/** Accepte la virgule française et les écritures décimales équivalentes. */
+export function corrigerExercice(exercice: Exercice, reponse: string) {
+  if (exercice.format !== "numerique") return reponse === exercice.bonneReponse;
+  const texte = reponse.trim().replace(/\s/g, "").replace(",", ".");
+  const sansUnite = exercice.unite
+    ? texte.replace(exercice.unite === "%" ? /%$/ : /V$/i, "")
+    : texte;
+  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(sansUnite)) return false;
+  return Number(sansUnite) === Number(exercice.bonneReponse);
 }

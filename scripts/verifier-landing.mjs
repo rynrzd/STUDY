@@ -55,8 +55,10 @@ async function principal() {
 
   if (!reponse.ok) abandonner(`la page d accueil repond HTTP ${reponse.status}`);
   const html = normaliser(await reponse.text());
+  const titreAccueil = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1]
+    .replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim() ?? "";
 
-  verifier(/<h1[^>]*>Tu veux travailler quoi\s+aujourd'hui\s*\?<\/h1>/i.test(html),
+  verifier(/^Tu veux travailler quoi\s+aujourd'hui\s*\?$/i.test(titreAccueil),
     "la question d’accueil est visible au premier rendu");
   verifier((html.match(/<h1[\s>]/g) ?? []).length === 1, "un seul H1");
   verifier(/<input\b[^>]*\btype="search"/i.test(html), "la recherche est dans le HTML initial");

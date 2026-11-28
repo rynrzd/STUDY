@@ -129,6 +129,27 @@ test("L05 — calcul numerique et phrase a reconstituer sans QCM", async () => {
   await onglet.close();
 });
 
+test("L05b — schémas de physique et STI2D, calculs et corrections sur mobile", async () => {
+  const onglet = await page("/", { largeur: 390, hauteur: 844 });
+  await champ(onglet).fill("physique");
+  await champ(onglet).press("Enter");
+  assert.equal(await onglet.getByRole("img", { name: /Circuit en série/ }).isVisible(), true);
+  const nombre = onglet.getByRole("textbox", { name: "Ta réponse" });
+  await nombre.fill("2,0");
+  await onglet.getByRole("button", { name: "Vérifier" }).click();
+  assert.equal(await onglet.getByText(/U = 10 × 0,2 = 2 V/).isVisible(), true);
+  await onglet.getByRole("button", { name: "Exercice suivant" }).click();
+  assert.equal(await onglet.getByRole("heading", { name: /équation chimique équilibrée/ }).isVisible(), true);
+  await champ(onglet).fill("STI2D");
+  await champ(onglet).press("Enter");
+  assert.equal(await onglet.getByRole("img", { name: /100 joules/ }).isVisible(), true);
+  await onglet.getByRole("textbox", { name: "Ta réponse" }).fill("80 %");
+  await onglet.getByRole("button", { name: "Vérifier" }).click();
+  assert.equal(await onglet.getByText(/80 ÷ 100 × 100 = 80 %/).isVisible(), true);
+  assert.equal(await onglet.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await onglet.close();
+});
+
 test("L06 — la recherche français propose des méthodes avec un exemple", async () => {
   const onglet = await page("/", { largeur: 390, hauteur: 844 });
   await champ(onglet).fill("français");

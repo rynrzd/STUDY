@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { matieres, trouverMatiere } from "../../src/app/(accueil)/matieres.ts";
+import { corrigerExercice, matieres, trouverMatiere } from "../../src/app/(accueil)/matieres.ts";
 
 test("l'accueil propose plusieurs interactions pedagogiques, pas seulement des QCM", () => {
   const exercices = matieres.flatMap((matiere) => matiere.exercices);
@@ -52,4 +52,22 @@ test("les aperçus publics couvrent les matières générales, technologiques et
   }
   assert.equal(trouverMatiere("astronomie"), undefined);
   assert.ok(matieres.length >= 18);
+});
+
+test("un calcul accepte la virgule française et son unité sans accepter du texte arbitraire", () => {
+  const electricite = trouverMatiere("loi d’Ohm")?.exercice;
+  const rendement = trouverMatiere("rendement")?.exercice;
+  assert.ok(electricite);
+  assert.ok(rendement);
+  assert.equal(electricite.figure, "circuit");
+  assert.equal(electricite.unite, "V");
+  assert.equal(rendement.figure, "energie");
+  assert.equal(rendement.unite, "%");
+  for (const reponse of ["2", "2,0", "2.00", " 2 V "]) {
+    assert.equal(corrigerExercice(electricite, reponse), true, reponse);
+  }
+  assert.equal(corrigerExercice(electricite, "2 + 0"), false);
+  assert.equal(corrigerExercice(electricite, "3"), false);
+  assert.equal(corrigerExercice(rendement, "80 %"), true);
+  assert.equal(corrigerExercice(rendement, "81"), false);
 });
