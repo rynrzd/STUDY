@@ -5,7 +5,8 @@ import mammoth from "mammoth";
 import sharp from "sharp";
 import { extractImages, extractText, getDocumentProxy, getResolvedPDFJS } from "unpdf";
 import { analyserImageStudio, imageDocxValide, MAX_IMAGES_DOCX, MAX_OCTETS_IMAGES } from "./images-studio.ts";
-import { MAX_PAGES_OCR, ouvrirOcrFrancais, ouvrirRasterPdf, recadrerFigureCouleur, zoneFigureVectorielle } from "./raster-pdf.ts";
+import { MAX_PAGES_OCR, ouvrirOcrFrancais, ouvrirRasterPdf, positionsImagesPdf, recadrerFigureCouleur, zoneFigureVectorielle } from "./raster-pdf.ts";
+import { repartirIllustrations } from "./ordre-illustrations.ts";
 import {
   VERSION_DOCUMENT,
   type AlerteConversion,
@@ -125,6 +126,8 @@ async function extrairePdf(octets: Buffer, options: OptionsExtraction): Promise<
   let octetsImages = 0;
   let imagesVues = 0;
   const cartes = new Map<number, { x: number; y: number; largeur: number; hauteur: number }>();
+  const positionsFigures = new Map<number, number[]>();
+  const positionsTexte = new Map<number, number[]>();
 
   try {
     pdf = await getDocumentProxy(donnees, { maxImageSize: 4_000_000 });
@@ -139,12 +142,24 @@ async function extrairePdf(octets: Buffer, options: OptionsExtraction): Promise<
     for (let numero = 1; numero <= pages.length; numero++) {
       const pagePdf = await pdf.getPage(numero);
       try {
+        const vue = pagePdf.getViewport({ scale: 1 });
+        if (pages[numero - 1]?.trim()) {
+          const contenu = await pagePdf.getTextContent();
+          const hauteurs = contenu.items.flatMap((item) => {
+            if (!("str" in item) || !item.str.trim() || !("transform" in item)) return [];
+            const m = item.transform;
+            const v = vue.transform;
+            return [v[1]! * m[4]! + v[3]! * m[5]! + v[5]!];
+          }).filter(Number.isFinite);
+          positionsTexte.set(numero, hauteurs);
+        }
         const ops = await pagePdf.getOperatorList();
         const peintures = ops.fnArray.filter((op: number) => op === OPS.paintImageXObject).length;
+        positionsFigures.set(numero, positionsImagesPdf(ops, OPS, vue));
         const autres = ops.fnArray.some((op: number) => [OPS.paintInlineImageXObject, OPS.paintImageMaskXObject,
           OPS.paintImageXObjectRepeat, OPS.paintInlineImageXObjectGroup].includes(op));
         if (pages[numero - 1]?.trim() && options.conserverImage) {
-          const zone = zoneFigureVectorielle(ops, OPS, pagePdf.getViewport({ scale: 1 }));
+          const zone = zoneFigureVectorielle(ops, OPS, vue);
           if (zone) cartes.set(numero, zone);
         }
         if (!pages[numero - 1]?.trim()) continue;
@@ -244,6 +259,7 @@ async function extrairePdf(octets: Buffer, options: OptionsExtraction): Promise<
             type: "image", fileId: ref, alt: `Carte ou schéma de la page ${numero}`,
             legende: `Figure vectorielle conservée depuis la page ${numero}`, origine: { page: numero },
           }]);
+          positionsFigures.set(numero, [...(positionsFigures.get(numero) ?? []), zone.y + zone.hauteur / 2]);
           cartes.delete(numero);
         } catch {
           // La figure originale reste accessible et l'alerte est conservée.
@@ -287,7 +303,12 @@ async function extrairePdf(octets: Buffer, options: OptionsExtraction): Promise<
       return;
     }
 
-    blocs.push(...structurer(lignes, page), ...(figures.get(page) ?? []));
+    const blocsPage = structurer(lignes, page);
+    const illustrations = figures.get(page) ?? [];
+    blocs.push(...repartirIllustrations(blocsPage, illustrations, positionsFigures.get(page) ?? [], positionsTexte.get(page) ?? []));
+    if (illustrations.length > 0 && (positionsTexte.get(page)?.length ?? 0) > 0) {
+      alertes.push({ gravite: "information", page, message: `Emplacement des illustrations de la page ${page} estimé depuis le PDF : comparez avec l'original avant publication.` });
+    }
   });
 
   if (blocs.length === 0) {

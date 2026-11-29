@@ -6,6 +6,7 @@ import { creerUnDevoir, modifierUnDevoir } from "@/app/professeur/devoirs/action
 import { ETAT_DEVOIR_INITIAL, type EtatDevoirAction } from "@/app/professeur/devoirs/etats";
 import { ApercuDevoirEleve } from "@/components/devoirs/ApercuDevoirEleve";
 import { EtapesParcours } from "@/components/study/EtapesParcours";
+import { echeanceDevoirVersIso } from "@/lib/echeances-devoirs";
 
 /**
  * Créer ou modifier un devoir — cahier V5, §2.1.
@@ -82,6 +83,7 @@ export function FormulaireDevoir({
   const attendUnFichier = mode === "numerique" || mode === "mixte";
   const seancesDuCours = seances.filter((seance) => seance.cours === coursChoisi);
   const libelleCours = cours.find((unCours) => unCours.id === coursChoisi)?.libelle ?? "Classe non choisie";
+  const dateInvalide = date !== "" && echeanceDevoirVersIso(date, heure) === null;
 
   function avancer() {
     if (etape === 2) {
@@ -91,16 +93,24 @@ export function FormulaireDevoir({
     setEtape(etape === 1 ? 2 : 3);
   }
 
+  function soumettre(evenement: React.FormEvent<HTMLFormElement>) {
+    if (!modification && etape !== 3) {
+      evenement.preventDefault();
+      avancer();
+      return;
+    }
+    if (dateInvalide) {
+      evenement.preventDefault();
+      setEtape(3);
+      document.getElementById(`${base}-date`)?.focus();
+    }
+  }
+
   return (
     <form
       action={action}
       noValidate={!modification}
-      onSubmit={(evenement) => {
-        if (!modification && etape !== 3) {
-          evenement.preventDefault();
-          avancer();
-        }
-      }}
+      onSubmit={soumettre}
       data-testid="devoir-formulaire"
       className={`carte w-full min-w-0 p-4 sm:p-6 ${modification ? "max-w-3xl" : "max-w-[1250px]"}`}
     >
@@ -278,6 +288,12 @@ export function FormulaireDevoir({
         </div>
       </div>
 
+      {dateInvalide ? (
+        <p role="alert" className="m-0 mt-3 text-sm font-semibold text-[color:var(--color-erreur)]">
+          Cette date ou cette heure n&apos;existe pas dans le fuseau de Paris. Corrige l&apos;échéance avant d&apos;enregistrer.
+        </p>
+      ) : null}
+
       </details>
       {attendUnFichier ? (
         <details className="mt-6 rounded-xl border border-[color:var(--color-bordure)] p-4">
@@ -350,6 +366,17 @@ export function FormulaireDevoir({
         </button>
       ) : null}
       {modification ? <Bouton libelle="Enregistrer le devoir" /> : null}
+      {!modification && etape === 3 ? (
+        <div className="mt-5 rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface-douce)] p-4" aria-label="Vérification avant diffusion">
+          <p className="m-0 text-xs font-bold uppercase tracking-[0.1em] text-[color:var(--color-accent)]">Dernière vérification</p>
+          <p className="m-0 mt-2 break-words text-sm leading-6">
+            <strong>{titre.trim() || "Titre à compléter"}</strong> · {libelleCours} · {date ? `À rendre le ${date.split("-").reverse().join("/")} à ${heure || "23 h 59"}` : "Sans échéance"}
+          </p>
+          <p className="m-0 mt-1 text-xs text-[color:var(--color-encre-faible)]">
+            {mode === "numerique" ? "Remise de fichier en ligne" : mode === "mixte" ? "Remise papier ou fichier" : mode === "papier" ? "Remise sur papier" : "Pas de copie à rendre"}.
+          </p>
+        </div>
+      ) : null}
       {!modification && etape === 3 ? (
         <div className="mt-5 flex flex-col gap-3 sm:flex-row">
           <Bouton libelle="Garder en brouillon" publication="brouillon" />

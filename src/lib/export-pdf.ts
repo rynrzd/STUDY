@@ -336,7 +336,10 @@ function dessinerImageManuel(pdf: PDFKit.PDFDocument, bloc: Extract<BlocCours, {
       pdf.image(octets, MARGE + (largeur - largeurImage) / 2, y + 7, { width: largeurImage, height: hauteur });
       pdf.y = y + hauteur + 18;
       if (bloc.legende) {
-        pdf.fillColor("#4d6859").font("AvecStudy").fontSize(8.5).text(bloc.legende, { width: largeur, align: "center" });
+        // PDFKit conserve parfois le x de l'image précédente : sans position
+        // explicite, la légende part à droite et se fait couper à l'export.
+        pdf.fillColor("#4d6859").font("AvecStudy").fontSize(8.5)
+          .text(bloc.legende, MARGE, pdf.y, { width: largeur, align: "center" });
       }
       pdf.moveDown(0.8);
       return;
