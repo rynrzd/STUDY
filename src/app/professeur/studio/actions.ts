@@ -10,6 +10,7 @@ import { jetonAccesDe, sessionCourante } from "@/lib/session-serveur";
 import { heureLisible, parisVersIso } from "@/lib/evaluations/dates";
 import { annulerProgrammation, ciblesPublication, destinatairesUniques, programmerPlusieurs, publierPlusieurs } from "@/lib/publication";
 import { clientUtilisateur } from "@/lib/supabase-serveur";
+import { coursDuProfesseur } from "@/lib/studio";
 
 /**
  * Actions du Studio — cahier « Refonte fidèle », S02, S12, S14.
@@ -277,6 +278,11 @@ export async function publierDocument(
     };
   }
 
+  const coursAutorises = new Set((await coursDuProfesseur(session.jeton)).map((cours) => cours.id));
+  if (analyse.data.cours.some((cours) => !coursAutorises.has(cours))) {
+    return { etat: "erreur", message: "Tu ne peux publier que dans les matières et classes qui te sont attribuées." };
+  }
+
   // Publier maintenant, ou programmer : l'heure est saisie à l'heure de Paris
   // et convertie ici, changements d'heure compris (cahier des charges ch. 14).
   const programmer = donnees.get("mode") === "programmer";
@@ -346,6 +352,8 @@ export async function compterDestinataires(cours: string[]): Promise<number | nu
   if (session === null) return null;
   const valides = z.array(z.string().uuid()).max(40).safeParse(cours);
   if (!valides.success) return null;
+  const coursAutorises = new Set((await coursDuProfesseur(session.jeton)).map((c) => c.id));
+  if (valides.data.some((id) => !coursAutorises.has(id))) return null;
   return destinatairesUniques(session.profileId, valides.data);
 }
 

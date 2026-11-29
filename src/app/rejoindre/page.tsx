@@ -4,7 +4,8 @@ import Link from "next/link";
 import { AvisVisibilite } from "@/components/study/ui";
 import { CarteAcces } from "@/components/study/CarteAcces";
 import { pagePrivee } from "@/lib/metadonnees";
-import { sessionCourante } from "@/lib/session-serveur";
+import { jetonAccesDe, sessionCourante } from "@/lib/session-serveur";
+import { matieresDeclareesDuProfesseur } from "@/lib/matieres-professeur-serveur";
 import { FormulaireRejoindre } from "./FormulaireRejoindre";
 
 export const metadata: Metadata = pagePrivee({ titre: "Rejoindre une classe", description: "Demander à rejoindre une classe avec un code." });
@@ -32,6 +33,10 @@ export default async function PageRejoindre({ searchParams }: { searchParams: Pr
     );
   }
 
+  const professeur = personne.roles.includes("professeur");
+  const jeton = professeur ? await jetonAccesDe(personne) : null;
+  const matieresAutorisees = jeton ? await matieresDeclareesDuProfesseur(jeton) : [];
+
   return (
     <CarteAcces
       titre="Rejoindre une classe"
@@ -45,7 +50,7 @@ export default async function PageRejoindre({ searchParams }: { searchParams: Pr
           Tant qu&apos;elle n&apos;est pas acceptée, vous ne voyez ni cours ni membres, et la classe ne voit que votre nom.
         </AvisVisibilite>
       </div>
-      {envoyee === "1" ? <Link href="/professeur/classes" className="bouton bouton-primaire">Retour à mes classes</Link> : <FormulaireRejoindre codeInitial={codePropre} professeur={personne.roles.includes("professeur")} />}
+      {envoyee === "1" ? <Link href="/professeur/classes" className="bouton bouton-primaire">Retour à mes classes</Link> : <FormulaireRejoindre codeInitial={codePropre} professeur={professeur} matieresAutorisees={matieresAutorisees} />}
     </CarteAcces>
   );
 }

@@ -5,6 +5,8 @@ import { z } from "zod";
 import { jetonAccesDe, sessionCourante } from "@/lib/session-serveur";
 import { clientUtilisateur } from "@/lib/supabase-serveur";
 import { document as lireDocument } from "@/lib/studio-documents";
+import { matiereDeclaree } from "@/lib/matieres-professeur";
+import { matieresDeclareesDuProfesseur } from "@/lib/matieres-professeur-serveur";
 
 export interface EtatCreationClasse { readonly ok?: boolean; readonly message?: string }
 
@@ -17,6 +19,9 @@ export async function creerClasse(_precedent: EtatCreationClasse, donnees: FormD
   if (!jeton) redirect("/connexion?motif=expiree");
   const saisie = schema.safeParse({ classe: donnees.get("classe"), matiere: donnees.get("matiere") });
   if (!saisie.success) return { ok: false, message: "Indique le nom de la classe et une matière." };
+  if (!matiereDeclaree(saisie.data.matiere, await matieresDeclareesDuProfesseur(jeton))) {
+    return { ok: false, message: "Cette matière ne fait pas partie de celles déclarées sur ton compte professeur." };
+  }
   const retour = z.object({ document: z.uuid(), revision: z.uuid() }).safeParse({
     document: donnees.get("document"),
     revision: donnees.get("revision"),
@@ -33,6 +38,7 @@ export async function creerClasse(_precedent: EtatCreationClasse, donnees: FormD
     p_matiere: saisie.data.matiere,
   });
   if (error) {
+    if (error.message?.includes("MATIERE_NON_AUTORISEE")) return { ok: false, message: "Cette matière n'est pas autorisée pour ton compte." };
     if (error.message?.includes("CLASSE_EXISTANTE_REJOINDRE")) {
       return { ok: false, message: "Cette classe existe déjà. Demande un code au professeur responsable : chaque enseignant rejoint sa matière sans toucher aux cours de ses collègues." };
     }

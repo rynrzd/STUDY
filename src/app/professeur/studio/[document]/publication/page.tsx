@@ -8,6 +8,8 @@ import { jetonAccesDe, sessionCourante } from "@/lib/session-serveur";
 import { document as lireDocument, revision } from "@/lib/studio-documents";
 import { FormulaireCreationClasse } from "@/app/professeur/classes/FormulaireCreation";
 import { clientUtilisateur } from "@/lib/supabase-serveur";
+import { coursDuProfesseur } from "@/lib/studio";
+import { matieresDeclareesDuProfesseur } from "@/lib/matieres-professeur-serveur";
 
 export const metadata: Metadata = { title: "Publication" };
 
@@ -48,17 +50,20 @@ export default async function PagePublication({
 
   // Les cours et leurs effectifs viennent de la base : seulement ceux où la
   // personne enseigne aujourd'hui, classes et groupes, élèves réellement inscrits.
-  const [courante, cibles, organisation] = await Promise.all([
+  const [courante, cibles, organisation, coursAutorises, matieresDeclarees] = await Promise.all([
     revision(jeton, doc.revisionId),
     ciblesPublication(personne.profileId, id),
     personne.organizationId
       ? clientUtilisateur(jeton).from("organizations").select("autonome").eq("id", personne.organizationId).maybeSingle()
       : null,
+    coursDuProfesseur(jeton),
+    matieresDeclareesDuProfesseur(jeton),
   ]);
 
   if (courante === null) notFound();
 
-  const publiables: CoursPubliable[] = (cibles ?? []).map((c) => ({
+  const idsAutorises = new Set(coursAutorises.map((c) => c.id));
+  const publiables: CoursPubliable[] = (cibles ?? []).filter((c) => idsAutorises.has(c.id)).map((c) => ({
     id: c.id,
     matiere: c.matiere,
     cible: c.cible,
@@ -97,7 +102,7 @@ export default async function PagePublication({
           {organisation?.data?.autonome && cibles !== null ? (
             <details className="mt-5" open={publiables.length === 0}>
               <summary className="cursor-pointer font-semibold">Créer une classe et une matière</summary>
-              <div className="mt-3"><FormulaireCreationClasse retour={{ document: id, revision: courante.id }} /></div>
+              <div className="mt-3"><FormulaireCreationClasse retour={{ document: id, revision: courante.id }} matieresAutorisees={matieresDeclarees} /></div>
             </details>
           ) : null}
 
