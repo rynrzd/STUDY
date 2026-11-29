@@ -184,7 +184,10 @@ function Liens({ liens }: { liens: readonly Destination[] }) {
 export async function Coque({ ctx, children }: { ctx: ContexteApp; children: React.ReactNode }) {
   // Le rail compact est le nouvel état initial sur ordinateur. Le cookie évite
   // que la navigation saute de largeur pendant l'hydratation.
-  const repliee = (await cookies()).get(COOKIE_BARRE)?.value !== "depliee";
+  const preferences = await cookies();
+  const repliee = preferences.get(COOKIE_BARRE)?.value !== "depliee";
+  const demandeVerre = preferences.get("study_verre")?.value;
+  const verre = demandeVerre === "leger" || demandeVerre === "sans" ? demandeVerre : "subtil";
   const espace = espaceDe(ctx);
   const { principales, secondaires } = navigation(espace);
   const espaces = espacesDisponibles(ctx);
@@ -196,7 +199,7 @@ export async function Coque({ ctx, children }: { ctx: ContexteApp; children: Rea
   const plus = [...principales.slice(4), ...secondaires];
 
   return (
-    <div className="app-coque" data-barre={repliee ? "repliee" : undefined}>
+    <div className="app-coque" data-espace={espace} data-verre={verre} data-barre={repliee ? "repliee" : undefined}>
       <ActiviteSession key={personne.profileId} />
       <aside className="app-barre" aria-label="Navigation principale">
         <div className="entete-barre mb-1 flex items-center justify-between gap-1">

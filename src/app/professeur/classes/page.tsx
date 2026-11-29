@@ -86,13 +86,13 @@ export default async function PageClasses({
       {creationAutonome ? (
         <details className="mt-3 rounded-xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-5">
           <summary className="cursor-pointer font-bold text-[color:var(--color-accent)]">Créer une autre classe</summary>
-          <p className="mt-4 text-sm text-[color:var(--color-encre-faible)]">Pour qu'un autre professeur ajoute sa matière à une classe existante, il doit la rejoindre avec un code puis être accepté.</p>
+          <p className="mt-4 text-sm text-[color:var(--color-encre-faible)]">Pour qu&apos;un autre professeur ajoute sa matière à une classe existante, il doit la rejoindre avec un code puis être accepté.</p>
           <FormulaireCreationClasse classesExistantes={classes} />
         </details>
       ) : null}
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start">
-        <nav aria-label="Mes classes">
+        <nav aria-label="Mes classes" className="panneau">
           <ul className="m-0 flex list-none flex-wrap gap-2 p-0 lg:flex-col lg:gap-1">
             {classes.map((classe) => {
               const active = classe.id === choisie.id;
@@ -146,11 +146,14 @@ export default async function PageClasses({
 
           <section aria-label="Enseignements de la classe" className="my-6">
             <h3 className="mb-2 text-lg font-bold">Préparer pour {choisie.label}</h3>
-            <p className="mb-3 mt-0 text-sm leading-6 text-[color:var(--color-encre-faible)]">Tu ne peux préparer des contenus que dans les matières qui te sont attribuées. Les cours d'un collègue restent dans son espace.</p>
-            <ul className="m-0 list-none divide-y divide-[color:var(--color-bordure)] p-0">
+            <p className="mb-3 mt-0 text-sm leading-6 text-[color:var(--color-encre-faible)]">Tu ne peux préparer des contenus que dans les matières qui te sont attribuées. Les cours d&apos;un collègue restent dans son espace.</p>
+            <ul className="m-0 grid list-none gap-3 p-0">
               {choisie.enseignements.map(({ id, matiere }) => (
-                <li key={id} className="grid min-w-0 gap-3 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-                  <strong className="min-w-0 break-words">{matiere}</strong>
+                <li key={id} className="atelier-ligne-matiere grid min-w-0 gap-3 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+                  <span className="min-w-0">
+                    <strong className="block break-words">{matiere}</strong>
+                    <span className="meta block">Votre matière dans {choisie.label}</span>
+                  </span>
                   <div className="grid min-w-0 gap-2 min-[430px]:grid-cols-2 sm:flex sm:flex-wrap">
                     <Link className="bouton bouton-secondaire bouton-compact justify-center text-center" href={`/studio?cours=${id}#creer-une-seance`}>Préparer une séance</Link>
                     <Link className="bouton bouton-discret bouton-compact justify-center text-center" href={`/professeur/devoirs?cours=${id}#donner`}>Donner un devoir</Link>

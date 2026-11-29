@@ -8,8 +8,7 @@ export const metadata = { title: "Réglages" };
 export const dynamic = "force-dynamic";
 
 /**
- * A20 — Réglages (maquette R2 n° 5, « Paramètres ») : quatre onglets servis
- * par le serveur (sans script), une carte de profil, puis les mêmes
+ * A20 — Réglages : six rubriques servies par le serveur (sans script), un profil, puis les mêmes
  * formulaires qu'avant — alertes et horaires calmes, mouvement, copies
  * locales, sécurité, données. Se déconnecter n'est pas supprimer son
  * compte : les deux gestes sont séparés et nommés.

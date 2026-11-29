@@ -42,7 +42,7 @@ export function VueStudioDocuments({ documents }: { documents: Awaited<ReturnTyp
             <PanelsTopLeft aria-hidden="true" size={28} className="text-[color:var(--color-accent)]" />
             <h3 className="m-0 mt-3 text-lg font-bold">Moderniser mon support</h3>
             <p className="mt-2 flex-1 text-sm text-[color:var(--color-encre-faible)]">
-              Extraire le texte d&apos;un PDF ou d&apos;un Word pour réorganiser sa présentation. Tu pourras comparer et corriger avant de publier.
+              Recomposer le document dans une présentation colorée : titres, encadrés, colonnes et repères visuels. Compare l&apos;original et le nouveau rendu, puis corrige avant de publier.
             </p>
             <a href="#depot" className="bouton bouton-primaire mt-3 w-full justify-center text-center sm:w-auto">
               Choisir un fichier à transformer
@@ -56,7 +56,7 @@ export function VueStudioDocuments({ documents }: { documents: Awaited<ReturnTyp
         <Depot />
       </div>
       <p className="mt-3 text-sm text-[color:var(--color-encre-faible)]">
-        Les PDF scannés sans texte sélectionnable ne sont pas encore convertis. Tu peux toujours conserver leur version originale.
+        Les PDF scannés sont acceptés, dans la limite de quatre pages numérisées par import. Pour un fichier plus long, découpe-le en plusieurs fichiers et vérifie la reconnaissance du texte avant de publier.
       </p>
 
       <section className="mt-10" aria-labelledby="derniers">

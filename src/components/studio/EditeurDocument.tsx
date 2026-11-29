@@ -227,10 +227,10 @@ export function EditeurDocument({ initial }: { initial: DocumentInitial }) {
       ) : null}
 
       {/* ---- Onglets de repli, sous 1024 px ---------------------------- */}
-      {!comparaison ? <div role="tablist" aria-label="Panneaux" className="mt-4 flex gap-1 lg:hidden">
+      {!comparaison ? <div role="tablist" aria-label="Panneaux" className="atelier-studio-onglets mt-4 flex gap-1 lg:hidden">
         {(
           [
-            ["resultat", "Résultat"],
+            ["resultat", "Nouveau rendu"],
             ["original", "Original"],
             ["reglages", "Réglages"],
           ] as const
