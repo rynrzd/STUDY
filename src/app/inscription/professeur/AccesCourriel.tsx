@@ -1,14 +1,30 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
-import { Check, MailCheck, Sparkles } from "lucide-react";
+import { useActionState, useEffect, useState } from "react";
+import { Check, MailCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { confirmerAdresse, confirmerCodeProfesseur, envoyerLienProfesseur, reinitialiserProfesseur } from "./actions";
 import { ETAT_INSCRIPTION_PROFESSEUR } from "./etats";
+import type { EtatInscriptionProfesseur } from "./etats";
 import { CodeConfirmation } from "@/components/study/connexion/CodeConfirmation";
+import { delaiRestantConfirmation } from "@/lib/animation-confirmation";
 import styles from "./verification-courriel.module.css";
 
 const DESTINATION_PROFESSEUR = "/professeur?bienvenue=1";
+
+async function confirmerCodeAvecAnimation(etat: EtatInscriptionProfesseur, donnees: FormData): Promise<EtatInscriptionProfesseur> {
+  const debut = performance.now();
+  const resultat = await confirmerCodeProfesseur(etat, donnees);
+  const effetsReduits = window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    document.querySelector('[data-effets="reduits"], [data-effets="desactives"]') !== null;
+  // La confirmation reste liée à la vraie réponse du serveur. Si elle arrive
+  // trop vite, on laisse juste la convergence des six chiffres se terminer.
+  if (resultat.etat === "confirmee" && !effetsReduits) {
+    const reste = delaiRestantConfirmation(debut, performance.now());
+    if (reste > 0) await new Promise<void>((resoudre) => window.setTimeout(resoudre, reste));
+  }
+  return resultat;
+}
 
 function AdresseConfirmee() {
   const routeur = useRouter();
@@ -17,7 +33,7 @@ function AdresseConfirmee() {
     // reste utilisable si la navigation automatique est interrompue.
     const prefereReduit = window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
       document.querySelector('[data-effets="reduits"], [data-effets="desactives"]') !== null;
-    const minuterie = window.setTimeout(() => routeur.replace(DESTINATION_PROFESSEUR), prefereReduit ? 100 : 1150);
+    const minuterie = window.setTimeout(() => routeur.replace(DESTINATION_PROFESSEUR), prefereReduit ? 100 : 1550);
     return () => window.clearTimeout(minuterie);
   }, [routeur]);
 
@@ -30,7 +46,7 @@ function AdresseConfirmee() {
         <span className={styles.paillette} /><span className={styles.paillette} />
         <span className={styles.medaille}><Check size={40} strokeWidth={2.5} /></span>
       </div>
-      <p className={styles.surtitre}><Sparkles size={15} aria-hidden="true" /> C&apos;est validé !</p>
+      <p className={styles.surtitre}>C&apos;est validé !</p>
       <h2 id="confirmation-reussie-titre" className={styles.titreReussi}>Ton adresse est confirmée !</h2>
       <p className={styles.texteReussi} role="status">Bienvenue chez AvecStudy. Ton espace professeur s&apos;ouvre…</p>
       <a className={`bouton bouton-primaire ${styles.accesDirect}`} href={DESTINATION_PROFESSEUR}>Entrer dans mon espace</a>
@@ -54,7 +70,8 @@ export function DemandeLien({ mode, adresse }: { mode: "confirmation" | "recuper
 }
 
 export function UtiliserCode({ adresse }: { adresse?: string }) {
-  const [etat, action, attente] = useActionState(confirmerCodeProfesseur, ETAT_INSCRIPTION_PROFESSEUR);
+  const [etat, action, attente] = useActionState(confirmerCodeAvecAnimation, ETAT_INSCRIPTION_PROFESSEUR);
+  const [chiffres, setChiffres] = useState("");
   if (etat.etat === "confirmee") return <AdresseConfirmee />;
 
   return (
@@ -68,10 +85,10 @@ export function UtiliserCode({ adresse }: { adresse?: string }) {
         <input id="confirmation-code-email" className="champ champ-acces -mt-3" name="email" type="email" autoComplete="email" defaultValue={adresse} maxLength={180} required />
         <label className="etiquette" htmlFor="confirmation-code-valeur">Code à 6 chiffres</label>
         <div className={styles.cadreCode}>
-          <CodeConfirmation id="confirmation-code-valeur" invalide={etat.etat === "refus"} attente={attente} />
+          <CodeConfirmation id="confirmation-code-valeur" invalide={etat.etat === "refus"} attente={attente} onCodeChange={setChiffres} />
           {attente ? (
             <div className={styles.cinematique} aria-hidden="true">
-              {Array.from({ length: 6 }, (_, index) => <span key={index} className={styles.fragment} />)}
+              {Array.from({ length: 6 }, (_, index) => <span key={index} className={styles.fragment}>{chiffres[index]}</span>)}
               <span className={styles.noyau}><MailCheck size={22} strokeWidth={1.8} /></span>
             </div>
           ) : null}
@@ -79,7 +96,7 @@ export function UtiliserCode({ adresse }: { adresse?: string }) {
         {attente ? <p className={styles.messageAttente} role="status">On vérifie ton code en toute sécurité<span className={styles.pointsAttente} aria-hidden="true">…</span></p> : null}
         {etat.message ? <p role="alert" className="m-0 text-sm text-[color:var(--color-erreur)]">{etat.message}</p> : null}
         <button className={`bouton bouton-primaire w-full ${styles.boutonValidation}`} disabled={attente}>
-          {attente ? "Un instant, ça arrive…" : "Confirmer mon adresse"}
+          {attente ? "Vérification…" : "Confirmer mon adresse"}
         </button>
       </form>
     </section>

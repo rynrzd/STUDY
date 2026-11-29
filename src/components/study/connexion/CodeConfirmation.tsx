@@ -5,16 +5,22 @@ import { normaliserSaisieCode } from "@/lib/saisie-code";
 import styles from "./code-confirmation.module.css";
 
 /** Un vrai champ de formulaire (compatible avec l'autoremplissage iOS) et six repères visuels. */
-export function CodeConfirmation({ id, invalide, attente, autoFocus = false }: { id: string; invalide: boolean; attente: boolean; autoFocus?: boolean }) {
+export function CodeConfirmation({ id, invalide, attente, autoFocus = false, onCodeChange }: { id: string; invalide: boolean; attente: boolean; autoFocus?: boolean; onCodeChange?: (code: string) => void }) {
   const [code, setCode] = useState("");
   const champ = useRef<HTMLInputElement>(null);
   const complet = code.length === 6;
+
+  function mettreAJourCode(valeur: string) {
+    const normalise = normaliserSaisieCode(valeur);
+    setCode(normalise);
+    onCodeChange?.(normalise);
+  }
 
   function coller(evenement: ClipboardEvent<HTMLInputElement>) {
     const texte = evenement.clipboardData.getData("text");
     if (!texte) return;
     evenement.preventDefault();
-    setCode(normaliserSaisieCode(texte));
+    mettreAJourCode(texte);
   }
 
   return (
@@ -35,7 +41,7 @@ export function CodeConfirmation({ id, invalide, attente, autoFocus = false }: {
           minLength={6}
           maxLength={6}
           value={code}
-          onChange={(evenement) => setCode(normaliserSaisieCode(evenement.target.value))}
+          onChange={(evenement) => mettreAJourCode(evenement.target.value)}
           onPaste={coller}
           className={styles.champ}
           required
