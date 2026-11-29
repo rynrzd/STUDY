@@ -95,14 +95,10 @@ test("T02 — connaitre lidentifiant dune copie ne permet ni de la lire ni de le
     "select id from study.submission_versions where submission_id = $1", [copieDeRayan]);
   assert.equal(versions.length, 0, "les versions remises dun camarade non plus");
 
-  // Ecriture : la politique ne selectionne aucune ligne, rien nest modifie.
-  const ecriture = await enTantQue(db, ACTEURS.eleveA1Lina, async () => {
-    const r = await db.query(
-      "update study.submissions set draft_body = '{\"blocs\":[]}'::jsonb where id = $1",
-      [copieDeRayan]);
-    return r.affectedRows ?? 0;
-  });
-  assert.equal(ecriture, 0, "aucune ligne ne doit etre modifiee");
+  // Le privilège UPDATE est supprimé, même si une ligne RLS était devinée.
+  await doitEchouer(() => enTantQue(db, ACTEURS.eleveA1Lina, () =>
+    db.query("update study.submissions set draft_body = '{\"blocs\":[]}'::jsonb where id = $1", [copieDeRayan]),
+  ));
 
   // Deposer une version au nom dun autre est refuse par la politique WITH CHECK.
   await enTantQue(db, ACTEURS.eleveA1Lina, async () => {

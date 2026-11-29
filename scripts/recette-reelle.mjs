@@ -13,7 +13,7 @@ import { readFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import pg from "pg";
-import { chargerEnv } from "./_commun.mjs";
+import { chargerEnv, connexionPostgresSecurisee } from "./_commun.mjs";
 import { codeStable, codeTotp } from "./recette/totp.mjs";
 import {
   demonterDemandes,
@@ -721,8 +721,7 @@ async function nettoyer() {
   const client = service();
 
   const sql = new pg.Client({
-    connectionString: process.env.WORKER_DATABASE_URL,
-    ssl: { rejectUnauthorized: false },
+    ...connexionPostgresSecurisee(process.env.WORKER_DATABASE_URL),
     application_name: "avecstudy-nettoyage",
   });
   await sql.connect();

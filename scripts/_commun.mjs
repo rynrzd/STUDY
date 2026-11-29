@@ -13,6 +13,35 @@ import { fileURLToPath } from "node:url";
 
 export const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
+/**
+ * Paramètres PostgreSQL : TLS authentifié sur toute connexion distante.
+ * Le champ sslmode d'une URL peut écraser l'objet ssl dans node-postgres ;
+ * on l'écarte afin qu'une URL héritée en mode « require »/« disable » ne
+ * puisse pas désactiver la vérification du certificat ou de l'hôte.
+ * PGSSLROOTCERT permet de fournir une autorité privée si nécessaire.
+ */
+export function optionTlsPostgres(hote) {
+  if (["localhost", "127.0.0.1", "::1", "[::1]"].includes(hote.toLowerCase())) return false;
+  const racine = process.env.PGSSLROOTCERT?.trim();
+  return racine
+    ? { rejectUnauthorized: true, ca: readFileSync(racine, "utf8") }
+    : { rejectUnauthorized: true };
+}
+
+export function connexionPostgresSecurisee(url) {
+  const cible = new URL(url);
+  // node-postgres accepte aussi ?host=..., qui peut détourner une URL
+  // localhost vers un serveur distant alors que le TLS y serait désactivé.
+  const hoteForce = cible.searchParams.get("host");
+  if (hoteForce !== null && hoteForce !== cible.hostname) {
+    throw new Error("La connexion PostgreSQL contient deux hôtes différents.");
+  }
+  for (const parametre of ["host", "ssl", "sslmode", "sslcert", "sslkey", "sslrootcert", "uselibpqcompat"]) {
+    cible.searchParams.delete(parametre);
+  }
+  return { connectionString: cible.toString(), ssl: optionTlsPostgres(cible.hostname) };
+}
+
 /** Charge .env.local puis .env, sans écraser l'environnement déjà posé. */
 export function chargerEnv() {
   for (const fichier of [".env.local", ".env"]) {
@@ -116,7 +145,7 @@ export async function connecter(url, { application = "study-script" } = {}) {
     );
   }
   const client = new pg.default.Client({
-    connectionString: url,
+    ...connexionPostgresSecurisee(url),
     application_name: application,
   });
   await client.connect();

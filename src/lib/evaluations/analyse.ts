@@ -8,6 +8,7 @@
  */
 
 import type { GenreQuestion } from "./sujet";
+import { desamorcerFormuleCsv } from "../csv-securite.ts";
 
 export type Niveau = "non_acquis" | "fragile" | "satisfaisant" | "tres_bonne_maitrise";
 
@@ -290,6 +291,11 @@ export function exportNotes(eleves: readonly ResultatEleve[], notation: "sur20" 
         ...(notation !== "sur20" ? [absent || !e.niveau ? "Abs" : LIBELLES_NIVEAU[e.niveau]] : []),
       ];
     });
-  const echapper = (v: string) => (/[;"\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+  // Un nom modifiable par un élève ne doit pas devenir une formule Excel.
+  // Les guillemets CSV seuls ne neutralisent pas =, +, -, @ ou les contrôles.
+  const echapper = (v: string) => {
+    const desamorcee = desamorcerFormuleCsv(v);
+    return /[;"\r\n]/.test(desamorcee) ? `"${desamorcee.replace(/"/g, '""')}"` : desamorcee;
+  };
   return [entete, ...lignes].map((l) => l.map(echapper).join(";")).join("\r\n");
 }

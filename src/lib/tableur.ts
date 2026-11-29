@@ -346,18 +346,33 @@ function lireZip(contenu: Buffer): Map<string, Buffer> {
     const utile = nom === "xl/sharedStrings.xml" || nom.startsWith("xl/worksheets/sheet");
     if (!utile) continue;
 
-    cumule += tailleReelle;
-    if (cumule > DECOMPRESSE_MAXIMUM) {
+    const restant = DECOMPRESSE_MAXIMUM - cumule;
+    if (tailleReelle > restant) {
       throw new FichierIllisible("Ce classeur est trop volumineux une fois décompressé.");
     }
 
+    if (debutLocal + 30 > contenu.length || contenu.readUInt32LE(debutLocal) !== 0x04034b50) {
+      throw new FichierIllisible("L'archive du classeur est endommagée.");
+    }
     const longueurNomLocal = contenu.readUInt16LE(debutLocal + 26);
     const longueurExtraLocal = contenu.readUInt16LE(debutLocal + 28);
     const debutDonnees = debutLocal + 30 + longueurNomLocal + longueurExtraLocal;
+    if (debutDonnees + tailleCompressee > contenu.length || ![0, 8].includes(methode)) {
+      throw new FichierIllisible("L'archive du classeur est endommagée.");
+    }
     const donnees = contenu.subarray(debutDonnees, debutDonnees + tailleCompressee);
 
     try {
-      fichiers.set(nom, methode === 0 ? Buffer.from(donnees) : inflateRawSync(donnees));
+      // L'annuaire ZIP est contrôlé par l'expéditeur : le budget s'applique
+      // aussi à la sortie effective du décompresseur, avant son allocation.
+      const contenuReel = methode === 0
+        ? Buffer.from(donnees)
+        : inflateRawSync(donnees, { maxOutputLength: restant + 1 });
+      if (contenuReel.length !== tailleReelle || contenuReel.length > restant) {
+        throw new FichierIllisible("Les tailles déclarées dans le classeur sont incohérentes.");
+      }
+      cumule += contenuReel.length;
+      fichiers.set(nom, contenuReel);
     } catch {
       throw new FichierIllisible(
         "Ce fichier .xlsx n'a pas pu être décompressé. Enregistrez-le au format .csv.",

@@ -28,7 +28,7 @@
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import pg from "pg";
-import { chargerEnv, titre } from "../_commun.mjs";
+import { chargerEnv, titre, connexionPostgresSecurisee } from "../_commun.mjs";
 import { residuDeRecette } from "./nettoyage.mjs";
 
 chargerEnv();
@@ -315,8 +315,7 @@ try {
 
   // Et le dernier mot revient a la base, pas au script qui vient de nettoyer.
   const sql = new pg.Client({
-    connectionString: process.env.WORKER_DATABASE_URL,
-    ssl: { rejectUnauthorized: false },
+    ...connexionPostgresSecurisee(process.env.WORKER_DATABASE_URL),
     application_name: "recette-complete",
   });
 
