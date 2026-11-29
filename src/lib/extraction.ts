@@ -143,16 +143,6 @@ async function extrairePdf(octets: Buffer, options: OptionsExtraction): Promise<
       const pagePdf = await pdf.getPage(numero);
       try {
         const vue = pagePdf.getViewport({ scale: 1 });
-        if (pages[numero - 1]?.trim()) {
-          const contenu = await pagePdf.getTextContent();
-          const hauteurs = contenu.items.flatMap((item) => {
-            if (!("str" in item) || !item.str.trim() || !("transform" in item)) return [];
-            const m = item.transform;
-            const v = vue.transform;
-            return [v[1]! * m[4]! + v[3]! * m[5]! + v[5]!];
-          }).filter(Number.isFinite);
-          positionsTexte.set(numero, hauteurs);
-        }
         const ops = await pagePdf.getOperatorList();
         const peintures = ops.fnArray.filter((op: number) => op === OPS.paintImageXObject).length;
         positionsFigures.set(numero, positionsImagesPdf(ops, OPS, vue));
@@ -161,6 +151,23 @@ async function extrairePdf(octets: Buffer, options: OptionsExtraction): Promise<
         if (pages[numero - 1]?.trim() && options.conserverImage) {
           const zone = zoneFigureVectorielle(ops, OPS, vue);
           if (zone) cartes.set(numero, zone);
+        }
+        // Ne relire les positions du texte que si cette page contient une
+        // illustration à replacer. Si PDF.js ne donne pas ses coordonnées,
+        // l'import des figures doit tout de même continuer.
+        if (pages[numero - 1]?.trim() && options.conserverImage && (peintures || autres || cartes.has(numero))) {
+          try {
+            const contenu = await pagePdf.getTextContent();
+            const hauteurs = contenu.items.flatMap((item) => {
+              if (!("str" in item) || !item.str.trim() || !("transform" in item)) return [];
+              const m = item.transform;
+              const v = vue.transform;
+              return [v[1]! * m[4]! + v[3]! * m[5]! + v[5]!];
+            }).filter(Number.isFinite);
+            positionsTexte.set(numero, hauteurs);
+          } catch {
+            // Repli : ordre de lecture original et illustration à la fin.
+          }
         }
         if (!pages[numero - 1]?.trim()) continue;
         if ((ops.fnArray.includes(OPS.constructPath) || ops.fnArray.includes(OPS.shadingFill)) && !cartes.has(numero)) {
