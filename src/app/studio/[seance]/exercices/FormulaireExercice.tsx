@@ -52,7 +52,7 @@ export function FormulaireExercice({
               ? "Ajoute du texte lisible à cette séance ou importe un cours pour obtenir des propositions."
               : `${passagesLus} passages lisibles · ${capacite.toLocaleString("fr-FR")} variantes indexées à partir de ces sources. Choisis une proposition, puis vérifie la question, la correction et la notion avant de publier.`}
           </p>
-          {passagesLus > 0 && capacite < 5_000 ? <p className="mb-3 text-sm text-[color:var(--color-encre-faible)]">La matière accepte davantage d'exercices : ajoute des passages précis au cours pour enrichir la banque sans fabriquer de faux doublons.</p> : null}
+          {passagesLus > 0 && capacite < 5_000 ? <p className="mb-3 text-sm text-[color:var(--color-encre-faible)]">La matière accepte davantage d&apos;exercices : ajoute des passages précis au cours pour enrichir la banque sans fabriquer de faux doublons.</p> : null}
           {propositions.length > 0 ? <div className="grid max-h-[380px] gap-2 overflow-y-auto pr-1">
             {propositions.map((proposition) => <button
               key={proposition.id}

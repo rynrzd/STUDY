@@ -61,6 +61,7 @@ import { VueEnseignements } from "@/app/admin/enseignements/vue";
 import { VueFicheClasse } from "@/app/admin/classes/[classe]/vue";
 import { VueArchivesProfesseur } from "@/app/professeur/archives/vue";
 import { VueArchiveCours } from "@/app/professeur/archives/[cours]/vue";
+import { FormulaireDevoir } from "@/components/professeur/FormulaireDevoir";
 
 /**
  * Aperçu de développement des écrans recomposés (R2) : chaque écran est rendu
@@ -434,6 +435,20 @@ const ECRANS: Record<string, Ecran> = {
   },
   T09: { titre: "Années passées", ctx: PROF, chemin: "/professeur/archives", rendu: () => <VueArchivesProfesseur cours={[...ARCHIVES_PROF]} /> },
   T10: { titre: "Cours archivé", ctx: PROF, chemin: "/professeur/archives/x", rendu: () => <VueArchiveCours archive={ARCHIVE_COURS} /> },
+  T11: { titre: "Réglages professeur · compte", ctx: PROF, chemin: "/app/reglages", rendu: () => <VueReglages onglet="compte" ctx={PROF} p={{}} initiales="CE" role="Professeur" /> },
+  T12: { titre: "Réglages professeur · sécurité", ctx: PROF, chemin: "/app/reglages", rendu: () => <VueReglages onglet="securite" ctx={PROF} p={{}} initiales="CE" role="Professeur" /> },
+  T12b: { titre: "Réglages professeur · affichage", ctx: PROF, chemin: "/app/reglages", rendu: () => <VueReglages onglet="affichage" ctx={PROF} p={{}} initiales="CE" role="Professeur" /> },
+  T13: {
+    titre: "Créer un devoir · aperçu élève",
+    ctx: PROF,
+    chemin: "/professeur/devoirs",
+    rendu: () => (
+      <div className="mx-auto max-w-[1250px]">
+        <EnTetePage sourcil="Devoirs et copies" titre="Créer un devoir" sousTitre="Trois étapes avec aperçu en direct." />
+        <FormulaireDevoir cours={[{ id: "cours1", libelle: "Mathématiques — STI2D" }]} seances={[{ id: "seance1", cours: "cours1", titre: "Les fonctions affines" }]} />
+      </div>
+    ),
+  },
   T08: {
     titre: "Historique des versions",
     ctx: PROF,

@@ -1,0 +1,405 @@
+/* Study Atelier — le verre est limité à l’espace professeur.
+   La barre latérale et la navigation mobile d’origine restent intactes. */
+@layer components {
+  .app-coque[data-espace="professeur"] {
+    --verre-fond: linear-gradient(140deg, rgba(255,255,255,.96), rgba(255,248,251,.88));
+    --verre-fond-rose: linear-gradient(135deg, rgba(250,231,240,.94), rgba(255,246,250,.86));
+    --verre-bord: rgba(255,255,255,.88);
+    --verre-flou: blur(16px) saturate(1.16);
+    --verre-ombre: 0 16px 42px -31px rgba(95,48,76,.30), 0 4px 16px -11px rgba(75,45,65,.13), inset 0 1px rgba(255,255,255,.96);
+    --verre-ressort: 380ms cubic-bezier(.18,.86,.24,1.12);
+    background: radial-gradient(ellipse 72% 44% at 92% 7%, rgba(246,219,233,.48), transparent 83%),
+      radial-gradient(ellipse 66% 50% at 5% 90%, rgba(248,227,238,.37), transparent 86%),
+      var(--color-fond);
+  }
+
+  .app-coque[data-espace="professeur"][data-verre="leger"] {
+    --verre-fond: #fff;
+    --verre-fond-rose: #fff5f9;
+    --verre-bord: var(--color-bordure);
+    --verre-flou: none;
+    --verre-ombre: 0 3px 15px -10px rgba(65,38,54,.17);
+  }
+  .app-coque[data-espace="professeur"][data-verre="sans"] {
+    --verre-fond: #fff;
+    --verre-fond-rose: #fff5f9;
+    --verre-bord: var(--color-bordure);
+    --verre-flou: none;
+    --verre-ombre: none;
+    background: var(--color-fond);
+  }
+
+  @keyframes study-verre-entree {
+    from { opacity: .72; transform: translate3d(0, 10px, 0) scale(.993); }
+    to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
+  @keyframes study-verre-onglet {
+    from { opacity: .78; transform: translate3d(0, 5px, 0) scale(.996); }
+    to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
+  .app-coque[data-espace="professeur"] .entree-page {
+    animation: study-verre-entree 360ms cubic-bezier(.18,.83,.24,1) both;
+  }
+  .app-coque[data-espace="professeur"] .onglet-entree {
+    animation: study-verre-onglet 260ms cubic-bezier(.18,.83,.24,1) both;
+  }
+
+  .app-coque[data-espace="professeur"] .app-principal :is(.panneau,.bento-carte,.carte-chiffre,.carte,.liste-r2) {
+    border: 1px solid var(--verre-bord);
+    border-radius: 22px;
+    background: var(--verre-fond);
+    -webkit-backdrop-filter: var(--verre-flou);
+    backdrop-filter: var(--verre-flou);
+    box-shadow: var(--verre-ombre);
+  }
+  .app-coque[data-espace="professeur"] .app-principal .bento-carte[data-ton="rose"] {
+    background: var(--verre-fond-rose);
+  }
+  .app-coque[data-espace="professeur"] .onglets-liens {
+    background: var(--verre-fond);
+    border-color: var(--verre-bord);
+    -webkit-backdrop-filter: var(--verre-flou);
+    backdrop-filter: var(--verre-flou);
+    box-shadow: var(--verre-ombre);
+  }
+  .app-coque[data-espace="professeur"] .app-principal :is(.carte-chiffre,.bento-carte,.panneau,.carte) {
+    transition: background 260ms ease, border-color 260ms ease,
+      box-shadow var(--verre-ressort), transform var(--verre-ressort);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .app-coque[data-espace="professeur"] .app-principal :is(a.carte-chiffre,a.bento-carte,.carte-souleve):hover {
+      transform: translate3d(0, -3px, 0) scale(1.002);
+      box-shadow: 0 20px 45px -27px rgba(95,48,76,.28), inset 0 1px #fff;
+    }
+  }
+
+  .app-coque[data-espace="professeur"] .bouton {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease,
+      box-shadow 320ms ease, transform var(--verre-ressort);
+  }
+  .app-coque[data-espace="professeur"] .bouton:active:not(:disabled) {
+    transform: scale(.985);
+    transition-duration: 110ms;
+  }
+  .app-coque[data-espace="professeur"] .bouton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background: linear-gradient(110deg, transparent 9%, rgba(255,255,255,.32) 48%, transparent 86%);
+    transform: translateX(-125%);
+    opacity: 0;
+    transition: transform 540ms cubic-bezier(.2,.86,.25,1), opacity 250ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .app-coque[data-espace="professeur"] .bouton:hover::after {
+      transform: translateX(125%);
+      opacity: .7;
+    }
+  }
+  .app-coque[data-espace="professeur"] details[open] > :not(summary) {
+    animation: study-verre-onglet 210ms ease-out both;
+  }
+
+  .app-coque[data-espace="professeur"] .atelier-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,.92);
+    border-radius: 24px;
+    background: var(--verre-fond-rose);
+    -webkit-backdrop-filter: var(--verre-flou);
+    backdrop-filter: var(--verre-flou);
+    box-shadow: var(--verre-ombre);
+  }
+  .app-coque[data-espace="professeur"] .atelier-hero::after {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 52%;
+    content: "";
+    pointer-events: none;
+    background: linear-gradient(172deg, rgba(255,255,255,.45), transparent);
+    z-index: -1;
+  }
+  .app-coque[data-espace="professeur"] .atelier-ligne-matiere {
+    border: 1px solid var(--verre-bord);
+    border-radius: 16px;
+    background: var(--verre-fond);
+    box-shadow: 0 7px 23px -22px rgba(72,38,57,.36), inset 0 1px #fff;
+    transition: transform var(--verre-ressort), box-shadow var(--verre-ressort);
+  }
+  @media (hover:hover) {
+    .app-coque[data-espace="professeur"] .atelier-ligne-matiere:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px -21px rgba(72,38,57,.30), inset 0 1px #fff;
+    }
+  }
+  .app-coque[data-espace="professeur"] .atelier-devoir-entete {
+    border: 1px solid var(--verre-bord);
+    border-radius: 999px;
+    background: var(--verre-fond-rose);
+    box-shadow: var(--verre-ombre);
+    -webkit-backdrop-filter: var(--verre-flou);
+    backdrop-filter: var(--verre-flou);
+  }
+  .app-coque[data-espace="professeur"] .atelier-devoir-colonnes {
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+    align-items: start;
+    gap: 20px;
+  }
+  @media (min-width: 1080px) {
+    .app-coque[data-espace="professeur"] .atelier-devoir-colonnes {
+      grid-template-columns: minmax(0,1.55fr) minmax(260px,1fr);
+    }
+  }
+  .app-coque[data-espace="professeur"] .atelier-devoir-apercu {
+    position: sticky;
+    top: 94px;
+    border: 1px solid var(--verre-bord);
+    border-radius: 20px;
+    padding: 20px;
+    background: var(--verre-fond);
+    -webkit-backdrop-filter: var(--verre-flou);
+    backdrop-filter: var(--verre-flou);
+    box-shadow: var(--verre-ombre);
+  }
+  .app-coque[data-espace="professeur"] .atelier-devoir-apercu .panneau {
+    box-shadow: none;
+  }
+  .atelier-reglages-grille {
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+    align-items: start;
+    gap: 20px;
+  }
+  .atelier-reglages-navigation {
+    display: flex;
+    overflow-x: auto;
+    gap: 5px;
+    padding: 7px;
+    border: 1px solid var(--verre-bord,#eadbe1);
+    border-radius: 21px;
+    background: var(--verre-fond,#fff);
+    box-shadow: var(--verre-ombre,none);
+    -webkit-backdrop-filter: var(--verre-flou,none);
+    backdrop-filter: var(--verre-flou,none);
+    scrollbar-width: thin;
+  }
+  .atelier-reglages-lien {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    flex: 0 0 auto;
+    padding: 10px 15px;
+    border-radius: 15px;
+    color: var(--color-encre-faible);
+    text-decoration: none;
+    white-space: nowrap;
+    font-size: .875rem;
+    font-weight: 650;
+    transition: background 220ms ease, color 220ms ease, transform 280ms cubic-bezier(.18,.83,.24,1);
+  }
+  .atelier-reglages-lien:hover {
+    background: rgba(247,230,239,.7);
+    color: var(--color-accent);
+  }
+  .atelier-reglages-lien[aria-current="page"] {
+    background: var(--color-rose-clair);
+    color: var(--color-accent);
+    box-shadow: inset 0 1px rgba(255,255,255,.9);
+  }
+  .atelier-reglages-lien:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  @media (min-width: 900px) {
+    .atelier-reglages-grille { grid-template-columns: 205px minmax(0,1fr); gap: 26px; }
+    .atelier-reglages-navigation { flex-direction: column; position: sticky; top: 94px; overflow: visible; }
+    .atelier-reglages-lien { white-space: normal; }
+  }
+  .app-coque[data-espace="professeur"] .atelier-devoir-colonnes section:not(.hidden) {
+    animation: study-verre-onglet 220ms cubic-bezier(.18,.83,.24,1) both;
+  }
+  .app-coque[data-espace="professeur"] .atelier-studio-onglets {
+    padding: 5px;
+    width: max-content;
+    max-width: 100%;
+    border: 1px solid var(--verre-bord);
+    border-radius: 18px;
+    background: var(--verre-fond);
+    box-shadow: var(--verre-ombre);
+    -webkit-backdrop-filter: var(--verre-flou);
+    backdrop-filter: var(--verre-flou);
+  }
+  .app-coque[data-espace="professeur"] .atelier-studio-onglets [role="tab"] {
+    flex: 1;
+    min-width: 0;
+    white-space: normal;
+    transition: background 240ms ease, color 240ms ease, box-shadow 260ms ease;
+  }
+  .app-coque[data-espace="professeur"] .atelier-studio-onglets [aria-selected="true"] {
+    background: var(--color-rose-clair);
+    box-shadow: inset 0 1px #fff, 0 5px 14px -11px rgba(70,40,55,.3);
+  }
+  @media (max-width:767px), (prefers-reduced-transparency:reduce) {
+    .app-coque[data-espace="professeur"] {
+      --verre-flou: blur(8px) saturate(1.06);
+      --verre-ombre: 0 8px 24px -19px rgba(79,41,64,.25);
+    }
+    .app-coque[data-espace="professeur"] .app-principal { padding-inline: 16px; }
+    .app-coque[data-espace="professeur"] .atelier-devoir-apercu { position: static; }
+  }
+  /* Mobile : l'identité visuelle doit rester perceptible sur 375–430 px,
+     sans modifier la barre fixe ni réduire la taille des cibles tactiles. */
+  @media (max-width: 767px) {
+    .app-coque[data-espace="professeur"] {
+      background:
+        radial-gradient(ellipse 110% 32% at 100% 0%, rgba(245,204,226,.52), transparent 82%),
+        radial-gradient(ellipse 80% 32% at 0% 70%, rgba(253,226,239,.48), transparent 88%),
+        var(--color-fond);
+    }
+    .app-coque[data-espace="professeur"] .atelier-hero {
+      min-height: 214px;
+      margin-inline: -3px;
+      padding: 24px 21px;
+      border-radius: 26px;
+      border-color: rgba(255,255,255,.95);
+      background: linear-gradient(142deg, rgba(250,221,236,.96), rgba(255,249,252,.91) 74%);
+      box-shadow: 0 20px 42px -31px rgba(129,68,91,.38), inset 0 1px rgba(255,255,255,.95);
+    }
+    .app-coque[data-espace="professeur"] .atelier-hero::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      top: -72px;
+      right: -80px;
+      width: 215px;
+      height: 215px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(195,122,148,.22), transparent 70%);
+      pointer-events: none;
+    }
+    .app-coque[data-espace="professeur"] .atelier-hero h2 {
+      max-width: 19ch;
+      font-size: clamp(1.375rem, 6.1vw, 1.8rem);
+      line-height: 1.2;
+      letter-spacing: -.025em;
+    }
+    .app-coque[data-espace="professeur"] .atelier-hero .bouton {
+      width: 100%;
+      justify-content: center;
+      min-height: 48px;
+    }
+    .app-coque[data-espace="professeur"] .atelier-actions-mobile {
+      grid-template-columns: repeat(2,minmax(0,1fr));
+      gap: 11px;
+    }
+    .app-coque[data-espace="professeur"] .atelier-actions-mobile .carte-chiffre {
+      min-width: 0;
+      min-height: 155px;
+      gap: 9px;
+      padding: 17px 14px;
+      border-radius: 21px;
+      box-shadow: 0 12px 28px -23px rgba(115,57,83,.34), inset 0 1px #fff;
+    }
+    .app-coque[data-espace="professeur"] .atelier-actions-mobile li:first-child .carte-chiffre {
+      background: linear-gradient(145deg, rgba(251,231,240,.96), rgba(255,252,253,.94));
+      border-color: rgba(242,205,220,.9);
+    }
+    .app-coque[data-espace="professeur"] .atelier-actions-mobile .carte-chiffre > .font-bold {
+      font-size: .9375rem;
+      line-height: 1.35;
+    }
+    .app-coque[data-espace="professeur"] .atelier-actions-mobile .carte-chiffre > .meta {
+      font-size: .8125rem;
+      line-height: 1.35;
+    }
+    .app-coque[data-espace="professeur"] .atelier-classes-navigation {
+      overflow-x: auto;
+      max-width: 100%;
+      padding: 10px 12px;
+      scrollbar-width: thin;
+    }
+    .app-coque[data-espace="professeur"] .atelier-classes-navigation ul {
+      flex-wrap: nowrap;
+      width: max-content;
+      max-width: none;
+    }
+    .app-coque[data-espace="professeur"] .atelier-classes-navigation li {
+      flex: 0 0 auto;
+      min-width: 146px;
+    }
+    .app-coque[data-espace="professeur"] .atelier-classes-navigation a[aria-current="page"] {
+      border-radius: 13px;
+      background: linear-gradient(145deg, #f6d9e6, #fbedf3);
+      box-shadow: inset 0 1px rgba(255,255,255,.95);
+    }
+    .app-coque[data-espace="professeur"] .atelier-studio-chemin {
+      border-radius: 23px;
+      padding: 22px;
+      box-shadow: var(--verre-ombre);
+    }
+    .app-coque[data-espace="professeur"] .atelier-studio-chemin--accent {
+      background: linear-gradient(145deg, #f9deea, #fff6fa 85%);
+      border-color: rgba(195,122,148,.53);
+    }
+    .app-coque[data-espace="professeur"] .atelier-studio-chemin .bouton {
+      min-height: 48px;
+    }
+    .app-coque[data-espace="professeur"] .atelier-reglages-navigation {
+      margin-inline: -4px;
+      border-radius: 19px;
+      background: linear-gradient(110deg, rgba(255,255,255,.96), rgba(253,235,244,.92));
+    }
+    .app-coque[data-espace="professeur"] .atelier-reglages-lien {
+      min-height: 48px;
+      padding-inline: 15px;
+    }
+    .app-coque[data-espace="professeur"] .atelier-reglages-lien[aria-current="page"] {
+      background: linear-gradient(140deg,#f5d4e2,#fce7ef);
+      box-shadow: 0 5px 14px -12px rgba(129,68,91,.36), inset 0 1px #fff;
+    }
+    .app-coque[data-espace="professeur"] .atelier-devoir-entete {
+      border-radius: 20px;
+      background: linear-gradient(142deg, rgba(251,227,239,.94), rgba(255,248,251,.96));
+    }
+  }
+  @media (max-width: 350px) {
+    .app-coque[data-espace="professeur"] .atelier-actions-mobile {
+      grid-template-columns: minmax(0,1fr);
+    }
+  }
+  @media (prefers-reduced-transparency:reduce) {
+    .app-coque[data-espace="professeur"] {
+      --verre-flou: none;
+      --verre-fond: #fff;
+      --verre-fond-rose: #fff5f9;
+    }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    .app-coque[data-espace="professeur"] :is(.entree-page,.onglet-entree),
+    .app-coque[data-espace="professeur"] details[open] > :not(summary),
+    .app-coque[data-espace="professeur"] .atelier-devoir-colonnes section:not(.hidden) {
+      animation: none;
+    }
+    .app-coque[data-espace="professeur"] :is(.atelier-ligne-matiere,.carte-chiffre,.bento-carte,.panneau,.carte) {
+      transition: none;
+    }
+    .app-coque[data-espace="professeur"] .bouton::after { display: none; }
+  }
+  [data-effets="reduits"] .app-coque[data-espace="professeur"] :is(.entree-page,.onglet-entree),
+  [data-effets="desactives"] .app-coque[data-espace="professeur"] :is(.entree-page,.onglet-entree),
+  [data-effets="reduits"] .app-coque[data-espace="professeur"] .atelier-devoir-colonnes section:not(.hidden),
+  [data-effets="desactives"] .app-coque[data-espace="professeur"] .atelier-devoir-colonnes section:not(.hidden) {
+    animation: none;
+  }
+  [data-effets="reduits"] .app-coque[data-espace="professeur"] .bouton::after,
+  [data-effets="desactives"] .app-coque[data-espace="professeur"] .bouton::after {
+    display: none;
+  }
+}

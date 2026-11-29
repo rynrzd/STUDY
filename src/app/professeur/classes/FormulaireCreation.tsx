@@ -28,12 +28,12 @@ export function FormulaireCreationClasse({ retour, proposition, classesExistante
   );
   return <form action={action} className="grid gap-5 rounded-[var(--radius-carte)] border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-6 sm:p-8" noValidate>
     {retour ? <><input type="hidden" name="document" value={retour.document} /><input type="hidden" name="revision" value={retour.revision} /></> : null}
-    {classesExistantes.length > 0 ? <p className="m-0 rounded-xl bg-[color:var(--color-rose-clair)] p-3 text-sm">Tu crées une <strong>nouvelle classe</strong>. Pour qu'un collègue enseigne le français dans ta classe de maths, invite-le à rejoindre la même classe : chacun conservera l'accès à sa propre matière.</p> : null}
+    {classesExistantes.length > 0 ? <p className="m-0 rounded-xl bg-[color:var(--color-rose-clair)] p-3 text-sm">Tu crées une <strong>nouvelle classe</strong>. Pour qu&apos;un collègue enseigne le français dans ta classe de maths, invite-le à rejoindre la même classe : chacun conservera l&apos;accès à sa propre matière.</p> : null}
     <label className="etiquette">Classe
       <input name="classe" className="champ" placeholder="Ex. Première STI2D G1" minLength={2} maxLength={80} value={classe} onChange={(e) => setClasse(e.target.value)} required />
     </label>
     <div><label className="etiquette" htmlFor="matiere">Quelle matière enseignes-tu ?</label><input id="matiere" name="matiere" className="champ" placeholder="Par exemple : Français" minLength={2} maxLength={80} value={matiere} onChange={(e) => setMatiere(e.target.value)} required /><p className="aide-champ mb-0">Tu pourras préparer tes premiers supports pour cette matière.</p></div>
-    {classeExistante ? <p role="status" className="m-0 rounded-lg bg-[color:var(--color-rose-clair)] p-3 text-sm">La classe « {classeExistante.label} » existe déjà. Pour y enseigner une autre matière, passe par l'invitation d'un collègue. <Link href="/rejoindre" className="font-semibold underline">Rejoindre une classe</Link>.</p> : null}
+    {classeExistante ? <p role="status" className="m-0 rounded-lg bg-[color:var(--color-rose-clair)] p-3 text-sm">La classe « {classeExistante.label} » existe déjà. Pour y enseigner une autre matière, passe par l&apos;invitation d&apos;un collègue. <Link href="/rejoindre" className="font-semibold underline">Rejoindre une classe</Link>.</p> : null}
     {etat.message ? <p role="alert" className="m-0 text-[color:var(--color-erreur)]">{etat.message}</p> : null}
     <button className="bouton bouton-primaire" disabled={attente || Boolean(classeExistante)}>{attente ? "Création…" : "Créer ma classe et continuer"}</button>
     <p className="aide-champ m-0">Aucun lycée ni code établissement n&apos;est demandé. Rien n&apos;est envoyé aux élèves à cette étape.</p>

@@ -59,13 +59,28 @@ export function VueAccueilProfesseur({ prenom, organisation, cours = [], tableau
         </p>
       ) : null}
 
+      <section className="atelier-hero mb-6 flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8" aria-labelledby="atelier-prochaine-action">
+        <div className="min-w-0">
+          <span className="mb-2 block text-xs font-bold uppercase tracking-[.12em] text-[color:var(--color-accent)]">Votre atelier pédagogique</span>
+          <h2 id="atelier-prochaine-action" className="m-0 text-xl font-extrabold sm:text-2xl">
+            {(aujourdhui[0] ?? brouillons[0] ?? publiees[0])?.title ?? "Un bel espace pour préparer vos cours"}
+          </h2>
+          <p className="mb-0 mt-2 max-w-[56ch] text-sm text-[color:var(--color-encre-faible)]">
+            {aujourdhui[0] ? "La séance du jour est prête à retrouver." : brouillons[0] ? "Votre brouillon vous attend, reprenez là où vous en étiez." : "Préparez vos séances, vos documents et vos devoirs dans un espace clair."}
+          </p>
+        </div>
+        <Link href={`/studio/${(aujourdhui[0] ?? brouillons[0] ?? publiees[0])?.id ?? ""}`} className="bouton bouton-primaire shrink-0">
+          {(aujourdhui[0] ?? brouillons[0] ?? publiees[0]) ? "Ouvrir la séance" : "Créer une séance"}
+        </Link>
+      </section>
+
       {/* Les quatre gestes du métier, nommés comme dans le menu : on part
           d'ici sans avoir à savoir où chaque chose se range. */}
       <section aria-labelledby="que-faire" className="mb-6">
         <h2 id="que-faire" className="titre-section mb-3">
           Que voulez-vous faire ?
         </h2>
-        <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 xl:grid-cols-4">
+        <ul className="atelier-actions-mobile m-0 grid list-none gap-3 p-0 sm:grid-cols-2 xl:grid-cols-4">
           {[
             { href: "/studio", titre: "Préparer une séance", detail: "Écrire, ajouter un document, publier", Icone: FilePen, n: null },
             { href: "/professeur/studio", titre: "Importer un document", detail: "Un PDF ou un Word que vous avez déjà", Icone: FileUp, n: null },

@@ -102,13 +102,13 @@ export function FormulaireDevoir({
         }
       }}
       data-testid="devoir-formulaire"
-      className="carte w-full min-w-0 max-w-3xl p-4 sm:p-6"
+      className={`carte w-full min-w-0 p-4 sm:p-6 ${modification ? "max-w-3xl" : "max-w-[1250px]"}`}
     >
       {modification ? <input type="hidden" name="devoir" value={valeurs.id} /> : null}
       {!modification ? <input type="hidden" name="idempotence" value={idempotenceCreation ?? ""} /> : null}
 
       {!modification ? (
-        <div className="mb-6 border-b border-[color:var(--color-bordure)] pb-5">
+        <div className="atelier-devoir-entete mb-6 p-4 sm:p-5">
           <h3 className="m-0 text-xl font-bold">Nouveau devoir</h3>
           <p className="m-0 mt-2 text-sm text-[color:var(--color-encre-faible)]">
             Trois petites étapes, puis un brouillon à relire avant la publication.
@@ -119,6 +119,8 @@ export function FormulaireDevoir({
         </div>
       ) : null}
 
+      <div className={!modification ? "atelier-devoir-colonnes" : ""}>
+      <div className="min-w-0">
       {!modification ? (
         <section aria-label="Choisir les destinataires" className={etape === 1 ? "" : "hidden"}>
         <h4 id={`${base}-etape-1`} tabIndex={-1} className="m-0 mb-4 text-lg font-bold">Pour quelle classe ?</h4>
@@ -321,22 +323,6 @@ export function FormulaireDevoir({
         </>
       )}
 
-      {!modification ? (
-        <aside className="mt-6 rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-flottant)] sm:p-6" data-testid="devoir-recapitulatif">
-          <ApercuDevoirEleve
-            classe={libelleCours}
-            titre={titre.trim()}
-            consigne={consigne}
-            mode={mode}
-            echeance={date ? `${date.split("-").reverse().join("/")} à ${heure || "23 h 59"} (heure de Paris)` : "Sans date limite"}
-            etat="Pas encore remis"
-            simulation
-          />
-          <p className="m-0 mt-3 text-sm font-semibold text-[color:var(--color-accent)]">
-            Les élèves ne verront le devoir que si tu choisis « Publier le devoir ».
-          </p>
-        </aside>
-      ) : null}
       </section>
 
       {etat.etat !== "vierge" ? (
@@ -376,6 +362,25 @@ export function FormulaireDevoir({
           « Garder en brouillon » reste privé. « Publier » rend le devoir visible par la classe choisie. Tu peux encore le modifier ensuite.
         </p>
       ) : null}
+      </div>
+      {!modification ? (
+        <aside className="atelier-devoir-apercu" data-testid="devoir-recapitulatif">
+          <h4 className="mb-3 mt-0 text-base font-bold text-[color:var(--color-accent)]">Aperçu côté élève</h4>
+          <ApercuDevoirEleve
+            classe={libelleCours}
+            titre={titre.trim()}
+            consigne={consigne}
+            mode={mode}
+            echeance={date ? `${date.split("-").reverse().join("/")} à ${heure || "23 h 59"} (heure de Paris)` : "Sans date limite"}
+            etat="Pas encore remis"
+            simulation
+          />
+          <p className="m-0 mt-3 text-sm font-semibold text-[color:var(--color-accent)]">
+            Les élèves ne verront le devoir que si tu choisis « Publier le devoir ».
+          </p>
+        </aside>
+      ) : null}
+      </div>
     </form>
   );
 }

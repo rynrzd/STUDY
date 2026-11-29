@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./mouvement.css";
 @import "./espace-prive.css";
+@import "./verre-professeur.css";
 
 /* ===========================================================================
    Study — jetons de design R2 (dossier « refonte complète, sans 3D »,
