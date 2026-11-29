@@ -7,6 +7,8 @@ import { jetonAccesDe, sessionCourante } from "@/lib/session-serveur";
 import { clientUtilisateur } from "@/lib/supabase-serveur";
 import { idRequete } from "@/lib/v6/contexte";
 import { versConnexion } from "@/lib/v6/redirection";
+import { matiereDeclaree } from "@/lib/matieres-professeur";
+import { matieresDeclareesDuProfesseur } from "@/lib/matieres-professeur-serveur";
 
 /**
  * Rejoindre une classe — E32, dossier V6 §6.2.
@@ -42,10 +44,14 @@ export async function rejoindre(_precedent: EtatFormulaire, donnees: FormData): 
   const requestId = idRequete();
   const professeur = personne.roles.includes("professeur");
   if (professeur && matiere.length < 2) return { ok: false, message: "Indique la matière que tu enseigneras.", champs: { matiere: ["Indique une matière."] }, valeurs: { code, matiere } };
+  if (professeur && !matiereDeclaree(matiere, await matieresDeclareesDuProfesseur(jeton))) {
+    return { ok: false, message: "Tu peux uniquement rejoindre une matière déclarée sur ton compte professeur.", champs: { matiere: ["Matière non autorisée."] }, valeurs: { code, matiere } };
+  }
   const { data, error } = professeur
     ? await clientUtilisateur(jeton).rpc("professeur_classe_rejoindre", { p_empreinte: `\\x${empreinte.toString("hex")}`, p_matiere: matiere })
     : await clientUtilisateur(jeton).rpc("classe_rejoindre", { p_empreinte: `\\x${empreinte.toString("hex")}` });
   if (error !== null) {
+    if (error.message?.includes("MATIERE_NON_AUTORISEE")) return { ok: false, message: "Cette matière n'est pas autorisée sur ton compte.", valeurs: { code, matiere } };
     console.error(JSON.stringify({ niveau: "erreur", contexte: "rejoindre", code: error.code, requestId }));
     return { ok: false, message: "La demande n'a pas pu être envoyée. Réessayez dans un instant.", requestId, valeurs: { code, matiere } };
   }

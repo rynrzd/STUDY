@@ -2,7 +2,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { TitreEspace } from "@/components/app/Cadre";
 import { MotDePasse } from "@/components/parametres/MotDePasse";
-import { sessionCourante } from "@/lib/session-serveur";
+import { jetonAccesDe, sessionCourante } from "@/lib/session-serveur";
+import { clientUtilisateur } from "@/lib/supabase-serveur";
+import { matieresDeclareesDuProfesseur } from "@/lib/matieres-professeur-serveur";
 
 /**
  * Paramètres du compte — cahier V2, §15.
@@ -17,6 +19,16 @@ export const dynamic = "force-dynamic";
 export default async function PageParametres() {
   const personne = await sessionCourante();
   if (personne === null) redirect("/connexion");
+
+  const estProfesseur = personne.roles.includes("professeur");
+  const jeton = estProfesseur ? await jetonAccesDe(personne) : null;
+  const [matieres, organisation] = await Promise.all([
+    jeton ? matieresDeclareesDuProfesseur(jeton) : Promise.resolve([]),
+    jeton && personne.organizationId
+      ? clientUtilisateur(jeton).from("organizations").select("autonome").eq("id", personne.organizationId).maybeSingle()
+      : Promise.resolve({ data: null }),
+  ]);
+  const compteAutonome = organisation.data?.autonome === true;
 
   const role = personne.roles.includes("editeur")
     ? "Exploitation AvecStudy"
@@ -41,16 +53,18 @@ export default async function PageParametres() {
             <dl className="m-0 mt-3 space-y-3">
               <Ligne terme="Nom" valeur={`${personne.prenom} ${personne.nom}`} />
               <Ligne terme="Rôle" valeur={role} />
+              {estProfesseur ? <Ligne terme="Matières enseignées" valeur={matieres.length > 0 ? matieres.join(" · ") : compteAutonome ? "À déclarer" : "Gérées par l'établissement"} /> : null}
               <Ligne terme="Établissement" valeur={personne.organisation ?? "—"} />
               <Ligne
                 terme="Appareil"
                 valeur={personne.appareil === "partage" ? "Partagé" : "Personnel"}
               />
             </dl>
+            {estProfesseur && compteAutonome && matieres.length === 0 ? <Link href="/professeur" className="mt-3 inline-block font-semibold text-[color:var(--color-accent)] underline">Choisir mes matières obligatoires</Link> : null}
             <p className="m-0 mt-4 text-[length:var(--text-aide)] leading-[var(--text-aide--line-height)] text-[color:var(--color-encre-faible)]">
-              Ces informations sont tenues par l&apos;administration de votre
-              établissement. Signalez-lui toute erreur : la correction se fait de
-              son côté.
+              {compteAutonome
+                ? "Tes matières sont enregistrées sur ton compte et limitent les cours que tu peux enseigner. Elles ne peuvent pas être modifiées depuis les paramètres."
+                : "Ces informations sont tenues par l'administration de ton établissement. Signale-lui toute erreur."}
             </p>
           </section>
 

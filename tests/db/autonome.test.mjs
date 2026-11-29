@@ -9,7 +9,7 @@ test("AUT-03 — un nouveau professeur possède un brouillon privé avant sa pre
   const profile = randomUUID();
   const email = "martin-finition@exemple-recette.test";
   const { rows: [{ org }] } = await db.query(
-    "select study.professeur_autonome_preparer($1,'Jeanne','Martin',$2) as org", [profile, email],
+    "select study.professeur_autonome_preparer($1,'Jeanne','Martin',$2,ARRAY['Français']) as org", [profile, email],
   );
   const { rows: [identite] } = await db.query("select * from study.auth_resoudre_direct($1)", [email]);
   assert.equal(identite.profile_id, profile);
@@ -37,6 +37,8 @@ test("AUT-03 — un nouveau professeur possède un brouillon privé avant sa pre
 test("AUT-01 — création autonome puis demande professeur : le code seul ne donne aucun accès", async () => {
   const db = await baseDeTest();
   await db.query("update study.organizations set autonome=true where id=$1", [ACTEURS.lyceeA]);
+  await lirePour(db, ACTEURS.profMartin, "select study.professeur_declarer_matieres(ARRAY['Français'])");
+  await lirePour(db, ACTEURS.profAutre, "select study.professeur_declarer_matieres(ARRAY['Mathématiques'])");
   const [creation] = await lirePour(db, ACTEURS.profMartin, "select * from study.classe_autonome_creer($1,'STI2D','Français')", [ACTEURS.lyceeA]);
   assert.ok(creation.classe);
   const empreinte = createHash("sha256").update("ABCDE12345").digest();
@@ -52,6 +54,7 @@ test("AUT-01 — création autonome puis demande professeur : le code seul ne do
 test("AUT-02 — un professeur non responsable ne peut ni lire ni importer la liste", async () => {
   const db = await baseDeTest();
   await db.query("update study.organizations set autonome=true where id=$1", [ACTEURS.lyceeA]);
+  await lirePour(db, ACTEURS.profMartin, "select study.professeur_declarer_matieres(ARRAY['Français'])");
   const [creation] = await lirePour(db, ACTEURS.profMartin, "select * from study.classe_autonome_creer($1,'STI2D','Français')", [ACTEURS.lyceeA]);
   const erreur = await doitEchouer(() => lirePour(db, ACTEURS.profAutre, "select * from study.classe_autonome_retrouver_eleve($1,'externe')", [creation.classe]));
   assert.match(erreur.message, /NON_ACCESSIBLE/);

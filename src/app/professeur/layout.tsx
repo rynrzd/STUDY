@@ -3,7 +3,10 @@ import { redirect } from "next/navigation";
 import { Cadre } from "@/components/app/Cadre";
 import { LIENS_PROFESSEUR } from "@/components/app/espaces";
 import { IntroConnexion } from "@/components/study/IntroConnexion";
-import { estEnseignant, sessionCourante } from "@/lib/session-serveur";
+import { estEnseignant, jetonAccesDe, sessionCourante } from "@/lib/session-serveur";
+import { clientUtilisateur } from "@/lib/supabase-serveur";
+import { matieresDeclareesDuProfesseur } from "@/lib/matieres-professeur-serveur";
+import { DeclarationMatieres } from "./DeclarationMatieres";
 
 export const metadata: Metadata = {
   title: { default: "Espace professeur", template: "%s — AvecStudy" },
@@ -25,6 +28,22 @@ export default async function GabaritProfesseur({ children }: { children: React.
   if (personne === null) redirect("/connexion");
   if (personne.activationRequise) redirect("/activation");
   if (!estEnseignant(personne)) redirect("/app");
+
+  const jeton = await jetonAccesDe(personne);
+  if (!jeton) redirect("/connexion");
+  const { data: organisation } = personne.organizationId
+    ? await clientUtilisateur(jeton).from("organizations").select("autonome").eq("id", personne.organizationId).maybeSingle()
+    : { data: null };
+  // Les comptes antérieurs choisissent leurs matières une fois avant tout
+  // accès aux écrans d'enseignement. Aucun accès automatique n'est hérité.
+  const declarationRequise = organisation?.autonome === true &&
+    (await matieresDeclareesDuProfesseur(jeton)).length === 0;
+
+  if (declarationRequise) {
+    return <Cadre liens={LIENS_PROFESSEUR} personne={personne} contexte={personne.organisation}>
+      <DeclarationMatieres />
+    </Cadre>;
+  }
 
   return (
     <>

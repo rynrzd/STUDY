@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import Link from "next/link";
 import { Eye, EyeOff, LockKeyhole, Mail, Plus, UserRound, X } from "lucide-react";
 import rose from "@/components/study/connexion/auth-maquette-mobile.module.css";
+import { MATIERES_PROFESSEUR, MAX_MATIERES_PROFESSEUR } from "@/lib/matieres-professeur";
 import { MAX_ENSEIGNEMENTS_SOUHAITES } from "@/lib/projet-professeur";
 import { DemandeLien, UtiliserCode } from "./AccesCourriel";
 import { inscrireProfesseur } from "./actions";
@@ -37,8 +38,9 @@ function EtapesInscription({ verification = false }: { verification?: boolean })
 export function FormulaireInscriptionProfesseur() {
   const [etat, action, attente] = useActionState(inscrireProfesseur, ETAT_INSCRIPTION_PROFESSEUR);
   const [aCorriger, setACorriger] = useState<EtatInscriptionProfesseur | null>(null);
-  // Le questionnaire est visible dès l'inscription : « plus tard » reste un choix volontaire.
+  // Seules les classes sont facultatives. Les disciplines sont obligatoires.
   const [classesPlusTard, setClassesPlusTard] = useState(false);
+  const [matieresChoisies, setMatieresChoisies] = useState<string[]>([]);
   const [enseignements, setEnseignements] = useState([{ id: 0, classe: "", matiere: "" }]);
   const ajouter = () => setEnseignements((actuels) => actuels.length >= MAX_ENSEIGNEMENTS_SOUHAITES
     ? actuels : [...actuels, { id: Math.max(...actuels.map((e) => e.id)) + 1, classe: "", matiere: "" }]);
@@ -47,6 +49,18 @@ export function FormulaireInscriptionProfesseur() {
   const retirer = (id: number) => setEnseignements((actuels) => actuels.length === 1
     ? [{ id: actuels[0]!.id, classe: "", matiere: "" }]
     : actuels.filter((e) => e.id !== id));
+  const basculerMatiere = (libelle: string, cochee: boolean) => {
+    setMatieresChoisies((actuelles) => cochee
+      ? actuelles.length < MAX_MATIERES_PROFESSEUR ? [...actuelles, libelle] : actuelles
+      : actuelles.filter((matiere) => matiere !== libelle));
+    if (!cochee) setEnseignements((actuels) => actuels.map((e) => e.matiere === libelle ? { ...e, matiere: "" } : e));
+  };
+  const casesMatieres = (liste: readonly string[]) => liste.map((libelle) => (
+    <label key={libelle} className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm leading-5 transition-colors ${matieresChoisies.includes(libelle) ? "border-[color:var(--color-accent)] bg-[color:var(--color-rose-clair)] font-semibold" : "border-[color:var(--color-bordure)] bg-[color:var(--color-surface)]"}`}>
+      <input type="checkbox" name="matieresEnseignees" value={libelle} checked={matieresChoisies.includes(libelle)} onChange={(e) => basculerMatiere(libelle, e.target.checked)} disabled={!matieresChoisies.includes(libelle) && matieresChoisies.length >= MAX_MATIERES_PROFESSEUR} className="h-4 w-4 shrink-0 accent-[color:var(--color-accent)]" />
+      <span>{libelle}</span>
+    </label>
+  ));
   if (etat.etat === "envoyee" && etat !== aCorriger) {
     return (
       <>
@@ -74,18 +88,30 @@ export function FormulaireInscriptionProfesseur() {
       <ChampInscription nom="confirmation" label="Confirmer le mot de passe" type="password" autoComplete="new-password" erreurs={etat.champs} />
 
       <fieldset className="mt-2 grid min-w-0 gap-4 border-t border-[color:var(--color-bordure)] pt-5">
-        <legend className="sr-only">Ton établissement, tes classes et tes matières</legend>
+        <legend className="sr-only">Tes matières et tes classes</legend>
         <div>
           <p className="mb-1 text-xs font-bold uppercase tracking-[0.13em] text-[color:var(--color-accent)]">02 · Ton enseignement</p>
-          <h2 className="m-0 text-lg font-bold">Tu enseignes quoi et à qui ?</h2>
-          <p className="mb-0 mt-1 text-sm leading-6 text-[color:var(--color-encre-faible)]">Choisis ta matière et la classe dans laquelle tu interviens. Chaque collègue prépare sa propre matière : vos cours et vos brouillons ne sont pas mélangés.</p>
+          <h2 className="m-0 text-lg font-bold">Quelles matières enseignes-tu ?</h2>
+          <p className="mb-0 mt-1 text-sm leading-6 text-[color:var(--color-encre-faible)]">Choisis au moins une matière, ou plusieurs si tu les enseignes. Tu ne pourras créer des cours et des devoirs que dans ces matières. Ce choix est enregistré lors de la confirmation de ton compte.</p>
+        </div>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="Matières enseignées, choix obligatoire">
+          {casesMatieres(MATIERES_PROFESSEUR.slice(0, 15))}
+        </div>
+        <details className="rounded-xl border border-[color:var(--color-bordure)] p-3">
+          <summary className="cursor-pointer text-sm font-semibold">Voir les autres matières et spécialités</summary>
+          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">{casesMatieres(MATIERES_PROFESSEUR.slice(15))}</div>
+        </details>
+        {etat.champs?.matieres ? <p role="alert" className="m-0 text-sm font-semibold text-[color:var(--color-erreur)]">{etat.champs.matieres}</p> : null}
+        <p className="aide-champ m-0">{matieresChoisies.length} matière{matieresChoisies.length > 1 ? "s" : ""} sélectionnée{matieresChoisies.length > 1 ? "s" : ""} · les classes se choisissent ensuite.</p>
+        <div className="border-t border-[color:var(--color-bordure)] pt-4">
+          <h3 className="m-0 text-base font-semibold">Tes classes <span className="font-normal text-[color:var(--color-encre-faible)]">(facultatif)</span></h3>
         </div>
         <label className="flex items-start gap-3 rounded-xl bg-[color:var(--color-rose-clair)] p-3 text-sm">
           <input className="mt-1 h-5 w-5 shrink-0 accent-[color:var(--color-accent)]" type="checkbox" checked={classesPlusTard} onChange={(e) => {
             setClassesPlusTard(e.target.checked);
             if (e.target.checked) setEnseignements([{ id: 0, classe: "", matiere: "" }]);
           }} />
-          <span>Je renseignerai mes classes plus tard. Je pourrai toujours le faire après la vérification de mon e-mail.</span>
+          <span>Je renseignerai mes classes plus tard. Mes matières restent obligatoires dès maintenant.</span>
         </label>
         {!classesPlusTard ? <>
         <div>
@@ -94,7 +120,7 @@ export function FormulaireInscriptionProfesseur() {
           <p className="aide-champ mb-0">Le nom sert à personnaliser ton espace. Il ne donne pas automatiquement accès aux classes du lycée.</p>
         </div>
         <div className="grid gap-3">
-          <p className="m-0 text-sm font-bold">Tes classes et tes matières</p>
+          <p className="m-0 text-sm font-bold">Les classes que tu connais déjà</p>
           {enseignements.map((enseignement, index) => (
             <div key={enseignement.id} className="rounded-xl border border-[color:var(--color-bordure)] bg-[color:var(--color-fond)] p-3">
               <div className="mb-2 flex items-center justify-between gap-2">
@@ -103,7 +129,7 @@ export function FormulaireInscriptionProfesseur() {
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 <div><label className="etiquette" htmlFor={`classe-${enseignement.id}`}>Classe</label><input className="champ" id={`classe-${enseignement.id}`} name="classeSouhaitee" value={enseignement.classe} onChange={(e) => changer(enseignement.id, "classe", e.target.value)} maxLength={80} placeholder="1re générale" list="niveaux-enseignants" /></div>
-                <div><label className="etiquette" htmlFor={`matiere-${enseignement.id}`}>Matière</label><input className="champ" id={`matiere-${enseignement.id}`} name="matiereSouhaitee" value={enseignement.matiere} onChange={(e) => changer(enseignement.id, "matiere", e.target.value)} maxLength={80} placeholder="Ex. Mathématiques" list="matieres-enseignants" /></div>
+                <div><label className="etiquette" htmlFor={`matiere-${enseignement.id}`}>Matière</label><select className="champ" id={`matiere-${enseignement.id}`} name="matiereSouhaitee" value={enseignement.matiere} onChange={(e) => changer(enseignement.id, "matiere", e.target.value)}><option value="">Choisir parmi mes matières</option>{matieresChoisies.map((matiere) => <option key={matiere} value={matiere}>{matiere}</option>)}</select></div>
               </div>
             </div>
           ))}
@@ -111,11 +137,8 @@ export function FormulaireInscriptionProfesseur() {
             <option value="Seconde générale" /><option value="Première générale" /><option value="Terminale générale" />
             <option value="Première STI2D" /><option value="Terminale STI2D" />
           </datalist>
-          <datalist id="matieres-enseignants">
-            {['Mathématiques', 'Français', 'Physique-chimie', 'SVT', 'Histoire-géographie', 'Anglais', 'Allemand', 'Espagnol', 'Philosophie', 'SES', 'NSI', 'SI', 'STI2D', 'ETLV', 'EPS', 'Arts'].map((matiere) => <option key={matiere} value={matiere} />)}
-          </datalist>
           {etat.champs?.projet ? <p role="alert" className="m-0 text-sm text-[color:var(--color-erreur)]">{etat.champs.projet}</p> : null}
-          <button className="bouton bouton-secondaire justify-self-start" type="button" onClick={ajouter} disabled={enseignements.length >= MAX_ENSEIGNEMENTS_SOUHAITES}><Plus size={17} aria-hidden="true" /> Ajouter une autre classe ou matière</button>
+          <button className="bouton bouton-secondaire justify-self-start" type="button" onClick={ajouter} disabled={enseignements.length >= MAX_ENSEIGNEMENTS_SOUHAITES}><Plus size={17} aria-hidden="true" /> Ajouter une autre classe</button>
         </div>
         </> : null}
       </fieldset>

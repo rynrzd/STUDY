@@ -8,6 +8,8 @@ import { jetonAccesDe, sessionCourante } from "@/lib/session-serveur";
 import { coursDuProfesseur } from "@/lib/studio";
 import { clientUtilisateur } from "@/lib/supabase-serveur";
 import { projetDuProfesseur } from "@/lib/projet-professeur-serveur";
+import { matiereDeclaree } from "@/lib/matieres-professeur";
+import { matieresDeclareesDuProfesseur } from "@/lib/matieres-professeur-serveur";
 import {
   classesDuProfesseur,
   effectifsParClasse,
@@ -43,24 +45,28 @@ export default async function PageClasses({
   if (jeton === null) redirect("/connexion");
 
   const cours = await coursDuProfesseur(jeton);
-  const [classes, effectifs, projet, organisation] = await Promise.all([
+  const [classes, effectifs, projetInitial, organisation, matieresDeclarees] = await Promise.all([
     classesDuProfesseur(jeton, cours),
     effectifsParClasse(jeton),
     projetDuProfesseur(jeton),
     personne.organizationId ? clientUtilisateur(jeton).from("organizations")
       .select("autonome").eq("id", personne.organizationId).maybeSingle() : Promise.resolve({ data: null }),
+    matieresDeclareesDuProfesseur(jeton),
   ]);
   const creationAutonome = organisation.data?.autonome === true;
+  const matieresAutorisees = creationAutonome ? matieresDeclarees : [...new Set(cours.map((c) => c.matiere))];
+  const projet = { ...projetInitial, enseignements: projetInitial.enseignements.filter(
+    (souhait) => matiereDeclaree(souhait.matiere, matieresAutorisees)) };
 
   if (classes.length === 0) {
     return (
       <>
         <TitreEspace titre={creationAutonome ? "On crée ta première classe ?" : "Tes classes et tes matières"} sousTitre={creationAutonome ? "Choisis parmi les classes indiquées à l'inscription, ou ajoutes-en une nouvelle." : "Les classes de ton établissement doivent être ouvertes par un responsable habilité."} />
         <Link href="/rejoindre" className="bouton bouton-secondaire mt-4">Rejoindre la classe d’un collègue</Link>
-        <div className="mt-7"><EnseignementsSouhaites projet={projet} classes={classes} creationAutonome={creationAutonome} /></div>
+        <div className="mt-7"><EnseignementsSouhaites projet={projet} classes={classes} creationAutonome={creationAutonome} matieresAutorisees={matieresAutorisees} /></div>
         {creationAutonome ? (
         <div className="mt-7 grid items-start gap-6 max-w-2xl">
-          <FormulaireCreationClasse classesExistantes={classes} />
+          <FormulaireCreationClasse classesExistantes={classes} matieresAutorisees={matieresAutorisees} />
 
         </div>
         ) : null}
@@ -81,13 +87,13 @@ export default async function PageClasses({
       />
 
       <Link href="/rejoindre" className="bouton bouton-secondaire mt-4">Rejoindre la classe d’un collègue</Link>
-      <div className="mt-6"><EnseignementsSouhaites projet={projet} classes={classes} creationAutonome={creationAutonome} /></div>
+      <div className="mt-6"><EnseignementsSouhaites projet={projet} classes={classes} creationAutonome={creationAutonome} matieresAutorisees={matieresAutorisees} /></div>
 
       {creationAutonome ? (
         <details className="mt-3 rounded-xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-5">
           <summary className="cursor-pointer font-bold text-[color:var(--color-accent)]">Créer une autre classe</summary>
           <p className="mt-4 text-sm text-[color:var(--color-encre-faible)]">Pour qu&apos;un autre professeur ajoute sa matière à une classe existante, il doit la rejoindre avec un code puis être accepté.</p>
-          <FormulaireCreationClasse classesExistantes={classes} />
+          <FormulaireCreationClasse classesExistantes={classes} matieresAutorisees={matieresAutorisees} />
         </details>
       ) : null}
 
