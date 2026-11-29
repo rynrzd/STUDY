@@ -5,6 +5,7 @@ import { Check, Search } from "lucide-react";
 import { flushSync } from "react-dom";
 import { ViewTransition, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { niveauEffets } from "@/components/study/mouvement";
+import tissu from "@/components/site/bouton-tissu.module.css";
 import { corrigerExercice, matieres, trouverMatiere, type Exercice } from "./matieres";
 import { ResultatsFrancais, trouverMethodeFrancais } from "./ResultatsFrancais";
 import { CircuitElectrique, FluxEnergie, Triangle } from "./SchemasExercice";
@@ -214,7 +215,7 @@ export function AccueilImmersif() {
           AvecStudy<span>.</span>
         </Link>
         <ViewTransition name="study-auth-entry" share="study-auth-share" default="none">
-          <Link className={s.connexion} href="/connexion" transitionTypes={["study-auth-open"]}>Se connecter</Link>
+          <Link className={`${tissu.tissu} ${s.connexion}`} href="/connexion" transitionTypes={["study-auth-open"]}>Se connecter</Link>
         </ViewTransition>
       </header>
 
