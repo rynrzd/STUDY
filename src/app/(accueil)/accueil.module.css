@@ -73,25 +73,7 @@
 }
 
 .connexion {
-  display: inline-grid;
-  min-block-size: 44px;
-  place-items: center;
-  border: 1px solid var(--bordure);
-  border-radius: 999px;
-  padding-inline: 1.2rem;
-  background: #fffafaab;
-  color: var(--prune);
-  font-weight: 650;
-  text-decoration: none;
-  white-space: nowrap;
-  backdrop-filter: blur(12px);
-  transition: background-color 170ms ease, border-color 170ms ease, transform 170ms ease;
-}
-
-.connexion:hover {
-  border-color: var(--prune);
-  background: var(--rose-clair);
-  transform: translateY(-1px);
+  font-size: .95rem;
 }
 
 .contenu {
@@ -1055,7 +1037,7 @@
   .page { --entete: 4.65rem; }
   .marque { font-size: clamp(1.5rem, 6vw, 1.85rem); }
   .entete { gap: .5rem; }
-  .connexion { padding-inline: .85rem; font-size: .875rem; }
+  .connexion { font-size: .875rem; }
   .contenu h1 { font-size: clamp(2.7rem, 9vw, 4.6rem); }
   .coupure { display: none; }
   .page[data-mode="accueil"] .contenu {
