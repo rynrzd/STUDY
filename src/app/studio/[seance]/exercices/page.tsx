@@ -85,7 +85,7 @@ export default async function PageExercicesStudio({ params, searchParams }: { pa
       <div className="mb-5 rounded-[var(--radius-carte)] bg-[color:var(--color-rose-clair)] px-5 py-4">
         <h2 className="m-0 text-lg font-bold">Des exercices auxquels les élèves peuvent répondre</h2>
         <p className="m-0 mt-1 text-[length:var(--text-tableau)] text-[color:var(--color-encre-faible)]">
-          Pars d'un passage de ton cours ou écris ta propre question. Les propositions restent en brouillon tant que tu ne les as pas relues et publiées.
+          Pars d&apos;un passage de ton cours ou écris ta propre question. Les propositions restent en brouillon tant que tu ne les as pas relues et publiées.
         </p>
       </div>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_420px]">
