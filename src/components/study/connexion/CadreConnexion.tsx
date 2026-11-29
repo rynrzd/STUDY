@@ -5,6 +5,7 @@ import scolaire from "./connexion-scolaire.module.css";
 import rose from "./auth-maquette-mobile.module.css";
 import { MotSymbole } from "@/components/site/MotSymbole";
 import { ConteneurEffets } from "@/components/study/ConteneurEffets";
+import { ViewTransition } from "react";
 
 /**
  * AuthShell R2 — cahier §06 et lecture des maquettes (connexion).
@@ -92,7 +93,8 @@ export function CadreConnexion({
           </aside>
 
           <main id="contenu" className="w-full">
-            <div className={`mx-auto w-full max-w-[440px] lg:border lg:border-[color:var(--color-bordure)] lg:bg-[color:var(--color-surface)] lg:p-8 ${ambianceScolaire ? "lg:rounded-[24px] lg:border-[#eee1e6] lg:shadow-[0_18px_50px_-28px_rgba(91,48,66,0.24)]" : "lg:rounded-[var(--radius-carte)]"} ${maquetteMobile ? rose.card : ""}`}>
+            <ViewTransition name="study-auth-entry" share="study-auth-share" default="none">
+            <div data-entree-connexion={maquetteMobile === "connexion" ? "" : undefined} className={`mx-auto w-full max-w-[440px] lg:border lg:border-[color:var(--color-bordure)] lg:bg-[color:var(--color-surface)] lg:p-8 ${ambianceScolaire ? "lg:rounded-[24px] lg:border-[#eee1e6] lg:shadow-[0_18px_50px_-28px_rgba(91,48,66,0.24)]" : "lg:rounded-[var(--radius-carte)]"} ${maquetteMobile ? rose.card : ""}`}>
               {etapeMobile ? <div className={m.mobile}>
                 <ol className={m.progress} aria-label="Étapes de connexion">
                   <li aria-current={etapeMobile === 1 ? "step" : undefined}><span className={m.active}>{etapeMobile === 2 ? <Check size={16} aria-hidden="true" /> : "1"}</span>Établissement</li>
@@ -109,6 +111,7 @@ export function CadreConnexion({
               <div className={`mt-7 ${maquetteMobile ? rose.content : ""}`}>{children}</div>
               {etapeMobile ? <div className={m.mobileFooter}>{etapeMobile === 2 ? <><Link href="/acces-oublie">Accès oublié ?</Link><p>Besoin d’aide ? Contacte ton établissement.</p></> : <p>Les cours. La classe. Le lien.</p>}</div> : null}
             </div>
+            </ViewTransition>
           </main>
         </div>
       </div>

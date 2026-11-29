@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { Check, Search } from "lucide-react";
 import { flushSync } from "react-dom";
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { ViewTransition, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { niveauEffets } from "@/components/study/mouvement";
 import { corrigerExercice, matieres, trouverMatiere, type Exercice } from "./matieres";
 import { ResultatsFrancais, trouverMethodeFrancais } from "./ResultatsFrancais";
 import { CircuitElectrique, FluxEnergie, Triangle } from "./SchemasExercice";
@@ -132,17 +133,40 @@ export function AccueilImmersif() {
   const [apercu, setApercu] = useState<ReturnType<typeof trouverMatiere>>();
   const titre = useRef<HTMLHeadingElement>(null);
   const champ = useRef<HTMLInputElement>(null);
+  const barreRecherche = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     if (recherche) titre.current?.focus();
   }, [recherche]);
 
   function animer(changement: () => void) {
-    if (!document.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (niveauEffets() !== "complet") {
       changement();
       return;
     }
-    document.startViewTransition(() => flushSync(changement));
+    if (typeof document.startViewTransition === "function") {
+      document.startViewTransition(() => flushSync(changement));
+      return;
+    }
+
+    // Safari ancien / WebView : translation FLIP de la vraie barre, sans
+    // recopier la page ni remplacer les éléments du site.
+    const barre = barreRecherche.current;
+    const depart = barre?.getBoundingClientRect();
+    if (barre && typeof barre.animate === "function") barre.style.animation = "none";
+    flushSync(changement);
+    const arrivee = barre?.getBoundingClientRect();
+    if (!barre || !depart || !arrivee || !depart.width || !arrivee.width || typeof barre.animate !== "function") return;
+    const dx = depart.left - arrivee.left;
+    const dy = depart.top - arrivee.top;
+    const sx = depart.width / arrivee.width;
+    const sy = depart.height / Math.max(arrivee.height, 1);
+    if (Math.abs(dx) + Math.abs(dy) + Math.abs(sx - 1) + Math.abs(sy - 1) < 1) return;
+    barre.getAnimations().forEach((animation) => animation.cancel());
+    barre.animate([
+      { translate: `${dx}px ${dy}px`, scale: `${sx} ${sy}`, opacity: 0.87 },
+      { translate: "0px 0px", scale: "1 1", opacity: 1 },
+    ], { duration: 480, easing: "cubic-bezier(.22,1,.36,1)" });
   }
 
   function chercher(texte: string) {
@@ -189,11 +213,13 @@ export function AccueilImmersif() {
         }}>
           AvecStudy<span>.</span>
         </Link>
-        <Link className={s.connexion} href="/connexion">Se connecter</Link>
+        <ViewTransition name="study-auth-entry" share="study-auth-share" default="none">
+          <Link className={s.connexion} href="/connexion" transitionTypes={["study-auth-open"]}>Se connecter</Link>
+        </ViewTransition>
       </header>
 
       <main id="contenu" className={s.contenu}>
-        <form className={s.recherche} onSubmit={soumettre} role="search">
+        <form ref={barreRecherche} className={s.recherche} onSubmit={soumettre} role="search">
           <input
             ref={champ}
             aria-label="Rechercher une matière ou une notion"
