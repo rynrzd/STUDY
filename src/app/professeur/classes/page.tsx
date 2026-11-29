@@ -92,7 +92,7 @@ export default async function PageClasses({
       ) : null}
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start">
-        <nav aria-label="Mes classes" className="panneau">
+        <nav aria-label="Mes classes" className="atelier-classes-navigation panneau">
           <ul className="m-0 flex list-none flex-wrap gap-2 p-0 lg:flex-col lg:gap-1">
             {classes.map((classe) => {
               const active = classe.id === choisie.id;

@@ -80,7 +80,7 @@ export function VueAccueilProfesseur({ prenom, organisation, cours = [], tableau
         <h2 id="que-faire" className="titre-section mb-3">
           Que voulez-vous faire ?
         </h2>
-        <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 xl:grid-cols-4">
+        <ul className="atelier-actions-mobile m-0 grid list-none gap-3 p-0 sm:grid-cols-2 xl:grid-cols-4">
           {[
             { href: "/studio", titre: "Préparer une séance", detail: "Écrire, ajouter un document, publier", Icone: FilePen, n: null },
             { href: "/professeur/studio", titre: "Importer un document", detail: "Un PDF ou un Word que vous avez déjà", Icone: FileUp, n: null },

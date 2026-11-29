@@ -27,7 +27,7 @@ export function VueStudioDocuments({ documents }: { documents: Awaited<ReturnTyp
         </p>
 
         <div className="mt-4 grid gap-4 md:grid-cols-2">
-          <article className="flex min-w-0 flex-col rounded-xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-5">
+          <article className="atelier-studio-chemin flex min-w-0 flex-col rounded-xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-5">
             <FileText aria-hidden="true" size={28} className="text-[color:var(--color-accent)]" />
             <h3 className="m-0 mt-3 text-lg font-bold">Conserver mon original</h3>
             <p className="mt-2 flex-1 text-sm text-[color:var(--color-encre-faible)]">
@@ -38,7 +38,7 @@ export function VueStudioDocuments({ documents }: { documents: Awaited<ReturnTyp
             </Link>
           </article>
 
-          <article className="flex min-w-0 flex-col rounded-xl border border-[color:var(--color-accent)] bg-[color:var(--color-rose-clair)] p-5">
+          <article className="atelier-studio-chemin atelier-studio-chemin--accent flex min-w-0 flex-col rounded-xl border border-[color:var(--color-accent)] bg-[color:var(--color-rose-clair)] p-5">
             <PanelsTopLeft aria-hidden="true" size={28} className="text-[color:var(--color-accent)]" />
             <h3 className="m-0 mt-3 text-lg font-bold">Moderniser mon support</h3>
             <p className="mt-2 flex-1 text-sm text-[color:var(--color-encre-faible)]">

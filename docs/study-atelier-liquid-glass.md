@@ -20,6 +20,20 @@ remplacement de l'authentification n'est ajouté.
   notifications, apparence, fermeture de sessions et export.
 - **Apparence** : trois finitions enregistrées par cookie sur l'appareil.
 
+### Ajustements spécifiques à l'iPhone
+
+- Accueil : carte d'ouverture blush plus contrastée, bouton principal pleine
+  largeur, quatre actions regroupées en grille de deux colonnes (une seule
+  sur les écrans inférieurs à 351 px).
+- Classes : sélection horizontale défilante et classe active réellement mise
+  en avant, sans empiler tous les onglets.
+- Studio : choix d'import avec cartes arrondies et transformation colorée
+  distincte.
+- Paramètres : sélecteur horizontal à larges zones tactiles et onglet actif
+  mieux différencié ; formulaire de devoir avec en-tête adapté au téléphone.
+- Les ajustements sont limités aux largeurs mobiles, sans remplacer la barre
+  du bas et sans modifier les droits métier.
+
 ## Animations
 
 - Entrée de page : translation verticale de 10 px et fondu, 360 ms.
