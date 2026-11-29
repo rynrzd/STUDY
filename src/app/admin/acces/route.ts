@@ -1,5 +1,6 @@
 import { csvAcces, listeAcces } from "@/lib/acces";
 import { journaliserExport } from "@/lib/etablissement";
+import { assuranceSuffisante } from "@/lib/garde-assurance";
 import { sessionCourante } from "@/lib/session-serveur";
 
 /**
@@ -19,7 +20,7 @@ export const dynamic = "force-dynamic";
 export async function GET(requete: Request): Promise<Response> {
   const personne = await sessionCourante();
 
-  if (personne === null || !personne.roles.includes("admin_etablissement")) {
+  if (personne === null || !personne.roles.includes("admin_etablissement") || !(await assuranceSuffisante(personne))) {
     // Pas de 403 bavard : l'adresse se comporte comme si elle n'existait pas.
     return new Response("Introuvable.", { status: 404 });
   }

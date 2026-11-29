@@ -17,7 +17,7 @@
 
 import pg from "pg";
 import { createClient } from "@supabase/supabase-js";
-import { chargerEnv, titre } from "../_commun.mjs";
+import { chargerEnv, titre, connexionPostgresSecurisee } from "../_commun.mjs";
 import { connecter, contexteDe, ouvrirNavigateur } from "./navigateur.mjs";
 import { balayer, residuDeRecette } from "./nettoyage.mjs";
 import { marqueurUnique, preparerTerrain } from "./terrain.mjs";
@@ -62,8 +62,7 @@ function service() {
 
 function connexionSql() {
   return new pg.Client({
-    connectionString: process.env.WORKER_DATABASE_URL,
-    ssl: { rejectUnauthorized: false },
+    ...connexionPostgresSecurisee(process.env.WORKER_DATABASE_URL),
     application_name: "recette-connectee",
   });
 }

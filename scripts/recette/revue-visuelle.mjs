@@ -30,7 +30,7 @@ import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
 import pg from "pg";
 import { chromium } from "playwright-core";
-import { chargerEnv, titre } from "../_commun.mjs";
+import { chargerEnv, titre, connexionPostgresSecurisee } from "../_commun.mjs";
 import { balayer } from "./nettoyage.mjs";
 import { connecter, contexteDe, exigerPage } from "./navigateur.mjs";
 import { sondeLecteurEcran } from "./sonde-lecteur-ecran.mjs";
@@ -129,8 +129,7 @@ async function revoir(contexte, adresse, etiquette, ouvrir) {
 }
 
 const sql = new pg.Client({
-  connectionString: process.env.WORKER_DATABASE_URL,
-  ssl: { rejectUnauthorized: false },
+  ...connexionPostgresSecurisee(process.env.WORKER_DATABASE_URL),
   application_name: "revue-visuelle",
 });
 

@@ -247,6 +247,27 @@ test("un DOCX vide est refusé plutôt que rendu comme un cours sans contenu", a
   await assert.rejects(() => extraire(docx([])), ImportRefuse);
 });
 
+test("un DOCX dont l'annuaire ZIP ment sur la taille réelle est refusé", async () => {
+  const octets = docx([{ texte: "Une petite fiche de cours" }]);
+  const fin = octets.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
+  assert.ok(fin > 0);
+  const nombre = octets.readUInt16LE(fin + 10);
+  let position = octets.readUInt32LE(fin + 16);
+  let modifiee = false;
+  for (let i = 0; i < nombre; i++) {
+    const longueurNom = octets.readUInt16LE(position + 28);
+    const nom = octets.subarray(position + 46, position + 46 + longueurNom).toString("utf8");
+    if (nom === "word/document.xml") {
+      octets.writeUInt32LE(1, position + 24);
+      modifiee = true;
+      break;
+    }
+    position += 46 + longueurNom + octets.readUInt16LE(position + 30) + octets.readUInt16LE(position + 32);
+  }
+  assert.equal(modifiee, true);
+  await assert.rejects(() => extraire(octets), /tailles ZIP incohérentes/);
+});
+
 /* --------------------------------------------------------------- Taille -- */
 
 test("un fichier vide et un fichier démesuré sont refusés tôt", async () => {

@@ -15,8 +15,8 @@ import { appliquerPolitique, poserParcours } from "@/lib/v6/connexion-serveur";
 import { empreinteInvitation, FORME_JETON } from "@/lib/v6/invitations";
 
 /**
- * Utiliser une invitation : poser le mot de passe, consommer le lien (usage
- * unique, il révoque les sessions existantes du compte), puis ouvrir
+ * Utiliser une invitation : consommer atomiquement le lien (usage unique,
+ * révoque les sessions existantes), poser le mot de passe, puis ouvrir
  * directement une session dans le bon établissement.
  *
  * Rien n'est créé : le compte, l'identifiant et les appartenances existent
@@ -50,14 +50,21 @@ export async function utiliserInvitation(jeton: string, _precedent: EtatFormulai
     return { ok: false, message: "Un autre compte est ouvert. Déconnecte-toi, puis rouvre ton lien personnel." };
   }
 
+  // L'état lu plus haut ne réserve pas le jeton : une révocation ou une autre
+  // consommation peut intervenir entre cette lecture et la mise à jour Auth.
+  // Consommer d'abord garantit qu'un jeton déjà utilisé ne modifie jamais le
+  // mot de passe. Si Auth échoue, un nouveau lien devra être émis.
+  const consomme = await client.rpc("invitation_consommer", { p_empreinte: empreinte });
+  if (consomme.error !== null || !Array.isArray(consomme.data) || consomme.data.length !== 1 ||
+      consomme.data[0]?.profile_id !== etat.profile_id) {
+    redirect(`/invitation/${encodeURIComponent(jeton)}`);
+  }
+
   const pose = await clientExploitation("administration_des_comptes").auth.admin.updateUserById(etat.profile_id, { password: nouveau });
   if (pose.error !== null) {
     console.error(JSON.stringify({ niveau: "erreur", contexte: "invitation.mot_de_passe", code: pose.error.status }));
-    return { ok: false, message: "Ce mot de passe a été refusé par le service d'identité. Choisis-en un autre, d'au moins douze caractères.", champs: { nouveau: ["Mot de passe refusé."] } };
+    return { ok: false, message: "Le lien a été sécurisé, mais le service d'identité a refusé le mot de passe. Demande un nouveau lien d'invitation à ton établissement.", champs: { nouveau: ["Un nouveau lien est nécessaire."] } };
   }
-
-  const consomme = await client.rpc("invitation_consommer", { p_empreinte: empreinte });
-  if (consomme.error !== null) redirect(`/invitation/${encodeURIComponent(jeton)}`);
 
   const contexte = etat.code_etablissement && etat.organisation ? { code: etat.code_etablissement, nom: etat.organisation } : null;
   const appareil = donnees.get("postePartage") === "oui" ? "partage" : "personnel";

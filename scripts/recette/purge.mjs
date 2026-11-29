@@ -42,7 +42,7 @@
 // =============================================================================
 
 import pg from "pg";
-import { chargerEnv, titre } from "../_commun.mjs";
+import { chargerEnv, titre, connexionPostgresSecurisee } from "../_commun.mjs";
 
 chargerEnv();
 
@@ -65,8 +65,7 @@ function verifier(condition, texte, detail = "") {
 }
 
 const sql = new pg.Client({
-  connectionString: process.env.WORKER_DATABASE_URL,
-  ssl: { rejectUnauthorized: false },
+  ...connexionPostgresSecurisee(process.env.WORKER_DATABASE_URL),
   application_name: "verifier-purge",
 });
 

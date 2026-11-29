@@ -145,6 +145,15 @@ test("analyse : la mauvaise réponse la plus choisie est retrouvée malgré le m
   assert.equal(csv[0], "Nom;Prénom;Note sur 20;Maîtrise");
   assert.ok(csv.includes("Dan;Dan;Abs;Abs"));
   assert.ok(csv.includes("Ana;Ana;20;Très bonne maîtrise"));
+
+  const donneesHostiles = r.eleves.map((eleve, i) => i === 0
+    ? { ...eleve, nom: "=1+1", prenom: "+2" }
+    : eleve);
+  const exportProtege = exportNotes(donneesHostiles, "les_deux");
+  assert.match(exportProtege, /'=1\+1;'\+2;/, "les formules CSV sont du texte");
+  assert.doesNotMatch(exportProtege, /(?:^|\r\n)=1\+1;/, "aucune formule brute en première cellule");
+  const espaceHostile = exportNotes([{ ...r.eleves[0]!, nom: "  =2+3" }], "sur20");
+  assert.match(espaceHostile, /'  =2\+3;/, "les espaces initiaux ne contournent pas la protection");
 });
 
 test("heures de Paris : saisie et affichage, été comme hiver, sur un serveur en UTC", async () => {

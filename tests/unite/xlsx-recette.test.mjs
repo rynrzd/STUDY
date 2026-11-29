@@ -68,6 +68,27 @@ test("xlsx — le produit reconnait l extension et choisit le bon lecteur", () =
 // IMP-11 : les cas qui se lisaient mal disent maintenant pourquoi.
 import { classeurBrut } from "../../scripts/recette/xlsx.mjs";
 
+test("xlsx — refuse les tailles décompressées mensongères du ZIP", () => {
+  const octets = classeurBrut('<row r="1"><c r="A1" t="inlineStr"><is><t>Nom</t></is></c></row>');
+  const fin = octets.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
+  assert.ok(fin >= 0);
+  let position = octets.readUInt32LE(fin + 16);
+  const entrees = octets.readUInt16LE(fin + 10);
+  let modifiee = false;
+  for (let i = 0; i < entrees; i++) {
+    const longueurNom = octets.readUInt16LE(position + 28);
+    const nom = octets.subarray(position + 46, position + 46 + longueurNom).toString("utf8");
+    if (nom === "xl/worksheets/sheet1.xml") {
+      octets.writeUInt32LE(1, position + 24);
+      modifiee = true;
+      break;
+    }
+    position += 46 + longueurNom + octets.readUInt16LE(position + 30) + octets.readUInt16LE(position + 32);
+  }
+  assert.equal(modifiee, true);
+  assert.throws(() => lireTableur("falsifie.xlsx", octets), /décompressé|incohérentes/i);
+});
+
 const entete = `<row r="1"><c r="A1" t="inlineStr"><is><t>Nom</t></is></c><c r="B1" t="inlineStr"><is><t>Classe</t></is></c></row>`;
 
 test("xlsx — cellules fusionnées : refus explicite qui nomme la plage", () => {

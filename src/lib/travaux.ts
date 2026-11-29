@@ -144,11 +144,15 @@ export async function drainer(options: { budgetMs?: number; nom?: string } = {})
     }
 
     const ligne = (Array.isArray(data) ? data[0] : null) as
-      | { id: string; kind: string; payload: Record<string, unknown>; attempts: number; max_attempts: number }
+      | { id: string; kind: string; payload: Record<string, unknown>; attempts: number; max_attempts: number; lease_token: string }
       | null
       | undefined;
 
     if (ligne == null || ligne.id == null) break;
+    if (!ligne.lease_token) {
+      console.error(JSON.stringify({ niveau: "erreur", contexte: "travaux.bail_absent" }));
+      break;
+    }
 
     pris += 1;
     const travail: Travail = {
@@ -164,6 +168,7 @@ export async function drainer(options: { budgetMs?: number; nom?: string } = {})
     if (gestionnaire === undefined) {
       await client.rpc("travaux_echouer", {
         p_job: travail.id,
+        p_bail: ligne.lease_token,
         p_motif: `type de travail inconnu : ${travail.kind}`,
       });
       echoues += 1;
@@ -172,7 +177,8 @@ export async function drainer(options: { budgetMs?: number; nom?: string } = {})
 
     try {
       const resultat = await gestionnaire(travail);
-      await client.rpc("travaux_terminer", { p_job: travail.id });
+      const fin = await client.rpc("travaux_terminer", { p_job: travail.id, p_bail: ligne.lease_token });
+      if (fin.error !== null || fin.data !== true) throw new Error("Bail expiré ou repris par un autre worker.");
 
       if (resultat.ok) {
         termines += 1;
@@ -188,7 +194,7 @@ export async function drainer(options: { budgetMs?: number; nom?: string } = {})
     } catch (erreur) {
       echoues += 1;
       const motif = erreur instanceof Error ? erreur.message : "erreur inconnue";
-      await client.rpc("travaux_echouer", { p_job: travail.id, p_motif: motif });
+      await client.rpc("travaux_echouer", { p_job: travail.id, p_bail: ligne.lease_token, p_motif: motif });
       console.error(
         JSON.stringify({ niveau: "erreur", contexte: "travaux.execution", kind: travail.kind }),
       );
