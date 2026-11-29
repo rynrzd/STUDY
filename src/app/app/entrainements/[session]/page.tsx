@@ -1,4 +1,5 @@
-import { AccesIndisponible, EnTetePage, EtatVide } from "@/components/study/ui";
+import { AccesIndisponible, EtatVide } from "@/components/study/ui";
+import Link from "next/link";
 import { contexteApp } from "@/lib/v6/contexte";
 import { etatEntrainement } from "@/lib/v6/fiches";
 import { maSemaine, notionsConsolidees } from "@/lib/v6/semaine";
@@ -18,8 +19,8 @@ export default async function PageEntrainement({ params }: { params: Promise<{ s
   ]);
   if (etat === null) return <AccesIndisponible retour="/app/reviser" />;
   return (
-    <div className="mx-auto max-w-[760px]">
-      <EnTetePage filAriane={[{ href: "/app/reviser", libelle: "Réviser" }]} sourcil="Entraînement" titre={etat.titre} />
+    <div className="eleve-page eleve-entrainement">
+      <header className="eleve-introduction"><div><p className="eleve-surtitre"><Link href="/app/reviser">Réviser</Link> · Entraînement</p><h1>{etat.titre}</h1><p className="eleve-sous-titre">Une étape à la fois. Prends le temps de comprendre.</p></div></header>
       {etat.questions.length === 0 ? (
         <EtatVide titre="Ces exercices ne sont plus disponibles" texte="Ils ont été retirés ou ne font plus partie de tes cours." />
       ) : (

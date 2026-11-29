@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
-import { AccueilEleve, type DonneesAccueil } from "@/components/study/accueil/AccueilEleve";
+import { type DonneesAccueil } from "@/components/study/accueil/AccueilEleve";
+import { AccueilEleveVerre } from "@/components/study/accueil/AccueilEleveVerre";
 import { dateLisible } from "@/components/study/ui";
 import { echeanceLisible, trierDevoirs } from "@/lib/echeances";
 import { devoirsDeLEleve, coursDeLEleve } from "@/lib/espace-eleve";
@@ -16,7 +17,7 @@ export const dynamic = "force-dynamic";
  * E01 — Aujourd'hui. Une prochaine action utile, sans surcharge : reprendre,
  * deux priorités, les cours, la classe. Aucun score, aucune fausse
  * progression : ce qui est affiché vient des données de l'élève, lues sous
- * son jeton. La mise en page vit dans `AccueilEleve`.
+ * son jeton. La mise en page vit dans `AccueilEleveVerre`.
  */
 export default async function PageAujourdhui() {
   const ctx = await contexteApp();
@@ -107,7 +108,7 @@ export default async function PageAujourdhui() {
     suggestion: suggestion ? { notion: suggestion.notion, cours: suggestion.cours ?? "", explication: suggestion.explication } : null,
   };
 
-  return <AccueilEleve d={d} />;
+  return <AccueilEleveVerre d={d} />;
 }
 
 const LIBELLE_AGENDA: Record<string, string> = {
