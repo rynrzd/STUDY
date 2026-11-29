@@ -121,7 +121,9 @@ export function FormulaireConnexion({ suite = null, code = null, mobileDesign = 
       {code ? <input type="hidden" name="code" value={code} /> : null}
       {direct ? <input type="hidden" name="mode" value="direct" /> : null}
 
-      {direct ? <div className={rose.tabs} role="group" aria-label="Je me connecte en tant que">
+      {direct ? <div className={rose.tabs} role="group" aria-label="Je me connecte en tant que" data-profil={profil}>
+        <span className={rose.tabTrail} aria-hidden="true" />
+        <span className={rose.tabLiquid} aria-hidden="true" />
         <button type="button" className={rose.tab} aria-pressed={profil === "eleve"} data-active={profil === "eleve"} onClick={() => setProfil("eleve")}>Élève</button>
         <button type="button" className={rose.tab} aria-pressed={profil === "professeur"} data-active={profil === "professeur"} onClick={() => setProfil("professeur")}>Professeur</button>
       </div> : null}
@@ -144,10 +146,10 @@ export function FormulaireConnexion({ suite = null, code = null, mobileDesign = 
       <div className="grid gap-5">
         <div>
           <label className="etiquette" htmlFor="identifiant">
-            {direct ? <><span className={rose.desktopLabel}>E-mail professeur ou identifiant élève</span><span className={rose.mobileLabel}>{profil === "professeur" ? "Adresse e-mail" : "Identifiant élève"}</span></> : "Identifiant"}
+            {direct ? <><span className={rose.desktopLabel}>E-mail professeur ou identifiant élève</span><span key={profil} className={`${rose.mobileLabel} ${rose.roleText}`}>{profil === "professeur" ? "Adresse e-mail" : "Identifiant élève"}</span></> : "Identifiant"}
           </label>
           <div className="relative">
-            {profil === "professeur" ? <Mail size={18} strokeWidth={1.7} className={rose.inputIcon} aria-hidden="true" /> : <UserRound size={18} strokeWidth={1.7} className={rose.inputIcon} aria-hidden="true" />}
+            {profil === "professeur" ? <Mail size={18} strokeWidth={1.7} className={`${rose.inputIcon} ${rose.roleIcon}`} aria-hidden="true" /> : <UserRound size={18} strokeWidth={1.7} className={`${rose.inputIcon} ${rose.roleIcon}`} aria-hidden="true" />}
             <input
             className={`champ champ-acces ${rose.iconField}`}
             id="identifiant"
