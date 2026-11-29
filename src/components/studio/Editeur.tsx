@@ -3,7 +3,7 @@
 import { instantLisible, jourLisible } from "@/lib/horodatage";
 
 import Link from "next/link";
-import { Bold, Heading2, List, ListOrdered, Quote, Sigma } from "lucide-react";
+import { Bold, ClipboardPen, FileUp, Heading2, Link2, List, ListChecks, ListOrdered, PencilLine, Quote, Sigma } from "lucide-react";
 import { useActionState, useCallback, useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import {
@@ -50,13 +50,13 @@ export function Editeur({
   const publiee = seance.state === "publiee";
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
       <div className="space-y-6">
         <EnteteSeance seance={seance} chapitres={chapitres} libelleCours={libelleCours} />
 
         <section aria-label="Contenu de la séance" className="space-y-3">
           <div>
-            <h2 className="titre-bloc m-0 font-bold">Contenu de la séance</h2>
+            <h2 className="titre-bloc m-0 font-bold">Ton cours, bloc par bloc</h2>
             <p className="m-0 mt-1 text-[length:var(--text-aide)] text-[color:var(--color-encre-faible)]">
               Ajoute les éléments dans l&apos;ordre où tes élèves les découvriront.
             </p>
@@ -81,10 +81,26 @@ export function Editeur({
       </div>
 
       <aside className="space-y-4 lg:sticky lg:top-24">
-        <div className="bloc border border-[color:var(--color-bordure)] p-4">
+        <section data-testid="plan-seance" className="rounded-2xl border border-[color:var(--color-bordure)] bg-white p-4 sm:p-5" aria-label="Plan de la séance">
+          <h2 className="m-0 text-lg font-bold">Plan de la séance</h2>
+          {blocs.length === 0 ? <p className="mb-0 mt-3 text-sm text-[color:var(--color-encre-faible)]">Commence par ajouter une explication, un exercice ou un document.</p> : (
+            <ol className="m-0 mt-4 list-none space-y-2 p-0">
+              {blocs.map((bloc, index) => {
+                const contenu = String(bloc.contenu.titre ?? bloc.contenu.nom ?? bloc.contenu.texte ?? bloc.contenu.consigne ?? LIBELLES[bloc.kind] ?? "Élément du cours");
+                const libelle = contenu.split("\n")[0]?.slice(0, 70) || LIBELLES[bloc.kind] || "Élément du cours";
+                return <li key={bloc.id}><a href={`#bloc-${bloc.id}`} className="flex min-h-11 items-center gap-3 rounded-xl border border-[color:var(--color-bordure)] px-3 py-2 text-sm text-[color:var(--color-encre)] no-underline hover:border-[color:var(--color-accent)] hover:bg-[color:var(--color-rose-clair)]">
+                  <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-[color:var(--color-rose-clair)] font-bold text-[color:var(--color-accent)]">{index + 1}</span>
+                  <span className="min-w-0 break-words">{libelle}</span>
+                </a></li>;
+              })}
+            </ol>
+          )}
+          <a href="#ajouter-contenu" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-[color:var(--color-accent)]">+ Ajouter du contenu</a>
+        </section>
+        <div className="rounded-2xl border border-[color:var(--color-bordure)] bg-white p-4">
           <Link
             href={`/studio/${seance.id}/apercu`}
-            className="bouton bouton-secondaire mt-3 w-full"
+            className="bouton bouton-secondaire w-full"
           >
             Prévisualiser côté élève
           </Link>
@@ -118,7 +134,7 @@ function EnteteSeance({
       onChange={auto.planifier}
       onSubmit={(event) => { event.preventDefault(); void auto.enregistrer(); }}
       data-testid="seance-entete"
-      className="panneau"
+      className="atelier-seance-entete panneau"
     >
       <input type="hidden" name="id" value={seance.id} />
       <input type="hidden" name="version" value={auto.version} />
@@ -300,11 +316,12 @@ function BlocEditable({
 
   return (
     <article
+      id={`bloc-${bloc.id}`}
       data-testid="bloc"
       data-bloc-id={bloc.id}
       data-bloc-type={bloc.kind}
       data-bloc-position={bloc.position}
-      className="bloc border border-[color:var(--color-bordure)] p-4"
+      className="bloc scroll-mt-28 border border-[color:var(--color-bordure)] p-4"
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <span className="etiquette-etat" data-ton="rose">
@@ -637,6 +654,14 @@ const TYPES = [
   { cle: "document", libelle: "Document", aide: `Joins un PDF ou un fichier (${FORMATS_ACCEPTES}, 4 Mo max).` },
 ] as const;
 
+const ICONES_AJOUT = {
+  texte: PencilLine,
+  exercice: ListChecks,
+  lien: Link2,
+  devoir: ClipboardPen,
+  document: FileUp,
+} as const;
+
 function AjoutBloc({ seance, vide }: { seance: string; vide: boolean }) {
   const [type, setType] = useState<string | null>(vide ? "texte" : null);
   const [etat, action] = useActionState<EtatStudio, FormData>(ajouterBloc, ETAT_STUDIO_INITIAL);
@@ -658,25 +683,27 @@ function AjoutBloc({ seance, vide }: { seance: string; vide: boolean }) {
   if (type === null) {
     return (
       <div id="ajouter-contenu" className="bloc scroll-mt-24 border border-[color:var(--color-bordure)] p-4 sm:p-5">
-        <h2 className="titre-bloc m-0 font-bold">Ajouter au cours</h2>
+        <h2 className="titre-bloc m-0 font-bold">Ajouter un bloc</h2>
         <p className="m-0 mt-1 text-[length:var(--text-aide)] text-[color:var(--color-encre-faible)]">
           Qu&apos;est-ce que tu veux montrer ou demander à tes élèves ?
         </p>
-        <div className="mt-4 grid gap-2 sm:grid-cols-2">
-          {TYPES.map((entree) => (
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5">
+          {TYPES.map((entree) => {
+            const Icone = ICONES_AJOUT[entree.cle];
+            return (
             <button
               key={entree.cle}
               type="button"
               data-testid={`ajouter-${entree.cle}`}
               onClick={() => setType(entree.cle)}
-              className="flex min-h-20 w-full min-w-0 flex-col items-start justify-center rounded-[var(--radius-carte)] border border-[color:var(--color-bordure)] bg-white p-3 text-left transition-colors hover:border-[color:var(--color-accent)] hover:bg-[color:var(--color-rose-clair)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent)]"
+              className="flex min-h-20 w-full min-w-0 flex-col items-start justify-center gap-2 rounded-xl border border-[color:var(--color-bordure)] bg-white p-3 text-left transition-colors hover:border-[color:var(--color-accent)] hover:bg-[color:var(--color-rose-clair)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent)]"
             >
-              <span className="font-semibold">+ {entree.libelle}</span>
-              <span className="mt-1 text-[length:var(--text-aide)] text-[color:var(--color-encre-faible)]">{entree.aide}</span>
+              <Icone size={20} className="text-[color:var(--color-accent)]" aria-hidden="true" />
+              <span className="text-sm font-semibold leading-snug">{entree.libelle}</span>
             </button>
-          ))}
+          );})}
         </div>
-        <Link href={`/studio/${seance}/exercices#creer-exercice`} className="mt-3 flex min-h-20 items-center justify-between gap-3 rounded-[var(--radius-carte)] bg-[color:var(--color-rose-clair)] p-4 text-[color:var(--color-encre)] hover:underline focus-visible:outline-2 focus-visible:outline-[color:var(--color-accent)]">
+        <Link href={`/studio/${seance}/exercices#creer-exercice`} className="mt-3 flex min-h-14 items-center justify-between gap-3 rounded-xl bg-[color:var(--color-rose-clair)] p-3 text-[color:var(--color-encre)] hover:underline focus-visible:outline-2 focus-visible:outline-[color:var(--color-accent)]">
           <span>
             <span className="block font-semibold">+ Exercice interactif</span>
             <span className="mt-1 block text-[length:var(--text-aide)]">QCM, vrai/faux, réponse chiffrée… Les élèves répondent en ligne.</span>

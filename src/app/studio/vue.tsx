@@ -44,7 +44,7 @@ export function VueStudio({ cours, choisi, chapitres, seances, sansChapitre, bro
       <section id="creer-une-seance" className="mb-6 scroll-mt-24" aria-label="Préparer le cours">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="m-0 text-xl font-bold">Préparer</h2>
-          <Link href={`/professeur/devoirs?cours=${choisi.id}#donner`} className="bouton bouton-secondaire bouton-compact"><ClipboardPen size={16} aria-hidden="true" /> Donner un devoir</Link>
+          <Link href={`/professeur/devoirs/nouveau?cours=${choisi.id}`} className="bouton bouton-secondaire bouton-compact"><ClipboardPen size={16} aria-hidden="true" /> Donner un devoir</Link>
         </div>
         <NouvelleSeance key={choisi.id} cours={choisi.id} chapitres={chapitres} menu />
       </section>
