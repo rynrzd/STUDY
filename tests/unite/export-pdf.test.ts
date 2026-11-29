@@ -77,6 +77,14 @@ test("manuel scolaire : colonnes, rubriques, exercices et image originale export
   const page = await pdf.getPage(1);
   const ops = await page.getOperatorList();
   assert.ok(ops.fnArray.includes(OPS.paintImageXObject), "L'illustration privée doit être réellement intégrée au PDF.");
+  const contenu = await page.getTextContent();
+  const legende = contenu.items.filter((item) => "str" in item && /Réseau mondial/.test(item.str));
+  assert.ok(legende.length > 0, "la légende doit rester lisible");
+  for (const fragment of legende) {
+    if (!("transform" in fragment) || !("width" in fragment)) continue;
+    assert.ok(fragment.transform[4]! >= 48, "la légende ne doit pas déborder à gauche");
+    assert.ok(fragment.transform[4]! + fragment.width <= 595.28 - 48 + 2, "la légende ne doit pas être coupée à droite");
+  }
 });
 
 test("manuel scolaire : une très longue activité garde sa dernière consigne", async () => {
