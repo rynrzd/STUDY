@@ -21,6 +21,8 @@ import { EtapesParcours } from "@/components/study/EtapesParcours";
 export interface CoursDisponible {
   readonly id: string;
   readonly libelle: string;
+  readonly matiere?: string;
+  readonly classe?: string | null;
 }
 
 export interface SeanceDisponible {
@@ -82,6 +84,7 @@ export function FormulaireDevoir({
   const attendUnFichier = mode === "numerique" || mode === "mixte";
   const seancesDuCours = seances.filter((seance) => seance.cours === coursChoisi);
   const libelleCours = cours.find((unCours) => unCours.id === coursChoisi)?.libelle ?? "Classe non choisie";
+  const matiereCours = cours.find((unCours) => unCours.id === coursChoisi)?.matiere;
 
   function avancer() {
     if (etape === 2) {
@@ -109,12 +112,11 @@ export function FormulaireDevoir({
 
       {!modification ? (
         <div className="atelier-devoir-entete mb-6 p-4 sm:p-5">
-          <h3 className="m-0 text-xl font-bold">Nouveau devoir</h3>
-          <p className="m-0 mt-2 text-sm text-[color:var(--color-encre-faible)]">
-            Trois petites étapes, puis un brouillon à relire avant la publication.
-          </p>
+          <p className="m-0 text-sm font-medium text-[color:var(--color-accent)]">Étape {etape} sur 3</p>
+          <h3 className="m-0 mt-1 text-xl font-bold sm:text-2xl">{etape === 1 ? "Classe et matière" : etape === 2 ? "Préparer le travail" : "Vérifier avant de publier"}</h3>
+          <p className="m-0 mt-1 text-sm text-[color:var(--color-encre-faible)]">Un devoir clair pour les élèves, en quelques minutes.</p>
           <div className="mt-5">
-            <EtapesParcours etapes={["Pour qui ?", "Quoi faire ?", "Quand et comment ?"]} active={etape - 1} titre="Progression du devoir" />
+            <EtapesParcours etapes={["Classe et matière", "Consignes", "Vérification"]} active={etape - 1} titre="Progression du devoir" />
           </div>
         </div>
       ) : null}
@@ -123,8 +125,8 @@ export function FormulaireDevoir({
       <div className="min-w-0">
       {!modification ? (
         <section aria-label="Choisir les destinataires" className={etape === 1 ? "" : "hidden"}>
-        <h4 id={`${base}-etape-1`} tabIndex={-1} className="m-0 mb-4 text-lg font-bold">Pour quelle classe ?</h4>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <h4 id={`${base}-etape-1`} tabIndex={-1} className="m-0 mb-4 text-lg font-bold">À qui donner ce devoir ?</h4>
+        <div className="grid gap-4">
           <div>
             <label className="etiquette" htmlFor={`${base}-cours`}>
               Classe
@@ -140,42 +142,32 @@ export function FormulaireDevoir({
             >
               {cours.map((unCours) => (
                 <option key={unCours.id} value={unCours.id}>
-                  {unCours.libelle}
+                  {unCours.classe && unCours.matiere ? `${unCours.classe} · ${unCours.matiere}` : unCours.libelle}
                 </option>
               ))}
             </select>
           </div>
 
-          <div>
-            <label className="etiquette" htmlFor={`${base}-seance`}>
-              Rattacher à une séance
-            </label>
-            <select
-              key={coursChoisi}
-              id={`${base}-seance`}
-              data-testid="devoir-seance"
-              name="seance"
-              className="champ"
-              defaultValue=""
-            >
+          {matiereCours ? <div>
+            <span className="etiquette">Matière enseignée</span>
+            <p className="m-0 rounded-xl border border-[color:var(--color-bordure)] bg-[color:var(--color-fond)] px-4 py-3 font-semibold">{matiereCours}</p>
+            <p className="aide-champ">Seules les matières qui te sont attribuées sont disponibles.</p>
+          </div> : null}
+          <details className="rounded-xl border border-[color:var(--color-bordure)] p-4">
+            <summary className="cursor-pointer font-semibold">Rattacher à une séance (facultatif)</summary>
+            <label className="etiquette mt-4" htmlFor={`${base}-seance`}>Séance</label>
+            <select key={coursChoisi} id={`${base}-seance`} data-testid="devoir-seance" name="seance" className="champ" defaultValue="">
               <option value="">Sans séance</option>
-              {seancesDuCours.map((seance) => (
-                <option key={seance.id} value={seance.id}>
-                  {seance.titre}
-                </option>
-              ))}
+              {seancesDuCours.map((seance) => <option key={seance.id} value={seance.id}>{seance.titre}</option>)}
             </select>
-            <p className="aide-champ">
-              Facultatif. Un devoir rattaché reste visible depuis la séance.
-            </p>
-          </div>
+          </details>
         </div>
         </section>
       ) : null}
 
       <section aria-label="Décrire le travail" className={!modification && etape !== 2 ? "hidden" : ""}>
       {!modification ? <h4 id={`${base}-etape-2`} tabIndex={-1} className="m-0 mb-4 text-lg font-bold">Quel travail donner ?</h4> : null}
-      <div className={modification ? "" : "mt-4"}>
+      <div className={modification ? "" : "mt-2"}>
         <label className="etiquette" htmlFor={`${base}-titre`}>
           Titre du devoir
         </label>
@@ -212,10 +204,27 @@ export function FormulaireDevoir({
           className="champ min-h-[7rem] py-2.5"
         />
       </div>
+      {!modification ? (
+        <div className="mt-5 rounded-xl border border-[color:var(--color-bordure)] bg-[color:var(--color-fond)] p-4">
+          <h5 className="m-0 mb-3 text-base font-bold">Date de remise <span className="font-normal text-[color:var(--color-encre-faible)]">(facultatif)</span></h5>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="etiquette" htmlFor={`${base}-date`}>À rendre le</label>
+              <input id={`${base}-date`} data-testid="devoir-date" name="date" type="date" value={date} onChange={(evenement) => setDate(evenement.target.value)} className="champ" />
+            </div>
+            <div>
+              <label className="etiquette" htmlFor={`${base}-heure`}>À quelle heure</label>
+              <input id={`${base}-heure`} data-testid="devoir-heure" name="heure" type="time" value={heure} onChange={(evenement) => setHeure(evenement.target.value)} className="champ" />
+            </div>
+          </div>
+          <p className="aide-champ">Sans heure, le devoir est à rendre à 23 h 59 (heure de Paris).</p>
+        </div>
+      ) : null}
       </section>
 
       <section aria-label="Organiser la remise" className={!modification && etape !== 3 ? "hidden" : ""}>
-      {!modification ? <h4 id={`${base}-etape-3`} tabIndex={-1} className="m-0 mb-4 text-lg font-bold">Quand et comment rendre ?</h4> : null}
+      {!modification ? <><h4 id={`${base}-etape-3`} tabIndex={-1} className="m-0 mb-3 text-lg font-bold">Dernière vérification</h4>
+        <p className="m-0 rounded-xl bg-[color:var(--color-rose-clair)] p-3 text-sm">{titre || "Ton devoir"} · {libelleCours}{date ? ` · ${date.split("-").reverse().join("/")}` : ""}</p></> : null}
       <fieldset className="m-0 mt-5 border-0 p-0">
         <legend className="mb-2 text-base font-bold">Comment les élèves rendent-ils le travail ?</legend>
 
@@ -242,7 +251,7 @@ export function FormulaireDevoir({
         </div>
       </fieldset>
 
-      <details open={Boolean(valeurs?.date)} className="mt-4 rounded-xl border border-[color:var(--color-bordure)] p-4">
+      {modification ? <details open={Boolean(valeurs?.date)} className="mt-4 rounded-xl border border-[color:var(--color-bordure)] p-4">
         <summary className="cursor-pointer font-semibold">Date de remise (facultatif)</summary>
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         <div>
@@ -278,7 +287,7 @@ export function FormulaireDevoir({
         </div>
       </div>
 
-      </details>
+      </details> : null}
       {attendUnFichier ? (
         <details className="mt-6 rounded-xl border border-[color:var(--color-bordure)] p-4">
           <summary className="cursor-pointer text-sm font-bold text-[color:var(--color-accent)]">Options de remise (facultatif)</summary>
@@ -339,19 +348,16 @@ export function FormulaireDevoir({
         </p>
       ) : null}
 
-      {!modification && etape !== 1 ? (
-        <button type="button" data-testid="devoir-precedent" className="bouton bouton-secondaire mt-5 mr-3" onClick={() => setEtape(etape === 3 ? 2 : 1)}>
-          Étape précédente
-        </button>
-      ) : null}
       {!modification && etape !== 3 ? (
-        <button type="button" data-testid="devoir-suivant" className="bouton bouton-primaire mt-5" onClick={avancer}>
-          Continuer
-        </button>
+        <div className="atelier-devoir-actions mt-6 flex flex-wrap items-center gap-3 border-t border-[color:var(--color-bordure)] pt-4">
+          {etape !== 1 ? <button type="button" data-testid="devoir-precedent" className="bouton bouton-secondaire" onClick={() => setEtape(1)}>Précédent</button> : null}
+          <button type="button" data-testid="devoir-suivant" className="bouton bouton-primaire ml-auto" onClick={avancer}>Continuer</button>
+        </div>
       ) : null}
       {modification ? <Bouton libelle="Enregistrer le devoir" /> : null}
       {!modification && etape === 3 ? (
-        <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+        <div className="atelier-devoir-actions mt-5 flex flex-col gap-3 border-t border-[color:var(--color-bordure)] pt-4 sm:flex-row">
+          <button type="button" data-testid="devoir-precedent" className="bouton bouton-discret" onClick={() => setEtape(2)}>Précédent</button>
           <Bouton libelle="Garder en brouillon" publication="brouillon" />
           <Bouton libelle="Publier le devoir" publication="publier" accentue />
         </div>
@@ -364,7 +370,7 @@ export function FormulaireDevoir({
       ) : null}
       </div>
       {!modification ? (
-        <aside className="atelier-devoir-apercu" data-testid="devoir-recapitulatif">
+        <aside className={`atelier-devoir-apercu ${etape === 3 ? "" : "hidden lg:block"}`} data-testid="devoir-recapitulatif">
           <h4 className="mb-3 mt-0 text-base font-bold text-[color:var(--color-accent)]">Aperçu côté élève</h4>
           <ApercuDevoirEleve
             classe={libelleCours}

@@ -1,24 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import { TitreEspace, Vide } from "@/components/app/Cadre";
-import { FormulaireDevoir } from "@/components/professeur/FormulaireDevoir";
 import { devoirsDuProfesseur, type Devoir } from "@/lib/devoirs";
 import { instantLisible } from "@/lib/horodatage";
 import { prioritesDevoirs } from "@/lib/priorites-devoirs";
 import { jetonAccesDe, sessionCourante } from "@/lib/session-serveur";
-import { coursDuProfesseur, seancesDuCours } from "@/lib/studio";
+import { coursDuProfesseur } from "@/lib/studio";
 
 export const metadata: Metadata = { title: "Devoirs" };
 
 /**
  * Devoirs donnés — cahier V5, §2.
  *
- * Écran de travail, pas de consultation : le professeur y crée un devoir, le
- * publie, et suit les remises. C'est un changement de nature par rapport à la
- * version précédente, qui ne faisait que rassembler les devoirs créés depuis
- * les séances.
+ * Écran de suivi : les devoirs et les remises sont regroupés ici. La création
+ * s'effectue désormais sur un écran dédié en trois étapes, pour ne pas mêler
+ * une longue saisie à la liste des devoirs existants.
  *
  * Les brouillons sont en haut. C'est ce qu'on a commencé et pas fini — donc ce
  * qu'on risque d'oublier.
@@ -47,20 +44,6 @@ export default async function PageDevoirsProfesseur({ searchParams }: { searchPa
   ]);
 
   const libelles = new Map(cours.map((c) => [c.id, c.libelle] as const));
-
-  // Les séances publiées de chaque cours, pour pouvoir y rattacher un devoir.
-  const seances = (
-    await Promise.all(
-      cours.map(async (unCours) => {
-        const liste = await seancesDuCours(jeton, unCours.id);
-        return liste.map((seance) => ({
-          id: seance.id,
-          titre: seance.title,
-          cours: unCours.id,
-        }));
-      }),
-    )
-  ).flat();
 
   const rang: Record<string, number> = {
     brouillon: 0,
@@ -107,7 +90,7 @@ export default async function PageDevoirsProfesseur({ searchParams }: { searchPa
           <section className="mt-8 print:hidden" aria-labelledby="devoirs-priorites-titre">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 id="devoirs-priorites-titre" className="m-0 text-[length:var(--text-h2-app)] leading-[var(--text-h2-app--line-height)]">À suivre maintenant</h2>
-              <Link href="#donner" className="bouton bouton-primaire">Préparer un devoir</Link>
+              <Link href="/professeur/devoirs/nouveau" className="bouton bouton-primaire">Préparer un devoir</Link>
             </div>
             <div className="mt-4 grid gap-3 sm:grid-cols-3" data-testid="devoirs-priorites">
               <Priorite titre="Brouillons à terminer" nombre={priorites.brouillons.length} description="À relire avant de publier" devoirs={priorites.brouillons.slice(0, 2)} />
@@ -144,16 +127,10 @@ export default async function PageDevoirsProfesseur({ searchParams }: { searchPa
             )}
           </section>
 
-          <section id="donner" className="mt-12 scroll-mt-24 print:hidden">
-            <h2 className="m-0 mb-4 text-[length:var(--text-h2-app)] leading-[var(--text-h2-app--line-height)]">
-              Préparer un devoir
-            </h2>
-            <FormulaireDevoir
-              idempotenceCreation={randomUUID()}
-              coursInitial={parametres.cours}
-              cours={cours.map((unCours) => ({ id: unCours.id, libelle: unCours.libelle }))}
-              seances={seances}
-            />
+          <section id="donner" className="mt-10 scroll-mt-24 rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface-douce)] p-5 print:hidden">
+            <h2 className="m-0 text-lg font-bold">Un nouveau devoir à préparer ?</h2>
+            <p className="mb-4 mt-2 text-sm text-[color:var(--color-encre-faible)]">Trois étapes pour choisir la classe, écrire les consignes et vérifier le rendu côté élève.</p>
+            <Link href={`/professeur/devoirs/nouveau${parametres.cours ? `?cours=${encodeURIComponent(parametres.cours)}` : ""}`} className="bouton bouton-primaire">Créer un devoir</Link>
           </section>
         </>
       )}

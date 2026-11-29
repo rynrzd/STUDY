@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BookOpenText, ClipboardPen, Mail, UserRoundPlus } from "lucide-react";
 import { redirect } from "next/navigation";
 import { TitreEspace } from "@/components/app/Cadre";
 import { FormulaireInvitationEleve } from "@/components/study/classe-formulaires";
@@ -78,13 +79,43 @@ export default async function PageClasses({
   const parametres = await searchParams;
   const choisie = classes.find((classe) => classe.id === parametres.classe) ?? classes[0]!;
   const eleves = await elevesDeLaClasse(jeton, choisie.id);
+  const enseignementUnique = choisie.enseignements.length === 1 ? choisie.enseignements[0] : null;
 
   return (
     <>
-      <TitreEspace
-        titre="Mes classes"
-        sousTitre={`${classes.length} classe${classes.length > 1 ? "s" : ""}`}
-      />
+      <div className="hidden lg:block"><TitreEspace titre="Mes classes" sousTitre={`${classes.length} classe${classes.length > 1 ? "s" : ""}`} /></div>
+
+      <section className="atelier-classe-mobile lg:hidden" aria-label="Ma classe et ses actions rapides">
+        <p className="m-0 text-sm font-medium text-[color:var(--color-encre-faible)]">Mes classes</p>
+        <h1 className="mb-2 mt-1 break-words text-3xl font-bold tracking-tight">{choisie.label}</h1>
+        <div className="flex flex-wrap items-center gap-2">
+          {choisie.matieres.map((matiere) => <span key={matiere} className="rounded-full bg-[color:var(--color-rose-clair)] px-3 py-1 text-sm font-semibold text-[color:var(--color-accent)]">{matiere}</span>)}
+          <span className="text-sm text-[color:var(--color-encre-faible)]">{eleves.length} élève{eleves.length > 1 ? "s" : ""}</span>
+        </div>
+
+        {classes.length > 1 ? <nav aria-label="Changer de classe" className="mt-5 flex gap-2 overflow-x-auto pb-1">
+          {classes.map((classe) => <Link key={classe.id} href={`/professeur/classes?classe=${classe.id}`} aria-current={classe.id === choisie.id ? "page" : undefined}
+            className={`inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-sm font-semibold no-underline ${classe.id === choisie.id ? "border-[color:var(--color-accent)] bg-[color:var(--color-accent)] text-white" : "border-[color:var(--color-bordure)] bg-white text-[color:var(--color-encre)]"}`}>{classe.label}</Link>)}
+        </nav> : null}
+
+        <div className="mt-6 grid grid-cols-2 gap-3">
+          {[
+            { titre: "Créer un devoir", href: enseignementUnique ? `/professeur/devoirs/nouveau?cours=${enseignementUnique.id}` : "#enseignements-classe", Icone: ClipboardPen },
+            { titre: "Nouvelle séance", href: enseignementUnique ? `/studio?cours=${enseignementUnique.id}#creer-une-seance` : "#enseignements-classe", Icone: BookOpenText },
+            { titre: "Ajouter un élève", href: `/professeur/classes/importer?classe=${choisie.id}`, Icone: UserRoundPlus },
+            { titre: "Invitations", href: `/app/classes/${choisie.id}/membres`, Icone: Mail },
+          ].map(({ titre, href, Icone }) => <Link key={titre} href={href} className="flex min-h-28 min-w-0 flex-col items-start justify-between rounded-2xl border border-[color:var(--color-bordure)] bg-white p-4 text-[color:var(--color-encre)] no-underline shadow-sm transition-colors hover:border-[color:var(--color-accent)] hover:bg-[color:var(--color-rose-clair)]">
+            <Icone size={23} className="text-[color:var(--color-accent)]" aria-hidden="true" />
+            <span className="text-sm font-bold leading-snug">{titre}</span>
+          </Link>)}
+        </div>
+        {choisie.enseignements.length > 1 ? <p className="mt-3 text-sm text-[color:var(--color-encre-faible)]">Pour un cours ou un devoir, choisis ta matière plus bas.</p> : null}
+        <div className="mt-5 rounded-2xl bg-[color:var(--color-rose-clair)] p-4">
+          <p className="m-0 text-base font-bold">Ta classe en un coup d’œil</p>
+          <p className="mb-0 mt-2 text-sm">{eleves.length} élèves · {choisie.enseignements.length} matière{choisie.enseignements.length > 1 ? "s" : ""} enseignée{choisie.enseignements.length > 1 ? "s" : ""}</p>
+          <Link href={`/app/classes/${choisie.id}/membres`} className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[color:var(--color-accent)] px-3 text-sm font-semibold text-white no-underline">Voir les élèves et les invitations</Link>
+        </div>
+      </section>
 
       <Link href="/rejoindre" className="bouton bouton-secondaire mt-4">Rejoindre la classe d’un collègue</Link>
       <div className="mt-6"><EnseignementsSouhaites projet={projet} classes={classes} creationAutonome={creationAutonome} matieresAutorisees={matieresAutorisees} /></div>
@@ -98,7 +129,7 @@ export default async function PageClasses({
       ) : null}
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start">
-        <nav aria-label="Mes classes" className="atelier-classes-navigation panneau">
+        <nav aria-label="Mes classes" className="atelier-classes-navigation panneau hidden lg:block">
           <ul className="m-0 flex list-none flex-wrap gap-2 p-0 lg:flex-col lg:gap-1">
             {classes.map((classe) => {
               const active = classe.id === choisie.id;
@@ -125,7 +156,7 @@ export default async function PageClasses({
         </nav>
 
         <section>
-          <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-[color:var(--color-bordure)] pb-2">
+          <div className="hidden flex-wrap items-baseline justify-between gap-3 border-b border-[color:var(--color-bordure)] pb-2 lg:flex">
             <h2 className="text-[length:var(--text-h2-app)] leading-[var(--text-h2-app--line-height)]">
               {choisie.label}
             </h2>
@@ -150,7 +181,7 @@ export default async function PageClasses({
             <Link className="bouton bouton-secondaire" href={`/app/classes/${choisie.id}/membres`}>Gérer les invitations</Link>
           </div>
 
-          <section aria-label="Enseignements de la classe" className="my-6">
+          <section id="enseignements-classe" aria-label="Enseignements de la classe" className="my-6 scroll-mt-24">
             <h3 className="mb-2 text-lg font-bold">Préparer pour {choisie.label}</h3>
             <p className="mb-3 mt-0 text-sm leading-6 text-[color:var(--color-encre-faible)]">Tu ne peux préparer des contenus que dans les matières qui te sont attribuées. Les cours d&apos;un collègue restent dans son espace.</p>
             <ul className="m-0 grid list-none gap-3 p-0">
@@ -162,7 +193,7 @@ export default async function PageClasses({
                   </span>
                   <div className="grid min-w-0 gap-2 min-[430px]:grid-cols-2 sm:flex sm:flex-wrap">
                     <Link className="bouton bouton-secondaire bouton-compact justify-center text-center" href={`/studio?cours=${id}#creer-une-seance`}>Préparer une séance</Link>
-                    <Link className="bouton bouton-discret bouton-compact justify-center text-center" href={`/professeur/devoirs?cours=${id}#donner`}>Donner un devoir</Link>
+                    <Link className="bouton bouton-discret bouton-compact justify-center text-center" href={`/professeur/devoirs/nouveau?cours=${id}`}>Donner un devoir</Link>
                   </div>
                 </li>
               ))}

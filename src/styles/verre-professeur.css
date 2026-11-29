@@ -140,11 +140,11 @@
   }
   .app-coque[data-espace="professeur"] .atelier-devoir-entete {
     border: 1px solid var(--verre-bord);
-    border-radius: 999px;
-    background: var(--verre-fond-rose);
-    box-shadow: var(--verre-ombre);
-    -webkit-backdrop-filter: var(--verre-flou);
-    backdrop-filter: var(--verre-flou);
+    border-radius: 18px;
+    background: var(--color-surface-douce);
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
   .app-coque[data-espace="professeur"] .atelier-devoir-colonnes {
     display: grid;
@@ -163,10 +163,10 @@
     border: 1px solid var(--verre-bord);
     border-radius: 20px;
     padding: 20px;
-    background: var(--verre-fond);
-    -webkit-backdrop-filter: var(--verre-flou);
-    backdrop-filter: var(--verre-flou);
-    box-shadow: var(--verre-ombre);
+    background: var(--color-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
   }
   .app-coque[data-espace="professeur"] .atelier-devoir-apercu .panneau {
     box-shadow: none;
@@ -366,7 +366,21 @@
     }
     .app-coque[data-espace="professeur"] .atelier-devoir-entete {
       border-radius: 20px;
-      background: linear-gradient(142deg, rgba(251,227,239,.94), rgba(255,248,251,.96));
+      background: var(--color-surface-douce);
+    }
+    .app-coque[data-espace="professeur"] .atelier-devoir-actions {
+      position: sticky;
+      bottom: calc(76px + env(safe-area-inset-bottom));
+      z-index: 10;
+      margin-inline: -12px;
+      padding: 14px 12px;
+      border-radius: 18px;
+      border: 1px solid var(--color-bordure);
+      background: var(--color-surface);
+      box-shadow: 0 8px 22px -20px rgba(72,38,57,.30);
+    }
+    .app-coque[data-espace="professeur"] .atelier-classe-mobile {
+      padding-top: 2px;
     }
   }
   @media (max-width: 350px) {
