@@ -3,6 +3,7 @@
 import { instantLisible, jourLisible } from "@/lib/horodatage";
 
 import Link from "next/link";
+import { Bold, Heading2, List, ListOrdered, Quote, Sigma } from "lucide-react";
 import { useActionState, useCallback, useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import {
@@ -16,6 +17,8 @@ import {
 } from "@/app/studio/actions";
 import { ETAT_STUDIO_INITIAL, type EtatStudio } from "@/app/studio/etats";
 import { ACCEPT_SUPPORTS, FORMATS_ACCEPTES, tailleLisible } from "@/lib/formats-documents";
+import { mettreEnForme, type CommandeFormatage } from "@/lib/mise-en-forme-studio";
+import { FileSauvegarde } from "@/lib/sauvegarde-en-serie";
 import type { Bloc, Chapitre, Seance } from "@/lib/studio";
 
 /**
@@ -113,6 +116,7 @@ function EnteteSeance({
       action={action}
       ref={formulaire}
       onChange={auto.planifier}
+      onSubmit={(event) => { event.preventDefault(); void auto.enregistrer(); }}
       data-testid="seance-entete"
       className="panneau"
     >
@@ -352,11 +356,12 @@ function BlocEditable({
 
       <div className="mt-2">
         {edition ? (
-          <form action={actionModif} ref={formulaireBloc} onChange={bloc.updated_at ? autoBloc.planifier : undefined} data-testid="bloc-edition">
+          <form action={actionModif} ref={formulaireBloc} onChange={bloc.updated_at ? autoBloc.planifier : undefined}
+            onSubmit={(event) => { event.preventDefault(); void autoBloc.enregistrer(); }} data-testid="bloc-edition">
             <input type="hidden" name="id" value={bloc.id} />
             <input type="hidden" name="seance" value={seance} />
             {bloc.updated_at ? <input type="hidden" name="version" value={autoBloc.version} /> : null}
-            <ChampsDuType bloc={bloc} texte={texte} />
+            <ChampsDuType bloc={bloc} texte={texte} onMiseEnForme={autoBloc.planifier} />
             <div className="mt-2 flex flex-wrap items-center gap-3">
               <Bouton libelle="Enregistrer ce bloc" variante="secondaire" marque="bloc-enregistrer" />
               <EtatSauvegarde auto={autoBloc} />
@@ -394,7 +399,7 @@ function BlocEditable({
  * affiché se corrige. Remplacer le fichier, c'est déposer un autre document,
  * et le cahier veut que cela se voie.
  */
-function ChampsDuType({ bloc, texte }: { bloc: Bloc; texte: string }) {
+function ChampsDuType({ bloc, texte, onMiseEnForme }: { bloc: Bloc; texte: string; onMiseEnForme?: () => void }) {
   if (bloc.kind === "lien") {
     return (
       <div className="space-y-3">
@@ -520,6 +525,7 @@ function ChampsDuType({ bloc, texte }: { bloc: Bloc; texte: string }) {
 
   return (
     <>
+      <BarreMiseEnForme onModification={onMiseEnForme} />
       <label className="sr-only" htmlFor={`texte-${bloc.id}`}>
         Contenu du bloc
       </label>
@@ -532,8 +538,40 @@ function ChampsDuType({ bloc, texte }: { bloc: Bloc; texte: string }) {
         maxLength={5000}
         className="champ min-h-[7rem] py-2.5"
       />
-      <p className="aide-champ">Mise en forme : <code>{"# Titre"}</code>, <code>{"- puce"}</code>, <code>{"1. étape"}</code>, <code>{"> à retenir"}</code>, <code>{"| a | b |"}</code> pour un tableau. Formules : <code>{"$x^2$"}</code> dans la phrase, <code>{"$$\\frac{a}{b}$$"}</code> sur sa ligne.</p>
     </>
+  );
+}
+
+/** Les outils agissent sur le texte sélectionné, sans afficher de syntaxe à apprendre. */
+function BarreMiseEnForme({ onModification }: { onModification?: () => void }) {
+  const outils = [
+    { cle: "titre", label: "Titre", Icone: Heading2 },
+    { cle: "gras", label: "Gras", Icone: Bold },
+    { cle: "liste", label: "Liste", Icone: List },
+    { cle: "etapes", label: "Étapes", Icone: ListOrdered },
+    { cle: "citation", label: "À retenir", Icone: Quote },
+    { cle: "formule", label: "Formule", Icone: Sigma },
+  ] as const;
+  return (
+    <div className="mb-2 flex flex-wrap gap-1 rounded-xl bg-[color:var(--color-rose-clair)] p-1.5" role="toolbar" aria-label="Mettre en forme le texte">
+      {outils.map(({ cle, label, Icone }) => (
+        <button key={cle} type="button" aria-label={label}
+          className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-[color:var(--color-encre)] transition-colors hover:bg-[color:var(--color-surface)] focus-visible:outline-2 focus-visible:outline-[color:var(--color-accent)]"
+          onClick={(event) => {
+            const champ = event.currentTarget.form?.elements.namedItem("texte");
+            if (!(champ instanceof HTMLTextAreaElement)) return;
+            const resultat = mettreEnForme(champ.value, champ.selectionStart, champ.selectionEnd, cle as CommandeFormatage, champ.maxLength);
+            if (!resultat) return;
+            champ.setRangeText(resultat.texte, 0, champ.value.length, "end");
+            champ.focus();
+            champ.setSelectionRange(resultat.selectionDebut, resultat.selectionFin);
+            onModification?.();
+          }}>
+          <Icone size={16} aria-hidden="true" />
+          <span>{label}</span>
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -697,20 +735,7 @@ function AjoutBloc({ seance, vide }: { seance: string; vide: boolean }) {
               autoFocus={!vide}
               className="champ min-h-[7rem] py-2.5"
             />
-            <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Mise en forme">
-              {Object.entries({ Titre: "# ", Liste: "- ", Étape: "1. ", Citation: "> " }).map(([label, prefix]) => (
-                <button key={label} type="button" className="bouton bouton-discret bouton-compact motion-safe:transition-transform motion-safe:active:scale-95"
-                  onClick={(event) => {
-                    const field = event.currentTarget.form?.elements.namedItem("texte");
-                    if (!(field instanceof HTMLTextAreaElement)) return;
-                    const start = field.value.slice(0, field.selectionStart).lastIndexOf("\n") + 1;
-                    if (field.value.length + prefix.length > field.maxLength) return;
-                    field.setRangeText(prefix, start, start, "preserve");
-                    field.focus();
-                    if (field.selectionStart === start) field.setSelectionRange(start + prefix.length, start + prefix.length);
-                  }}>{label}</button>
-              ))}
-            </div>
+            <div className="mt-2"><BarreMiseEnForme /></div>
           </div>
         )}
 
@@ -914,11 +939,13 @@ type EtatAuto = "repos" | "en_attente" | "enregistrement" | "enregistre" | "eche
  */
 function useSauvegardeAuto(versionInitiale: string, formulaire: React.RefObject<HTMLFormElement | null>, enregistreur: (p: EtatStudio, d: FormData) => Promise<EtatStudio> = majSeance) {
   const minuteur = useRef<number | null>(null);
+  const file = useRef(new FileSauvegarde());
   const [version, setVersion] = useState(versionInitiale);
   const [etat, setEtat] = useState<EtatAuto>("repos");
   const [heure, setHeure] = useState<string | null>(null);
   const [dernier, setDernier] = useState<EtatStudio | null>(null);
   const versionRef = useRef(versionInitiale);
+  const modificationsRef = useRef(0);
 
   // Une version plus récente arrivée du serveur (rechargement) prend le relais.
   useEffect(() => {
@@ -929,33 +956,48 @@ function useSauvegardeAuto(versionInitiale: string, formulaire: React.RefObject<
   }, [versionInitiale]);
 
   const enregistrer = useCallback(async () => {
-    const f = formulaire.current;
-    if (f === null) return;
-    const donnees = new FormData(f);
-    donnees.set("version", versionRef.current);
-    setEtat("enregistrement");
-    try {
-      const r = await enregistreur(ETAT_STUDIO_INITIAL, donnees);
-      if (r.etat === "ok") {
-        if (r.version) {
-          versionRef.current = r.version;
-          setVersion(r.version);
+    // Le clic manuel annule le délai automatique. Même si une requête est
+    // déjà partie, la file attend sa réponse avant d'utiliser la version neuve.
+    if (minuteur.current !== null) {
+      window.clearTimeout(minuteur.current);
+      minuteur.current = null;
+    }
+    await file.current.executer(async () => {
+      const f = formulaire.current;
+      if (f === null) return false;
+      const donnees = new FormData(f);
+      const modificationEnvoyee = modificationsRef.current;
+      donnees.set("version", versionRef.current);
+      setEtat("enregistrement");
+      try {
+        const r = await enregistreur(ETAT_STUDIO_INITIAL, donnees);
+        if (r.etat === "ok") {
+          if (r.version) {
+            versionRef.current = r.version;
+            setVersion(r.version);
+          }
+          // Une nouvelle frappe pendant la requête reste à enregistrer.
+          setEtat(modificationsRef.current === modificationEnvoyee ? "enregistre" : "en_attente");
+          if (modificationsRef.current === modificationEnvoyee) {
+            setHeure(new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }));
+          }
+          setDernier(null);
+          return true;
         }
-        setEtat("enregistre");
-        setHeure(new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }));
-        setDernier(null);
-      } else {
         setEtat("echec");
         setDernier(r);
+        return false;
+      } catch {
+        setEtat("echec");
+        setDernier({ etat: "erreur", message: "La connexion a été perdue. Rien n'est perdu ici : réessayez." });
+        return false;
       }
-    } catch {
-      setEtat("echec");
-      setDernier({ etat: "erreur", message: "La connexion a été perdue. Rien n'est perdu ici : réessayez." });
-    }
+    });
   }, [formulaire, enregistreur]);
 
   const planifier = useCallback(() => {
     if (minuteur.current !== null) window.clearTimeout(minuteur.current);
+    modificationsRef.current += 1;
     setEtat("en_attente");
     minuteur.current = window.setTimeout(() => void enregistrer(), 1200);
   }, [enregistrer]);
@@ -982,7 +1024,7 @@ function EtatSauvegarde({ auto }: { auto: ReturnType<typeof useSauvegardeAuto> }
   return (
     <span role="status" className={`inline-flex items-center gap-2 text-[length:var(--text-aide)] ${auto.etat === "echec" ? "text-[color:var(--color-erreur)]" : "text-[color:var(--color-encre-faible)]"}`}>
       {texte}
-      {auto.etat === "echec" ? (
+      {auto.etat === "echec" && !auto.dernier?.conflit ? (
         <button type="button" className="font-semibold text-[color:var(--color-accent)] underline underline-offset-2" onClick={() => void auto.enregistrer()}>
           Réessayer
         </button>
