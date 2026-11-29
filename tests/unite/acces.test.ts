@@ -55,6 +55,8 @@ test("§7.2 — une valeur qui ressemble a une formule est desamorcee", () => {
   assert.equal(cellule("+33612345678"), "\"'+33612345678\"");
   assert.equal(cellule("-2"), "\"'-2\"");
   assert.equal(cellule("@import"), "\"'@import\"");
+  assert.equal(cellule("  =1+1"), "\"'  =1+1\"");
+  assert.equal(cellule("\u200b@appel"), "\"'\u200b@appel\"");
 
   // Un nom ordinaire n est pas touche.
   assert.equal(cellule("Dupont"), '"Dupont"');
