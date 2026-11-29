@@ -24,7 +24,7 @@ export function VueAgenda({ debut, fin, evenements, cibles }: { debut: Date; fin
   const weekend = (evenements ?? []).filter((e) => !jours.some((j) => jourParis(j) === jourParis(new Date(e.debut))));
 
   const ligneEvenement = (e: NonNullable<typeof evenements>[number]) => (
-    <li key={`${e.kind}-${e.id}`} className="border-l-[3px] border-[color:var(--color-accent)] bg-[color:var(--color-surface)] py-1.5 pl-3 pr-1">
+    <li key={`${e.kind}-${e.id}`} className="eleve-agenda-evenement border-l-[3px] border-[color:var(--color-accent)] bg-[color:var(--color-surface)] py-1.5 pl-3 pr-1">
       <span className="flex flex-wrap items-center gap-1.5">
         <span className="text-[0.8125rem] font-bold tabular-nums">{new Date(e.debut).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" })}</span>
         <Etiquette ton={TYPES[e.kind]?.ton ?? "neutre"}>{TYPES[e.kind]?.libelle ?? e.kind}</Etiquette>
@@ -71,13 +71,22 @@ export function VueAgenda({ debut, fin, evenements, cibles }: { debut: Date; fin
       {evenements === null ? (
         <EtatErreur requestId={idRequete()} />
       ) : (
-        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
-          <div className="grid gap-3 md:grid-cols-5">
+        <div className="eleve-agenda-contenu grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="min-w-0">
+            <nav aria-label="Aller au jour de la semaine" className="eleve-semaine-navigation mb-4">
+              {jours.map((j) => (
+                <a key={iso(j)} href={`#jour-${iso(j)}`} className="eleve-semaine-jour">
+                  <span>{dateLisible(j.toISOString(), { weekday: "short" })}</span>
+                  <strong>{dateLisible(j.toISOString(), { day: "numeric" })}</strong>
+                </a>
+              ))}
+            </nav>
+            <div className="eleve-agenda-grille grid gap-3 md:grid-cols-5">
             {jours.map((j) => {
               const duJour = evenements.filter((e) => jourParis(new Date(e.debut)) === jourParis(j));
               const aujourdhui = jourParis(j) === jourParis(new Date());
               return (
-                <section key={iso(j)} className="panneau min-h-[96px] p-3 md:min-h-[260px] md:p-3" aria-label={dateLisible(j.toISOString(), { weekday: "long", day: "numeric", month: "long" })}>
+                <section key={iso(j)} id={`jour-${iso(j)}`} data-aujourdhui={aujourdhui ? "oui" : undefined} className="eleve-agenda-jour-carte panneau min-h-[96px] p-3 md:min-h-[260px] md:p-3" aria-label={dateLisible(j.toISOString(), { weekday: "long", day: "numeric", month: "long" })}>
                   <h2 className="mb-3 flex items-center gap-2 text-[0.8125rem] font-semibold text-[color:var(--color-encre-faible)]">
                     <span className={`grid h-8 w-8 place-items-center rounded-full text-[0.875rem] font-extrabold ${aujourdhui ? "bg-[color:var(--color-accent)] text-white" : "text-[color:var(--color-encre)]"}`}>
                       {dateLisible(j.toISOString(), { day: "numeric" })}
@@ -90,11 +99,12 @@ export function VueAgenda({ debut, fin, evenements, cibles }: { debut: Date; fin
               );
             })}
             {weekend.length > 0 ? (
-              <section className="panneau p-3 md:col-span-5">
+              <section className="eleve-agenda-weekend panneau p-3 md:col-span-5">
                 <h2 className="mb-3 text-[0.8125rem] font-semibold text-[color:var(--color-encre-faible)]">Week-end</h2>
                 <ul className="m-0 grid list-none gap-2 p-0 md:grid-cols-3">{weekend.map(ligneEvenement)}</ul>
               </section>
             ) : null}
+            </div>
           </div>
           <Panneau titre="Ajouter un événement" as="aside" className="border-0 bg-[color:var(--color-rose-clair)]">
             <FormulaireEvenement cibles={cibles} />

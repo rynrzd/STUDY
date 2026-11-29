@@ -11,8 +11,8 @@ function enregistrerChoix(valeur: Finition) {
 
 const CHOIX: { valeur: Finition; libelle: string; aide: string }[] = [
   { valeur: "subtil", libelle: "Verre doux", aide: "Reflets délicats et transparence, dans les couleurs de Study." },
-  { valeur: "leger", libelle: "Plus sobre", aide: "Surfaces opaques et ombres discrètes, idéal sur un appareil modeste." },
-  { valeur: "sans", libelle: "Sans transparence", aide: "Aucun flou ni effet de verre dans l’espace professeur." },
+  { valeur: "leger", libelle: "Plus sobre", aide: "Flou réduit et ombres discrètes, idéal sur un appareil modeste." },
+  { valeur: "sans", libelle: "Sans transparence", aide: "Aucun flou ni effet de verre dans ton espace Study." },
 ];
 
 export function PreferencesVerre() {

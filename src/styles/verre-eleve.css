@@ -138,11 +138,61 @@
   .eleve-question-progression strong { font-size:.975rem; }.eleve-exercice-aside .eleve-meta { margin-bottom:10px; }
   .eleve-detail-cours { max-width:1090px; }.eleve-detail-cours .liste-r2 { background:rgba(255,255,255,.78); }
 
+  /* Pages secondaires : les mêmes repères visuels et les mêmes gestes que l'accueil. */
+  .app-coque[data-espace="eleve"] .atelier-parametres .atelier-reglages-navigation {
+    border-color:var(--eleve-trait); border-radius:21px;
+    background:rgba(255,252,254,.81); box-shadow:var(--eleve-ombre);
+    -webkit-backdrop-filter:blur(15px); backdrop-filter:blur(15px);
+    max-width:100%; overscroll-behavior-inline:contain;
+  }
+  .app-coque[data-espace="eleve"] .atelier-reglages-lien { transition:background 200ms ease,color 200ms ease,transform 260ms var(--eleve-ressort); }
+  .app-coque[data-espace="eleve"] .atelier-reglages-lien[aria-current="page"] { color:var(--eleve-baie); background:#f8e6ee; }
+  .app-coque[data-espace="eleve"] .atelier-parametres .atelier-ligne-matiere {
+    border:1px solid var(--eleve-trait); border-radius:17px; background:rgba(255,255,255,.68);
+    transition:border-color 220ms ease,background 220ms ease,transform 230ms var(--eleve-ressort);
+  }
+  .app-coque[data-espace="eleve"] .atelier-parametres .atelier-ligne-matiere:hover { border-color:rgba(154,92,121,.51); background:rgba(255,244,250,.92); }
+
+  .app-coque[data-espace="eleve"] .eleve-notifications-filtres { width:fit-content; max-width:100%; padding:5px; border:1px solid var(--eleve-trait); border-radius:999px; background:rgba(255,252,254,.76); box-shadow:var(--eleve-ombre); }
+  .app-coque[data-espace="eleve"] .eleve-notifications-filtre { display:inline-flex; justify-content:center; align-items:center; min-height:43px; padding:10px 19px; border-radius:999px; color:#725966; text-decoration:none; font-weight:750; font-size:.91rem; transition:background 220ms ease,color 220ms ease,box-shadow 220ms ease; }
+  .app-coque[data-espace="eleve"] .eleve-notifications-filtre[aria-current="page"] { background:#f8e6ee; color:var(--eleve-baie); box-shadow:inset 0 1px rgba(255,255,255,.95); }
+  .app-coque[data-espace="eleve"] .eleve-notification-ligne { display:flex; align-items:center; gap:13px; min-height:76px; padding:13px 3px; border-bottom:1px solid var(--eleve-trait); }
+  .app-coque[data-espace="eleve"] .eleve-notification-ligne:last-child { border-bottom:0; }
+  .app-coque[data-espace="eleve"] .eleve-notification-ligne[data-lue="oui"] { opacity:.78; }
+  .eleve-notification-icone { display:grid; width:43px; height:43px; flex-shrink:0; place-items:center; border-radius:15px; background:#f8e7ee; color:#7b415b; }
+  .eleve-notification-point { display:block; width:9px; height:9px; flex-shrink:0; border-radius:50%; background:#94516f; box-shadow:0 0 0 4px rgba(148,81,111,.1); }
+  .app-coque[data-espace="eleve"] .eleve-notification-ligne button { min-height:44px; color:var(--eleve-encre); }
+  .app-coque[data-espace="eleve"] .eleve-notification-ligne button:hover { color:var(--eleve-baie); }
+
+  .app-coque[data-espace="eleve"] .eleve-semaine-navigation { display:flex; max-width:100%; gap:7px; overflow-x:auto; scrollbar-width:thin; padding:5px 0 10px; }
+  .app-coque[data-espace="eleve"] .eleve-semaine-jour { display:flex; align-items:center; justify-content:center; flex:1 0 65px; flex-direction:column; min-height:68px; gap:2px; border:1px solid var(--eleve-trait); border-radius:16px; background:rgba(255,251,253,.8); box-shadow:inset 0 1px white; text-decoration:none; color:var(--eleve-baie); transition:transform 240ms var(--eleve-ressort),border-color 200ms ease,background 200ms ease; }
+  .app-coque[data-espace="eleve"] .eleve-semaine-jour span { text-transform:capitalize; font-size:.79rem; font-weight:650; }
+  .app-coque[data-espace="eleve"] .eleve-semaine-jour strong { font-size:1.1rem; line-height:1.15; }
+  .app-coque[data-espace="eleve"] .eleve-semaine-jour:hover { border-color:#ba8ba1; background:#faeaf1; transform:translateY(-2px); }
+  .app-coque[data-espace="eleve"] .eleve-agenda-jour-carte { scroll-margin-top:110px; border-radius:18px; }
+  .app-coque[data-espace="eleve"] .eleve-agenda-jour-carte[data-aujourdhui="oui"] { border-color:rgba(149,82,113,.53); background:linear-gradient(150deg,rgba(255,240,247,.95),rgba(255,255,255,.87)); }
+  .app-coque[data-espace="eleve"] .eleve-agenda-evenement { border-radius:3px 11px 11px 3px; background:rgba(250,235,242,.58); padding:10px 9px 10px 12px; overflow-wrap:anywhere; }
+  .app-coque[data-espace="eleve"] .eleve-agenda-evenement a { overflow-wrap:anywhere; }
+  .app-coque[data-espace="eleve"] .pilule[aria-pressed="true"] { color:#fff; background:var(--eleve-baie); border-color:var(--eleve-baie); }
+  .app-coque[data-espace="eleve"] .surligne-recherche { background:#f6d4e3; color:#65364c; }
+
+  /* Translations de faible amplitude : l'effet ne doit ni ralentir ni gêner la lecture. */
+  @keyframes eleve-apparition { from { opacity:0; transform:translateY(9px) scale(.995); } to { opacity:1; transform:translateY(0) scale(1); } }
+  .app-coque[data-espace="eleve"] .eleve-page,
+  .app-coque[data-espace="eleve"] .eleve-notifications-groupes,
+  .app-coque[data-espace="eleve"] .eleve-agenda-contenu,
+  .app-coque[data-espace="eleve"] .atelier-parametres .onglet-entree { animation:eleve-apparition 350ms var(--eleve-ressort) both; }
+  .app-coque[data-espace="eleve"] .eleve-colonne-annexe > :nth-child(2),
+  .app-coque[data-espace="eleve"] .eleve-colonne-principale > :nth-child(2) { animation-delay:55ms; }
+  .app-coque[data-espace="eleve"] .eleve-colonne-annexe > :nth-child(3),
+  .app-coque[data-espace="eleve"] .eleve-colonne-principale > :nth-child(3) { animation-delay:90ms; }
+
   @media (hover:hover) and (pointer:fine) {
     .app-coque[data-espace="eleve"] a.eleve-verre:hover { transform:translateY(-3px); border-color:rgba(156,91,124,.48); box-shadow:0 17px 36px -22px rgba(97,51,75,.38),inset 0 1px rgba(255,255,255,.95); }
   }
   @media (max-width:1190px) { .eleve-tableau { grid-template-columns:minmax(0,1.55fr) minmax(250px,1fr); } .eleve-grille-matieres { grid-template-columns:repeat(2,minmax(0,1fr)); } }
   @media (max-width:940px) { .eleve-tableau,.eleve-exercice-grille { grid-template-columns:minmax(0,1fr); } .eleve-colonne-annexe { grid-template-columns:repeat(2,minmax(0,1fr)); } .eleve-colonne-annexe > :last-child { grid-column:1/-1; } .eleve-etapes-reviser { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media (max-width:1050px) { .app-coque[data-espace="eleve"] .eleve-agenda-grille { grid-template-columns:repeat(2,minmax(0,1fr)); } .app-coque[data-espace="eleve"] .eleve-agenda-grille > section:last-child:nth-child(odd),.app-coque[data-espace="eleve"] .eleve-agenda-weekend { grid-column:1/-1; } }
   @media (max-width:640px) {
     .app-coque[data-espace="eleve"] .app-principal { padding-inline:16px; }
     .eleve-introduction { align-items:start; margin-bottom:23px; }
@@ -160,10 +210,24 @@
     .eleve-bandeau-reviser { padding:22px; align-items:start; flex-direction:column; }
     .eleve-exercice-carte { padding:20px; }.eleve-exercice-aside .eleve-verre { padding:19px; }
     .eleve-action-rangee > .bouton { flex:1 1 auto; }
+    .app-coque[data-espace="eleve"] .atelier-reglages-navigation { margin-inline:-3px; }
+    .app-coque[data-espace="eleve"] .atelier-reglages-lien { padding:10px 13px; }
+    .app-coque[data-espace="eleve"] .atelier-parametres .panneau { padding:19px; }
+    .app-coque[data-espace="eleve"] .eleve-notifications .bouton { min-height:43px; }
+    .app-coque[data-espace="eleve"] .eleve-notifications .eleve-notification-ligne { gap:10px; }
+    .app-coque[data-espace="eleve"] .eleve-notification-icone { width:38px; height:38px; }
+    .app-coque[data-espace="eleve"] .eleve-agenda-grille { grid-template-columns:minmax(0,1fr); }
+    .app-coque[data-espace="eleve"] .eleve-agenda-grille > section:last-child:nth-child(odd) { grid-column:auto; }
+    .app-coque[data-espace="eleve"] .eleve-agenda-weekend { grid-column:1/-1; }
+    .app-coque[data-espace="eleve"] .eleve-agenda-jour-carte { min-height:0; padding:17px; }
+    .app-coque[data-espace="eleve"] .eleve-semaine-jour { min-height:64px; flex-basis:58px; }
   }
   @media (prefers-reduced-motion:reduce) {
     .app-coque[data-espace="eleve"] .eleve-verre,.eleve-bouton-principal,.eleve-action-discrete,.eleve-lien-simple svg,.eleve-bouton-principal svg,.eleve-exercice-carte .choix-reponse { transition:none !important; transform:none !important; }
+    .app-coque[data-espace="eleve"] :is(.eleve-page,.eleve-notifications-groupes,.eleve-agenda-contenu,.onglet-entree) { animation:none !important; }
   }
+  [data-effets="reduits"] .app-coque[data-espace="eleve"] :is(.eleve-page,.eleve-notifications-groupes,.eleve-agenda-contenu,.onglet-entree),
+  [data-effets="desactives"] .app-coque[data-espace="eleve"] :is(.eleve-page,.eleve-notifications-groupes,.eleve-agenda-contenu,.onglet-entree) { animation:none !important; }
   [data-effets="reduits"] .app-coque[data-espace="eleve"] .eleve-verre,
   [data-effets="desactives"] .app-coque[data-espace="eleve"] .eleve-verre { -webkit-backdrop-filter:none; backdrop-filter:none; }
   .app-coque[data-espace="eleve"][data-verre="sans"] .eleve-verre { -webkit-backdrop-filter:none; backdrop-filter:none; background:#fff; }
