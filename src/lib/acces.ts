@@ -1,6 +1,7 @@
 import "server-only";
 
 import { genererMotDePasseTemporaire } from "./identite.ts";
+import { desamorcerFormuleCsv } from "./csv-securite.ts";
 import { clientExploitation } from "./supabase-serveur.ts";
 
 /**
@@ -98,7 +99,7 @@ export function csvAcces(lignes: readonly LigneAcces[]): string {
  * tableur consomme à l'affichage.
  */
 export function cellule(valeur: string): string {
-  const desamorcee = /^[=+\-@\t\r]/.test(valeur) ? `'${valeur}` : valeur;
+  const desamorcee = desamorcerFormuleCsv(valeur);
   return `"${desamorcee.replaceAll('"', '""')}"`;
 }
 
