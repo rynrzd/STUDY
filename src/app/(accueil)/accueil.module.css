@@ -411,6 +411,11 @@
   transform: translateY(-1px);
 }
 
+.chapitres button:active,
+.reponses button:active {
+  transform: scale(.985);
+}
+
 .chapitres button[aria-pressed="true"],
 .reponses button[aria-pressed="true"] {
   background: var(--prune);
@@ -823,6 +828,7 @@
   padding: .8rem 1rem;
   background: #f9e5ed;
   line-height: 1.5;
+  animation: confirmation-douce 360ms cubic-bezier(.22, 1, .36, 1) both;
 }
 
 .retour[data-etat="erreur"] {
@@ -872,6 +878,7 @@
   padding-top: .85rem;
   border-top: 1px solid var(--bordure);
   color: var(--encre-douce);
+  animation: apparition 320ms cubic-bezier(.22, 1, .36, 1) both;
 }
 
 .exerciceSuivant {
@@ -1039,6 +1046,11 @@
   to { opacity: 1; }
 }
 
+@keyframes confirmation-douce {
+  from { opacity: .5; translate: 0 7px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
 @media (max-width: 900px) {
   .page { --entete: 4.65rem; }
   .marque { font-size: clamp(1.5rem, 6vw, 1.85rem); }
@@ -1144,14 +1156,14 @@
   }
 
   :global(html):has(.page)::view-transition-group(study-search) {
-    animation-duration: 520ms;
+    animation-duration: 560ms;
     animation-timing-function: cubic-bezier(.22, 1, .36, 1);
     z-index: 2;
   }
 
   :global(html):has(.page)::view-transition-group(root),
   :global(html):has(.page)::view-transition-group(study-exercise) {
-    animation-duration: 320ms;
-    animation-timing-function: ease-out;
+    animation-duration: 400ms;
+    animation-timing-function: cubic-bezier(.22, 1, .36, 1);
   }
 }

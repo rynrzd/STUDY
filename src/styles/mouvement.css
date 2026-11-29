@@ -151,3 +151,59 @@
   .pile-cartes > span:nth-child(2) { width: 80%; background: var(--color-bordure-forte); }
   .pile-cartes > span:nth-child(3) { width: 55%; background: var(--color-bordure-forte); }
 }
+
+/* La vraie landing et le vrai formulaire de connexion partagent une surface.
+   React ViewTransition ne change ni la structure, ni les couleurs du site. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(.study-auth-share) {
+  animation-duration: 530ms;
+  animation-timing-function: cubic-bezier(.22, 1, .36, 1);
+  z-index: 60;
+}
+
+::view-transition-old(.study-auth-share) {
+  animation: study-auth-sortie 230ms ease-out both;
+}
+
+::view-transition-new(.study-auth-share) {
+  animation: study-auth-entree 440ms cubic-bezier(.22, 1, .36, 1) both;
+}
+
+@keyframes study-auth-sortie {
+  to { opacity: .22; }
+}
+
+@keyframes study-auth-entree {
+  from { opacity: .3; }
+  to { opacity: 1; }
+}
+
+/* Repli pour les navigateurs sans View Transitions (notamment anciens iOS).
+   L'entrée ne touche ni aux tailles ni aux positions finales du formulaire. */
+@supports not (view-transition-name: none) {
+  [data-entree-connexion] {
+    animation: arrivee-page 410ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: .01ms !important;
+    animation-delay: 0ms !important;
+  }
+}
+
+html[data-effets="reduits"]::view-transition-old(*),
+html[data-effets="reduits"]::view-transition-new(*),
+html[data-effets="reduits"]::view-transition-group(*),
+html[data-effets="desactives"]::view-transition-old(*),
+html[data-effets="desactives"]::view-transition-new(*),
+html[data-effets="desactives"]::view-transition-group(*) {
+  animation-duration: .01ms !important;
+  animation-delay: 0ms !important;
+}
