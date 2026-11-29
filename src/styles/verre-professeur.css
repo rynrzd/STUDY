@@ -171,6 +171,14 @@
   .app-coque[data-espace="professeur"] .atelier-devoir-apercu .panneau {
     box-shadow: none;
   }
+  .app-coque[data-espace="professeur"] .atelier-seance-entete {
+    border: 1px solid var(--color-bordure);
+    border-radius: 20px;
+    background: var(--color-surface);
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
   .atelier-reglages-grille {
     display: grid;
     grid-template-columns: minmax(0,1fr);

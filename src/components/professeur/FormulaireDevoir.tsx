@@ -116,7 +116,7 @@ export function FormulaireDevoir({
           <h3 className="m-0 mt-1 text-xl font-bold sm:text-2xl">{etape === 1 ? "Classe et matière" : etape === 2 ? "Préparer le travail" : "Vérifier avant de publier"}</h3>
           <p className="m-0 mt-1 text-sm text-[color:var(--color-encre-faible)]">Un devoir clair pour les élèves, en quelques minutes.</p>
           <div className="mt-5">
-            <EtapesParcours etapes={["Classe et matière", "Consignes", "Vérification"]} active={etape - 1} titre="Progression du devoir" />
+            <EtapesParcours etapes={["Classe et matière", "Consignes", "Vérification"]} active={etape - 1} titre="Progression du devoir" compact />
           </div>
         </div>
       ) : null}

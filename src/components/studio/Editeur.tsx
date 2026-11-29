@@ -81,7 +81,7 @@ export function Editeur({
       </div>
 
       <aside className="space-y-4 lg:sticky lg:top-24">
-        <section className="rounded-2xl border border-[color:var(--color-bordure)] bg-white p-4" aria-label="Plan de la séance">
+        <section data-testid="plan-seance" className="rounded-2xl border border-[color:var(--color-bordure)] bg-white p-4 sm:p-5" aria-label="Plan de la séance">
           <h2 className="m-0 text-lg font-bold">Plan de la séance</h2>
           {blocs.length === 0 ? <p className="mb-0 mt-3 text-sm text-[color:var(--color-encre-faible)]">Commence par ajouter une explication, un exercice ou un document.</p> : (
             <ol className="m-0 mt-4 list-none space-y-2 p-0">
@@ -134,7 +134,7 @@ function EnteteSeance({
       onChange={auto.planifier}
       onSubmit={(event) => { event.preventDefault(); void auto.enregistrer(); }}
       data-testid="seance-entete"
-      className="panneau"
+      className="atelier-seance-entete panneau"
     >
       <input type="hidden" name="id" value={seance.id} />
       <input type="hidden" name="version" value={auto.version} />

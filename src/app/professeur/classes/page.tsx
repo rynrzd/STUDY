@@ -85,7 +85,7 @@ export default async function PageClasses({
     <>
       <div className="hidden lg:block"><TitreEspace titre="Mes classes" sousTitre={`${classes.length} classe${classes.length > 1 ? "s" : ""}`} /></div>
 
-      <section className="atelier-classe-mobile lg:hidden" aria-label="Ma classe et ses actions rapides">
+      <section data-testid="classe-actions-mobile" className="atelier-classe-mobile lg:hidden" aria-label="Ma classe et ses actions rapides">
         <p className="m-0 text-sm font-medium text-[color:var(--color-encre-faible)]">Mes classes</p>
         <h1 className="mb-2 mt-1 break-words text-3xl font-bold tracking-tight">{choisie.label}</h1>
         <div className="flex flex-wrap items-center gap-2">
@@ -117,7 +117,9 @@ export default async function PageClasses({
         </div>
       </section>
 
-      <Link href="/rejoindre" className="bouton bouton-secondaire mt-4">Rejoindre la classe d’un collègue</Link>
+      <div className="flex flex-col">
+      <section className="order-2 mt-8 border-t border-[color:var(--color-bordure)] pt-6 lg:order-1 lg:mt-0 lg:border-0 lg:pt-0" aria-label="Gestion des classes et des matières">
+      <Link href="/rejoindre" className="bouton bouton-secondaire">Rejoindre la classe d’un collègue</Link>
       <div className="mt-6"><EnseignementsSouhaites projet={projet} classes={classes} creationAutonome={creationAutonome} matieresAutorisees={matieresAutorisees} /></div>
 
       {creationAutonome ? (
@@ -127,8 +129,9 @@ export default async function PageClasses({
           <FormulaireCreationClasse classesExistantes={classes} matieresAutorisees={matieresAutorisees} />
         </details>
       ) : null}
+      </section>
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start">
+      <div className="order-1 mt-6 grid gap-8 lg:order-2 lg:mt-8 lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start">
         <nav aria-label="Mes classes" className="atelier-classes-navigation panneau hidden lg:block">
           <ul className="m-0 flex list-none flex-wrap gap-2 p-0 lg:flex-col lg:gap-1">
             {classes.map((classe) => {
@@ -175,7 +178,7 @@ export default async function PageClasses({
               </div>
             </div>
           ) : null}
-          <div className="mt-4 flex flex-wrap gap-3">
+          <div className="mt-4 hidden flex-wrap gap-3 lg:flex">
             {creationAutonome && eleves.some((eleve) => peutPreparerInvitationEleve(eleve.etatCompte)) ? <Link className="bouton bouton-primaire" href="#inviter-eleves">Inviter mes élèves</Link> : null}
             <Link className="bouton bouton-secondaire" href={`/professeur/classes/importer?classe=${choisie.id}`}>Ajouter des élèves</Link>
             <Link className="bouton bouton-secondaire" href={`/app/classes/${choisie.id}/membres`}>Gérer les invitations</Link>
@@ -236,6 +239,7 @@ export default async function PageClasses({
             Réimporter la même liste rapproche les élèves existants et ne crée pas de doublon.
           </p>
         </section>
+      </div>
       </div>
     </>
   );
