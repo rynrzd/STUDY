@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, BookOpenText, Check, CircleHelp, FileUp, GraduationCap, Users } from "lucide-react";
+import { ArrowRight, BookOpenText, Check, CircleHelp, FileUp, GraduationCap, LibraryBig, Users } from "lucide-react";
 import { etatParcoursProfesseur } from "@/lib/parcours-professeur";
 
 /** Parcours court : on montre l'utilité avant de montrer les fonctionnalités. */
@@ -71,6 +71,14 @@ export function GuideDemarrage({ prenom, premiereVisite = false, coursCrees = 0,
           <h2 className="m-0 text-base font-bold">Tu as déjà un cours en PDF ou en Word ?</h2>
           <p className="mb-3 mt-1 text-sm leading-6 text-[color:var(--color-encre-faible)]">Tu peux l&apos;importer tout de suite, même avant d&apos;avoir créé ta classe. Tu choisiras à qui le partager plus tard.</p>
           <Link href="/professeur/studio" className="inline-flex items-center gap-2 font-bold text-[color:var(--color-accent)]">Importer mon cours <ArrowRight size={17} /></Link>
+        </div>
+      </section>
+      <section className="flex flex-wrap items-start gap-4 rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-5 sm:p-6">
+        <LibraryBig size={23} className="shrink-0 text-[color:var(--color-accent)]" aria-hidden="true" />
+        <div className="min-w-0 flex-1">
+          <h2 className="m-0 text-base font-bold">Besoin d&apos;une base pour préparer ton cours ?</h2>
+          <p className="mb-3 mt-1 text-sm leading-6 text-[color:var(--color-encre-faible)]">La banque d&apos;informations présente les ressources de tes matières et de tes niveaux, à partir de tes choix d&apos;inscription.</p>
+          <Link href="/app/prof/banque" className="inline-flex items-center gap-2 font-bold text-[color:var(--color-accent)]">Explorer ma banque <ArrowRight size={17} /></Link>
         </div>
       </section>
     </div>
