@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bookmark, BookmarkCheck, Dumbbell, FileText, HandHelping, Sparkles } from "lucide-react";
+import { BookOpen, Bookmark, BookmarkCheck, Dumbbell, FileText, HandHelping, Sparkles } from "lucide-react";
 import { Entraide } from "@/components/app/Entraide";
 import { VueSeance } from "@/components/seance/VueSeance";
 import { RenduDocument } from "@/components/studio/RenduDocument";
@@ -10,6 +10,8 @@ import { MesPassagesIncompris, PassagesIncomprisClasse } from "@/components/stud
 import { QuestionsDeLaSeance } from "@/components/study/QuestionsDeLaSeance";
 import { AccesIndisponible, EnTetePage, Etiquette, EtatVide, ICONE, Panneau, dateLisible } from "@/components/study/ui";
 import { dejaSignales } from "@/lib/moderation";
+import { affectationsDeLaBanque, ressourcesPour } from "@/lib/banque-informations";
+import { idParcoursAssocie, parcoursPourRessource } from "@/lib/banque-parcours";
 import { filsDeLaSeance } from "@/lib/parcours-eleve";
 import { clientUtilisateur } from "@/lib/supabase-serveur";
 import { contexteApp } from "@/lib/v6/contexte";
@@ -68,6 +70,19 @@ export default async function PageSeance({
   // qui l'enseigne.
   const leCours = (cours ?? []).find((c) => c.id === seance.coursId) ?? null;
   const origine = [seance.matiere, leCours?.classe, seance.chapitre].filter(Boolean).join(" · ");
+  const affectation = leCours ? affectationsDeLaBanque([], [{
+    id: leCours.id, matiere: leCours.matiere, classe: leCours.classe, enseigne: true,
+  }], [])[0] : null;
+  const ressourcesAutorisees = affectation ? ressourcesPour(affectation) : [];
+  const chapitreAssocie = idParcoursAssocie(
+    ressourcesAutorisees.map((r) => r.id), seance.titre, seance.chapitre,
+    exercices.map((e) => e.notion).filter((n): n is string => Boolean(n)),
+  );
+  const ressourceAssociee = ressourcesAutorisees.find((r) => r.id === chapitreAssocie) ?? null;
+  const racineBanque = ctx.roles.professeur && !ctx.roles.eleve ? "/app/prof/banque" : "/app/banque";
+  const selectionBanque = affectation ? `?selection=${encodeURIComponent(affectation.cle)}` : "";
+  const lienLecon = ressourceAssociee ? `${racineBanque}/chapitres/${ressourceAssociee.id}${selectionBanque}` : `${racineBanque}${selectionBanque}`;
+  const lienExercices = ressourceAssociee ? `${racineBanque}/chapitres/${ressourceAssociee.id}${selectionBanque}${selectionBanque ? "&" : "?"}onglet=exercices` : `${racineBanque}${selectionBanque}`;
 
   const salonLien =
     salon.data && (salon.data as { class_id: string | null }).class_id
@@ -104,6 +119,7 @@ export default async function PageSeance({
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0">
           {onglet === "cours" ? (
+            <>
             <LectureSeance seance={id} salonQuestion={salonLien} incompris={ctx.roles.eleve && seance.etat === "publiee" && mesPassages !== null}>
               <article className="panneau lecture max-w-none">
                 <p className="meta m-0 mb-4 flex flex-wrap items-center gap-2">
@@ -139,12 +155,19 @@ export default async function PageSeance({
                 ) : null}
               </article>
             </LectureSeance>
+            <section className="mt-5 rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-5 sm:p-6">
+              <h2 className="m-0 flex items-center gap-2 text-lg font-bold"><Dumbbell size={20} className="text-[color:var(--color-accent)]" aria-hidden="true" /> Pour t&apos;entraîner après la leçon</h2>
+              <p className="my-3 text-sm leading-6 text-[color:var(--color-encre-faible)]">{ressourceAssociee ? `La banque propose un parcours complémentaire sur « ${ressourceAssociee.titre} » : des exercices expliqués et reliés à leurs passages de leçon.` : "Tu peux rechercher dans la banque une notion de la même matière, avec sa leçon et ses exercices associés."}</p>
+              <Link href={lienExercices} className="bouton bouton-secondaire"><Dumbbell size={17} aria-hidden="true" /> {ressourceAssociee ? "Faire les exercices associés" : "Explorer ma banque"}</Link>
+            </section>
+            </>
           ) : onglet === "exercices" ? (
-            exercices.length === 0 ? (
+            <div className="grid gap-5">
+            {exercices.length === 0 ? (
               <EtatVide
                 icone={Dumbbell}
                 titre="Pas d'exercice publié pour cette séance"
-                texte="Ton professeur n'a pas encore ajouté d'exercice ici. Study n'en invente pas : tu peux t'entraîner sur une autre séance, ou poser une question."
+                texte="Ton professeur n'a pas encore publié d'exercice dans cette séance. Tu peux toutefois t'entraîner avec la banque d'informations de ta matière."
               />
             ) : (
               <Panneau titre="S'entraîner sur cette séance">
@@ -169,7 +192,17 @@ export default async function PageSeance({
                   </button>
                 </form>
               </Panneau>
-            )
+            )}
+            <section className="rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-5 sm:p-6">
+              <p className="m-0 text-xs font-bold uppercase tracking-wider text-[color:var(--color-accent)]">Complément de la banque d&apos;informations</p>
+              <h2 className="mb-2 mt-2 text-lg font-bold">{ressourceAssociee ? ressourceAssociee.titre : "Comprendre avant de s'entraîner"}</h2>
+              <p className="mb-4 mt-0 text-sm leading-6 text-[color:var(--color-encre-faible)]">{ressourceAssociee ? `Cette fiche publique propose ${parcoursPourRessource(ressourceAssociee.id)?.exercices.length ?? 1} exercices corrigés et les explications correspondantes. Elle complète les exercices du professeur sans les modifier.` : "Recherche les explications et les exercices d'un chapitre de ta matière dans la banque."}</p>
+              <div className="flex flex-wrap gap-2">
+                <Link href={lienLecon} className="bouton bouton-secondaire"><BookOpen size={17} aria-hidden="true" /> {ressourceAssociee ? "Revoir la leçon" : "Trouver une leçon"}</Link>
+                {ressourceAssociee ? <Link href={lienExercices} className="bouton bouton-primaire"><Dumbbell size={17} aria-hidden="true" /> Exercices complémentaires</Link> : null}
+              </div>
+            </section>
+            </div>
           ) : (
             <div className="grid gap-8">
               <QuestionsDeLaSeance questions={questionsClasse} salonLien={salonLien} seance={id} />
