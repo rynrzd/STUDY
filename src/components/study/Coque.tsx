@@ -85,7 +85,7 @@ function navigation(espace: Espace): { principales: Destination[]; secondaires: 
     return {
       principales: [
         { href: "/app", libelle: "Accueil", icone: House, exact: true, aussi: ["/app/bienvenue", "/app/notifications"] },
-        { href: "/app/cours", libelle: "Cours", icone: BookOpen, aussi: ["/app/seances", "/app/devoirs", "/app/evaluations", "/app/ateliers", "/app/rattrapage", "/app/recherche"] },
+        { href: "/app/cours", libelle: "Cours", icone: BookOpen, aussi: ["/app/seances", "/app/devoirs", "/app/evaluations", "/app/ateliers", "/app/banque", "/app/rattrapage", "/app/recherche"] },
         { href: "/app/reviser", libelle: "Réviser", icone: Sparkles, aussi: ["/app/fiches", "/app/cartes", "/app/entrainements", "/app/erreurs", "/app/aide"] },
         { href: "/app/classe", libelle: "Classe", icone: Users, aussi: ["/app/classes", "/app/messagerie", "/app/demandes", "/app/entraide"] },
         { href: "/app/agenda", libelle: "Agenda", icone: CalendarDays },
@@ -112,7 +112,7 @@ function navigation(espace: Espace): { principales: Destination[]; secondaires: 
       ],
       secondaires: [
         { href: "/professeur/evaluations", libelle: "Évaluations", court: "Évals", icone: ClipboardCheck },
-        { href: "/app/prof/ateliers", libelle: "Ateliers", icone: Library, aussi: ["/app/prof"] },
+        { href: "/app/prof/banque", libelle: "Banque d’informations", court: "Banque", icone: Library },
         aide,
       ],
     };
