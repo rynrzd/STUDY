@@ -4,13 +4,14 @@ import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { FormulaireDevoir } from "@/components/professeur/FormulaireDevoir";
+import { chapitresDuCoursPourDevoir, propositionDevoirBanque } from "@/lib/banque-devoir";
 import { jetonAccesDe, sessionCourante } from "@/lib/session-serveur";
 import { coursDuProfesseur, seancesDuCours } from "@/lib/studio";
 
 export const metadata: Metadata = { title: "Préparer un devoir" };
 export const dynamic = "force-dynamic";
 
-export default async function NouveauDevoir({ searchParams }: { searchParams: Promise<{ cours?: string }> }) {
+export default async function NouveauDevoir({ searchParams }: { searchParams: Promise<{ cours?: string; banque?: string }> }) {
   const personne = await sessionCourante();
   if (!personne) redirect("/connexion");
   const jeton = await jetonAccesDe(personne);
@@ -20,7 +21,18 @@ export default async function NouveauDevoir({ searchParams }: { searchParams: Pr
   const seances = (await Promise.all(cours.map(async (unCours) =>
     (await seancesDuCours(jeton, unCours.id)).map((seance) => ({ id: seance.id, titre: seance.title, cours: unCours.id })),
   ))).flat();
-  const { cours: coursInitial } = await searchParams;
+  const { cours: coursInitial, banque: banqueDemandee } = await searchParams;
+  const banquesParCours = cours.flatMap((unCours) => chapitresDuCoursPourDevoir({
+    id: unCours.id, matiere: unCours.matiere, classe: unCours.classe ?? unCours.groupe,
+  }).map((ressource) => ({ cours: unCours.id, id: ressource.id, titre: ressource.titre })));
+  // Ne jamais accepter un chapitre non autorisé simplement parce que l'URL le demande.
+  const banqueInitiale = banquesParCours.find((item) => item.cours === coursInitial && item.id === banqueDemandee) ?? null;
+  const coursSelectionne = cours.find((c) => c.id === coursInitial) ?? null;
+  const chapitreSelectionne = coursSelectionne && banqueInitiale
+    ? chapitresDuCoursPourDevoir({ id: coursSelectionne.id, matiere: coursSelectionne.matiere, classe: coursSelectionne.classe ?? coursSelectionne.groupe })
+      .find((ressource) => ressource.id === banqueInitiale.id)
+    : null;
+  const proposition = chapitreSelectionne ? propositionDevoirBanque(chapitreSelectionne) : null;
 
   return (
     <div className="mx-auto max-w-[1250px]">
@@ -35,6 +47,9 @@ export default async function NouveauDevoir({ searchParams }: { searchParams: Pr
           cours={cours.map((c) => ({ id: c.id, libelle: c.libelle, matiere: c.matiere, classe: c.classe ?? c.groupe }))}
           seances={seances}
           coursInitial={coursInitial}
+          banquesParCours={banquesParCours}
+          banqueInitiale={banqueInitiale?.id ?? null}
+          propositionBanque={proposition}
           idempotenceCreation={randomUUID()}
         />
       ) : (
