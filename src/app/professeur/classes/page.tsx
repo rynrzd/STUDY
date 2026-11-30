@@ -10,6 +10,7 @@ import { coursDuProfesseur } from "@/lib/studio";
 import { clientUtilisateur } from "@/lib/supabase-serveur";
 import { projetDuProfesseur } from "@/lib/projet-professeur-serveur";
 import { matiereDeclaree } from "@/lib/matieres-professeur";
+import { cleSelectionBanque } from "@/lib/banque-informations";
 import { matieresDeclareesDuProfesseur } from "@/lib/matieres-professeur-serveur";
 import {
   classesDuProfesseur,
@@ -195,6 +196,7 @@ export default async function PageClasses({
                     <span className="meta block">Votre matière dans {choisie.label}</span>
                   </span>
                   <div className="grid min-w-0 gap-2 min-[430px]:grid-cols-2 sm:flex sm:flex-wrap">
+                    <Link className="bouton bouton-secondaire bouton-compact justify-center text-center" href={`/app/prof/banque?selection=${encodeURIComponent(cleSelectionBanque(matiere, choisie.label))}`}>Banque d&apos;informations</Link>
                     <Link className="bouton bouton-secondaire bouton-compact justify-center text-center" href={`/studio?cours=${id}#creer-une-seance`}>Préparer une séance</Link>
                     <Link className="bouton bouton-discret bouton-compact justify-center text-center" href={`/professeur/devoirs/nouveau?cours=${id}`}>Donner un devoir</Link>
                   </div>
