@@ -21,6 +21,7 @@ import { echeanceDevoirVersIso } from "@/lib/echeances-devoirs";
 import { jetonAccesDe, sessionCourante } from "@/lib/session-serveur";
 import { coursDuProfesseur } from "@/lib/studio";
 import { clientUtilisateur } from "@/lib/supabase-serveur";
+import { chapitreValidePourDevoir } from "@/lib/banque-devoir";
 
 import { type EtatDevoirAction } from "./etats";
 
@@ -76,6 +77,7 @@ const SCHEMA_DEVOIR = z.object({
 const SCHEMA_NOUVEAU_DEVOIR = SCHEMA_DEVOIR.extend({
   cours: z.string().uuid(),
   seance: z.string().uuid().nullable(),
+  banque: z.string().max(120).nullable(),
   idempotence: z.string().uuid(),
 });
 
@@ -83,6 +85,7 @@ function lireSaisieNouveauDevoir(donnees: FormData) {
   return {
     cours: donnees.get("cours"),
     seance: donnees.get("seance") === "" || donnees.get("seance") === null ? null : donnees.get("seance"),
+    banque: donnees.get("banque") === "" || donnees.get("banque") === null ? null : donnees.get("banque"),
     titre: donnees.get("titre"),
     consigne: donnees.get("consigne") ?? "",
     date: donnees.get("date") ?? "",
@@ -107,7 +110,10 @@ async function sauvegarderSaisiePrivee(
   if (saisie.date !== "" && echeance === null) return null;
 
   const cours = await coursDuProfesseur(session.jeton);
-  if (!cours.some((c) => c.id === saisie.cours)) return null;
+  const coursAutorise = cours.find((c) => c.id === saisie.cours);
+  if (!coursAutorise || !chapitreValidePourDevoir({
+    id: coursAutorise.id, matiere: coursAutorise.matiere, classe: coursAutorise.classe ?? coursAutorise.groupe,
+  }, saisie.banque)) return null;
   const organisation = session.personne.organizationId;
   if (!organisation) return null;
 
@@ -134,7 +140,7 @@ async function sauvegarderSaisiePrivee(
       lesson_id: saisie.seance,
       ...(notions ? { revision_notions: notions } : {}),
       title: saisie.titre,
-      instructions: { consigne: saisie.consigne },
+      instructions: { consigne: saisie.consigne, banque_id: saisie.banque },
       due_at: echeance,
       submission_mode: saisie.mode,
       allow_replacement: saisie.remplacement === "oui",
@@ -153,6 +159,7 @@ async function sauvegarderSaisiePrivee(
     auteur: session.personne.profileId,
     titre: saisie.titre,
     consigne: saisie.consigne,
+    banqueId: saisie.banque,
     echeance,
     mode: saisie.mode,
     remplacementAutorise: saisie.remplacement === "oui",
@@ -225,8 +232,9 @@ export async function modifierUnDevoir(
   const session = await professeur();
   if (session === null) return REFUS;
 
-  const analyse = SCHEMA_DEVOIR.extend({ devoir: z.string().uuid() }).safeParse({
+  const analyse = SCHEMA_DEVOIR.extend({ devoir: z.string().uuid(), banque: z.string().max(120).nullable() }).safeParse({
     devoir: donnees.get("devoir"),
+    banque: donnees.get("banque") === "" || donnees.get("banque") === null ? null : donnees.get("banque"),
     titre: donnees.get("titre"),
     consigne: donnees.get("consigne") ?? "",
     date: donnees.get("date") ?? "",
@@ -241,12 +249,18 @@ export async function modifierUnDevoir(
   if (analyse.data.date !== "" && echeance === null) {
     return { etat: "erreur", message: "Vérifie la date et l'heure de remise : elles doivent exister à Paris." };
   }
+  const [leDevoir, cours] = await Promise.all([lireDevoir(session.jeton, analyse.data.devoir), coursDuProfesseur(session.jeton)]);
+  const coursAutorise = cours.find((c) => c.id === leDevoir?.cours);
+  if (!leDevoir || !coursAutorise || !chapitreValidePourDevoir({
+    id: coursAutorise.id, matiere: coursAutorise.matiere, classe: coursAutorise.classe ?? coursAutorise.groupe,
+  }, analyse.data.banque)) return REFUS;
 
   const fait = await majDevoir({
     jeton: session.jeton,
     devoir: analyse.data.devoir,
     titre: analyse.data.titre,
     consigne: analyse.data.consigne,
+    banqueId: analyse.data.banque,
     echeance,
     mode: analyse.data.mode,
     remplacementAutorise: analyse.data.remplacement === "oui",
