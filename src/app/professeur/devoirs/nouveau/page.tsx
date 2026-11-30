@@ -24,7 +24,7 @@ export default async function NouveauDevoir({ searchParams }: { searchParams: Pr
 
   return (
     <div className="mx-auto max-w-[1250px]">
-      <Link href="/professeur/devoirs" className="mb-5 hidden min-h-11 items-center gap-2 text-sm font-semibold text-[color:var(--color-accent)] no-underline hover:underline lg:inline-flex">
+      <Link href="/professeur/devoirs" className="mb-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[color:var(--color-accent)] no-underline hover:underline">
         <ArrowLeft size={18} aria-hidden="true" /> Retour aux devoirs
       </Link>
       <h1 className="m-0 text-3xl font-bold tracking-tight sm:text-4xl">Préparer un devoir</h1>

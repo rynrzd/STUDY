@@ -1,0 +1,216 @@
+.entreeAvant {
+  animation: entrerAvant 490ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.entreeArriere {
+  animation: entrerArriere 490ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes entrerAvant {
+  from { opacity: 0; filter: blur(5px); transform: translate3d(34px, 7px, 0) scale(.985); }
+  to { opacity: 1; filter: blur(0); transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes entrerArriere {
+  from { opacity: 0; filter: blur(5px); transform: translate3d(-34px, 7px, 0) scale(.985); }
+  to { opacity: 1; filter: blur(0); transform: translate3d(0, 0, 0) scale(1); }
+}
+
+.atelierDevoir {
+  position: relative;
+  padding: 0;
+  overflow: clip;
+  border-radius: 28px;
+  background: linear-gradient(145deg, #fff, #fffcfd 60%, #fff8fa);
+  border-color: #ead6df;
+  box-shadow: 0 16px 54px -40px rgba(75, 34, 52, .24);
+}
+
+:global(.app-coque[data-espace="professeur"]) .atelierDevoir .hero {
+  position: relative;
+  isolation: isolate;
+  margin: 0;
+  padding: clamp(26px, 3.4vw, 45px) clamp(24px, 4vw, 55px) 27px;
+  border: 0;
+  border-bottom: 1px solid #ead7df;
+  border-radius: 0;
+  background:
+    radial-gradient(ellipse at 96% -27%, rgba(204, 137, 163, .30), transparent 53%),
+    linear-gradient(125deg, #fff6f9 5%, #ffedf3 63%, #fae1eb);
+  box-shadow: none;
+}
+
+.heroTop { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.eyebrow, .compteur { display: inline-flex; align-items: center; gap: 9px; color: #744257; font-size: .75rem; font-weight: 800; letter-spacing: .15em; }
+.compteur { letter-spacing: .08em; white-space: nowrap; }
+.compteur > span { opacity: .45; padding-inline: 2px; }
+.titresHero { min-height: 134px; margin-top: 25px; animation: flottement 480ms cubic-bezier(.22,1,.36,1) both; }
+.titresHero h3 { margin: 0; max-width: 810px; font-size: clamp(1.9rem, 3.4vw, 2.85rem); line-height: 1.09; letter-spacing: -.045em; font-weight: 790; color: #28222b; }
+.titresHero p { margin: 12px 0 0; max-width: 600px; font-size: 1rem; line-height: 1.55; color: #756773; }
+@keyframes flottement { from { opacity: .5; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+.progression { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 9px; }
+.etapePiste { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 7px 1px 18px; text-align: left; color: #8f8189; font-size: .85rem; font-weight: 660; cursor: pointer; }
+.etapePiste:disabled { cursor: default; }
+.etapePiste:focus-visible { outline: 2px solid #81445b; outline-offset: 3px; border-radius: 6px; }
+.numeroEtape { display: grid; flex-shrink: 0; place-items: center; height: 27px; width: 27px; border: 1px solid #d8c3cc; border-radius: 50%; color: #987d8b; background: rgba(255,255,255,.6); font-size: .78rem; }
+.etapeActive { color: #6d3149; }
+.etapeActive .numeroEtape, .etapeFaite .numeroEtape { border-color: #81445b; background: #81445b; color: #fff; }
+.segmentEtape { position: absolute; bottom: 2px; left: 0; right: 0; height: 4px; border-radius: 99px; background: #e4cbd5; overflow: hidden; }
+.segmentEtape > span { display: block; width: 0%; height: 100%; border-radius: inherit; background: #81445b; transition: width 570ms cubic-bezier(.22,1,.36,1); }
+.etapeActive .segmentEtape > span, .etapeFaite .segmentEtape > span { width: 100%; }
+
+:global(.app-coque[data-espace="professeur"]) .atelierDevoir .colonnes { gap: clamp(21px, 3.4vw, 42px); padding: clamp(23px, 3.2vw, 45px); }
+.corps { min-width: 0; }
+.sectionTitle { margin: 0 0 7px; font-size: 1.38rem; letter-spacing: -.025em; font-weight: 760; color: #30262e; }
+.sectionSubtitle { margin: 0 0 25px; color: #776d75; font-size: .95rem; line-height: 1.55; }
+.rappelPrive { display: flex; align-items: center; gap: 10px; margin-top: 23px; font-size: .85rem; color: #755565; }
+.rappelPrive svg { flex: none; color: #81445b; }
+
+.choixCours { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+.carteCours { display: flex; align-items: center; gap: 11px; min-width: 0; min-height: 96px; padding: 17px; border: 1px solid #e7dbe0; border-radius: 18px; background: #fff; cursor: pointer; transition: border-color 180ms ease, background 180ms ease, box-shadow 180ms ease, transform 180ms ease; }
+.carteCours:hover { border-color: #b98199; transform: translateY(-2px); }
+.carteCours:focus-within { outline: 3px solid #eed1de; outline-offset: 2px; }
+.carteCours input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.carteCoursActive { border-color: #a66380; background: #fff5f8; box-shadow: 0 4px 18px -15px #81445b, inset 0 0 0 1px #be8da2; }
+.iconeCours { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 13px; color: #81445b; background: #f8e7ed; }
+.libelleCarteCours { display: grid; min-width: 0; gap: 3px; }
+.libelleCarteCours strong { font-size: .98rem; font-weight: 780; line-height: 1.23; overflow-wrap: anywhere; }
+.libelleCarteCours small { font-size: .78rem; line-height: 1.32; color: #866f7b; }
+.cocheCours { display: grid; flex: none; place-items: center; margin-left: auto; width: 23px; height: 23px; border: 1px solid #ddcdd5; border-radius: 50%; color: transparent; background: white; }
+.carteCoursActive .cocheCours { color: white; background: #81445b; border-color: #81445b; }
+
+.destinataires { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 25px; padding: 12px 15px; border-radius: 13px; background: #fbf3f6; border: 1px solid #f0dde5; }
+.destinatairesLabel { display: flex; align-items: center; gap: 10px; min-width: 0; color: #744257; font-size: .9rem; font-weight: 720; }
+.destinatairesLabel svg { flex: none; }
+.modifClasse { border: 0; background: none; padding: 8px 3px; font-size: .83rem; font-weight: 750; color: #81445b; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.grandeEtiquette { display: block; margin: 0 0 9px; font-size: .97rem; font-weight: 740; color: #30252c; }
+.atelierDevoir :global(.champ) { border-radius: 14px; border-color: #e0cfd8; min-height: 53px; background: #fff; padding-inline: 15px; font-size: 1rem; transition: border-color .2s ease, box-shadow .2s ease, background .2s ease; }
+.atelierDevoir :global(.champ):focus { border-color: #9b5c76; box-shadow: 0 0 0 4px #f8e6ed; }
+.atelierDevoir textarea:global(.champ) { min-height: 144px; line-height: 1.65; padding: 16px; resize: vertical; }
+.inputSerein { background: #fff; }
+.blocChamp { margin-top: 27px; }
+.optionsSouples { margin-top: 17px; border: 1px solid #efe1e6; border-radius: 16px; padding: 18px; background: #fff; }
+.optionsSouples summary { cursor: pointer; font-size: .9rem; font-weight: 710; color: #6f3b51; }
+.dateCarte { margin-top: 29px; padding: 21px; border-radius: 18px; border: 1px solid #eee0e6; background: #fff8fa; }
+.titreLigne { display: flex; align-items: center; gap: 11px; margin-bottom: 16px; }
+.titreLigne > svg { color: #81445b; }
+.titreLigne h5 { margin: 0; font-size: 1rem; font-weight: 790; }
+.titreLigne h5 span { font-weight: 450; color: #857783; }
+.raccourciDate { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 17px; }
+.raccourciDate button { padding: 7px 13px; border: 1px solid #e9cfd9; border-radius: 99px; background: #fff; color: #81445b; font-size: .84rem; font-weight: 720; cursor: pointer; }
+.raccourciDate button:hover { background: #f4e3eb; }
+.petitIndice { margin: 11px 0 0; color: #897986; font-size: .78rem; line-height: 1.5; }
+.remiseTitre { margin: 26px 0 13px; font-size: 1rem; font-weight: 790; }
+.remiseGrille { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.remiseOption { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 70px; padding: 14px; border: 1px solid #ebdfe4; border-radius: 15px; background: #fff; font-size: .9rem; font-weight: 730; cursor: pointer; transition: background .2s ease, border-color .2s ease, transform .2s ease; }
+.remiseOption:hover { transform: translateY(-2px); border-color: #bb92a4; }
+.remiseOption input { width: 16px; height: 16px; flex: none; accent-color: #81445b; }
+.remiseActive { border-color: #a9617e; background: #fdf1f5; box-shadow: inset 0 0 0 1px #d4a3b7; }
+.remiseOption svg { flex: none; color: #81445b; }
+
+:global(.app-coque[data-espace="professeur"]) .atelierDevoir .apercu { padding: 0; overflow: hidden; border: 1px solid #e6d8de; border-radius: 21px; background: #fff; box-shadow: 0 15px 37px -30px rgba(82, 44, 61, .34); }
+.apercuEntete { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 17px 18px; background: #fcf2f6; border-bottom: 1px solid #f0e1e7; }
+.apercuEntete strong { display: block; color: #694257; font-size: .91rem; }
+.apercuEntete span { display: inline-flex; align-items: center; gap: 6px; font-size: .74rem; color: #8c6b7d; }
+.pastilleDirect { display: inline-block; flex: none; width: 7px; height: 7px; border-radius: 50%; background: #6b9e80; }
+.apercuContenu { padding: 19px; }
+.apercuContenu :global(.panneau) { box-shadow: none; }
+.apercuNote { padding: 14px 19px; border-top: 1px solid #f1e5eb; color: #806b77; font-size: .8rem; line-height: 1.5; }
+.apercuNote svg { color: #81445b; vertical-align: text-bottom; margin-right: 5px; }
+.apercuMobile summary { list-style: none; }
+.apercuMobile summary::-webkit-details-marker { display: none; }
+
+.recapitulatif { margin-top: 17px; display: grid; gap: 14px; border-radius: 20px; padding: 23px; background: #fff7fa; border: 1px solid #ebd6df; }
+.recapitulatif > div { padding-bottom: 13px; border-bottom: 1px solid #ecdce3; }
+.recapitulatif > div:last-child { padding-bottom: 0; border-bottom: 0; }
+.recapitulatif dt { font-size: .77rem; color: #806977; margin-bottom: 5px; }
+.recapitulatif dd { margin: 0; color: #3b2d37; font-weight: 740; line-height: 1.45; overflow-wrap: anywhere; }
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 29px; padding-top: 21px; border-top: 1px solid #efe3e8; }
+.continuer { display: inline-flex; align-items: center; justify-content: center; gap: 11px; min-height: 52px; padding: 12px 22px; border: 0; border-radius: 15px; background: #81445b; color: white; font-weight: 760; font-size: .98rem; cursor: pointer; box-shadow: 0 6px 18px -14px #81445b; transition: background .2s ease, transform .2s ease, box-shadow .2s ease; }
+.continuer:hover { background: #6c354c; transform: translateY(-2px); box-shadow: 0 10px 18px -12px #81445b; }
+.continuer:focus-visible { outline: 3px solid #dbaebe; outline-offset: 3px; }
+.precedent { display: inline-flex; align-items: center; gap: 7px; border: none; background: none; padding: 12px 7px; color: #81445b; font-weight: 760; cursor: pointer; }
+.boutonsFin { display: flex; align-items: center; flex-wrap: wrap; gap: 11px; margin-top: 0; padding: 20px clamp(23px,3.2vw,45px) 28px; border-top: 1px solid #efe0e7; }
+.finNote { margin: -8px 0 24px; padding-inline: clamp(23px,3.2vw,45px); color: #877680; font-size: .82rem; line-height: 1.5; }
+.succesDemo { display: grid; justify-items: center; text-align: center; padding: 70px 24px; }
+.succesDemo svg { color: #328060; }
+.succesDemo h3 { margin: 19px 0 0; font-size: clamp(1.6rem,3vw,2.4rem); letter-spacing: -.03em; }
+.succesDemo p { color: #796874; max-width: 450px; line-height: 1.55; }
+.succesDemo button { margin-top: 14px; }
+
+.retourEtape {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 7px 12px;
+  border: 1px solid var(--color-bordure);
+  border-radius: 999px;
+  color: var(--color-accent);
+  background: var(--color-surface);
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 160ms ease, transform 160ms ease;
+}
+
+.retourEtape:hover { border-color: var(--color-accent); transform: translateX(-2px); }
+.retourEtape:focus-visible, .relancer:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 3px; }
+
+.sauvegardeEtat {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  min-height: 24px;
+  margin-top: 10px;
+  color: var(--color-encre-faible);
+  font-size: 0.86rem;
+}
+
+.sauvegardeEtat svg { flex-shrink: 0; }
+.relancer { color: var(--color-accent); font-weight: 700; text-decoration: underline; cursor: pointer; }
+.tourne { animation: tourner 1.2s linear infinite; }
+@keyframes tourner { to { transform: rotate(360deg); } }
+
+.apercuMobile {
+  border: 1px solid var(--color-bordure);
+  border-radius: 16px;
+  padding: 16px;
+  background: var(--color-surface);
+}
+
+.apercuMobile summary {
+  color: var(--color-accent);
+  font-weight: 750;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entreeAvant, .entreeArriere, .tourne, .titresHero { animation: none; }
+  .retourEtape { transition: none; }
+  .segmentEtape > span { transition: none; }
+  .continuer, .carteCours, .remiseOption { transition: none; }
+}
+
+@media (max-width: 760px) {
+  .atelierDevoir { border-radius: 22px; }
+  :global(.app-coque[data-espace="professeur"]) .atelierDevoir .hero { padding: 23px 19px 19px; }
+  .eyebrow { font-size: .66rem; letter-spacing: .10em; }
+  .compteur { font-size: .68rem; }
+  .titresHero { min-height: 122px; margin-top: 25px; }
+  .titresHero h3 { font-size: clamp(1.75rem, 7.3vw, 2.25rem); }
+  .titresHero p { font-size: .91rem; }
+  .etapePiste { font-size: .74rem; gap: 6px; }
+  .numeroEtape { width: 24px; height: 24px; }
+  .progression { gap: 7px; }
+  :global(.app-coque[data-espace="professeur"]) .atelierDevoir .colonnes { padding: 19px; gap: 22px; }
+  .choixCours { grid-template-columns: 1fr; }
+  .carteCours { min-height: 74px; padding: 12px; }
+  .remiseGrille { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .remiseOption { min-height: 72px; padding: 11px; font-size: .83rem; }
+  .dateCarte { padding: 16px; }
+  .boutonsFin { padding-inline: 19px; }
+  .finNote { padding-inline: 19px; }
+}

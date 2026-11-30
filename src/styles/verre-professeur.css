@@ -168,6 +168,12 @@
     backdrop-filter: none;
     box-shadow: none;
   }
+  @media (max-width: 1079px) {
+    .app-coque[data-espace="professeur"] .atelier-devoir-apercu {
+      position: static;
+      padding: 14px;
+    }
+  }
   .app-coque[data-espace="professeur"] .atelier-devoir-apercu .panneau {
     box-shadow: none;
   }
@@ -229,9 +235,6 @@
     .atelier-reglages-grille { grid-template-columns: 205px minmax(0,1fr); gap: 26px; }
     .atelier-reglages-navigation { flex-direction: column; position: sticky; top: 94px; overflow: visible; }
     .atelier-reglages-lien { white-space: normal; }
-  }
-  .app-coque[data-espace="professeur"] .atelier-devoir-colonnes section:not(.hidden) {
-    animation: study-verre-onglet 220ms cubic-bezier(.18,.83,.24,1) both;
   }
   .app-coque[data-espace="professeur"] .atelier-studio-onglets {
     padding: 5px;

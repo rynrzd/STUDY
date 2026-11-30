@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowRight, CheckCircle2, FileCheck2 } from "lucide-react";
 import { notFound, redirect } from "next/navigation";
 import { FormulaireDevoir } from "@/components/professeur/FormulaireDevoir";
 import { ApercuDevoirEleve } from "@/components/devoirs/ApercuDevoirEleve";
@@ -102,9 +103,26 @@ export default async function PageDevoirProfesseur({
       </p>
 
       {retour === "publie" && leDevoir.etat !== "brouillon" ? (
-        <p role="status" className="message-nouveau mt-4 rounded-xl border border-[color:var(--color-succes)] bg-[color:var(--color-succes-fond)] p-4 font-semibold text-[color:var(--color-succes)]">
-          C&apos;est publié ! Les élèves de cette classe peuvent maintenant consulter le devoir.
-        </p>
+        <section role="status" className="message-nouveau mt-6 overflow-hidden rounded-2xl border border-[color:var(--color-succes)] bg-[color:var(--color-succes-fond)] p-5 sm:p-7">
+          <CheckCircle2 size={40} className="mb-3 text-[color:var(--color-succes)]" aria-hidden="true" />
+          <h2 className="m-0 text-2xl font-bold text-[color:var(--color-succes)] sm:text-3xl">Ton devoir est publié !</h2>
+          <p className="mb-5 mt-2 text-[color:var(--color-encre)]">Les élèves de {libelle} peuvent maintenant consulter « {leDevoir.titre} ».</p>
+          <div className="flex flex-wrap items-center gap-3">
+            <a className="bouton bouton-primaire inline-flex items-center gap-2" href="#apercu-devoir">Voir le devoir <ArrowRight size={17} aria-hidden="true" /></a>
+            <Link href="/professeur/devoirs/nouveau" className="bouton bouton-secondaire">Créer un autre devoir</Link>
+          </div>
+        </section>
+      ) : null}
+      {retour === "brouillon" && leDevoir.etat === "brouillon" ? (
+        <section role="status" className="message-nouveau mt-6 rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface-douce)] p-5 sm:p-6">
+          <FileCheck2 size={31} className="mb-2 text-[color:var(--color-accent)]" aria-hidden="true" />
+          <h2 className="m-0 text-xl font-bold">Brouillon enregistré</h2>
+          <p className="mt-2">Il est privé : tes élèves ne voient pas encore ce devoir. Tu peux le retrouver dans Mes devoirs.</p>
+          <div className="flex flex-wrap gap-3">
+            <a href="#modifier-devoir" className="bouton bouton-primaire">Continuer mon devoir</a>
+            <Link href="/professeur/devoirs" className="bouton bouton-secondaire">Mes devoirs</Link>
+          </div>
+        </section>
       ) : null}
       {retour === "echec" ? (
         <p role="alert" className="mt-4 rounded-xl border border-[color:var(--color-erreur)] bg-[color:var(--color-erreur-fond)] p-4 text-[color:var(--color-erreur)]">
@@ -122,7 +140,7 @@ export default async function PageDevoirProfesseur({
             Préparer des exercices à partir de la séance
           </Link>
         </p> : <p className="mt-3"><Link href="/studio" className="bouton bouton-secondaire bouton-compact">Choisir une séance et créer des exercices</Link></p>}
-        <details className="mb-4 rounded-xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface-douce)] p-4" data-testid="devoir-apercu-eleve">
+        <details id="apercu-devoir" open={retour === "publie" && leDevoir.etat !== "brouillon"} className="mb-4 rounded-xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface-douce)] p-4" data-testid="devoir-apercu-eleve">
           <summary className="cursor-pointer font-bold text-[color:var(--color-accent)]">Voir exactement la fiche côté élève</summary>
           <div className="mt-5 rounded-xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-4 sm:p-6">
             <ApercuDevoirEleve
@@ -145,7 +163,7 @@ export default async function PageDevoirProfesseur({
       </div>
       <NotionsDevoir key={selection.join(",")} devoir={identifiant} notions={notions.data ?? []} selection={selection} suggestions={suggestions} />
 
-      <section className="mt-10 print:hidden">
+      <section id="modifier-devoir" className="mt-10 print:hidden">
         <h2 className="m-0 mb-4 text-[length:var(--text-h2-app)] leading-[var(--text-h2-app--line-height)]">
           Le devoir
         </h2>

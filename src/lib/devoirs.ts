@@ -724,12 +724,28 @@ export async function marquerPapier(options: {
   return true;
 }
 
+/** Préserve les notions liées au cours ou à la séance quand le brouillon change. */
+export async function notionsAssocieesAuDevoir(options: { jeton: string; cours: string; seance: string | null }): Promise<string[] | null> {
+  const client = clientUtilisateur(options.jeton);
+  let exercices = client.from("exercices").select("notion_id")
+    .eq("teaching_space_id", options.cours).is("archived_at", null).not("notion_id", "is", null);
+  if (options.seance !== null) exercices = exercices.eq("lesson_id", options.seance);
+  const associees = await exercices;
+  if (associees.error) return null;
+  const ids = [...new Set((associees.data ?? []).map(e => String(e.notion_id)))];
+  const actives = ids.length
+    ? await client.from("notions").select("id").in("id", ids)
+      .eq("teaching_space_id", options.cours).is("archived_at", null).limit(30)
+    : { data: [], error: null };
+  if (actives.error) return null;
+  return (actives.data ?? []).map(n => n.id);
+}
+
 /**
  * Crée un devoir, toujours en brouillon.
  *
  * Jamais publié à la création : un devoir paraît quand son auteur le décide,
- * pas quand il commence à l'écrire. C'est le défaut qui a fait apparaître des
- * consignes inachevées chez les élèves.
+ * pas quand il commence à l'écrire.
  */
 export async function creerDevoir(options: {
   jeton: string;
@@ -746,18 +762,8 @@ export async function creerDevoir(options: {
   idempotence?: string;
 }): Promise<string | null> {
   const client = clientUtilisateur(options.jeton);
-  let exercices = client.from("exercices").select("notion_id")
-    .eq("teaching_space_id", options.cours).is("archived_at", null).not("notion_id", "is", null);
-  if (options.seance !== null) exercices = exercices.eq("lesson_id", options.seance);
-  const associees = await exercices;
-  if (associees.error) return null;
-  const ids = [...new Set((associees.data ?? []).map(e => String(e.notion_id)))];
-  const actives = ids.length
-    ? await client.from("notions").select("id").in("id", ids)
-      .eq("teaching_space_id", options.cours).is("archived_at", null).limit(30)
-    : { data: [], error: null };
-  if (actives.error) return null;
-  const notions = (actives.data ?? []).map(n => n.id);
+  const notions = await notionsAssocieesAuDevoir(options);
+  if (notions === null) return null;
   const { data, error } = await client
     .from("assignments")
     .insert({
