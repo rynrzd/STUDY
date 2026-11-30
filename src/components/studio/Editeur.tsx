@@ -3,6 +3,7 @@
 import { instantLisible, jourLisible } from "@/lib/horodatage";
 
 import Link from "next/link";
+import { Bold, ClipboardPen, FileUp, Heading2, Link2, List, ListChecks, ListOrdered, PencilLine, Quote, Sigma } from "lucide-react";
 import { useActionState, useCallback, useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import {
@@ -16,6 +17,8 @@ import {
 } from "@/app/studio/actions";
 import { ETAT_STUDIO_INITIAL, type EtatStudio } from "@/app/studio/etats";
 import { ACCEPT_SUPPORTS, FORMATS_ACCEPTES, tailleLisible } from "@/lib/formats-documents";
+import { mettreEnForme, type CommandeFormatage } from "@/lib/mise-en-forme-studio";
+import { FileSauvegarde } from "@/lib/sauvegarde-en-serie";
 import type { Bloc, Chapitre, Seance } from "@/lib/studio";
 
 /**
@@ -47,13 +50,13 @@ export function Editeur({
   const publiee = seance.state === "publiee";
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
       <div className="space-y-6">
         <EnteteSeance seance={seance} chapitres={chapitres} libelleCours={libelleCours} />
 
         <section aria-label="Contenu de la séance" className="space-y-3">
           <div>
-            <h2 className="titre-bloc m-0 font-bold">Contenu de la séance</h2>
+            <h2 className="titre-bloc m-0 font-bold">Ton cours, bloc par bloc</h2>
             <p className="m-0 mt-1 text-[length:var(--text-aide)] text-[color:var(--color-encre-faible)]">
               Ajoute les éléments dans l&apos;ordre où tes élèves les découvriront.
             </p>
@@ -78,10 +81,26 @@ export function Editeur({
       </div>
 
       <aside className="space-y-4 lg:sticky lg:top-24">
-        <div className="bloc border border-[color:var(--color-bordure)] p-4">
+        <section data-testid="plan-seance" className="rounded-2xl border border-[color:var(--color-bordure)] bg-white p-4 sm:p-5" aria-label="Plan de la séance">
+          <h2 className="m-0 text-lg font-bold">Plan de la séance</h2>
+          {blocs.length === 0 ? <p className="mb-0 mt-3 text-sm text-[color:var(--color-encre-faible)]">Commence par ajouter une explication, un exercice ou un document.</p> : (
+            <ol className="m-0 mt-4 list-none space-y-2 p-0">
+              {blocs.map((bloc, index) => {
+                const contenu = String(bloc.contenu.titre ?? bloc.contenu.nom ?? bloc.contenu.texte ?? bloc.contenu.consigne ?? LIBELLES[bloc.kind] ?? "Élément du cours");
+                const libelle = contenu.split("\n")[0]?.slice(0, 70) || LIBELLES[bloc.kind] || "Élément du cours";
+                return <li key={bloc.id}><a href={`#bloc-${bloc.id}`} className="flex min-h-11 items-center gap-3 rounded-xl border border-[color:var(--color-bordure)] px-3 py-2 text-sm text-[color:var(--color-encre)] no-underline hover:border-[color:var(--color-accent)] hover:bg-[color:var(--color-rose-clair)]">
+                  <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-[color:var(--color-rose-clair)] font-bold text-[color:var(--color-accent)]">{index + 1}</span>
+                  <span className="min-w-0 break-words">{libelle}</span>
+                </a></li>;
+              })}
+            </ol>
+          )}
+          <a href="#ajouter-contenu" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-[color:var(--color-accent)]">+ Ajouter du contenu</a>
+        </section>
+        <div className="rounded-2xl border border-[color:var(--color-bordure)] bg-white p-4">
           <Link
             href={`/studio/${seance.id}/apercu`}
-            className="bouton bouton-secondaire mt-3 w-full"
+            className="bouton bouton-secondaire w-full"
           >
             Prévisualiser côté élève
           </Link>
@@ -113,8 +132,9 @@ function EnteteSeance({
       action={action}
       ref={formulaire}
       onChange={auto.planifier}
+      onSubmit={(event) => { event.preventDefault(); void auto.enregistrer(); }}
       data-testid="seance-entete"
-      className="panneau"
+      className="atelier-seance-entete panneau"
     >
       <input type="hidden" name="id" value={seance.id} />
       <input type="hidden" name="version" value={auto.version} />
@@ -296,11 +316,12 @@ function BlocEditable({
 
   return (
     <article
+      id={`bloc-${bloc.id}`}
       data-testid="bloc"
       data-bloc-id={bloc.id}
       data-bloc-type={bloc.kind}
       data-bloc-position={bloc.position}
-      className="bloc border border-[color:var(--color-bordure)] p-4"
+      className="bloc scroll-mt-28 border border-[color:var(--color-bordure)] p-4"
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <span className="etiquette-etat" data-ton="rose">
@@ -352,11 +373,12 @@ function BlocEditable({
 
       <div className="mt-2">
         {edition ? (
-          <form action={actionModif} ref={formulaireBloc} onChange={bloc.updated_at ? autoBloc.planifier : undefined} data-testid="bloc-edition">
+          <form action={actionModif} ref={formulaireBloc} onChange={bloc.updated_at ? autoBloc.planifier : undefined}
+            onSubmit={(event) => { event.preventDefault(); void autoBloc.enregistrer(); }} data-testid="bloc-edition">
             <input type="hidden" name="id" value={bloc.id} />
             <input type="hidden" name="seance" value={seance} />
             {bloc.updated_at ? <input type="hidden" name="version" value={autoBloc.version} /> : null}
-            <ChampsDuType bloc={bloc} texte={texte} />
+            <ChampsDuType bloc={bloc} texte={texte} onMiseEnForme={autoBloc.planifier} />
             <div className="mt-2 flex flex-wrap items-center gap-3">
               <Bouton libelle="Enregistrer ce bloc" variante="secondaire" marque="bloc-enregistrer" />
               <EtatSauvegarde auto={autoBloc} />
@@ -394,7 +416,7 @@ function BlocEditable({
  * affiché se corrige. Remplacer le fichier, c'est déposer un autre document,
  * et le cahier veut que cela se voie.
  */
-function ChampsDuType({ bloc, texte }: { bloc: Bloc; texte: string }) {
+function ChampsDuType({ bloc, texte, onMiseEnForme }: { bloc: Bloc; texte: string; onMiseEnForme?: () => void }) {
   if (bloc.kind === "lien") {
     return (
       <div className="space-y-3">
@@ -520,6 +542,7 @@ function ChampsDuType({ bloc, texte }: { bloc: Bloc; texte: string }) {
 
   return (
     <>
+      <BarreMiseEnForme onModification={onMiseEnForme} />
       <label className="sr-only" htmlFor={`texte-${bloc.id}`}>
         Contenu du bloc
       </label>
@@ -532,8 +555,40 @@ function ChampsDuType({ bloc, texte }: { bloc: Bloc; texte: string }) {
         maxLength={5000}
         className="champ min-h-[7rem] py-2.5"
       />
-      <p className="aide-champ">Mise en forme : <code>{"# Titre"}</code>, <code>{"- puce"}</code>, <code>{"1. étape"}</code>, <code>{"> à retenir"}</code>, <code>{"| a | b |"}</code> pour un tableau. Formules : <code>{"$x^2$"}</code> dans la phrase, <code>{"$$\\frac{a}{b}$$"}</code> sur sa ligne.</p>
     </>
+  );
+}
+
+/** Les outils agissent sur le texte sélectionné, sans afficher de syntaxe à apprendre. */
+function BarreMiseEnForme({ onModification }: { onModification?: () => void }) {
+  const outils = [
+    { cle: "titre", label: "Titre", Icone: Heading2 },
+    { cle: "gras", label: "Gras", Icone: Bold },
+    { cle: "liste", label: "Liste", Icone: List },
+    { cle: "etapes", label: "Étapes", Icone: ListOrdered },
+    { cle: "citation", label: "À retenir", Icone: Quote },
+    { cle: "formule", label: "Formule", Icone: Sigma },
+  ] as const;
+  return (
+    <div className="mb-2 flex flex-wrap gap-1 rounded-xl bg-[color:var(--color-rose-clair)] p-1.5" role="toolbar" aria-label="Mettre en forme le texte">
+      {outils.map(({ cle, label, Icone }) => (
+        <button key={cle} type="button" aria-label={label}
+          className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-[color:var(--color-encre)] transition-colors hover:bg-[color:var(--color-surface)] focus-visible:outline-2 focus-visible:outline-[color:var(--color-accent)]"
+          onClick={(event) => {
+            const champ = event.currentTarget.form?.elements.namedItem("texte");
+            if (!(champ instanceof HTMLTextAreaElement)) return;
+            const resultat = mettreEnForme(champ.value, champ.selectionStart, champ.selectionEnd, cle as CommandeFormatage, champ.maxLength);
+            if (!resultat) return;
+            champ.setRangeText(resultat.texte, 0, champ.value.length, "end");
+            champ.focus();
+            champ.setSelectionRange(resultat.selectionDebut, resultat.selectionFin);
+            onModification?.();
+          }}>
+          <Icone size={16} aria-hidden="true" />
+          <span>{label}</span>
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -599,6 +654,14 @@ const TYPES = [
   { cle: "document", libelle: "Document", aide: `Joins un PDF ou un fichier (${FORMATS_ACCEPTES}, 4 Mo max).` },
 ] as const;
 
+const ICONES_AJOUT = {
+  texte: PencilLine,
+  exercice: ListChecks,
+  lien: Link2,
+  devoir: ClipboardPen,
+  document: FileUp,
+} as const;
+
 function AjoutBloc({ seance, vide }: { seance: string; vide: boolean }) {
   const [type, setType] = useState<string | null>(vide ? "texte" : null);
   const [etat, action] = useActionState<EtatStudio, FormData>(ajouterBloc, ETAT_STUDIO_INITIAL);
@@ -620,25 +683,27 @@ function AjoutBloc({ seance, vide }: { seance: string; vide: boolean }) {
   if (type === null) {
     return (
       <div id="ajouter-contenu" className="bloc scroll-mt-24 border border-[color:var(--color-bordure)] p-4 sm:p-5">
-        <h2 className="titre-bloc m-0 font-bold">Ajouter au cours</h2>
+        <h2 className="titre-bloc m-0 font-bold">Ajouter un bloc</h2>
         <p className="m-0 mt-1 text-[length:var(--text-aide)] text-[color:var(--color-encre-faible)]">
           Qu&apos;est-ce que tu veux montrer ou demander à tes élèves ?
         </p>
-        <div className="mt-4 grid gap-2 sm:grid-cols-2">
-          {TYPES.map((entree) => (
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5">
+          {TYPES.map((entree) => {
+            const Icone = ICONES_AJOUT[entree.cle];
+            return (
             <button
               key={entree.cle}
               type="button"
               data-testid={`ajouter-${entree.cle}`}
               onClick={() => setType(entree.cle)}
-              className="flex min-h-20 w-full min-w-0 flex-col items-start justify-center rounded-[var(--radius-carte)] border border-[color:var(--color-bordure)] bg-white p-3 text-left transition-colors hover:border-[color:var(--color-accent)] hover:bg-[color:var(--color-rose-clair)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent)]"
+              className="flex min-h-20 w-full min-w-0 flex-col items-start justify-center gap-2 rounded-xl border border-[color:var(--color-bordure)] bg-white p-3 text-left transition-colors hover:border-[color:var(--color-accent)] hover:bg-[color:var(--color-rose-clair)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent)]"
             >
-              <span className="font-semibold">+ {entree.libelle}</span>
-              <span className="mt-1 text-[length:var(--text-aide)] text-[color:var(--color-encre-faible)]">{entree.aide}</span>
+              <Icone size={20} className="text-[color:var(--color-accent)]" aria-hidden="true" />
+              <span className="text-sm font-semibold leading-snug">{entree.libelle}</span>
             </button>
-          ))}
+          );})}
         </div>
-        <Link href={`/studio/${seance}/exercices#creer-exercice`} className="mt-3 flex min-h-20 items-center justify-between gap-3 rounded-[var(--radius-carte)] bg-[color:var(--color-rose-clair)] p-4 text-[color:var(--color-encre)] hover:underline focus-visible:outline-2 focus-visible:outline-[color:var(--color-accent)]">
+        <Link href={`/studio/${seance}/exercices#creer-exercice`} className="mt-3 flex min-h-14 items-center justify-between gap-3 rounded-xl bg-[color:var(--color-rose-clair)] p-3 text-[color:var(--color-encre)] hover:underline focus-visible:outline-2 focus-visible:outline-[color:var(--color-accent)]">
           <span>
             <span className="block font-semibold">+ Exercice interactif</span>
             <span className="mt-1 block text-[length:var(--text-aide)]">QCM, vrai/faux, réponse chiffrée… Les élèves répondent en ligne.</span>
@@ -697,20 +762,7 @@ function AjoutBloc({ seance, vide }: { seance: string; vide: boolean }) {
               autoFocus={!vide}
               className="champ min-h-[7rem] py-2.5"
             />
-            <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Mise en forme">
-              {Object.entries({ Titre: "# ", Liste: "- ", Étape: "1. ", Citation: "> " }).map(([label, prefix]) => (
-                <button key={label} type="button" className="bouton bouton-discret bouton-compact motion-safe:transition-transform motion-safe:active:scale-95"
-                  onClick={(event) => {
-                    const field = event.currentTarget.form?.elements.namedItem("texte");
-                    if (!(field instanceof HTMLTextAreaElement)) return;
-                    const start = field.value.slice(0, field.selectionStart).lastIndexOf("\n") + 1;
-                    if (field.value.length + prefix.length > field.maxLength) return;
-                    field.setRangeText(prefix, start, start, "preserve");
-                    field.focus();
-                    if (field.selectionStart === start) field.setSelectionRange(start + prefix.length, start + prefix.length);
-                  }}>{label}</button>
-              ))}
-            </div>
+            <div className="mt-2"><BarreMiseEnForme /></div>
           </div>
         )}
 
@@ -914,11 +966,13 @@ type EtatAuto = "repos" | "en_attente" | "enregistrement" | "enregistre" | "eche
  */
 function useSauvegardeAuto(versionInitiale: string, formulaire: React.RefObject<HTMLFormElement | null>, enregistreur: (p: EtatStudio, d: FormData) => Promise<EtatStudio> = majSeance) {
   const minuteur = useRef<number | null>(null);
+  const file = useRef(new FileSauvegarde());
   const [version, setVersion] = useState(versionInitiale);
   const [etat, setEtat] = useState<EtatAuto>("repos");
   const [heure, setHeure] = useState<string | null>(null);
   const [dernier, setDernier] = useState<EtatStudio | null>(null);
   const versionRef = useRef(versionInitiale);
+  const modificationsRef = useRef(0);
 
   // Une version plus récente arrivée du serveur (rechargement) prend le relais.
   useEffect(() => {
@@ -929,33 +983,48 @@ function useSauvegardeAuto(versionInitiale: string, formulaire: React.RefObject<
   }, [versionInitiale]);
 
   const enregistrer = useCallback(async () => {
-    const f = formulaire.current;
-    if (f === null) return;
-    const donnees = new FormData(f);
-    donnees.set("version", versionRef.current);
-    setEtat("enregistrement");
-    try {
-      const r = await enregistreur(ETAT_STUDIO_INITIAL, donnees);
-      if (r.etat === "ok") {
-        if (r.version) {
-          versionRef.current = r.version;
-          setVersion(r.version);
+    // Le clic manuel annule le délai automatique. Même si une requête est
+    // déjà partie, la file attend sa réponse avant d'utiliser la version neuve.
+    if (minuteur.current !== null) {
+      window.clearTimeout(minuteur.current);
+      minuteur.current = null;
+    }
+    await file.current.executer(async () => {
+      const f = formulaire.current;
+      if (f === null) return false;
+      const donnees = new FormData(f);
+      const modificationEnvoyee = modificationsRef.current;
+      donnees.set("version", versionRef.current);
+      setEtat("enregistrement");
+      try {
+        const r = await enregistreur(ETAT_STUDIO_INITIAL, donnees);
+        if (r.etat === "ok") {
+          if (r.version) {
+            versionRef.current = r.version;
+            setVersion(r.version);
+          }
+          // Une nouvelle frappe pendant la requête reste à enregistrer.
+          setEtat(modificationsRef.current === modificationEnvoyee ? "enregistre" : "en_attente");
+          if (modificationsRef.current === modificationEnvoyee) {
+            setHeure(new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }));
+          }
+          setDernier(null);
+          return true;
         }
-        setEtat("enregistre");
-        setHeure(new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }));
-        setDernier(null);
-      } else {
         setEtat("echec");
         setDernier(r);
+        return false;
+      } catch {
+        setEtat("echec");
+        setDernier({ etat: "erreur", message: "La connexion a été perdue. Rien n'est perdu ici : réessayez." });
+        return false;
       }
-    } catch {
-      setEtat("echec");
-      setDernier({ etat: "erreur", message: "La connexion a été perdue. Rien n'est perdu ici : réessayez." });
-    }
+    });
   }, [formulaire, enregistreur]);
 
   const planifier = useCallback(() => {
     if (minuteur.current !== null) window.clearTimeout(minuteur.current);
+    modificationsRef.current += 1;
     setEtat("en_attente");
     minuteur.current = window.setTimeout(() => void enregistrer(), 1200);
   }, [enregistrer]);
@@ -982,7 +1051,7 @@ function EtatSauvegarde({ auto }: { auto: ReturnType<typeof useSauvegardeAuto> }
   return (
     <span role="status" className={`inline-flex items-center gap-2 text-[length:var(--text-aide)] ${auto.etat === "echec" ? "text-[color:var(--color-erreur)]" : "text-[color:var(--color-encre-faible)]"}`}>
       {texte}
-      {auto.etat === "echec" ? (
+      {auto.etat === "echec" && !auto.dernier?.conflit ? (
         <button type="button" className="font-semibold text-[color:var(--color-accent)] underline underline-offset-2" onClick={() => void auto.enregistrer()}>
           Réessayer
         </button>

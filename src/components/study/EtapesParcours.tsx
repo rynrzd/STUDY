@@ -3,11 +3,35 @@ export function EtapesParcours({
   etapes,
   active,
   titre,
+  compact = false,
 }: {
   etapes: readonly string[];
   active: number;
   titre: string;
+  compact?: boolean;
 }) {
+  if (compact) {
+    return (
+      <ol className="m-0 grid list-none grid-cols-3 gap-2 p-0 sm:gap-4" aria-label={titre}>
+        {etapes.map((libelle, index) => {
+          const faite = index < active;
+          const courante = index === active;
+          return (
+            <li key={`${index}-${libelle}`} aria-current={courante ? "step" : undefined} className="min-w-0">
+              <div className="flex items-center gap-2">
+                <span aria-hidden="true" className={`grid size-8 shrink-0 place-items-center rounded-full text-sm font-bold ${courante ? "bg-[color:var(--color-accent)] text-white" : faite ? "bg-[color:var(--color-rose-clair)] text-[color:var(--color-accent)]" : "border border-[color:var(--color-bordure)] bg-white text-[color:var(--color-encre-faible)]"}`}>
+                  {faite ? "✓" : index + 1}
+                </span>
+                <span className={`hidden min-w-0 text-sm sm:inline ${courante ? "font-bold text-[color:var(--color-accent)]" : "text-[color:var(--color-encre-faible)]"}`}>{libelle}</span>
+              </div>
+              <div aria-hidden="true" className={`mt-2 h-1 rounded-full ${courante || faite ? "bg-[color:var(--color-accent)]" : "bg-[color:var(--color-bordure)]"}`} />
+              <p className={`m-0 mt-2 text-[0.8125rem] leading-snug sm:hidden ${courante ? "font-bold text-[color:var(--color-accent)]" : "text-[color:var(--color-encre-faible)]"}`}>{libelle}</p>
+            </li>
+          );
+        })}
+      </ol>
+    );
+  }
   return (
     <ol className="m-0 grid list-none grid-cols-3 gap-2 p-0" aria-label={titre}>
       {etapes.map((libelle, index) => {

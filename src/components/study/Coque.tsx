@@ -1,6 +1,7 @@
 import { ActiviteSession } from "@/components/app/ActiviteSession";
 import Link from "next/link";
 import {
+  ArrowLeft,
   Bell,
   BookOpen,
   CalendarDays,
@@ -32,6 +33,7 @@ import { LienNavigation } from "./LienNavigation";
 import { MenuPlus } from "./MenuPlus";
 import { NavigationMobile } from "./NavigationMobile";
 import { COOKIE_BARRE } from "@/lib/preferences-affichage";
+import { destinationRetour } from "@/lib/navigation-retour";
 import { ReplierBarre } from "./ReplierBarre";
 
 /**
@@ -194,6 +196,7 @@ export async function Coque({ ctx, children }: { ctx: ContexteApp; children: Rea
   const { personne } = ctx;
   const sigle = initiales(personne.prenom, personne.nom);
   const contexte = espace === "admin" ? "Administration" : ctx.classeActive ? `${ctx.classeActive.libelle} · ${ctx.classeActive.annee}` : null;
+  const retour = destinationRetour(ctx.chemin);
   // Téléphone : quatre destinations et « Plus » (cinq au plus, jamais sept).
   const mobile = principales.slice(0, 4);
   const plus = [...principales.slice(4), ...secondaires];
@@ -272,9 +275,17 @@ export async function Coque({ ctx, children }: { ctx: ContexteApp; children: Rea
 
       <div className="app-espace">
         <header className="app-entete">
-          <Link href={espaces[0]?.href ?? "/app"} className="app-seulement-mobile mr-auto inline-flex min-h-[44px] items-center text-[color:var(--color-encre)]">
-            <MotSymbole titre="Study, accueil" className="block h-auto w-[76px]" />
-          </Link>
+          {retour ? (
+            <Link href={retour.href} aria-label={`Retour à ${retour.libelle}`} title={`Retour à ${retour.libelle}`}
+              className="mr-auto inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] px-3 text-sm font-semibold text-[color:var(--color-encre)] no-underline transition-colors hover:bg-[color:var(--color-rose-clair)] focus-visible:outline-2 focus-visible:outline-[color:var(--color-accent)] sm:mr-3">
+              <ArrowLeft size={19} strokeWidth={1.9} aria-hidden="true" />
+              <span className="app-seulement-mobile">Retour</span>
+            </Link>
+          ) : (
+            <Link href={espaces[0]?.href ?? "/app"} className="app-seulement-mobile mr-auto inline-flex min-h-[44px] items-center text-[color:var(--color-encre)]">
+              <MotSymbole titre="Study, accueil" className="block h-auto w-[76px]" />
+            </Link>
+          )}
           {espace !== "admin" ? (
             <form action="/app/recherche" method="get" role="search" className="app-seulement-bureau mr-auto flex h-11 max-w-[520px] flex-1 items-center gap-3 rounded-[var(--rayon-pilule)] border border-[color:var(--color-bordure)] bg-[color:var(--color-fond)] px-3 focus-within:border-[color:var(--color-accent)]">
               <label htmlFor="recherche-globale" className="sr-only">
