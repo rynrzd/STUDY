@@ -176,7 +176,7 @@ export default async function BanqueInformationsProfesseur({
                 {selection.coursId ? (
                   <div className="grid gap-2">
                     <Link href={`/studio?cours=${selection.coursId}#creer-une-seance`} className="bouton bouton-primaire justify-center">Créer une séance</Link>
-                    <Link href={`/professeur/devoirs?cours=${selection.coursId}#donner`} className="bouton bouton-secondaire justify-center">Donner un devoir</Link>
+                    <Link href={`/professeur/devoirs/nouveau?cours=${selection.coursId}`} className="bouton bouton-secondaire justify-center">Donner un devoir</Link>
                   </div>
                 ) : <Link href="/professeur/classes" className="bouton bouton-secondaire">Créer ou rejoindre la classe</Link>}
                 <div className="mt-5 border-t border-[color:var(--color-bordure)] pt-4 text-sm">
