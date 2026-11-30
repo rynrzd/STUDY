@@ -40,6 +40,8 @@ export interface Devoir {
   readonly id: string;
   readonly titre: string;
   readonly consigne: string;
+  /** Chapitre éditorial facultatif, sans accès supplémentaire aux autres matières. */
+  readonly banqueId?: string | null;
   readonly echeance: string | null;
   readonly mode: ModeRemise;
   readonly remplacementAutorise: boolean;
@@ -163,6 +165,12 @@ function consigneLisible(instructions: unknown): string {
   return "";
 }
 
+function banqueIdLisible(instructions: unknown): string | null {
+  if (!instructions || typeof instructions !== "object") return null;
+  const identifiant = (instructions as { banque_id?: unknown }).banque_id;
+  return typeof identifiant === "string" && /^[a-z0-9-]{1,120}$/u.test(identifiant) ? identifiant : null;
+}
+
 interface LigneDevoir {
   id: string;
   title: string;
@@ -208,6 +216,7 @@ function enDevoir(ligne: LigneDevoir): Devoir {
     id: ligne.id,
     titre: ligne.title,
     consigne: consigneLisible(ligne.instructions),
+    banqueId: banqueIdLisible(ligne.instructions),
     echeance: ligne.due_at,
     mode: ligne.submission_mode,
     remplacementAutorise: ligne.allow_replacement,
@@ -755,6 +764,7 @@ export async function creerDevoir(options: {
   auteur: string;
   titre: string;
   consigne: string;
+  banqueId?: string | null;
   echeance: string | null;
   mode: ModeRemise;
   remplacementAutorise: boolean;
@@ -775,7 +785,7 @@ export async function creerDevoir(options: {
       teaching_space_id: options.cours,
       lesson_id: options.seance,
       title: options.titre,
-      instructions: { consigne: options.consigne },
+      instructions: { consigne: options.consigne, banque_id: options.banqueId ?? null },
       revision_notions: notions,
       due_at: options.echeance,
       submission_mode: options.mode,
@@ -814,6 +824,7 @@ export async function majDevoir(options: {
   devoir: string;
   titre: string;
   consigne: string;
+  banqueId?: string | null;
   echeance: string | null;
   mode: ModeRemise;
   remplacementAutorise: boolean;
@@ -838,7 +849,7 @@ export async function majDevoir(options: {
     .from("assignments")
     .update({
       title: options.titre,
-      instructions: { consigne: options.consigne },
+      instructions: { consigne: options.consigne, banque_id: options.banqueId === undefined ? banqueIdLisible(precedent?.instructions) : options.banqueId },
       due_at: options.echeance,
       submission_mode: options.mode,
       allow_replacement: options.remplacementAutorise,
