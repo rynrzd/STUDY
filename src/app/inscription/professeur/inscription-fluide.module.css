@@ -1,5 +1,9 @@
 .inscription { color: var(--color-encre); }
 .enteteProgression { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 22px; color:var(--color-accent-fonce); font-size:11px; font-weight:800; letter-spacing:.11em; }
+.progressionRetour { display:flex; align-items:center; gap:10px; min-width:0; }
+.flecheRetour { display:inline-flex; align-items:center; justify-content:center; flex:none; width:37px; height:37px; margin:-6px 0; border:1px solid var(--color-bordure); border-radius:11px; background:var(--color-surface); color:var(--color-accent-fonce); cursor:pointer; transition:background-color 160ms ease, transform 160ms ease, border-color 160ms ease; }
+.flecheRetour:hover { border-color:var(--color-accent); background:var(--color-rose-clair); transform:translateX(-2px); }
+.flecheRetour:focus-visible { outline:2px solid var(--color-accent); outline-offset:2px; }
 .fenetre { position:relative; overflow:clip; min-width:0; }
 .formulaire { display:contents; }
 .ecran { position:absolute; top:0; left:0; width:100%; min-width:0; min-height:380px; visibility:hidden; opacity:0; transform:translateX(42px); pointer-events:none; transition:transform 420ms cubic-bezier(.22,1,.36,1), opacity 280ms ease, visibility 0s linear 420ms; }
@@ -60,6 +64,8 @@
 @keyframes etape-apparait { from { opacity:0; transform:translateX(35px); } to { opacity:1; transform:translateX(0); } }
 @media (max-width:480px) {
   .enteteProgression { margin-bottom:18px; font-size:10px; }
+  .progressionRetour { gap:7px; }
+  .flecheRetour { width:34px; height:34px; }
   .titre { font-size:1.63rem; }
   .corps { margin-top:22px; gap:13px; }
   .deuxColonnes { gap:9px; }
@@ -69,5 +75,5 @@
   .ecran { min-height:390px; }
 }
 @media (prefers-reduced-motion:reduce) {
-  .ecran, .entreeVerification, .point, .continuer, .caseMatiere { animation:none; transition:none; }
+  .ecran, .entreeVerification, .point, .continuer, .caseMatiere, .flecheRetour { animation:none; transition:none; }
 }

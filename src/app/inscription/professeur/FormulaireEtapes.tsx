@@ -84,6 +84,18 @@ export function FormulaireInscriptionEtapes() {
     if (etapeVisible === 1 && matieres.length === 0) { setErreur("Sélectionne au moins une matière pour continuer."); return; }
     if (etapeVisible < 2) { setErreurIgnoree(etat); setEtape((etapeVisible + 1) as Etape); }
   }
+  function revenir() {
+    setErreur("");
+    setErreurIgnoree(etat);
+    if (verification) {
+      // Le compte a déjà été créé : revenir à la saisie permet de corriger
+      // les informations sans prétendre modifier un compte déjà envoyé.
+      setACorriger(etat);
+      setEtape(0);
+    } else if (etapeVisible > 0) {
+      setEtape((etapeVisible - 1) as Etape);
+    }
+  }
   function soumettre(event: FormEvent<HTMLFormElement>) {
     if (etapeVisible < 2) { event.preventDefault(); continuer(); return; }
     setErreur("");
@@ -108,7 +120,14 @@ export function FormulaireInscriptionEtapes() {
   const position = (index: number) => index === etapeVisible ? "actif" : index < etapeVisible ? "avant" : "apres";
 
   return <div className={styles.inscription}>
-    <div className={styles.enteteProgression}><span>INSCRIPTION PROFESSEUR</span><span>ÉTAPE {etapeVisible + 1} SUR 4</span></div>
+    <div className={styles.enteteProgression}>
+      <div className={styles.progressionRetour}>
+        {etapeVisible === 0 ? <Link href="/connexion" className={styles.flecheRetour} aria-label="Revenir à la connexion" title="Retour à la connexion"><ArrowLeft size={20} strokeWidth={2} aria-hidden="true" /></Link>
+          : <button type="button" className={styles.flecheRetour} onClick={revenir} aria-label={verification ? "Revenir aux informations du compte" : "Revenir à l'étape précédente"} title="Retour"><ArrowLeft size={20} strokeWidth={2} aria-hidden="true" /></button>}
+        <span>INSCRIPTION PROFESSEUR</span>
+      </div>
+      <span>ÉTAPE {etapeVisible + 1} SUR 4</span>
+    </div>
     {erreurActive && !verification ? <p role="alert" className={styles.alerte}>{etat.message}</p> : null}
     <div className={styles.fenetre}>
       <form ref={formulaire} id="inscription-professeur-etapes" action={action} onSubmit={soumettre} noValidate className={styles.formulaire}>
@@ -167,7 +186,7 @@ export function FormulaireInscriptionEtapes() {
       </section> : null}
     </div>
     {!verification ? <div className={styles.actions}>
-      {etapeVisible > 0 ? <button type="button" className={styles.retour} onClick={() => { setErreur(""); setErreurIgnoree(etat); setEtape((etapeVisible - 1) as Etape); }}><ArrowLeft size={17} aria-hidden="true" /> Retour</button> : null}
+      {etapeVisible > 0 ? <button type="button" className={styles.retour} onClick={revenir}><ArrowLeft size={17} aria-hidden="true" /> Retour</button> : null}
       {etapeVisible < 2 ? <button type="button" className={styles.continuer} onClick={continuer}>Continuer</button>
         : <button type="submit" form="inscription-professeur-etapes" className={styles.continuer} disabled={attente}>{attente ? "Création du compte…" : "Continuer vers la vérification"}</button>}
     </div> : null}
