@@ -46,15 +46,18 @@ export default async function PageClasses({
   if (jeton === null) redirect("/connexion");
 
   const cours = await coursDuProfesseur(jeton);
-  const [classes, effectifs, projetInitial, organisation, matieresDeclarees] = await Promise.all([
+  const [classes, effectifs, projetInitial, organisation, matieresDeclarees, rattachement] = await Promise.all([
     classesDuProfesseur(jeton, cours),
     effectifsParClasse(jeton),
     projetDuProfesseur(jeton),
     personne.organizationId ? clientUtilisateur(jeton).from("organizations")
       .select("autonome").eq("id", personne.organizationId).maybeSingle() : Promise.resolve({ data: null }),
     matieresDeclareesDuProfesseur(jeton),
+    clientUtilisateur(jeton).from("teacher_school_choices").select("organization_id")
+      .eq("profile_id", personne.profileId).maybeSingle(),
   ]);
-  const creationAutonome = organisation.data?.autonome === true;
+  const ecoleEnAttente = organisation.data?.autonome === true && Boolean(rattachement.data);
+  const creationAutonome = organisation.data?.autonome === true && !ecoleEnAttente;
   const matieresAutorisees = creationAutonome ? matieresDeclarees : [...new Set(cours.map((c) => c.matiere))];
   const projet = { ...projetInitial, enseignements: projetInitial.enseignements.filter(
     (souhait) => matiereDeclaree(souhait.matiere, matieresAutorisees)) };
@@ -62,7 +65,8 @@ export default async function PageClasses({
   if (classes.length === 0) {
     return (
       <>
-        <TitreEspace titre={creationAutonome ? "On crée ta première classe ?" : "Tes classes et tes matières"} sousTitre={creationAutonome ? "Choisis parmi les classes indiquées à l'inscription, ou ajoutes-en une nouvelle." : "Les classes de ton établissement doivent être ouvertes par un responsable habilité."} />
+        <TitreEspace titre={ecoleEnAttente ? "Ton lycée examine ton inscription" : creationAutonome ? "On crée ta première classe ?" : "Tes classes et tes matières"} sousTitre={ecoleEnAttente ? "Tes classes existent déjà dans le lycée choisi. Un responsable doit valider ta demande avant d'ouvrir tes cours." : creationAutonome ? "Choisis parmi les classes indiquées à l'inscription, ou ajoutes-en une nouvelle." : "Les classes de ton établissement doivent être ouvertes par un responsable habilité."} />
+        {ecoleEnAttente ? <Link href="/acces-en-attente" className="bouton bouton-primaire mt-4">Voir mes demandes de rattachement</Link> : null}
         <Link href="/rejoindre" className="bouton bouton-secondaire mt-4">Rejoindre la classe d’un collègue</Link>
         <div className="mt-7"><EnseignementsSouhaites projet={projet} classes={classes} creationAutonome={creationAutonome} matieresAutorisees={matieresAutorisees} /></div>
         {creationAutonome ? (

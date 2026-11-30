@@ -12,6 +12,7 @@ import { controlerMotDePasse, MESSAGES_MOT_DE_PASSE } from "@/lib/mot-de-passe";
 import { COOKIE_INTRO } from "@/lib/mouvement";
 import { matiereDeclaree, validerMatieresProfesseur } from "@/lib/matieres-professeur";
 import { dedoublonnerEnseignements, MAX_ENSEIGNEMENTS_SOUHAITES, schemaProjetProfesseur } from "@/lib/projet-professeur";
+import { validerAffectationsInscription } from "@/lib/annuaire-inscription-professeur";
 import { schemaConfirmationProfesseur } from "@/lib/confirmation-professeur";
 import { demanderCourrielAuth } from "@/lib/demande-courriel-auth";
 import { cookieSession, empreinteJeton, NOM_COOKIE_SESSION } from "@/lib/session";
@@ -29,7 +30,7 @@ export async function inscrireProfesseur(_precedent: EtatInscriptionProfesseur, 
     prenom: String(donnees.get("prenom") ?? "").slice(0, 80),
     nom: String(donnees.get("nom") ?? "").slice(0, 80),
     email: String(donnees.get("email") ?? "").slice(0, 180).toLowerCase(),
-    etablissement: String(donnees.get("etablissement") ?? "").slice(0, 121),
+    etablissement: "",
   };
   const motDePasse = String(donnees.get("motDePasse") ?? "").slice(0, 200);
   const confirmation = String(donnees.get("confirmation") ?? "").slice(0, 200);
@@ -42,21 +43,28 @@ export async function inscrireProfesseur(_precedent: EtatInscriptionProfesseur, 
   if (!controle.accepte && controle.motif) champs[controle.motif === "confirmation_differente" ? "confirmation" : "motDePasse"] = MESSAGES_MOT_DE_PASSE[controle.motif];
   const matieresDeclarees = validerMatieresProfesseur(donnees.getAll("matieresEnseignees"));
   if (!matieresDeclarees) champs.matieres = "Sélectionne au moins une matière parmi celles proposées.";
-  const classes = donnees.getAll("classeSouhaitee");
-  const matieres = donnees.getAll("matiereSouhaitee");
-  const incomplet = classes.some((classe, i) =>
-    (String(classe).trim() === "") !== (String(matieres[i] ?? "").trim() === ""));
-  const projet = schemaProjetProfesseur.safeParse({
-    etablissement: valeurs.etablissement,
-    enseignements: classes.map((classe, i) => ({ classe: String(classe), matiere: String(matieres[i] ?? "") }))
-      .filter(({ classe, matiere }) => classe.trim() !== "" || matiere.trim() !== ""),
-  });
-  if (classes.length !== matieres.length || classes.length > MAX_ENSEIGNEMENTS_SOUHAITES || incomplet || !projet.success ||
-      (matieresDeclarees && projet.success && projet.data.enseignements.some(({ matiere }) => !matiereDeclaree(matiere, matieresDeclarees)))) {
-    champs.projet = "Chaque classe doit utiliser l'une des matières que tu as sélectionnées, ou rester vide pour plus tard.";
-  }
-  if (!projet.success || !matieresDeclarees || Object.keys(champs).length > 0) return { etat: "refus", message: "Vérifie les champs indiqués.", champs, valeurs };
+  if (Object.keys(champs).length > 0) return { etat: "refus", message: "Vérifie les champs indiqués.", champs, valeurs };
   if (!baseConfiguree()) return { etat: "refus", message: "Le service de création de compte est momentanément indisponible.", valeurs };
+  const classes = donnees.getAll("classeIdSouhaitee");
+  const matieres = donnees.getAll("matiereSouhaitee");
+  const organisation = donnees.get("organisation");
+  const choix = classes.map((classe, i) => ({ classeId: String(classe), matiere: String(matieres[i] ?? "") }));
+  const verifie = matieresDeclarees && classes.length === matieres.length &&
+    classes.length <= MAX_ENSEIGNEMENTS_SOUHAITES
+    ? await validerAffectationsInscription(organisation, choix, matieresDeclarees) : null;
+  const projet = schemaProjetProfesseur.safeParse({
+    etablissement: verifie?.ecole.nom ?? "",
+    enseignements: verifie?.affectations.map((affectation) => ({
+      classe: verifie.ecole.classes.find((classe) => classe.id === affectation.classeId)!.label,
+      matiere: affectation.matiere,
+    })) ?? [],
+  });
+  if (!verifie || !projet.success ||
+      (matieresDeclarees && projet.success && projet.data.enseignements.some(({ matiere }) => !matiereDeclaree(matiere, matieresDeclarees)))) {
+    champs.projet = "Choisis ton lycée et au moins une de ses classes existantes, avec une matière déclarée.";
+  }
+  if (!projet.success || !verifie || !matieresDeclarees || Object.keys(champs).length > 0) return { etat: "refus", message: "Vérifie les champs indiqués.", champs, valeurs };
+  valeurs.etablissement = verifie.ecole.nom;
 
   const email = valeurs.email.trim();
   const auth = clientAuthentification();
@@ -72,6 +80,8 @@ export async function inscrireProfesseur(_precedent: EtatInscriptionProfesseur, 
         matieres_enseignees_avecstudy: matieresDeclarees,
         // Souhaits uniquement : jamais utilisés comme preuve d'appartenance au lycée.
         enseignements_souhaites_avecstudy: dedoublonnerEnseignements(projet.data.enseignements),
+        organisation_enseignante_avecstudy: verifie.ecole.id,
+        affectations_enseignees_avecstudy: verifie.affectations,
       },
     },
   }), () => auth.auth.signOut({ scope: "local" }));
@@ -168,12 +178,25 @@ async function preparerCompteProfesseur(
   // deviné à partir de métadonnées modifiables.
   const matieres = validerMatieresProfesseur(Array.isArray(utilisateur.user_metadata.matieres_enseignees_avecstudy)
     ? utilisateur.user_metadata.matieres_enseignees_avecstudy : []);
-  const { error: preparation } = await clientExploitation("administration_des_comptes").rpc("professeur_autonome_preparer", {
+  const organisation = utilisateur.user_metadata.organisation_enseignante_avecstudy;
+  const affectations = utilisateur.user_metadata.affectations_enseignees_avecstudy;
+  const choixValide = matieres && organisation
+    ? await validerAffectationsInscription(organisation, affectations, matieres)
+    : null;
+  if (organisation && !choixValide) {
+    await auth.signOut({ scope: "local" });
+    return { etat: "refus", message: "Le lycée ou les classes ont changé entre-temps. Contacte l'administration pour finaliser ton inscription." };
+  }
+  const { error: preparation } = await clientExploitation("administration_des_comptes").rpc(choixValide ? "professeur_ecole_preparer" : "professeur_autonome_preparer", {
     p_profile: utilisateur.id,
     p_prenom: valeurs.data.prenom,
     p_nom: valeurs.data.nom,
     p_email: valeurs.data.email,
     ...(matieres ? { p_matieres: matieres } : {}),
+    ...(choixValide ? {
+      p_organisation: choixValide.ecole.id,
+      p_affectations: choixValide.affectations.map((a) => ({ classe: a.classeId, matiere: a.matiere })),
+    } : {}),
   });
   if (preparation) {
     await auth.signOut({ scope: "local" });
