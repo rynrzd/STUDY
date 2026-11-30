@@ -3,7 +3,7 @@
 import { instantLisible, jourLisible } from "@/lib/horodatage";
 
 import Link from "next/link";
-import { Bold, ClipboardPen, FileUp, Heading2, Link2, List, ListChecks, ListOrdered, PencilLine, Quote, Sigma } from "lucide-react";
+import { Bold, ClipboardPen, FileUp, Heading2, Italic, Link2, List, ListChecks, ListOrdered, PencilLine, Quote, Sigma } from "lucide-react";
 import { useActionState, useCallback, useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import {
@@ -19,6 +19,7 @@ import { ETAT_STUDIO_INITIAL, type EtatStudio } from "@/app/studio/etats";
 import { ACCEPT_SUPPORTS, FORMATS_ACCEPTES, tailleLisible } from "@/lib/formats-documents";
 import { mettreEnForme, type CommandeFormatage } from "@/lib/mise-en-forme-studio";
 import { FileSauvegarde } from "@/lib/sauvegarde-en-serie";
+import { TexteRiche } from "@/components/seance/TexteRiche";
 import type { Bloc, Chapitre, Seance } from "@/lib/studio";
 
 /**
@@ -56,9 +57,9 @@ export function Editeur({
 
         <section aria-label="Contenu de la séance" className="space-y-3">
           <div>
-            <h2 className="titre-bloc m-0 font-bold">Ton cours, bloc par bloc</h2>
+            <h2 className="titre-bloc m-0 font-bold">Contenu du cours</h2>
             <p className="m-0 mt-1 text-[length:var(--text-aide)] text-[color:var(--color-encre-faible)]">
-              Ajoute les éléments dans l&apos;ordre où tes élèves les découvriront.
+              Écris ton cours dans l&apos;ordre de lecture des élèves.
             </p>
           </div>
           {blocs.length > 0 && (
@@ -80,29 +81,28 @@ export function Editeur({
         <AjoutBloc key={seance.id} seance={seance.id} vide={blocs.length === 0} />
       </div>
 
-      <aside className="space-y-4 lg:sticky lg:top-24">
-        <section data-testid="plan-seance" className="rounded-2xl border border-[color:var(--color-bordure)] bg-white p-4 sm:p-5" aria-label="Plan de la séance">
-          <h2 className="m-0 text-lg font-bold">Plan de la séance</h2>
+      <aside className="space-y-5 lg:sticky lg:top-24">
+        <nav data-testid="plan-seance" className="border-b border-[color:var(--color-bordure)] pb-4" aria-label="Plan de la séance">
+          <h2 className="m-0 text-base font-bold">Dans cette séance</h2>
           {blocs.length === 0 ? <p className="mb-0 mt-3 text-sm text-[color:var(--color-encre-faible)]">Commence par ajouter une explication, un exercice ou un document.</p> : (
-            <ol className="m-0 mt-4 list-none space-y-2 p-0">
-              {blocs.map((bloc, index) => {
+            <ol className="m-0 mt-3 list-none divide-y divide-[color:var(--color-bordure)] p-0">
+              {blocs.map((bloc) => {
                 const contenu = String(bloc.contenu.titre ?? bloc.contenu.nom ?? bloc.contenu.texte ?? bloc.contenu.consigne ?? LIBELLES[bloc.kind] ?? "Élément du cours");
                 const libelle = contenu.split("\n")[0]?.slice(0, 70) || LIBELLES[bloc.kind] || "Élément du cours";
-                return <li key={bloc.id}><a href={`#bloc-${bloc.id}`} className="flex min-h-11 items-center gap-3 rounded-xl border border-[color:var(--color-bordure)] px-3 py-2 text-sm text-[color:var(--color-encre)] no-underline hover:border-[color:var(--color-accent)] hover:bg-[color:var(--color-rose-clair)]">
-                  <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-[color:var(--color-rose-clair)] font-bold text-[color:var(--color-accent)]">{index + 1}</span>
+                return <li key={bloc.id}><a href={`#bloc-${bloc.id}`} className="flex min-h-11 items-center py-2 text-sm text-[color:var(--color-encre)] no-underline hover:text-[color:var(--color-accent)] focus-visible:outline-2 focus-visible:outline-[color:var(--color-accent)]">
                   <span className="min-w-0 break-words">{libelle}</span>
                 </a></li>;
               })}
             </ol>
           )}
-          <a href="#ajouter-contenu" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-[color:var(--color-accent)]">+ Ajouter du contenu</a>
-        </section>
-        <div className="rounded-2xl border border-[color:var(--color-bordure)] bg-white p-4">
+          <a href="#ajouter-contenu" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-[color:var(--color-accent)]">Ajouter du contenu</a>
+        </nav>
+        <div>
           <Link
             href={`/studio/${seance.id}/apercu`}
             className="bouton bouton-secondaire w-full"
           >
-            Prévisualiser côté élève
+            Voir le cours côté élève
           </Link>
         </div>
         <Publication seance={seance} publiee={publiee} />
@@ -540,40 +540,83 @@ function ChampsDuType({ bloc, texte, onMiseEnForme }: { bloc: Bloc; texte: strin
     );
   }
 
+  return <ChampTexteCours identifiant={`texte-${bloc.id}`} marque="bloc-texte" valeurInitiale={texte} onModification={onMiseEnForme} />;
+}
+
+/** Une surface d'écriture unique, avec aperçu identique au rendu élève. */
+function ChampTexteCours({ identifiant, marque, valeurInitiale = "", obligatoire = false, focus = false, onModification }: {
+  identifiant: string;
+  marque: string;
+  valeurInitiale?: string;
+  obligatoire?: boolean;
+  focus?: boolean;
+  onModification?: () => void;
+}) {
+  const [texte, setTexte] = useState(valeurInitiale);
+  const [montrerApercu, setMontrerApercu] = useState(false);
+
   return (
-    <>
-      <BarreMiseEnForme onModification={onMiseEnForme} />
-      <label className="sr-only" htmlFor={`texte-${bloc.id}`}>
-        Contenu du bloc
-      </label>
+    <div className="min-w-0 overflow-hidden rounded-xl border border-[color:var(--color-bordure)] bg-white focus-within:border-[color:var(--color-accent)]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[color:var(--color-bordure)] px-3 py-3 sm:px-4">
+        <label htmlFor={identifiant} className="text-sm font-semibold text-[color:var(--color-encre)]">Ton texte</label>
+        <button
+          type="button"
+          aria-expanded={montrerApercu}
+          aria-controls={`${identifiant}-apercu`}
+          onClick={() => setMontrerApercu((actuel) => !actuel)}
+          className="min-h-10 px-2 text-sm font-semibold text-[color:var(--color-accent)] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-[color:var(--color-accent)]"
+        >
+          {montrerApercu ? "Masquer l’aperçu" : "Voir le rendu élève"}
+        </button>
+      </div>
+      <BarreMiseEnForme onModification={(nouveauTexte) => {
+        setTexte(nouveauTexte);
+        onModification?.();
+      }} />
       <textarea
-        id={`texte-${bloc.id}`}
-        data-testid="bloc-texte"
+        id={identifiant}
+        data-testid={marque}
         name="texte"
-        rows={4}
-        defaultValue={texte}
+        rows={6}
+        value={texte}
+        onChange={(evenement) => setTexte(evenement.target.value)}
         maxLength={5000}
-        className="champ min-h-[7rem] py-2.5"
+        required={obligatoire}
+        autoFocus={focus}
+        placeholder="Écris ici ton explication. Sélectionne un passage pour le mettre en forme."
+        className="block min-h-[13rem] w-full resize-y border-0 bg-white px-4 py-3 text-base leading-relaxed text-[color:var(--color-encre)] outline-none placeholder:text-[color:var(--color-encre-tres-faible)]"
       />
-    </>
+      <div id={`${identifiant}-apercu`}>
+        {montrerApercu ? (
+          <section role="region" aria-label="Aperçu du cours côté élève" className="border-t border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] px-4 py-5">
+            {texte.trim() ? <TexteRiche texte={texte} /> : <p className="m-0 text-sm text-[color:var(--color-encre-faible)]">Le rendu de ton cours apparaîtra ici.</p>}
+          </section>
+        ) : null}
+      </div>
+      <p className="m-0 border-t border-[color:var(--color-bordure)] px-4 py-2.5 text-sm text-[color:var(--color-encre-faible)]">
+        Sélectionne un passage, puis utilise les outils ci-dessus.
+      </p>
+    </div>
   );
 }
 
-/** Les outils agissent sur le texte sélectionné, sans afficher de syntaxe à apprendre. */
-function BarreMiseEnForme({ onModification }: { onModification?: () => void }) {
+/** Outils accessibles au clavier et sur mobile. Le texte original est conservé. */
+function BarreMiseEnForme({ onModification }: { onModification: (nouveauTexte: string) => void }) {
   const outils = [
     { cle: "titre", label: "Titre", Icone: Heading2 },
     { cle: "gras", label: "Gras", Icone: Bold },
+    { cle: "italique", label: "Italique", Icone: Italic },
     { cle: "liste", label: "Liste", Icone: List },
     { cle: "etapes", label: "Étapes", Icone: ListOrdered },
     { cle: "citation", label: "À retenir", Icone: Quote },
     { cle: "formule", label: "Formule", Icone: Sigma },
   ] as const;
   return (
-    <div className="mb-2 flex flex-wrap gap-1 rounded-xl bg-[color:var(--color-rose-clair)] p-1.5" role="toolbar" aria-label="Mettre en forme le texte">
+    <div className="flex flex-wrap gap-1 border-b border-[color:var(--color-bordure)] bg-white px-2 py-2" role="toolbar" aria-label="Mettre en forme le texte">
       {outils.map(({ cle, label, Icone }) => (
         <button key={cle} type="button" aria-label={label}
-          className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-[color:var(--color-encre)] transition-colors hover:bg-[color:var(--color-surface)] focus-visible:outline-2 focus-visible:outline-[color:var(--color-accent)]"
+          className="inline-flex min-h-10 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium text-[color:var(--color-encre)] transition-colors hover:bg-[color:var(--color-rose-clair)] focus-visible:outline-2 focus-visible:outline-[color:var(--color-accent)]"
+          onMouseDown={(event) => event.preventDefault()}
           onClick={(event) => {
             const champ = event.currentTarget.form?.elements.namedItem("texte");
             if (!(champ instanceof HTMLTextAreaElement)) return;
@@ -582,7 +625,7 @@ function BarreMiseEnForme({ onModification }: { onModification?: () => void }) {
             champ.setRangeText(resultat.texte, 0, champ.value.length, "end");
             champ.focus();
             champ.setSelectionRange(resultat.selectionDebut, resultat.selectionFin);
-            onModification?.();
+            onModification(champ.value);
           }}>
           <Icone size={16} aria-hidden="true" />
           <span>{label}</span>
@@ -641,7 +684,7 @@ function Apercu({ bloc, texte }: { bloc: Bloc; texte: string }) {
     );
   }
 
-  return <p className="m-0 whitespace-pre-line">{texte}</p>;
+  return <TexteRiche texte={texte} />;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -665,6 +708,12 @@ const ICONES_AJOUT = {
 function AjoutBloc({ seance, vide }: { seance: string; vide: boolean }) {
   const [type, setType] = useState<string | null>(vide ? "texte" : null);
   const [etat, action] = useActionState<EtatStudio, FormData>(ajouterBloc, ETAT_STUDIO_INITIAL);
+
+  // Après création, retrouver le choix de contenu avec un formulaire neuf.
+  // Un champ contrôlé ne se vide pas automatiquement après une Server Action.
+  useEffect(() => {
+    if (etat.etat === "ok") setType(null);
+  }, [etat]);
 
   // Le bloc ajouté, le formulaire se referme et rend la main à la barre de
   // choix. Sans cela il restait ouvert sur le type précédent, champs vidés :
@@ -752,17 +801,7 @@ function AjoutBloc({ seance, vide }: { seance: string; vide: boolean }) {
             <label className="etiquette" htmlFor="contenu-bloc">
               {type === "texte" ? "Texte" : "Consigne"}
             </label>
-            <textarea
-              id="contenu-bloc"
-              data-testid="champ-texte"
-              name="texte"
-              rows={4}
-              maxLength={5000}
-              required
-              autoFocus={!vide}
-              className="champ min-h-[7rem] py-2.5"
-            />
-            <div className="mt-2"><BarreMiseEnForme /></div>
+            <ChampTexteCours identifiant="contenu-bloc" marque="champ-texte" obligatoire focus={!vide} />
           </div>
         )}
 

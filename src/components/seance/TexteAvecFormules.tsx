@@ -1,6 +1,7 @@
 import { createElement, type ReactNode } from "react";
 import { decouperFormules } from "@/lib/formules";
 import { formuleEnArbre, type Noeud } from "@/lib/mathml";
+import { decouperAccentuation } from "@/lib/accentuation-inline";
 
 /**
  * Formules dans le texte d'une séance — cahier des charges ch. 11 (EDIT-04).
@@ -18,7 +19,15 @@ export function TexteAvecFormules({ texte }: { texte: string }) {
   return (
     <>
       {decouperFormules(texte).map((m, i) => {
-        if (m.type === "texte") return <span key={i}>{m.valeur}</span>;
+        if (m.type === "texte") return (
+          <span key={i}>
+            {decouperAccentuation(m.valeur).map((fragment, j) => {
+              if (fragment.type === "gras") return <strong key={j}>{fragment.valeur}</strong>;
+              if (fragment.type === "italique") return <em key={j}>{fragment.valeur}</em>;
+              return <span key={j}>{fragment.valeur}</span>;
+            })}
+          </span>
+        );
         const arbre = formuleEnArbre(m.tex, m.bloc);
         if (arbre === null) {
           return (

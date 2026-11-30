@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { FileSauvegarde } from "../../src/lib/sauvegarde-en-serie.ts";
 import { mettreEnForme } from "../../src/lib/mise-en-forme-studio.ts";
+import { decouperAccentuation } from "../../src/lib/accentuation-inline.ts";
 
 test("le clic manuel pendant l'autosauvegarde attend la nouvelle version", async () => {
   const file = new FileSauvegarde();
@@ -42,7 +43,21 @@ test("un vrai conflit arrête la file sans écraser la version distante", async 
 
 test("les commandes remplacent l'aide Markdown sans perdre le texte", () => {
   assert.deepEqual(mettreEnForme("Bonjour", 0, 7, "gras")?.texte, "**Bonjour**");
+  assert.deepEqual(mettreEnForme("Bonjour", 0, 7, "italique")?.texte, "*Bonjour*");
   assert.deepEqual(mettreEnForme("un\ndeux", 0, 7, "liste")?.texte, "- un\n- deux");
   assert.deepEqual(mettreEnForme("x^2", 0, 3, "formule")?.texte, "$x^2$");
   assert.equal(mettreEnForme("Bonjour", 0, 7, "gras", 8), null);
+});
+
+test("le gras et l'italique deviennent des fragments visibles sans interpréter le HTML", () => {
+  assert.deepEqual(decouperAccentuation("Le **triangle** est *rectangle*."), [
+    { type: "texte", valeur: "Le " },
+    { type: "gras", valeur: "triangle" },
+    { type: "texte", valeur: " est " },
+    { type: "italique", valeur: "rectangle" },
+    { type: "texte", valeur: "." },
+  ]);
+  assert.deepEqual(decouperAccentuation("<script>test</script>"), [
+    { type: "texte", valeur: "<script>test</script>" },
+  ]);
 });

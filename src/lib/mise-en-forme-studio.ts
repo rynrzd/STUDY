@@ -1,4 +1,4 @@
-export type CommandeFormatage = "titre" | "gras" | "liste" | "etapes" | "citation" | "formule";
+export type CommandeFormatage = "titre" | "gras" | "italique" | "liste" | "etapes" | "citation" | "formule";
 
 export interface TexteFormate {
   texte: string;
@@ -11,9 +11,9 @@ export function mettreEnForme(texte: string, debut: number, fin: number, command
   const a = Math.max(0, Math.min(debut, texte.length));
   const b = Math.max(a, Math.min(fin, texte.length));
 
-  if (commande === "gras" || commande === "formule") {
-    const marque = commande === "gras" ? "**" : "$";
-    const contenu = texte.slice(a, b) || (commande === "gras" ? "texte" : "x^2");
+  if (commande === "gras" || commande === "italique" || commande === "formule") {
+    const marque = commande === "gras" ? "**" : commande === "italique" ? "*" : "$";
+    const contenu = texte.slice(a, b) || (commande === "formule" ? "x^2" : "texte");
     const insertion = `${marque}${contenu}${marque}`;
     const resultat = `${texte.slice(0, a)}${insertion}${texte.slice(b)}`;
     if (resultat.length > limite) return null;
