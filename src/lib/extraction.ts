@@ -3,7 +3,7 @@ import "server-only";
 
 import mammoth from "mammoth";
 import sharp from "sharp";
-import { extractImages, extractText, getDocumentProxy, getResolvedPDFJS } from "unpdf";
+import { definePDFJSModule, extractImages, extractText, getDocumentProxy, getResolvedPDFJS } from "unpdf";
 import { analyserImageStudio, imageDocxValide, MAX_IMAGES_DOCX, MAX_OCTETS_IMAGES } from "./images-studio.ts";
 import { MAX_PAGES_OCR, ouvrirOcrFrancais, ouvrirRasterPdf, recadrerFigureCouleur, zoneFigureVectorielle } from "./raster-pdf.ts";
 import {
@@ -35,6 +35,12 @@ import {
 /** Ce que le cahier fixe comme budget initial (S03), ajustable. */
 export const TAILLE_MAXIMALE_IMPORT = TAILLE_MAX_DEPOT;
 export const PAGES_MAXIMALES = 50;
+
+let initialisationPdf: Promise<void> | undefined;
+function versionPdfCorrigee(): Promise<void> {
+  initialisationPdf ??= definePDFJSModule(() => import("pdfjs-dist/legacy/build/pdf.mjs"));
+  return initialisationPdf;
+}
 
 /** Le DOCX est une archive : on borne ce qu'on accepte d'en décompresser. */
 const DECOMPRESSION_MAXIMALE = 120 * 1024 * 1024;
@@ -116,6 +122,9 @@ export function formatDuFichier(octets: Buffer): FormatImport | null {
  * clics ; un paragraphe promu à tort en titre déforme le sommaire.
  */
 async function extrairePdf(octets: Buffer, options: OptionsExtraction): Promise<DocumentCours> {
+  // UnPDF embarque sa propre version de PDF.js ; utiliser explicitement notre
+  // version corrigée évite un mélange API/worker lors du rendu des scans.
+  await versionPdfCorrigee();
   const donnees = new Uint8Array(octets);
   let pages: string[];
   let pdf: Awaited<ReturnType<typeof getDocumentProxy>> | undefined;

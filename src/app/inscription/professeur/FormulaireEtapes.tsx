@@ -4,7 +4,7 @@ import { useActionState, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowLeft, Check, Eye, EyeOff, Plus, X } from "lucide-react";
 import { MATIERES_PROFESSEUR, MAX_MATIERES_PROFESSEUR } from "@/lib/matieres-professeur";
-import { MAX_ENSEIGNEMENTS_SOUHAITES } from "@/lib/projet-professeur";
+import { MAX_ENSEIGNEMENTS_SOUHAITES, schemaEtablissementInscription } from "@/lib/projet-professeur";
 import { RenvoyerCode, UtiliserCode } from "./AccesCourriel";
 import { inscrireProfesseur } from "./actions";
 import { ETAT_INSCRIPTION_PROFESSEUR, type EtatInscriptionProfesseur } from "./etats";
@@ -13,7 +13,7 @@ import styles from "./inscription-fluide.module.css";
 type NomChamp = "prenom" | "nom" | "email" | "motDePasse" | "confirmation";
 type Etape = 0 | 1 | 2 | 3;
 type Enseignement = { id: number; classe: string; matiere: string };
-const ETAPES = ["Compte", "Matières", "Classes", "Vérification"] as const;
+const ETAPES = ["Compte", "Matières", "Lycée et classes", "Vérification"] as const;
 const INITIAL = { prenom: "", nom: "", email: "", motDePasse: "", confirmation: "" };
 
 function Champ({ nom, label, valeur, changer, erreurs, type = "text", autoComplete }: {
@@ -53,11 +53,12 @@ export function FormulaireInscriptionEtapes() {
   const [matieres, setMatieres] = useState<string[]>([]);
   const [enseignements, setEnseignements] = useState<Enseignement[]>([{ id: 0, classe: "", matiere: "" }]);
   const formulaire = useRef<HTMLFormElement>(null);
+  const soumissionExplicite = useRef(false);
   const verification = etat.etat === "envoyee" && etat !== aCorriger;
   const erreurActive = etat.etat === "refus" && etat !== erreurIgnoree;
   const etapeErreur: Etape | null = !erreurActive ? null
     : etat.champs?.prenom || etat.champs?.nom || etat.champs?.email || etat.champs?.motDePasse || etat.champs?.confirmation ? 0
-    : etat.champs?.matieres ? 1 : etat.champs?.projet ? 2 : null;
+    : etat.champs?.matieres ? 1 : etat.champs?.etablissement || etat.champs?.projet ? 2 : null;
   const etapeVisible: Etape = verification ? 3 : etapeErreur ?? etape;
 
   function compteValide() {
@@ -71,6 +72,11 @@ export function FormulaireInscriptionEtapes() {
     return true;
   }
   function classesValides() {
+    if (!schemaEtablissementInscription.safeParse(etablissement).success) {
+      setErreur("Indique le nom de ton lycée ou de ton établissement (au moins 2 caractères).");
+      formulaire.current?.querySelector<HTMLInputElement>("#etablissement")?.focus();
+      return false;
+    }
     if (classesPlusTard) return true;
     if (enseignements.some((e) => Boolean(e.classe.trim()) !== Boolean(e.matiere))) {
       setErreur("Choisis une classe et sa matière, ou laisse ces deux champs vides."); return false;
@@ -98,8 +104,18 @@ export function FormulaireInscriptionEtapes() {
   }
   function soumettre(event: FormEvent<HTMLFormElement>) {
     if (etapeVisible < 2) { event.preventDefault(); continuer(); return; }
+    if (!soumissionExplicite.current) { event.preventDefault(); return; }
+    soumissionExplicite.current = false;
     setErreur("");
     if (!classesValides()) event.preventDefault();
+  }
+  function validerLyceeEtContinuer() {
+    if (attente) return;
+    setErreur("");
+    if (!classesValides()) return;
+    // L'appui sur Entrée dans le nom du lycée ne doit jamais créer le compte.
+    soumissionExplicite.current = true;
+    formulaire.current?.requestSubmit();
   }
   function basculerMatiere(libelle: string, cochee: boolean) {
     setMatieres((actuelles) => cochee
@@ -158,10 +174,11 @@ export function FormulaireInscriptionEtapes() {
 
         <section className={styles.ecran} data-position={position(2)} inert={etapeVisible !== 2} aria-hidden={etapeVisible !== 2} aria-labelledby="titre-classes">
           <h1 id="titre-classes" className={styles.titre}>Ton établissement et tes classes.</h1>
-          <p className={styles.sousTitre}>Tu pourras aussi compléter cette partie plus tard.</p>
+          <p className={styles.sousTitre}>Ton lycée est obligatoire. Tu pourras ajouter tes classes plus tard.</p>
           <div className={styles.corps}>
-            <div className={styles.champGroupe}><label className="etiquette" htmlFor="etablissement">Établissement <span className={styles.facultatif}>(facultatif)</span></label>
-              <input className={`champ champ-acces ${styles.champ}`} id="etablissement" name="etablissement" type="text" maxLength={120} value={etablissement} onChange={(e) => setEtablissement(e.target.value)} placeholder="Nom de ton lycée" autoComplete="organization" /></div>
+            <div className={styles.champGroupe}><label className="etiquette" htmlFor="etablissement">Ton lycée ou établissement</label>
+              <input className={`champ champ-acces ${styles.champ}`} id="etablissement" name="etablissement" type="text" required minLength={2} maxLength={120} value={etablissement} onChange={(e) => setEtablissement(e.target.value)} placeholder="Ex. Lycée Raoul-Follereau" autoComplete="organization" aria-invalid={Boolean(etat.champs?.etablissement) || undefined} />
+              {etat.champs?.etablissement ? <p role="alert" className={styles.erreurChamp}>{etat.champs.etablissement}</p> : null}</div>
             <p className={styles.note}>Le nom du lycée ne donne pas automatiquement accès à ses classes.</p>
             {!classesPlusTard ? <div className={styles.enseignements}>
               {enseignements.map((enseignement, index) => <div key={enseignement.id} className={styles.enseignement}>
@@ -188,7 +205,7 @@ export function FormulaireInscriptionEtapes() {
     {!verification ? <div className={styles.actions}>
       {etapeVisible > 0 ? <button type="button" className={styles.retour} onClick={revenir}><ArrowLeft size={17} aria-hidden="true" /> Retour</button> : null}
       {etapeVisible < 2 ? <button type="button" className={styles.continuer} onClick={continuer}>Continuer</button>
-        : <button type="submit" form="inscription-professeur-etapes" className={styles.continuer} disabled={attente}>{attente ? "Création du compte…" : "Continuer vers la vérification"}</button>}
+        : <button type="button" className={styles.continuer} onClick={validerLyceeEtContinuer} disabled={attente}>{attente ? "Création du compte…" : "Continuer vers la vérification"}</button>}
     </div> : null}
     {erreur && !verification ? <p role="alert" className={styles.erreurLocale}>{erreur}</p> : null}
     <ol className={styles.points} aria-label="Progression de l'inscription">

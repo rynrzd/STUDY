@@ -1,10 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  classerEnseignements, dedoublonnerEnseignements, projetDepuisMetadonnees, schemaProjetProfesseur,
+  classerEnseignements, dedoublonnerEnseignements, projetDepuisMetadonnees, schemaEtablissementInscription, schemaProjetProfesseur,
 } from "../../src/lib/projet-professeur.ts";
 
-test("le questionnaire accepte plusieurs classes et matières avec un lycée facultatif", () => {
+test("une nouvelle inscription impose un lycée renseigné et correctement nommé", () => {
+  for (const valeur of ["", "  ", "X", "A".repeat(121)]) {
+    assert.equal(schemaEtablissementInscription.safeParse(valeur).success, false, `valeur refusée : ${valeur.length}`);
+  }
+  assert.equal(schemaEtablissementInscription.parse(" Lycée Raoul-Follereau "), "Lycée Raoul-Follereau");
+});
+
+test("les anciens projets restent lisibles et acceptent plusieurs matières et classes", () => {
   const projet = schemaProjetProfesseur.parse({
     etablissement: " Lycée Raoul-Follereau ",
     enseignements: [

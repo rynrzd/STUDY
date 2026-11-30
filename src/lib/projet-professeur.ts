@@ -7,6 +7,9 @@ import { z } from "zod";
  */
 export const MAX_ENSEIGNEMENTS_SOUHAITES = 12;
 
+/** Obligatoire pour toute nouvelle inscription, sans invalider les anciens profils. */
+export const schemaEtablissementInscription = z.string().trim().min(2).max(120);
+
 const enseignement = z.object({
   classe: z.string().trim().min(2).max(80),
   matiere: z.string().trim().min(2).max(80),

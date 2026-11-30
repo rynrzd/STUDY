@@ -11,7 +11,7 @@ import { DepotSupabase, DepotSupabaseDirect } from "@/lib/depot-authentification
 import { controlerMotDePasse, MESSAGES_MOT_DE_PASSE } from "@/lib/mot-de-passe";
 import { COOKIE_INTRO } from "@/lib/mouvement";
 import { matiereDeclaree, validerMatieresProfesseur } from "@/lib/matieres-professeur";
-import { dedoublonnerEnseignements, MAX_ENSEIGNEMENTS_SOUHAITES, schemaProjetProfesseur } from "@/lib/projet-professeur";
+import { dedoublonnerEnseignements, MAX_ENSEIGNEMENTS_SOUHAITES, schemaEtablissementInscription, schemaProjetProfesseur } from "@/lib/projet-professeur";
 import { schemaConfirmationProfesseur } from "@/lib/confirmation-professeur";
 import { demanderCourrielAuth } from "@/lib/demande-courriel-auth";
 import { cookieSession, empreinteJeton, NOM_COOKIE_SESSION } from "@/lib/session";
@@ -42,6 +42,9 @@ export async function inscrireProfesseur(_precedent: EtatInscriptionProfesseur, 
   if (!controle.accepte && controle.motif) champs[controle.motif === "confirmation_differente" ? "confirmation" : "motDePasse"] = MESSAGES_MOT_DE_PASSE[controle.motif];
   const matieresDeclarees = validerMatieresProfesseur(donnees.getAll("matieresEnseignees"));
   if (!matieresDeclarees) champs.matieres = "Sélectionne au moins une matière parmi celles proposées.";
+  if (!schemaEtablissementInscription.safeParse(valeurs.etablissement).success) {
+    champs.etablissement = "Indique ton lycée ou ton établissement (au moins 2 caractères).";
+  }
   const classes = donnees.getAll("classeSouhaitee");
   const matieres = donnees.getAll("matiereSouhaitee");
   const incomplet = classes.some((classe, i) =>
