@@ -179,6 +179,69 @@
 .texteReussi { max-width: 33ch; margin: 12px 0 22px; color: var(--color-encre-faible); line-height: 1.55; }
 .accesDirect { width: min(100%, 310px); border-radius: 14px; }
 
+/* Sur l'inscription en quatre écrans, la vérification reprend la carte blanche
+   existante sans ajouter une seconde carte ou de gros effets décoratifs. */
+.compact {
+  padding: 12px 0 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: center;
+}
+.compact::before { display: none; }
+.compact .iconeCourriel {
+  margin: 1px auto 20px;
+  width: 53px;
+  height: 53px;
+  border: 1px solid var(--color-accent);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-accent-fonce);
+  box-shadow: none;
+}
+.compact .titre { font-size: clamp(1.58rem, 4vw, 1.94rem); line-height: 1.17; }
+.compact .introduction { max-width: 35ch; margin: 10px auto 24px; font-size: .92rem; overflow-wrap: anywhere; }
+.compact .introduction strong { font-weight: 700; color: var(--color-encre); }
+.compact form { gap: 14px; }
+.compact form > :global(.etiquette) { text-align: left; margin-bottom: -4px; font-size: .86rem; }
+.compact .cadreCode { width: 100%; }
+.compact .boutonValidation { min-height: 49px; margin-top: 10px; border-radius: 12px; }
+.compact .messageAttente { margin: 0; }
+.compact[data-attente="true"] .cadreCode > div:first-child { opacity: 0; transform: scale(.93); transition: opacity 220ms ease, transform 220ms ease; }
+.progressionCode {
+  position: absolute;
+  top: 7px;
+  left: 0;
+  right: 0;
+  height: 44px;
+  overflow: hidden;
+  border: 1px solid var(--color-bordure-forte);
+  border-radius: 999px;
+  background: var(--color-surface);
+  animation: code-barre-apparait 430ms ease-out both;
+}
+.progressionCode span {
+  display: block;
+  height: 100%;
+  width: 43%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--color-accent), transparent);
+  animation: code-barre-defile 1.25s ease-in-out infinite;
+}
+.compact.carteReussie { min-height: 350px; padding: 10px 0 0; }
+.compact .succesVisuel { width: 105px; height: 105px; margin-bottom: 14px; }
+.compact .halo, .compact .paillette { display: none; }
+.compact .medaille { width: 79px; height: 79px; border: 2px solid var(--color-accent-fonce); border-radius: 50%; background:var(--color-surface); color:var(--color-accent-fonce); box-shadow: none; }
+.compact .titreReussi { font-size: 1.75rem; }
+.compact .accesDirect { background:var(--color-accent-fonce); }
+.renvoiCompact { display: grid; justify-items: center; margin-top: 15px; gap: 8px; }
+.renvoiCompact button { border:0; background:transparent; color:var(--color-accent-fonce); font-size:.88rem; font-weight:700; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+.renvoiCompact button:disabled { opacity:.55; cursor:wait; }
+.renvoiCompact p { margin:0; max-width:36ch; font-size:.81rem; line-height:1.5; color:var(--color-encre-faible); text-align:center; }
+@keyframes code-barre-apparait { from { opacity:0; transform:scaleX(.42); } to { opacity:1; transform:scaleX(1); } }
+@keyframes code-barre-defile { from { transform:translateX(-100%); } to { transform:translateX(280%); } }
+
 @keyframes rejoindre {
   0% { opacity: 0; transform: translate(calc(-50% + var(--depart)), -50%) scale(1); }
   20% { opacity: 1; }
@@ -201,4 +264,6 @@
   .fragment { display: none; }
   .medaille svg path, .medaille svg polyline { stroke-dashoffset: 0; }
   .paillette { opacity: .6; }
+  .progressionCode, .progressionCode span { animation:none; }
+  .progressionCode span { transform:none; width:100%; background:var(--color-accent); opacity:.4; }
 }
