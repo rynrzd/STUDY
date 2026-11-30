@@ -42,6 +42,13 @@ export interface ValeursDevoir {
   readonly mode: string;
   readonly remplacement: boolean;
   readonly retard: string;
+  readonly banqueId?: string | null;
+}
+
+export interface ChapitreDisponibleDevoir {
+  readonly cours: string;
+  readonly id: string;
+  readonly titre: string;
 }
 
 export function FormulaireDevoir({
@@ -49,6 +56,9 @@ export function FormulaireDevoir({
   seances,
   valeurs,
   coursInitial,
+  banquesParCours = [],
+  banqueInitiale = null,
+  propositionBanque = null,
   idempotenceCreation,
   demonstration = false,
 }: {
@@ -57,6 +67,9 @@ export function FormulaireDevoir({
   /** Absent : on crée. Présent : on modifie. */
   valeurs?: ValeursDevoir;
   coursInitial?: string;
+  banquesParCours?: readonly ChapitreDisponibleDevoir[];
+  banqueInitiale?: string | null;
+  propositionBanque?: { titre: string; consigne: string } | null;
   /** Cle creee par la page serveur, stable pour toute tentative de creation. */
   idempotenceCreation?: string;
   /** Parcours cliquable avec des données fictives, sans écriture serveur. */
@@ -72,14 +85,15 @@ export function FormulaireDevoir({
   const base = useId();
   const selectionDepart = selectionInitialeDevoir(cours.map((unCours) => unCours.id), coursInitial);
   const [coursChoisi, setCoursChoisi] = useState(selectionDepart.cours);
-  const [mode, setMode] = useState(valeurs?.mode ?? "numerique");
+  const [mode, setMode] = useState(valeurs?.mode ?? (propositionBanque ? "aucune" : "numerique"));
   const [etape, setEtape] = useState<1 | 2 | 3>(demonstration ? 2 : !modification && selectionDepart.passerChoixClasse ? 2 : 1);
   const [sens, setSens] = useState<"avant" | "arriere">("avant");
-  const [titre, setTitre] = useState(valeurs?.titre ?? (demonstration ? "Exercices sur les fonctions" : ""));
-  const [consigne, setConsigne] = useState(valeurs?.consigne ?? (demonstration ? "Terminer les exercices 3, 4 et 5 de la fiche. Justifie tes réponses et pense à présenter les calculs." : ""));
+  const [titre, setTitre] = useState(valeurs?.titre ?? propositionBanque?.titre ?? (demonstration ? "Exercices sur les fonctions" : ""));
+  const [consigne, setConsigne] = useState(valeurs?.consigne ?? propositionBanque?.consigne ?? (demonstration ? "Terminer les exercices 3, 4 et 5 de la fiche. Justifie tes réponses et pense à présenter les calculs." : ""));
   const [date, setDate] = useState(valeurs?.date ?? "");
   const [heure, setHeure] = useState(valeurs?.heure ?? "");
   const [seanceChoisie, setSeanceChoisie] = useState("");
+  const [banqueId, setBanqueId] = useState(valeurs?.banqueId ?? banqueInitiale ?? "");
   const [remplacement, setRemplacement] = useState(valeurs === undefined || valeurs.remplacement ? "oui" : "non");
   const [retard, setRetard] = useState(valeurs?.retard ?? "accepter_avec_retard");
   const [sauvegarde, setSauvegarde] = useState<"attente" | "en_cours" | "ok" | "erreur">("attente");
@@ -92,7 +106,7 @@ export function FormulaireDevoir({
   const champTitre = useRef<HTMLInputElement>(null);
   const etapePrecedente = useRef(etape);
 
-  const empreinteBrouillon = JSON.stringify({ coursChoisi, titre, consigne, date, heure, mode, seanceChoisie, remplacement, retard });
+  const empreinteBrouillon = JSON.stringify({ coursChoisi, titre, consigne, date, heure, mode, seanceChoisie, banqueId, remplacement, retard });
   useEffect(() => {
     if (modification || demonstration || !titre.trim() || !coursChoisi || sauvegardeEnCours) return;
     if (empreinteBrouillon === derniereSauvegarde.current || empreinteBrouillon === dernierEssai.current) return;
@@ -126,6 +140,8 @@ export function FormulaireDevoir({
 
   const attendUnFichier = mode === "numerique" || mode === "mixte";
   const seancesDuCours = seances.filter((seance) => seance.cours === coursChoisi);
+  const chapitresDuCours = banquesParCours.filter((chapitre) => chapitre.cours === coursChoisi);
+  const chapitreChoisi = chapitresDuCours.find((chapitre) => chapitre.id === banqueId);
   const libelleCours = cours.find((unCours) => unCours.id === coursChoisi)?.libelle ?? "Classe non choisie";
   const matiereCours = cours.find((unCours) => unCours.id === coursChoisi)?.matiere;
   const nomClasse = cours.find((unCours) => unCours.id === coursChoisi)?.classe;
@@ -246,7 +262,7 @@ export function FormulaireDevoir({
           <div>
             <label className="etiquette" htmlFor={`${base}-cours`}>Classe et matière</label>
             <select id={`${base}-cours`} data-testid="devoir-cours" name="cours" required className={`champ ${styles.inputSerein}`}
-              value={coursChoisi} onChange={(evenement) => { setCoursChoisi(evenement.target.value); setSeanceChoisie(""); }}>
+              value={coursChoisi} onChange={(evenement) => { setCoursChoisi(evenement.target.value); setSeanceChoisie(""); setBanqueId(""); }}>
               {cours.map((unCours) => <option key={unCours.id} value={unCours.id}>{unCours.classe && unCours.matiere ? `${unCours.classe} · ${unCours.matiere}` : unCours.libelle}</option>)}
             </select>
           </div>
@@ -313,6 +329,19 @@ export function FormulaireDevoir({
           className="champ min-h-[7rem] py-2.5"
         />
       </div>
+      {chapitresDuCours.length > 0 ? (
+        <section className="mt-5 rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface-douce)] p-4 sm:p-5">
+          <label htmlFor={`${base}-banque`} className="mb-2 block text-sm font-bold">Leçon et exercices associés</label>
+          <select id={`${base}-banque`} name="banque" data-testid="devoir-banque" value={banqueId} onChange={(evenement) => setBanqueId(evenement.target.value)} className="champ w-full">
+            <option value="">Aucun chapitre de la banque</option>
+            {chapitresDuCours.map((chapitre) => <option key={chapitre.id} value={chapitre.id}>{chapitre.titre}</option>)}
+          </select>
+          {chapitreChoisi ? <>
+            <p className="mb-2 mt-3 text-sm leading-6 text-[color:var(--color-encre-faible)]">Les élèves trouveront directement la leçon et ses exercices corrigés depuis ce devoir. Tu gardes la main sur les consignes et le mode de remise.</p>
+            <a href={`/app/prof/banque/chapitres/${encodeURIComponent(chapitreChoisi.id)}`} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center text-sm font-bold text-[color:var(--color-accent)] underline">Prévisualiser le chapitre</a>
+          </> : <p className="mb-0 mt-2 text-sm text-[color:var(--color-encre-faible)]">Tu peux aussi donner un devoir sans leçon associée.</p>}
+        </section>
+      ) : <input type="hidden" name="banque" value="" />}
       {!modification ? (
         seancesDuCours.length > 0 ? (
           <details className={styles.optionsSouples}>
@@ -487,6 +516,10 @@ export function FormulaireDevoir({
               <dt className="text-sm text-[color:var(--color-encre-faible)]">Mode de remise</dt>
               <dd className="m-0 font-semibold">{libellesRemise[mode]}</dd>
             </div>
+            {chapitreChoisi ? <div>
+              <dt className="text-sm text-[color:var(--color-encre-faible)]">Leçon et exercices</dt>
+              <dd className="m-0 font-semibold">{chapitreChoisi.titre}</dd>
+            </div> : null}
           </dl>
           <button type="button" className={styles.precedent} onClick={() => allerA(2)}><ArrowLeft size={16} aria-hidden="true" /> Modifier le travail</button>
         </section>
