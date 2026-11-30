@@ -172,7 +172,7 @@ export default async function PageClasses({
             <div className="mt-5 rounded-2xl border border-[#e7cad6] bg-[#fff3f7] p-5">
               <p className="m-0 text-xs font-bold uppercase tracking-[0.12em] text-[#874b62]">Ta prochaine étape</p>
               <h3 className="mb-1 mt-2 text-lg font-bold text-[#44333d]">Ajoute les élèves de {choisie.label}.</h3>
-              <p className="mt-0 text-sm leading-6 text-[#65545e]">Ajoute un élève par son nom ou importe une liste, puis crée son invitation directement. Chacun recevra son propre lien ou QR code.</p>
+              <p className="mt-0 text-sm leading-6 text-[#65545e]">Ajoute tes élèves ou importe leur liste : ils seront directement rattachés à cette classe. Le lien ou QR code personnel sert seulement à activer leur compte. Aucun code de classe à saisir.</p>
               <div className="flex flex-wrap gap-2">
                 <Link className="bouton bouton-primaire" href={`/professeur/classes/importer?classe=${choisie.id}`}>Ajouter mes élèves</Link>
                 <Link className="bouton bouton-secondaire" href="/studio">Préparer un cours</Link>

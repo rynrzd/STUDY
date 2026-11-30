@@ -102,7 +102,7 @@ test("confirmation : profil et matières sont créés ensemble, jamais avec une 
   assert.match(nonDeclaree.message, /MATIERE_NON_AUTORISEE/);
 });
 
-test("professeur d'histoire : créer 1STI2D2 fabrique un vrai cours d'histoire et interdit le français", async (t) => {
+test("professeur d'histoire : créer 1STI2D2 et ajouter un élève lui attribue le cours sans code", async (t) => {
   const db = await baseDeTest();
   t.after(() => db.close());
   await db.query("update study.organizations set autonome=true where id=$1", [ACTEURS.lyceeA]);
@@ -123,22 +123,26 @@ test("professeur d'histoire : créer 1STI2D2 fabrique un vrai cours d'histoire e
     "select * from study.classe_autonome_creer($1,'1STI2D3','Français')", [ACTEURS.lyceeA]));
   assert.match(refusFrancais.message, /MATIERE_NON_AUTORISEE/);
 
-  // Parcours réel d'un élève : code de la classe d'histoire, demande,
-  // validation du professeur, puis cours présent dans `mes_cours`.
-  const eleve = ACTEURS.eleveA1Rayan;
-  const coursAvant = await lirePour(db, eleve, "select * from study.mes_cours()");
-  assert.ok(!coursAvant.some((cours) => cours.id === nouvelle.espace));
-  const empreinte = createHash("sha256").update("HISTOIRE26").digest();
-  await lirePour(db, ACTEURS.profMartin,
-    "select study.classe_creer_code($1,$2,$3)", [nouvelle.classe, empreinte, 48]);
-  const [demande] = await lirePour(db, eleve, "select * from study.classe_rejoindre($1)", [empreinte]);
-  assert.equal(demande.etat, "en_attente");
-  assert.ok(!(await lirePour(db, eleve, "select * from study.mes_cours()"))
-    .some((cours) => cours.id === nouvelle.espace), "la banque attend l'approbation");
+  // Parcours PRINCIPAL : le premier professeur ajoute lui-même son élève.
+  // Le rattachement se fait avant l'activation du compte, sans code ni demande.
+  const eleve = randomUUID();
+  const externe = createHash("sha256").update("eleve-lea-histoire-sti2d").digest("hex");
+  const alias = `${randomUUID().replace(/-/gu, "")}@example.test`;
+  const [ajout] = await lirePour(db, ACTEURS.profMartin,
+    "select * from study.classe_autonome_ajouter_eleve($1,$2,$3,$4,$5,$6,$7)",
+    [nouvelle.classe, eleve, "Léa", "Benoît", "lea.benoit-histoire", alias, externe]);
+  assert.equal(ajout.profile_id, eleve);
+  assert.equal(ajout.deja, false);
+  const { rows: [inscription] } = await db.query(
+    "select class_id from study.class_enrollments where profile_id=$1", [eleve]);
+  assert.equal(inscription.class_id, nouvelle.classe, "l'élève est inscrit par son professeur, sans code");
 
-  const [validation] = await lirePour(db, ACTEURS.profMartin,
-    "select study.classe_decider_demande($1,true) as etat", [demande.demande]);
-  assert.equal(validation.etat, "acceptee");
+  // Une invitation personnelle sert à activer le compte, pas à choisir sa classe.
+  assert.ok(!(await lirePour(db, eleve, "select * from study.mes_cours()"))
+    .some((cours) => cours.id === nouvelle.espace), "le compte non activé ne lit pas les cours privés");
+  await db.query(
+    "update study.organization_memberships set account_state='actif', must_change_password=false where profile_id=$1",
+    [eleve]);
   const banqueEleve = (await lirePour(db, eleve, "select * from study.mes_cours()"))
     .find((cours) => cours.id === nouvelle.espace);
   assert.equal(banqueEleve?.matiere, "Histoire-géographie");

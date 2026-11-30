@@ -45,7 +45,7 @@ export default async function BanqueInformationsEleve({ searchParams }: {
     {affectations.length === 0 ? (
       <section className="panneau max-w-2xl p-6">
         <h2 className="m-0 text-lg font-bold">Tes cours apparaîtront ici</h2>
-        <p className="mb-0 mt-2 text-sm leading-6 text-[color:var(--color-encre-faible)]">Dès que tu auras rejoint une classe, AvecStudy affichera la banque adaptée aux matières que tu suis.</p>
+        <p className="mb-0 mt-2 text-sm leading-6 text-[color:var(--color-encre-faible)]">Ton professeur t&apos;ajoute à ta classe. Dès que ton compte est activé, tu retrouves ici les banques des matières de tes cours. Tu n&apos;as pas de code de classe à saisir.</p>
       </section>
     ) : <>
       <nav aria-label="Choisir une matière" className="mb-5 flex flex-wrap gap-2">
