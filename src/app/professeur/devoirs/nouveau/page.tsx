@@ -28,9 +28,10 @@ export default async function NouveauDevoir({ searchParams }: { searchParams: Pr
         <ArrowLeft size={18} aria-hidden="true" /> Retour aux devoirs
       </Link>
       <h1 className="m-0 text-3xl font-bold tracking-tight sm:text-4xl">Préparer un devoir</h1>
-      <p className="mb-6 mt-2 text-[color:var(--color-encre-faible)]">Choisis la classe, écris les consignes, puis vérifie le rendu avant de publier.</p>
+      <p className="mb-6 mt-2 text-[color:var(--color-encre-faible)]">Écris les consignes, règle la remise et vérifie ce que les élèves verront avant de publier.</p>
       {cours.length > 0 ? (
         <FormulaireDevoir
+          key={coursInitial ?? "sans-cours-preselectionne"}
           cours={cours.map((c) => ({ id: c.id, libelle: c.libelle, matiere: c.matiere, classe: c.classe ?? c.groupe }))}
           seances={seances}
           coursInitial={coursInitial}
