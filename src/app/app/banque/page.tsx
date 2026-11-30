@@ -36,6 +36,8 @@ export default async function BanqueInformationsEleve({ searchParams }: {
   const selection = choisirBanqueAutorisee(affectations, params);
   const recherche = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
   const ressources = selection ? ressourcesPour(selection, recherche) : [];
+  const fichesClassees = [...ressources].sort((a, b) => Number(Boolean(parcoursPourRessource(b.id))) - Number(Boolean(parcoursPourRessource(a.id))));
+  const chapitresComplets = ressources.filter((r) => parcoursPourRessource(r.id)).length;
   const [chapitresDuProfesseur, devoirs] = selection?.coursId
     ? await Promise.all([seancesParChapitre(ctx.jeton, selection.coursId), devoirsDeLEleve(ctx.jeton, selection.coursId)])
     : [[], []];
@@ -83,6 +85,7 @@ export default async function BanqueInformationsEleve({ searchParams }: {
           <p className="m-0 text-xs font-bold uppercase tracking-[.10em] text-[color:var(--color-accent)]">La banque de ton cours</p>
           <h2 className="mb-1 mt-2 text-xl font-bold">{selection.matiere}</h2>
           <p className="m-0 text-sm text-[color:var(--color-encre-faible)]">{selection.classe ?? "Classe non précisée"} · {selection.serie ?? (selection.voie === "technologique" ? "Voie technologique" : selection.voie === "generale" ? "Voie générale" : "Voie à préciser")}</p>
+          <p className="mb-0 mt-3 text-sm leading-6 text-[color:var(--color-encre-faible)]">Dans cette matière, retrouve les leçons de ta classe, tes devoirs et les chapitres de révision. Chaque matière reste à sa place.</p>
           {selection.niveau === "inconnu" && selection.voie === "technologique" ? <p className="mb-0 mt-3 text-sm text-[color:var(--color-accent)]">La classe ne précise pas le niveau. Les fiches de première et terminale sont identifiées séparément.</p> : null}
         </section>
 
@@ -97,7 +100,13 @@ export default async function BanqueInformationsEleve({ searchParams }: {
         </form>
         <p className="-mt-4 mb-6 max-w-3xl text-xs leading-5 text-[color:var(--color-encre-faible)]">Si aucune fiche ne correspond, cette recherche peut consulter Wikipédia avec les seuls mots que tu as saisis. Ni les devoirs ni les contenus privés de ta classe ne sont envoyés.</p>
 
-        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+        <nav aria-label="Aller à une rubrique de la banque" className="mb-7 flex flex-wrap gap-2 text-sm">
+          <a href="#lecons-classe" className="inline-flex min-h-11 items-center rounded-xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] px-4 font-semibold text-[color:var(--color-encre)] no-underline hover:border-[color:var(--color-accent)]">Cours du professeur · {leconsDeMaClasse.length}</a>
+          <a href="#devoirs-matiere" className="inline-flex min-h-11 items-center rounded-xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] px-4 font-semibold text-[color:var(--color-encre)] no-underline hover:border-[color:var(--color-accent)]">Devoirs · {devoirsDuCours.length}</a>
+          <a href="#revisions-banque" className="inline-flex min-h-11 items-center rounded-xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] px-4 font-semibold text-[color:var(--color-encre)] no-underline hover:border-[color:var(--color-accent)]">Réviser · {ressources.length}</a>
+        </nav>
+
+        <div id="lecons-classe" className="mb-3 flex scroll-mt-24 flex-wrap items-baseline justify-between gap-2">
           <h3 className="m-0 text-lg font-bold">Les chapitres de mon professeur</h3>
           <span className="text-sm text-[color:var(--color-encre-faible)]">{leconsDeMaClasse.length} chapitre{leconsDeMaClasse.length > 1 ? "s" : ""}</span>
         </div>
@@ -119,12 +128,12 @@ export default async function BanqueInformationsEleve({ searchParams }: {
             </article>)}
           </div> : <p className="mb-7 max-w-3xl text-sm text-[color:var(--color-encre-faible)]">{recherche ? "Aucune leçon publiée de ta classe ne correspond à cette recherche." : "Ton professeur n’a pas encore publié de leçon dans ce cours. Tu peux consulter les ressources complémentaires ci-dessous."}</p>}
 
-        {devoirsDuCours.length > 0 ? <section aria-labelledby="devoirs-banque" className="mb-8 max-w-4xl">
+        <section id="devoirs-matiere" aria-labelledby="devoirs-banque" className="mb-8 max-w-4xl scroll-mt-24">
           <div className="mb-3 flex items-center justify-between gap-3">
             <h3 id="devoirs-banque" className="m-0 text-lg font-bold">Devoirs liés à cette matière</h3>
             <Link href="/app/devoirs" className="text-sm font-bold text-[color:var(--color-accent)]">Tous mes devoirs</Link>
           </div>
-          <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2">
+          {devoirsDuCours.length > 0 ? <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2">
             {devoirsDuCours.slice(0, 8).map((devoir) => <li key={devoir.id} className="rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-5">
               <p className="m-0 mb-1 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[color:var(--color-accent)]"><ClipboardList size={15} aria-hidden="true" /> Travail du professeur</p>
               <h4 className="mb-1 mt-2 text-base font-bold">{devoir.titre}</h4>
@@ -134,19 +143,19 @@ export default async function BanqueInformationsEleve({ searchParams }: {
                 <Link className="bouton bouton-primaire text-sm" href={`/app/devoirs/${devoir.id}/parcours`}>Comprendre et réviser</Link>
               </div>
             </li>)}
-          </ul>
-        </section> : null}
+          </ul> : <p className="m-0 text-sm text-[color:var(--color-encre-faible)]">{recherche ? "Aucun devoir de ce cours ne correspond à la recherche." : "Pas de devoir publié dans cette matière pour le moment."}</p>}
+        </section>
 
-        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+        <div id="revisions-banque" className="mb-3 flex scroll-mt-24 flex-wrap items-baseline justify-between gap-2">
           <h3 className="m-0 text-lg font-bold">Fiches et exercices complémentaires</h3>
-          <span className="text-sm text-[color:var(--color-encre-faible)]">{ressources.length} fiche{ressources.length > 1 ? "s" : ""}</span>
+          <span className="text-sm text-[color:var(--color-encre-faible)]">{chapitresComplets} chapitre{chapitresComplets > 1 ? "s" : ""} détaillé{chapitresComplets > 1 ? "s" : ""} · {ressources.length} fiche{ressources.length > 1 ? "s" : ""}</span>
         </div>
         {ressources.length ? <div className="grid max-w-4xl gap-3 sm:grid-cols-2">
-          {ressources.map((r) => <article key={r.id} className="flex min-w-0 flex-col rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-5">
-            <span className="mb-2 text-xs font-bold text-[color:var(--color-accent)]">{r.niveau === "premiere" ? "Première" : r.niveau === "terminale" ? "Terminale" : "Notion transversale"} · {r.type === "histoire" ? "Histoire" : r.type === "geographie" ? "Géographie" : r.type === "technologie" ? "Technologie" : r.type === "physique" ? "Physique" : r.type === "methode" ? "Méthode" : "Mathématiques"}</span>
+          {fichesClassees.map((r) => <article key={r.id} className="flex min-w-0 flex-col rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-5 transition-colors hover:border-[color:var(--color-accent)]">
+            <span className="mb-2 text-xs font-bold text-[color:var(--color-accent)]">{r.niveau === "premiere" ? "Première" : r.niveau === "terminale" ? "Terminale" : r.niveau === "seconde" ? "Seconde" : "Notion transversale"} · {r.type === "histoire" ? "Histoire" : r.type === "geographie" ? "Géographie" : r.type === "technologie" ? "Technologie" : r.type === "physique" ? r.matiere === "Enseignement scientifique" ? "Sciences" : "Physique-chimie" : r.type === "methode" ? "Méthode" : "Mathématiques"}</span>
             <h4 className="m-0 text-base font-bold">{r.titre}</h4>
             <p className="mt-2 text-sm leading-6 text-[color:var(--color-encre-faible)]">{r.resume}</p>
-            <p className="mb-3 mt-auto text-xs font-semibold text-[color:var(--color-encre-faible)]">{parcoursPourRessource(r.id) ? `${parcoursPourRessource(r.id)!.parties.length} parties · ${parcoursPourRessource(r.id)!.exercices.length} exercices corrigés` : "Repères · question corrigée"}</p>
+            <p className="mb-3 mt-auto text-xs font-semibold text-[color:var(--color-encre-faible)]">{parcoursPourRessource(r.id) ? `Chapitre complet · ${parcoursPourRessource(r.id)!.parties.length} parties · ${parcoursPourRessource(r.id)!.exercices.length} exercices corrigés` : "Fiche de révision · une question corrigée"}</p>
             <div className="flex flex-wrap gap-2 border-t border-[color:var(--color-bordure)] pt-3">
               <Link className="bouton bouton-primaire text-sm" href={lienFicheBanque(selection, r.id)}><BookOpen size={16} aria-hidden="true" /> La leçon</Link>
               <Link className="bouton bouton-secondaire text-sm" href={lienFicheBanque(selection, r.id, true)}><Dumbbell size={16} aria-hidden="true" /> Exercices</Link>

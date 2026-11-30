@@ -3,6 +3,7 @@
  * Chaque exercice appartient à un chapitre et renvoie à une leçon précise.
  * Aucun contenu n'est présenté comme une publication d'un professeur.
  */
+import { PARCOURS_COMPLEMENTAIRES } from "./banque-contenus-etendus.ts";
 export interface PartieLecon {
   readonly id: string;
   readonly titre: string;
@@ -435,6 +436,7 @@ export const PARCOURS_BANQUE: readonly ParcoursBanque[] = [
     ],
     precisionSource: "Méthode originale de compréhension de documents allemands ; aucune lecture factuelle n'est inventée sans support.",
   },
+  ...PARCOURS_COMPLEMENTAIRES,
 ];
 
 export function parcoursPourRessource(id: string): ParcoursBanque | null {

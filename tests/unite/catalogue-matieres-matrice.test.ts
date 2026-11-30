@@ -134,14 +134,19 @@ test("chaque discipline supplémentaire possède une recherche positive sur un s
   }
 });
 
-test("la philosophie de terminale ne fuit pas en première et la SVT de seconde reste en seconde", () => {
+test("la philosophie de terminale ne fuit pas en première et les ressources de SVT respectent leur niveau", () => {
   for (const matiere of ["Philosophie", "SVT"]) {
     for (const classe of ["2nde générale", "Première générale", "Terminale générale"]) {
       const [banque] = affectationsDeLaBanque([matiere], [], [{ matiere, classe }]);
       assert.ok(banque);
       const fiches = ressourcesPour(banque);
       if (matiere === "Philosophie") assert.equal(fiches.length > 0, classe === "Terminale générale");
-      else assert.equal(fiches.length > 0, classe === "2nde générale");
+      else {
+        assert.ok(fiches.length > 0, `des ressources SVT existent pour ${classe}`);
+        assert.ok(fiches.every((fiche) => fiche.niveau === "tous" || fiche.niveau === (
+          classe === "2nde générale" ? "seconde" : classe === "Première générale" ? "premiere" : "terminale"
+        )));
+      }
     }
   }
 });

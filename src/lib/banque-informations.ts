@@ -1,5 +1,6 @@
 import { nomNormalise, type EnseignementSouhaite } from "./projet-professeur.ts";
 import { texteRechercheParcours } from "./banque-parcours.ts";
+import { RESSOURCES_COMPLEMENTAIRES } from "./banque-contenus-etendus.ts";
 
 /**
  * Référentiel public : une matière ne se déduit jamais de la série STI2D.
@@ -88,6 +89,8 @@ export function cleMatiereBanque(matiere: string): string {
   if (["eps", "educationphysiqueetsportive"].includes(cle)) return "eps";
   if (["hggsp", "histoiregeographiegeopolitiqueetsciencespolitiques"].includes(cle)) return "hggsp";
   if (["etlv", "enseignementtechnologiqueenlanguevivante"].includes(cle)) return "etlv";
+  if (["arts", "artsplastiques"].includes(cle)) return "arts";
+  if (["economiegestion", "ecogestion"].includes(cle)) return "economiegestion";
   return cle;
 }
 
@@ -554,4 +557,5 @@ export const RESSOURCES_BANQUE: readonly RessourceInformation[] = [
     question: "Pourquoi une question environnementale peut-elle susciter des conflits d'usage ?",
     reponse: "Parce que plusieurs acteurs peuvent rechercher des usages différents d'une même ressource ou d'un même territoire.", source: SOURCE_HGGSP, sourceTitre: "Éduscol · HGGSP, terminale générale",
   },
+  ...RESSOURCES_COMPLEMENTAIRES,
 ] as const;

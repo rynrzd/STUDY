@@ -59,7 +59,7 @@ export default async function BanqueInformationsProfesseur({
   const coursPublies = selection?.coursId ? seances.filter((s) =>
     s.teaching_space_id === selection.coursId && s.state === "publiee" &&
     (!recherche || s.title.toLocaleLowerCase("fr").includes(recherche.toLocaleLowerCase("fr")))) : [];
-  const garderRecherche = recherche ? `&q=${encodeURIComponent(recherche)}` : "";
+  const fichesClassees = [...ressources].sort((a, b) => Number(Boolean(parcoursPourRessource(b.id))) - Number(Boolean(parcoursPourRessource(a.id))));
 
   return (
     <>
@@ -85,7 +85,7 @@ export default async function BanqueInformationsProfesseur({
               {affectations.map((a) => (
                 <Link
                   key={a.cle}
-                  href={`/app/prof/banque?selection=${encodeURIComponent(a.cle)}${garderRecherche}`}
+                  href={`/app/prof/banque?selection=${encodeURIComponent(a.cle)}`}
                   aria-current={selection?.cle === a.cle ? "page" : undefined}
                   className={`inline-flex min-h-11 items-center rounded-xl border px-4 py-2 text-sm font-semibold no-underline transition-colors ${selection?.cle === a.cle
                     ? "border-[color:var(--color-accent)] bg-[color:var(--color-rose-clair)] text-[color:var(--color-accent)]"
@@ -142,7 +142,7 @@ export default async function BanqueInformationsProfesseur({
                 <section aria-labelledby="ressources-banque">
                   <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
                     <h3 id="ressources-banque" className="m-0 text-lg font-bold">Chapitres et fiches pédagogiques</h3>
-                    <span className="text-sm text-[color:var(--color-encre-faible)]">{ressources.length} ressource{ressources.length > 1 ? "s" : ""}</span>
+                    <span className="text-sm text-[color:var(--color-encre-faible)]">{ressources.filter((r) => parcoursPourRessource(r.id)).length} chapitres détaillés · {ressources.length} fiches</span>
                   </div>
                   {ressources.length === 0 ? (
                     <div className="rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-6">
@@ -150,15 +150,15 @@ export default async function BanqueInformationsProfesseur({
                       <p className="mb-0 mt-2 text-sm leading-6 text-[color:var(--color-encre-faible)]">{recherche ? documents.length ? "Des documents externes sont proposés ci-dessous, à vérifier avant de les utiliser en cours." : "Essayez un autre mot-clé ou effacez votre recherche." : "La bibliothèque est en cours de constitution. Nous n'affichons pas de fiches d'une autre matière pour remplir la page."}</p>
                     </div>
                   ) : <div className="grid gap-3">
-                    {ressources.map((ressource) => (
-                      <article key={ressource.id} className="rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-5 sm:p-6">
+                    {fichesClassees.map((ressource) => (
+                      <article key={ressource.id} className="rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-5 transition-colors hover:border-[color:var(--color-accent)] sm:p-6">
                         <div className="mb-2 flex flex-wrap items-center gap-2 text-xs font-semibold text-[color:var(--color-accent)]">
-                          <span className="rounded-md bg-[color:var(--color-rose-clair)] px-2.5 py-1">{ressource.type === "geographie" ? "Géographie" : ressource.type === "histoire" ? "Histoire" : ressource.type === "technologie" ? "Technologie" : ressource.type === "physique" ? "Physique" : ressource.type === "methode" ? "Méthode" : "Mathématiques"}</span>
+                          <span className="rounded-md bg-[color:var(--color-rose-clair)] px-2.5 py-1">{ressource.type === "geographie" ? "Géographie" : ressource.type === "histoire" ? "Histoire" : ressource.type === "technologie" ? "Technologie" : ressource.type === "physique" ? ressource.matiere === "Enseignement scientifique" ? "Sciences" : "Physique-chimie" : ressource.type === "methode" ? "Méthode" : "Mathématiques"}</span>
                           <span>{ressource.niveau === "tous" ? "Notion transversale" : `${niveauLisible(ressource.niveau)} ${ressource.voie === "technologique" ? "technologique" : ressource.voie === "generale" ? "générale" : ""}`}</span>
                         </div>
                         <h4 className="m-0 text-lg font-bold leading-snug">{ressource.titre}</h4>
                         <p className="mb-3 mt-2 text-sm leading-6 text-[color:var(--color-encre-faible)]">{ressource.resume}</p>
-                        <p className="my-3 text-xs font-semibold text-[color:var(--color-encre-faible)]">{parcoursPourRessource(ressource.id) ? `${parcoursPourRessource(ressource.id)!.parties.length} parties de leçon · ${parcoursPourRessource(ressource.id)!.exercices.length} exercices corrigés` : "Fiche de repères · question corrigée"}</p>
+                        <p className="my-3 text-xs font-semibold text-[color:var(--color-encre-faible)]">{parcoursPourRessource(ressource.id) ? `Chapitre détaillé · ${parcoursPourRessource(ressource.id)!.parties.length} parties de leçon · ${parcoursPourRessource(ressource.id)!.exercices.length} exercices corrigés` : "Fiche de révision · une question corrigée"}</p>
                         <div className="flex flex-wrap gap-2 border-t border-[color:var(--color-bordure)] pt-4">
                           <Link href={`/app/prof/banque/chapitres/${ressource.id}?selection=${encodeURIComponent(selection.cle)}`} className="bouton bouton-primaire text-sm"><BookOpen size={17} aria-hidden="true" /> Voir la leçon</Link>
                           <Link href={`/app/prof/banque/chapitres/${ressource.id}?selection=${encodeURIComponent(selection.cle)}&onglet=exercices`} className="bouton bouton-secondaire text-sm"><Dumbbell size={17} aria-hidden="true" /> Exercices</Link>
