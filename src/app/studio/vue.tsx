@@ -37,10 +37,11 @@ export function VueStudio({ cours, choisi, chapitres, seances, sansChapitre, bro
         <h1 className="my-2 text-3xl font-semibold tracking-tight sm:text-4xl">{choisi.libelle}</h1>
         <p className="m-0 text-sm text-[#f0dce6]">{total ?? seances.length} leçons · {brouillons} brouillons · Un chapitre relie les leçons et les exercices des élèves.</p>
       </header>
-      {cours.length > 1 && <details className="mb-5 rounded-2xl border border-[color:var(--color-bordure)] px-4">
-        <summary className="cursor-pointer py-3 font-semibold">Changer de cours</summary>
+      {cours.length > 1 && <section aria-label="Choisir la classe et la matière" className="mb-5 rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] px-4 pt-4">
+        <h2 className="mb-2 mt-0 text-base font-bold">Dans quelle classe et quelle matière ?</h2>
+        <p className="mb-3 mt-0 text-sm text-[color:var(--color-encre-faible)]">Vérifie ton cours avant de créer : ta leçon ne sera visible que dans cette classe et cette matière.</p>
         <ChoixCours cours={cours} choisi={choisi.id} favoris={favoris} />
-      </details>}
+      </section>}
       <section id="creer-une-seance" className="mb-6 scroll-mt-24" aria-label="Préparer le cours">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="m-0 text-xl font-bold">Créer une leçon</h2>
