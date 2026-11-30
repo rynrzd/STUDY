@@ -3,7 +3,8 @@ import { AccesIndisponible } from "@/components/study/ui";
 import { RubriqueCoursEleve } from "@/components/study/Rubriques";
 import { ChapitreInteractif } from "@/components/banque/ChapitreInteractif";
 import { affectationsDeLaBanque, ressourcesPour } from "@/lib/banque-informations";
-import { choisirBanqueAutorisee, lienBanque } from "@/lib/banque-navigation";
+import { choisirBanqueAutorisee } from "@/lib/banque-navigation";
+import { lienVueBanque } from "@/lib/banque-rubriques";
 import { parcoursPourRessource } from "@/lib/banque-parcours";
 import { mesCours } from "@/lib/v6/cours";
 import { contexteApp } from "@/lib/v6/contexte";
@@ -14,7 +15,7 @@ export const dynamic = "force-dynamic";
 /** L'identifiant de la fiche ne suffit jamais à ouvrir une autre matière. */
 export default async function ChapitreEleve({ params, searchParams }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ cours?: string | string[]; selection?: string | string[]; onglet?: string | string[] }>;
+  searchParams: Promise<{ cours?: string | string[]; selection?: string | string[]; onglet?: string | string[]; q?: string | string[] }>;
 }) {
   const ctx = await contexteApp();
   const [{ id }, query, cours] = await Promise.all([params, searchParams, mesCours(ctx.jeton)]);
@@ -31,6 +32,6 @@ export default async function ChapitreEleve({ params, searchParams }: {
 
   return <>
     <RubriqueCoursEleve actif="/app/banque" />
-    <ChapitreInteractif ressource={ressource} parcours={parcoursPourRessource(id)} retour={lienBanque(selection)} coursId={selection.coursId} modeInitial={query.onglet === "exercices" ? "exercices" : "lecon"} />
+    <ChapitreInteractif ressource={ressource} parcours={parcoursPourRessource(id)} retour={lienVueBanque(selection, "revisions", typeof query.q === "string" ? query.q : "")} coursId={selection.coursId} modeInitial={query.onglet === "exercices" ? "exercices" : "lecon"} />
   </>;
 }

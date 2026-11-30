@@ -149,11 +149,11 @@ export default async function BanqueInformationsProfesseur({
                       <p className="m-0 font-bold">Pas encore de fiche pour cette sélection.</p>
                       <p className="mb-0 mt-2 text-sm leading-6 text-[color:var(--color-encre-faible)]">{recherche ? documents.length ? "Des documents externes sont proposés ci-dessous, à vérifier avant de les utiliser en cours." : "Essayez un autre mot-clé ou effacez votre recherche." : "La bibliothèque est en cours de constitution. Nous n'affichons pas de fiches d'une autre matière pour remplir la page."}</p>
                     </div>
-                  ) : <div className="grid gap-3">
+                  ) : <div className="overflow-hidden rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)]">
                     {fichesClassees.map((ressource) => (
-                      <article key={ressource.id} className="rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-5 transition-colors hover:border-[color:var(--color-accent)] sm:p-6">
-                        <div className="mb-2 flex flex-wrap items-center gap-2 text-xs font-semibold text-[color:var(--color-accent)]">
-                          <span className="rounded-md bg-[color:var(--color-rose-clair)] px-2.5 py-1">{ressource.type === "geographie" ? "Géographie" : ressource.type === "histoire" ? "Histoire" : ressource.type === "technologie" ? "Technologie" : ressource.type === "physique" ? ressource.matiere === "Enseignement scientifique" ? "Sciences" : "Physique-chimie" : ressource.type === "methode" ? "Méthode" : "Mathématiques"}</span>
+                      <article key={ressource.id} className="border-b border-[color:var(--color-bordure)] p-5 transition-colors last:border-b-0 hover:bg-[color:var(--color-surface-douce)] sm:p-6">
+                        <div className="mb-2 flex flex-wrap items-center gap-2 text-sm font-semibold text-[color:var(--color-accent)]">
+                          <span>{ressource.type === "geographie" ? "Géographie" : ressource.type === "histoire" ? "Histoire" : ressource.type === "technologie" ? "Technologie" : ressource.type === "physique" ? ressource.matiere === "Enseignement scientifique" ? "Sciences" : "Physique-chimie" : ressource.type === "methode" ? "Méthode" : "Mathématiques"}</span>
                           <span>{ressource.niveau === "tous" ? "Notion transversale" : `${niveauLisible(ressource.niveau)} ${ressource.voie === "technologique" ? "technologique" : ressource.voie === "generale" ? "générale" : ""}`}</span>
                         </div>
                         <h4 className="m-0 text-lg font-bold leading-snug">{ressource.titre}</h4>
@@ -170,7 +170,7 @@ export default async function BanqueInformationsProfesseur({
                 <ComplementsDocumentaires documents={documents} matiere={selection.matiere} />
               </div>
 
-              <aside className="rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-5">
+              <aside className="order-first rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-5 lg:order-last">
                 <h3 className="m-0 flex items-center gap-2 text-base font-bold"><Sparkles size={19} aria-hidden="true" className="text-[color:var(--color-accent)]" /> Préparer pour votre classe</h3>
                 <p className="mt-3 text-sm leading-6 text-[color:var(--color-encre-faible)]">Ces fiches sont des points de départ. Elles ne remplacent pas le cours du professeur : vérifiez et adaptez les exemples avant publication.</p>
                 {selection.coursId ? (

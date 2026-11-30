@@ -41,9 +41,10 @@ export function lienBanque(banque: EntreeBanque, recherche?: string): string {
   return `/app/banque?${params.toString()}`;
 }
 
-export function lienFicheBanque(banque: EntreeBanque, ficheId: string, exercices = false): string {
+export function lienFicheBanque(banque: EntreeBanque, ficheId: string, exercices = false, recherche = ""): string {
   const params = parametresBanque(banque);
   if (exercices) params.set("onglet", "exercices");
+  if (recherche.trim()) params.set("q", recherche.trim().slice(0, 100));
   return `/app/banque/chapitres/${encodeURIComponent(ficheId)}?${params.toString()}`;
 }
 
