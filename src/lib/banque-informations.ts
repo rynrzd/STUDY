@@ -557,5 +557,13 @@ export const RESSOURCES_BANQUE: readonly RessourceInformation[] = [
     question: "Pourquoi une question environnementale peut-elle susciter des conflits d'usage ?",
     reponse: "Parce que plusieurs acteurs peuvent rechercher des usages différents d'une même ressource ou d'un même territoire.", source: SOURCE_HGGSP, sourceTitre: "Éduscol · HGGSP, terminale générale",
   },
+  {
+    id: "technologie-systemes", matiere: "Technologie", niveau: "tous", voie: "toutes", type: "technologie",
+    titre: "Analyser un système technique : fonction, entrées et sorties",
+    resume: "Une méthode transversale pour décrire le besoin, le fonctionnement et la validation d'un objet technique, sans l'assimiler à un programme de lycée autonome.",
+    points: ["Décrire la fonction d'usage indépendamment de la solution technique.", "Repérer les entrées d'énergie et de commande ainsi que les sorties utiles et les pertes.", "Vérifier une exigence par un essai documenté et garder les incertitudes visibles."],
+    question: "Quelle est la fonction d'usage d'une lampe de bureau ?", reponse: "Éclairer une zone de travail ; la LED éventuelle est un composant, pas le service demandé.",
+    source: SOURCE_STI2D, sourceTitre: "Éduscol · Référence technologique interdisciplinaire (chapitre original transversal)",
+  },
   ...RESSOURCES_COMPLEMENTAIRES,
 ] as const;

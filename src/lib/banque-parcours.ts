@@ -4,6 +4,12 @@
  * Aucun contenu n'est présenté comme une publication d'un professeur.
  */
 import { PARCOURS_COMPLEMENTAIRES } from "./banque-contenus-etendus.ts";
+import { CHAPITRES_TRANSVERSAUX } from "./banque-chapitres-transversaux.ts";
+import { CHAPITRES_SPECIALITES } from "./banque-chapitres-specialites.ts";
+import { CHAPITRES_SCIENCES } from "./banque-chapitres-sciences.ts";
+import { CHAPITRES_HISTOIRE } from "./banque-chapitres-histoire.ts";
+import { CHAPITRES_LANGUES } from "./banque-chapitres-langues.ts";
+import { CHAPITRES_SOCIETE } from "./banque-chapitres-societe.ts";
 export interface PartieLecon {
   readonly id: string;
   readonly titre: string;
@@ -302,7 +308,7 @@ export const PARCOURS_BANQUE: readonly ParcoursBanque[] = [
     ],
     vocabulaire: [{ terme: "Proportion", definition: "Rapport entre une partie et le total auquel elle appartient." }, { terme: "Pourcentage", definition: "Proportion exprimée sur une base de 100." }],
     exercices: [
-      { id: "prop-1", partieId: "rapport", rubrique: "Calculer", niveau: "Découvrir", type: "qcm", enonce: "8 élèves sur 20 participent à un projet. Quelle proportion cela représente-t-il ?", choix: ["8 %", "20 %", "40 %"], bonneReponse: 2, indice: "8 ÷ 20 = 0,4.", correction: "On divise le nombre de participants par l'effectif total : 8/20 = 0,4, puis 0,4 × 100 = 40 %." },
+      { id: "prop-1", partieId: "rapport", rubrique: "Calculer", niveau: "Découvrir", type: "qcm", enonce: "8 élèves sur 20 participent à un projet. Quelle proportion cela représente-t-il ?", choix: ["8 %", "20 %", "40 %"], bonneReponse: 2, indice: "Divise 8 par 20, puis transforme le résultat en pourcentage.", correction: "On divise le nombre de participants par l'effectif total : 8/20 = 0,4, puis 0,4 × 100 = 40 %." },
       { id: "prop-2", partieId: "pourcent", rubrique: "Appliquer", niveau: "Appliquer", type: "redaction", enonce: "Calcule 15 % de 80 et détaille les étapes.", indice: "Convertis 15 % en 0,15.", correction: "15 % = 0,15 ; 0,15 × 80 = 12. Le résultat est 12." },
       { id: "prop-3", partieId: "pourcent", rubrique: "Raisonner", niveau: "Approfondir", type: "redaction", enonce: "Dans un groupe de 30 élèves, 12 font une activité. Dans un autre de 20 élèves, ils sont 10. Quel groupe a la proportion la plus élevée ?", indice: "Compare 12/30 et 10/20, pas seulement 12 et 10.", correction: "Premier groupe : 12/30 = 40 %. Second : 10/20 = 50 %. Le second groupe a la proportion la plus élevée, même si l'effectif est plus petit." },
     ],
@@ -318,7 +324,7 @@ export const PARCOURS_BANQUE: readonly ParcoursBanque[] = [
     ],
     vocabulaire: [{ terme: "Hypoténuse", definition: "Côté opposé à l'angle droit d'un triangle rectangle." }, { terme: "Cosinus", definition: "Rapport adjacent / hypoténuse pour un angle aigu du triangle rectangle." }, { terme: "Tangente", definition: "Rapport opposé / adjacent pour un angle aigu du triangle rectangle." }],
     exercices: [
-      { id: "trigo-1", partieId: "rapports", rubrique: "Identifier", niveau: "Découvrir", type: "qcm", enonce: "Dans un triangle rectangle, quel rapport utilise le côté opposé et l'hypoténuse ?", choix: ["Le cosinus", "Le sinus", "La tangente"], bonneReponse: 1, indice: "Rappelle-toi SOH.", correction: "Le sinus d'un angle aigu vaut la longueur du côté opposé divisée par celle de l'hypoténuse." },
+      { id: "trigo-1", partieId: "rapports", rubrique: "Identifier", niveau: "Découvrir", type: "qcm", enonce: "Dans un triangle rectangle, quel rapport utilise le côté opposé et l'hypoténuse ?", choix: ["Le cosinus", "Le sinus", "La tangente"], bonneReponse: 1, indice: "SOH signifie sinus = opposé / hypoténuse dans le triangle rectangle.", correction: "Le sinus d'un angle aigu vaut la longueur du côté opposé divisée par celle de l'hypoténuse." },
       { id: "trigo-2", partieId: "calculer", rubrique: "Calculer", niveau: "Appliquer", type: "calcul", enonce: "L'hypoténuse vaut 10 cm et l'angle vaut 30°. Quelle est la longueur du côté opposé en cm ?", indice: "Côté opposé = hypoténuse × sinus de l'angle.", correction: "On calcule 10 × sin(30°) = 10 × 0,5 = 5 cm. Le résultat est inférieur à l'hypoténuse." },
       { id: "trigo-3", partieId: "calculer", rubrique: "Expliquer", niveau: "Approfondir", type: "redaction", enonce: "Décris trois vérifications à faire avant un calcul de trigonométrie dans un triangle rectangle.", indice: "Repère angle, côtés et unité de la calculatrice.", correction: "Vérifier que le triangle est rectangle ; identifier le côté connu et celui recherché par rapport à l'angle ; choisir le rapport adapté et vérifier le mode degrés de la calculatrice si nécessaire." },
     ],
@@ -383,7 +389,7 @@ export const PARCOURS_BANQUE: readonly ParcoursBanque[] = [
     vocabulaire: [{ terme: "Tension", definition: "Différence de potentiel électrique entre deux points, exprimée en volts." }, { terme: "Intensité", definition: "Débit de charge électrique, exprimé en ampères." }, { terme: "Résistance", definition: "Grandeur exprimée en ohms reliant U et I dans le modèle du conducteur ohmique." }],
     exercices: [
       { id: "ohm-1", partieId: "grandeurs", rubrique: "Identifier", niveau: "Découvrir", type: "qcm", enonce: "Dans U = R × I, quelle grandeur est exprimée en ampères ?", choix: ["La tension U", "L'intensité I", "La résistance R"], bonneReponse: 1, indice: "Cherche le symbole A.", correction: "L'intensité I s'exprime en ampères (A). La tension U s'exprime en volts et la résistance R en ohms." },
-      { id: "ohm-2", partieId: "mesurer", rubrique: "Calculer", niveau: "Appliquer", type: "calcul", enonce: "Une résistance de 20 Ω est parcourue par un courant de 0,3 A. Quelle est la tension en volts ?", indice: "Multiplie R par I.", correction: "La loi d'Ohm donne U = R × I = 20 × 0,3 = 6 V. Les unités sont cohérentes : Ω × A = V." },
+      { id: "ohm-2", partieId: "mesurer", rubrique: "Calculer", niveau: "Appliquer", type: "calcul", enonce: "Une résistance de 20 Ω est parcourue par un courant de 0,3 A. Quelle est la tension en volts ?", indice: "Utilise U = R × I avec la résistance en ohms et le courant en ampères.", correction: "La loi d'Ohm donne U = R × I = 20 × 0,3 = 6 V. Les unités sont cohérentes : Ω × A = V." },
       { id: "ohm-3", partieId: "mesurer", rubrique: "Nuancer", niveau: "Approfondir", type: "redaction", enonce: "Pourquoi faut-il éviter d'appliquer U = R × I sans vérifier le type de composant et les unités ?", indice: "Loi d'Ohm : conducteur ohmique et grandeurs compatibles.", correction: "La relation avec une résistance constante est valable pour le modèle du conducteur ohmique. Un composant non ohmique peut avoir une caractéristique différente, et une confusion entre mA et A fausse le résultat d'un facteur mille." },
     ],
     precisionSource: "Explications originales de la loi d'Ohm, sans présumer que tous les composants sont ohmiques.",
@@ -414,7 +420,7 @@ export const PARCOURS_BANQUE: readonly ParcoursBanque[] = [
     ],
     vocabulaire: [{ terme: "Según el texto", definition: "« Selon le texte » : formule pour attribuer une information au document." }, { terme: "¿De qué trata?", definition: "« De quoi cela parle-t-il ? »" }, { terme: "Sin embargo", definition: "« Cependant » : connecteur qui introduit une opposition." }],
     exercices: [
-      { id: "esp-doc-1", partieId: "identificar", rubrique: "Vocabulaire", niveau: "Découvrir", type: "qcm", enonce: "Que signifie « ¿Dónde? » ?", choix: ["Où ?", "Quand ?", "Pourquoi ?"], bonneReponse: 0, indice: "Pense à un lieu.", correction: "¿Dónde? signifie « Où ? ». La réponse attendue identifie un lieu indiqué ou observable dans le document." },
+      { id: "esp-doc-1", partieId: "identificar", rubrique: "Vocabulaire", niveau: "Découvrir", type: "qcm", enonce: "Que signifie « ¿Dónde? » ?", choix: ["Où ?", "Quand ?", "Pourquoi ?"], bonneReponse: 0, indice: "Une réponse à « ¿Dónde? » doit donner un lieu, pas une date.", correction: "¿Dónde? signifie « Où ? ». La réponse attendue identifie un lieu indiqué ou observable dans le document." },
       { id: "esp-doc-2", partieId: "justificar", rubrique: "Méthode", niveau: "Appliquer", type: "redaction", enonce: "Formule en espagnol une phrase qui annonce un fait tiré d'un article, sans inventer le contenu de l'article.", indice: "Commence par « Según el texto… ».", correction: "Par exemple : « Según el texto, … » puis recopier ou reformuler une information réellement présente dans l'article étudié. Aucun fait précis ne peut être exigé sans le document." },
       { id: "esp-doc-3", partieId: "justificar", rubrique: "Distinguer", niveau: "Approfondir", type: "redaction", enonce: "Explique pourquoi une interprétation sur un personnage doit être reliée à un passage précis du texte.", indice: "Distingue observation et hypothèse.", correction: "Une interprétation argumentée repose sur des indices du document. Sans passage ou détail identifiable, elle risque de devenir une supposition non vérifiable." },
     ],
@@ -437,6 +443,12 @@ export const PARCOURS_BANQUE: readonly ParcoursBanque[] = [
     precisionSource: "Méthode originale de compréhension de documents allemands ; aucune lecture factuelle n'est inventée sans support.",
   },
   ...PARCOURS_COMPLEMENTAIRES,
+  ...CHAPITRES_TRANSVERSAUX,
+  ...CHAPITRES_SPECIALITES,
+  ...CHAPITRES_SCIENCES,
+  ...CHAPITRES_HISTOIRE,
+  ...CHAPITRES_LANGUES,
+  ...CHAPITRES_SOCIETE,
 ];
 
 export function parcoursPourRessource(id: string): ParcoursBanque | null {
