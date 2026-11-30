@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BookOpen, ExternalLink, Search } from "lucide-react";
+import { BookOpen, Dumbbell, Search } from "lucide-react";
 import { RubriqueCoursEleve } from "@/components/study/Rubriques";
 import { EnTetePage, EtatErreur } from "@/components/study/ui";
 import { affectationsDeLaBanque, ressourcesPour } from "@/lib/banque-informations";
+import { parcoursPourRessource } from "@/lib/banque-parcours";
 import { mesCours } from "@/lib/v6/cours";
 import { contexteApp, idRequete } from "@/lib/v6/contexte";
 
@@ -35,7 +36,7 @@ export default async function BanqueInformationsEleve({ searchParams }: {
 
   return <>
     <RubriqueCoursEleve actif="/app/banque" />
-    <EnTetePage titre="Banque d'informations" sousTitre="Retrouve les notions de tes matières. Des repères, des exemples et des questions pour mieux comprendre." />
+    <EnTetePage titre="Banque d'informations" sousTitre="Choisis un chapitre dans tes matières. Lis la leçon, puis entraîne-toi avec ses exercices et ses corrections." />
 
     {affectations.length === 0 ? (
       <section className="panneau max-w-2xl p-6">
@@ -72,7 +73,7 @@ export default async function BanqueInformationsEleve({ searchParams }: {
         </form>
 
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-          <h3 className="m-0 text-lg font-bold">Pour comprendre et t&apos;entraîner</h3>
+          <h3 className="m-0 text-lg font-bold">Chapitres, leçons et exercices</h3>
           <span className="text-sm text-[color:var(--color-encre-faible)]">{ressources.length} fiche{ressources.length > 1 ? "s" : ""}</span>
         </div>
         {ressources.length ? <div className="grid max-w-4xl gap-3 sm:grid-cols-2">
@@ -80,16 +81,11 @@ export default async function BanqueInformationsEleve({ searchParams }: {
             <span className="mb-2 text-xs font-bold text-[color:var(--color-accent)]">{r.niveau === "premiere" ? "Première" : r.niveau === "terminale" ? "Terminale" : "Notion transversale"} · {r.type === "histoire" ? "Histoire" : r.type === "geographie" ? "Géographie" : r.type === "technologie" ? "Technologie" : r.type === "physique" ? "Physique" : r.type === "methode" ? "Méthode" : "Mathématiques"}</span>
             <h4 className="m-0 text-base font-bold">{r.titre}</h4>
             <p className="mt-2 text-sm leading-6 text-[color:var(--color-encre-faible)]">{r.resume}</p>
-            <details className="mt-auto border-t border-[color:var(--color-bordure)] pt-3">
-              <summary className="cursor-pointer text-sm font-bold text-[color:var(--color-accent)]">Comprendre cette notion</summary>
-              <ul className="my-3 list-disc space-y-2 pl-5 text-sm leading-6">{r.points.map((p) => <li key={p}>{p}</li>)}</ul>
-              <div className="rounded-xl bg-[color:var(--color-rose-clair)] p-3 text-sm leading-6">
-                <p className="m-0 font-bold">À toi de jouer</p>
-                <p className="mb-0 mt-2">{r.question}</p>
-                <details className="mt-3"><summary className="cursor-pointer font-semibold underline">Afficher la correction</summary><p className="mb-0 mt-2">{r.reponse}</p></details>
-              </div>
-              <a href={r.source} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-[color:var(--color-accent)] underline">Ressource officielle <ExternalLink size={15} aria-hidden="true" /></a>
-            </details>
+            <p className="mb-3 mt-auto text-xs font-semibold text-[color:var(--color-encre-faible)]">{parcoursPourRessource(r.id) ? `${parcoursPourRessource(r.id)!.parties.length} parties · ${parcoursPourRessource(r.id)!.exercices.length} exercices corrigés` : "Repères · question corrigée"}</p>
+            <div className="flex flex-wrap gap-2 border-t border-[color:var(--color-bordure)] pt-3">
+              <Link className="bouton bouton-primaire text-sm" href={`/app/banque/chapitres/${r.id}?selection=${encodeURIComponent(selection.cle)}`}><BookOpen size={16} aria-hidden="true" /> La leçon</Link>
+              <Link className="bouton bouton-secondaire text-sm" href={`/app/banque/chapitres/${r.id}?selection=${encodeURIComponent(selection.cle)}&onglet=exercices`}><Dumbbell size={16} aria-hidden="true" /> Exercices</Link>
+            </div>
           </article>)}
         </div> : <div className="max-w-3xl rounded-xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-6">
           <p className="m-0 font-semibold">Aucune fiche correspondante pour le moment.</p>
