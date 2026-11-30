@@ -25,6 +25,7 @@ export function CadreConnexion({
   publicCible = "eleve",
   ambianceScolaire = false,
   maquetteMobile,
+  enteteDansContenu = false,
 }: {
   etapeMobile?: 1 | 2;
   publicCible?: "eleve" | "professeur";
@@ -32,6 +33,8 @@ export function CadreConnexion({
   ambianceScolaire?: boolean;
   /** Maquette rose et bordeaux validée sur téléphone. Ne touche pas au bureau. */
   maquetteMobile?: "connexion" | "inscription";
+  /** Le formulaire d'inscription gère ses titres selon l'étape active. */
+  enteteDansContenu?: boolean;
   titre: string;
   sousTitre?: React.ReactNode;
   children: React.ReactNode;
@@ -102,13 +105,13 @@ export function CadreConnexion({
                 </ol>
                 {etapeMobile === 1 ? <div className={m.school}><School size={32} strokeWidth={1.5} aria-hidden="true" /></div> : null}
               </div> : null}
-              <h1 className={`m-0 mt-4 text-[1.75rem] font-extrabold leading-[1.15] tracking-[-0.035em] sm:text-[2rem] lg:mt-0 ${maquetteMobile ? rose.desktopTitle : ""}`}>
+              {!enteteDansContenu ? <><h1 className={`m-0 mt-4 text-[1.75rem] font-extrabold leading-[1.15] tracking-[-0.035em] sm:text-[2rem] lg:mt-0 ${maquetteMobile ? rose.desktopTitle : ""}`}>
                 <span className={etapeMobile ? m.desktop : undefined}>{titre}</span>
                 {etapeMobile ? <span className={m.mobile}>{etapeMobile === 1 ? <>Retrouve <em>ta classe.</em></> : <>Heureux de <em>te revoir.</em></>}</span> : null}
               </h1>
               {etapeMobile ? <p className={m.intro}>{etapeMobile === 1 ? "Commence par le code remis par ton établissement." : "Connecte-toi avec les accès de ton établissement."}</p> : null}
-              {sousTitre ? <p className={`m-0 mt-2 text-[1rem] text-[color:var(--color-encre-faible)] ${etapeMobile ? m.desktop : ""} ${maquetteMobile ? rose.desktopTitle : ""}`}>{sousTitre}</p> : null}
-              <div className={`mt-7 ${maquetteMobile ? rose.content : ""}`}>{children}</div>
+              {sousTitre ? <p className={`m-0 mt-2 text-[1rem] text-[color:var(--color-encre-faible)] ${etapeMobile ? m.desktop : ""} ${maquetteMobile ? rose.desktopTitle : ""}`}>{sousTitre}</p> : null}</> : null}
+              <div className={`${enteteDansContenu ? "" : "mt-7"} ${maquetteMobile ? rose.content : ""}`}>{children}</div>
               {etapeMobile ? <div className={m.mobileFooter}>{etapeMobile === 2 ? <><Link href="/acces-oublie">Accès oublié ?</Link><p>Besoin d’aide ? Contacte ton établissement.</p></> : <p>Les cours. La classe. Le lien.</p>}</div> : null}
             </div>
             </ViewTransition>
