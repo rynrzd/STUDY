@@ -77,6 +77,14 @@
     margin: -68px auto 0;
     padding: 0 15px max(35px, env(safe-area-inset-bottom));
   }
+  /* L'inscription descend naturellement jusqu'au bas de l'écran :
+     on conserve l'espace sûr de l'iPhone, sans bande pâle sous la carte. */
+  .mobileScene.inscriptionScene {
+    background: linear-gradient(180deg, #f5d7e5 0%, #f6e6ec 48%, #f4d5e2 100%);
+  }
+  .mobileScene.inscriptionScene .layout {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
   .mobileScene .card {
     width: 100%;
     max-width: none;

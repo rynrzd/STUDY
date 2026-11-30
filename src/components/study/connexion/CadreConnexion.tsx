@@ -53,7 +53,7 @@ export function CadreConnexion({
   ];
   return (
     <ConteneurEffets>
-      <div className={`sans-debordement min-h-dvh bg-[color:var(--color-fond)] ${etapeMobile ? m.root : ""} ${ambianceScolaire ? scolaire.scolaire : ""} ${maquetteMobile ? rose.mobileScene : ""}`} data-etape={etapeMobile}>
+      <div className={`sans-debordement min-h-dvh bg-[color:var(--color-fond)] ${etapeMobile ? m.root : ""} ${ambianceScolaire ? scolaire.scolaire : ""} ${maquetteMobile ? rose.mobileScene : ""} ${maquetteMobile === "inscription" ? rose.inscriptionScene : ""}`} data-etape={etapeMobile}>
         <header className="mx-auto flex h-16 w-full max-w-[1200px] items-center px-5 sm:px-8 lg:h-[72px]">
           <Link href="/" aria-label="AvecStudy, retour au site" className="inline-flex min-h-[44px] items-center text-[color:var(--color-encre)]">
             <MotSymbole titre="Study" className={`${maquetteMobile ? rose.brandDesktop : ""} block h-auto w-[80px] lg:w-[92px]`} />
