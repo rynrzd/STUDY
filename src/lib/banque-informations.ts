@@ -1,4 +1,5 @@
 import { nomNormalise, type EnseignementSouhaite } from "./projet-professeur.ts";
+import { texteRechercheParcours } from "./banque-parcours.ts";
 
 /**
  * Référentiel public : une matière ne se déduit jamais de la série STI2D.
@@ -118,13 +119,20 @@ export function affectationsDeLaBanque(
 
 /** Première sélection ciblée sans confondre les anciennes séries ni les voies. */
 export function ressourcesPour(affectation: AffectationBanque, recherche = ""): RessourceInformation[] {
-  const q = nomNormalise(recherche);
+  const mots = recherche.trim().split(/\s+/u).map(nomNormalise).filter(Boolean);
   return RESSOURCES_BANQUE.filter((ressource) => {
     if (cleMatiereBanque(ressource.matiere) !== cleMatiereBanque(affectation.matiere)) return false;
     if (ressource.niveau !== "tous" && affectation.niveau !== "inconnu" && ressource.niveau !== affectation.niveau) return false;
-    if (ressource.voie !== "toutes" && ressource.voie !== affectation.voie) return false;
-    if (ressource.serie && ressource.serie !== affectation.serie) return false;
-    return !q || nomNormalise([ressource.titre, ressource.resume, ...ressource.points].join(" ")).includes(q);
+    if (ressource.voie !== "toutes" && affectation.voie !== "inconnue" && ressource.voie !== affectation.voie) return false;
+    if (ressource.serie && affectation.serie && ressource.serie !== affectation.serie) return false;
+    const texte = nomNormalise([ressource.titre, ressource.resume, ...ressource.points, texteRechercheParcours(ressource.id)].join(" "));
+    return mots.every((mot) => texte.includes(mot));
+  }).sort((a, b) => {
+    if (!mots.length) return 0;
+    const poids = (ressource: RessourceInformation) => mots.reduce((score, mot) =>
+      score + (nomNormalise(ressource.titre).includes(mot) ? 5 : 0)
+      + (nomNormalise(ressource.resume).includes(mot) ? 2 : 0), 0);
+    return poids(b) - poids(a);
   });
 }
 
@@ -189,6 +197,14 @@ export const RESSOURCES_BANQUE: readonly RessourceInformation[] = [
     points: ["La division internationale du processus productif répartit les étapes entre plusieurs pays.", "Les ports comme Rotterdam connectent les espaces productifs aux échanges mondiaux.", "Le choix d'une localisation dépend des ressources et des réseaux disponibles."],
     question: "Explique en une phrase le rôle d'un grand port dans la mondialisation.",
     reponse: "Il relie les espaces de production et de consommation au commerce international grâce à ses infrastructures et ses connexions logistiques.", source: SOURCE_HISTOIRE, sourceTitre: "Éduscol · Première technologique",
+  },
+  {
+    id: "geo-tech-1-rotterdam", matiere: "Histoire-géographie", niveau: "premiere", voie: "technologique", type: "geographie",
+    titre: "Rotterdam : un grand port au cœur de la mondialisation",
+    resume: "Étude de cas complète : localisation du port néerlandais, conteneurs, hinterland européen, intermodalité, activités productives et enjeux environnementaux.",
+    points: ["Au débouché du Rhin et de la Meuse, Rotterdam relie les échanges maritimes aux territoires européens.", "Les terminaux et la zone industrialo-portuaire organisent les flux de marchandises et de matières premières.", "Le transport par train, péniche et route dessert l'hinterland européen ; la transition environnementale constitue un enjeu majeur."],
+    question: "Montre comment Rotterdam relie la mondialisation aux espaces productifs européens.",
+    reponse: "Ce port reçoit des marchandises transportées par mer, accueille des activités industrielles et logistiques, puis les redistribue dans son arrière-pays par différents modes de transport.", source: SOURCE_HISTOIRE, sourceTitre: "Éduscol · Géographie, première technologique",
   },
   {
     id: "histoire-tech-t-guerre", matiere: "Histoire-géographie", niveau: "terminale", voie: "technologique", type: "histoire",
