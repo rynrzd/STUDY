@@ -1,0 +1,70 @@
+.entreeAvant {
+  animation: entrerAvant 330ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.entreeArriere {
+  animation: entrerArriere 330ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes entrerAvant {
+  from { opacity: 0; transform: translateX(18px) translateY(5px); }
+  to { opacity: 1; transform: translateX(0) translateY(0); }
+}
+
+@keyframes entrerArriere {
+  from { opacity: 0; transform: translateX(-18px) translateY(5px); }
+  to { opacity: 1; transform: translateX(0) translateY(0); }
+}
+
+.retourEtape {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 7px 12px;
+  border: 1px solid var(--color-bordure);
+  border-radius: 999px;
+  color: var(--color-accent);
+  background: var(--color-surface);
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 160ms ease, transform 160ms ease;
+}
+
+.retourEtape:hover { border-color: var(--color-accent); transform: translateX(-2px); }
+.retourEtape:focus-visible, .relancer:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 3px; }
+
+.sauvegardeEtat {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  min-height: 24px;
+  margin-top: 10px;
+  color: var(--color-encre-faible);
+  font-size: 0.83rem;
+}
+
+.sauvegardeEtat svg { flex-shrink: 0; }
+.relancer { color: var(--color-accent); font-weight: 700; text-decoration: underline; cursor: pointer; }
+.tourne { animation: tourner 1.2s linear infinite; }
+@keyframes tourner { to { transform: rotate(360deg); } }
+
+.apercuMobile {
+  border: 1px solid var(--color-bordure);
+  border-radius: 16px;
+  padding: 16px;
+  background: var(--color-surface);
+}
+
+.apercuMobile summary {
+  color: var(--color-accent);
+  font-weight: 750;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entreeAvant, .entreeArriere, .tourne { animation: none; }
+  .retourEtape { transition: none; }
+}

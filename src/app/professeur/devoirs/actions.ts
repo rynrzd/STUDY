@@ -11,6 +11,7 @@ import {
   enregistrerRetour,
   majDevoir,
   marquerPapier,
+  notionsAssocieesAuDevoir,
   publierDevoir,
   publierCorrectionCommune,
   publierRetour,
@@ -72,6 +73,107 @@ const SCHEMA_DEVOIR = z.object({
   retard: z.enum(["accepter_avec_retard", "fermer"]),
 });
 
+const SCHEMA_NOUVEAU_DEVOIR = SCHEMA_DEVOIR.extend({
+  cours: z.string().uuid(),
+  seance: z.string().uuid().nullable(),
+  idempotence: z.string().uuid(),
+});
+
+function lireSaisieNouveauDevoir(donnees: FormData) {
+  return {
+    cours: donnees.get("cours"),
+    seance: donnees.get("seance") === "" || donnees.get("seance") === null ? null : donnees.get("seance"),
+    titre: donnees.get("titre"),
+    consigne: donnees.get("consigne") ?? "",
+    date: donnees.get("date") ?? "",
+    heure: donnees.get("heure") ?? "",
+    mode: donnees.get("mode") ?? "numerique",
+    remplacement: donnees.get("remplacement") ?? "oui",
+    retard: donnees.get("retard") ?? "accepter_avec_retard",
+    idempotence: donnees.get("idempotence"),
+  };
+}
+
+/**
+ * Un brouillon automatique est un vrai devoir privé, jamais une donnée laissée
+ * dans le navigateur d'un ordinateur scolaire partagé. La clé d'idempotence
+ * reste la même jusqu'à la publication ; le dernier envoi reprend ce brouillon.
+ */
+async function sauvegarderSaisiePrivee(
+  session: NonNullable<Awaited<ReturnType<typeof professeur>>>,
+  saisie: z.infer<typeof SCHEMA_NOUVEAU_DEVOIR>,
+): Promise<string | null> {
+  const echeance = echeanceDevoirVersIso(saisie.date, saisie.heure);
+  if (saisie.date !== "" && echeance === null) return null;
+
+  const cours = await coursDuProfesseur(session.jeton);
+  if (!cours.some((c) => c.id === saisie.cours)) return null;
+  const organisation = session.personne.organizationId;
+  if (!organisation) return null;
+
+  const client = clientUtilisateur(session.jeton);
+  if (saisie.seance) {
+    const { data: lecon, error: erreurLecon } = await client.from("lessons").select("id")
+      .eq("id", saisie.seance).eq("teaching_space_id", saisie.cours).maybeSingle();
+    if (erreurLecon || !lecon) return null;
+  }
+  const { data: deja, error: erreurLecture } = await client.from("assignments")
+    .select("id, state, created_by, teaching_space_id, lesson_id")
+    .eq("id", saisie.idempotence).maybeSingle();
+  if (erreurLecture) return null;
+
+  if (deja) {
+    if (deja.created_by !== session.personne.profileId || deja.state !== "brouillon") return null;
+    const nouvelEnseignement = deja.teaching_space_id !== saisie.cours || deja.lesson_id !== saisie.seance;
+    const notions = nouvelEnseignement
+      ? await notionsAssocieesAuDevoir({ jeton: session.jeton, cours: saisie.cours, seance: saisie.seance })
+      : undefined;
+    if (notions === null) return null;
+    const { data, error } = await client.from("assignments").update({
+      teaching_space_id: saisie.cours,
+      lesson_id: saisie.seance,
+      ...(notions ? { revision_notions: notions } : {}),
+      title: saisie.titre,
+      instructions: { consigne: saisie.consigne },
+      due_at: echeance,
+      submission_mode: saisie.mode,
+      allow_replacement: saisie.remplacement === "oui",
+      late_policy: saisie.retard,
+      updated_at: new Date().toISOString(),
+    }).eq("id", saisie.idempotence).eq("created_by", session.personne.profileId)
+      .eq("state", "brouillon").select("id").maybeSingle();
+    return !error && data ? data.id : null;
+  }
+
+  return creerDevoir({
+    jeton: session.jeton,
+    organisation,
+    cours: saisie.cours,
+    seance: saisie.seance,
+    auteur: session.personne.profileId,
+    titre: saisie.titre,
+    consigne: saisie.consigne,
+    echeance,
+    mode: saisie.mode,
+    remplacementAutorise: saisie.remplacement === "oui",
+    politiqueRetard: saisie.retard,
+    idempotence: saisie.idempotence,
+  });
+}
+
+/** Déclenché à faible fréquence pendant la saisie ; ne publie jamais. */
+export async function sauvegarderBrouillonAutomatique(donnees: FormData): Promise<EtatDevoirAction> {
+  const session = await professeur();
+  if (!session) return REFUS;
+  const analyse = SCHEMA_NOUVEAU_DEVOIR.safeParse(lireSaisieNouveauDevoir(donnees));
+  if (!analyse.success) return { etat: "erreur", message: "Complète le titre et la date avant d'enregistrer le brouillon." };
+  const identifiant = await sauvegarderSaisiePrivee(session, analyse.data);
+  if (identifiant) revalidatePath("/professeur/devoirs");
+  return identifiant
+    ? { etat: "ok", message: "Brouillon enregistré. Tu le retrouveras dans Mes devoirs." }
+    : { etat: "erreur", message: "La sauvegarde a échoué. Tu peux réessayer." };
+}
+
 /* -------------------------------------------------------------------------- */
 /* Créer                                                                       */
 /* -------------------------------------------------------------------------- */
@@ -83,59 +185,17 @@ export async function creerUnDevoir(
   const session = await professeur();
   if (session === null) return REFUS;
 
-  const analyse = SCHEMA_DEVOIR.extend({
-    cours: z.string().uuid(),
-    seance: z.string().uuid().nullable(),
-    idempotence: z.string().uuid(),
-    publication: z.enum(["brouillon", "publier"]),
-  }).safeParse({
-    cours: donnees.get("cours"),
-    seance: donnees.get("seance") === "" ? null : donnees.get("seance"),
-    titre: donnees.get("titre"),
-    consigne: donnees.get("consigne") ?? "",
-    date: donnees.get("date") ?? "",
-    heure: donnees.get("heure") ?? "",
-    mode: donnees.get("mode") ?? "numerique",
-    remplacement: donnees.get("remplacement") ?? "oui",
-    retard: donnees.get("retard") ?? "accepter_avec_retard",
-    idempotence: donnees.get("idempotence"),
-    publication: donnees.get("publication") ?? "brouillon",
-  });
+  const analyse = SCHEMA_NOUVEAU_DEVOIR.extend({ publication: z.enum(["brouillon", "publier"]) })
+    .safeParse({ ...lireSaisieNouveauDevoir(donnees), publication: donnees.get("publication") ?? "brouillon" });
 
   if (!analyse.success) {
     return { etat: "erreur", message: "Vérifiez le titre et la classe : ils sont obligatoires." };
   }
-  const echeance = echeanceDevoirVersIso(analyse.data.date, analyse.data.heure);
-  if (analyse.data.date !== "" && echeance === null) {
+  if (analyse.data.date !== "" && echeanceDevoirVersIso(analyse.data.date, analyse.data.heure) === null) {
     return { etat: "erreur", message: "Vérifie la date et l'heure de remise : elles doivent exister à Paris." };
   }
-
-  // Le cours doit être l'un des siens. RLS le redirait, mais le dire ici donne
-  // une phrase utile plutôt qu'un échec muet.
-  const cours = await coursDuProfesseur(session.jeton);
-  const leCours = cours.find((unCours) => unCours.id === analyse.data.cours);
-  if (leCours === undefined) return REFUS;
-
-  // L etablissement vient de la session, pas du cours : un professeur
-  // n appartient qu a un seul lycee, et le cours ne porte pas cette
-  // information.
-  const organisation = session.personne.organizationId;
-  if (organisation === null || organisation === undefined) return REFUS;
-
-  const identifiant = await creerDevoir({
-    jeton: session.jeton,
-    organisation,
-    cours: analyse.data.cours,
-    seance: analyse.data.seance,
-    auteur: session.personne.profileId,
-    titre: analyse.data.titre,
-    consigne: analyse.data.consigne,
-    echeance,
-    mode: analyse.data.mode,
-    remplacementAutorise: analyse.data.remplacement === "oui",
-    politiqueRetard: analyse.data.retard,
-    idempotence: analyse.data.idempotence,
-  });
+  // Reprend le même devoir si le brouillon a déjà été enregistré en arrière-plan.
+  const identifiant = await sauvegarderSaisiePrivee(session, analyse.data);
 
   if (identifiant === null) {
     return { etat: "erreur", message: "Le devoir n'a pas pu être créé." };

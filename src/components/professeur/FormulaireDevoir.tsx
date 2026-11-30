@@ -2,11 +2,13 @@
 
 import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
-import { creerUnDevoir, modifierUnDevoir } from "@/app/professeur/devoirs/actions";
+import { ArrowLeft, CheckCircle2, CloudUpload, LoaderCircle } from "lucide-react";
+import { creerUnDevoir, modifierUnDevoir, sauvegarderBrouillonAutomatique } from "@/app/professeur/devoirs/actions";
 import { ETAT_DEVOIR_INITIAL, type EtatDevoirAction } from "@/app/professeur/devoirs/etats";
 import { ApercuDevoirEleve } from "@/components/devoirs/ApercuDevoirEleve";
 import { EtapesParcours } from "@/components/study/EtapesParcours";
 import { dateDeRemiseRapide, selectionInitialeDevoir } from "@/lib/parcours-devoir";
+import styles from "./creation-devoir.module.css";
 
 /**
  * Créer ou modifier un devoir — cahier V5, §2.1.
@@ -70,12 +72,48 @@ export function FormulaireDevoir({
   const [coursChoisi, setCoursChoisi] = useState(selectionDepart.cours);
   const [mode, setMode] = useState(valeurs?.mode ?? "numerique");
   const [etape, setEtape] = useState<1 | 2 | 3>(!modification && selectionDepart.passerChoixClasse ? 2 : 1);
+  const [sens, setSens] = useState<"avant" | "arriere">("avant");
   const [titre, setTitre] = useState(valeurs?.titre ?? "");
   const [consigne, setConsigne] = useState(valeurs?.consigne ?? "");
   const [date, setDate] = useState(valeurs?.date ?? "");
   const [heure, setHeure] = useState(valeurs?.heure ?? "");
+  const [seanceChoisie, setSeanceChoisie] = useState("");
+  const [remplacement, setRemplacement] = useState(valeurs === undefined || valeurs.remplacement ? "oui" : "non");
+  const [retard, setRetard] = useState(valeurs?.retard ?? "accepter_avec_retard");
+  const [sauvegarde, setSauvegarde] = useState<"attente" | "en_cours" | "ok" | "erreur">("attente");
+  const [saisieSauvee, setSaisieSauvee] = useState("");
+  const [sauvegardeEnCours, setSauvegardeEnCours] = useState(false);
+  const derniereSauvegarde = useRef("");
+  const dernierEssai = useRef("");
+  const formulaire = useRef<HTMLFormElement>(null);
   const champTitre = useRef<HTMLInputElement>(null);
   const etapePrecedente = useRef(etape);
+
+  const empreinteBrouillon = JSON.stringify({ coursChoisi, titre, consigne, date, heure, mode, seanceChoisie, remplacement, retard });
+  useEffect(() => {
+    if (modification || !titre.trim() || !coursChoisi || sauvegardeEnCours) return;
+    if (empreinteBrouillon === derniereSauvegarde.current || empreinteBrouillon === dernierEssai.current) return;
+
+    const minuteur = window.setTimeout(async () => {
+      if (!formulaire.current) return;
+      dernierEssai.current = empreinteBrouillon;
+      setSauvegarde("en_cours");
+      setSauvegardeEnCours(true);
+      try {
+        const resultat = await sauvegarderBrouillonAutomatique(new FormData(formulaire.current));
+        if (resultat.etat === "ok") {
+          derniereSauvegarde.current = empreinteBrouillon;
+          setSaisieSauvee(empreinteBrouillon);
+          setSauvegarde("ok");
+        } else setSauvegarde("erreur");
+      } catch {
+        setSauvegarde("erreur");
+      } finally {
+        setSauvegardeEnCours(false);
+      }
+    }, 1400);
+    return () => window.clearTimeout(minuteur);
+  }, [modification, etape, coursChoisi, titre, empreinteBrouillon, sauvegardeEnCours, sauvegarde]);
 
   useEffect(() => {
     if (modification || etapePrecedente.current === etape) return;
@@ -95,17 +133,37 @@ export function FormulaireDevoir({
     mixte: "Papier ou fichier",
     aucune: "Rien à rendre",
   };
+  const apercu = (
+    <ApercuDevoirEleve
+      classe={libelleCours}
+      titre={titre.trim()}
+      consigne={consigne}
+      mode={mode}
+      echeance={date ? `${date.split("-").reverse().join("/")} à ${heure || "23 h 59"} (heure de Paris)` : "Sans date limite"}
+      etat="Pas encore remis"
+      simulation
+    />
+  );
+
+  function allerA(suivante: 1 | 2 | 3) {
+    setSens(suivante < etape ? "arriere" : "avant");
+    setEtape(suivante);
+  }
 
   function avancer() {
     if (etape === 2) {
       champTitre.current?.setCustomValidity(titre.trim() ? "" : "Indique un titre pour le devoir.");
       if (!champTitre.current?.reportValidity()) return;
     }
-    setEtape(etape === 1 ? 2 : 3);
+    allerA(etape === 1 ? 2 : 3);
   }
+
+  const animationEtape = sens === "arriere" ? styles.entreeArriere : styles.entreeAvant;
+  const etatSauvegarde = sauvegarde === "ok" && saisieSauvee !== empreinteBrouillon ? "attente" : sauvegarde;
 
   return (
     <form
+      ref={formulaire}
       action={action}
       noValidate={!modification}
       onSubmit={(evenement) => {
@@ -122,7 +180,10 @@ export function FormulaireDevoir({
 
       {!modification ? (
         <div className="atelier-devoir-entete mb-6 p-4 sm:p-5">
-          <p className="m-0 text-sm font-medium text-[color:var(--color-accent)]">Étape {etape} sur 3</p>
+          <div className="flex items-center justify-between gap-3">
+            <p className="m-0 text-sm font-medium text-[color:var(--color-accent)]">Étape {etape} sur 3</p>
+            {etape > 1 ? <button type="button" className={styles.retourEtape} onClick={() => allerA(etape === 3 ? 2 : 1)} aria-label="Revenir à l'étape précédente"><ArrowLeft size={18} aria-hidden="true" /> Retour</button> : null}
+          </div>
           <h3 className="m-0 mt-1 text-xl font-bold sm:text-2xl">{etape === 1 ? "Classe et matière" : etape === 2 ? "Préparer le travail" : "Vérifier avant de publier"}</h3>
           <p className="m-0 mt-1 text-sm text-[color:var(--color-encre-faible)]">Un devoir clair pour les élèves, en quelques minutes.</p>
           <div className="mt-5">
@@ -134,7 +195,7 @@ export function FormulaireDevoir({
       <div className={!modification ? "atelier-devoir-colonnes" : ""}>
       <div className="min-w-0">
       {!modification ? (
-        <section aria-label="Choisir les destinataires" className={etape === 1 ? "" : "hidden"}>
+        <section aria-label="Choisir les destinataires" className={etape === 1 ? animationEtape : "hidden"}>
         <h4 id={`${base}-etape-1`} tabIndex={-1} className="m-0 mb-4 text-lg font-bold">À qui donner ce devoir ?</h4>
         <div className="grid gap-4">
           <div>
@@ -148,7 +209,7 @@ export function FormulaireDevoir({
               required
               className="champ"
               value={coursChoisi}
-              onChange={(evenement) => setCoursChoisi(evenement.target.value)}
+              onChange={(evenement) => { setCoursChoisi(evenement.target.value); setSeanceChoisie(""); }}
             >
               {cours.map((unCours) => (
                 <option key={unCours.id} value={unCours.id}>
@@ -167,7 +228,7 @@ export function FormulaireDevoir({
         </section>
       ) : null}
 
-      <section aria-label="Décrire le travail" className={!modification && etape !== 2 ? "hidden" : ""}>
+      <section aria-label="Décrire le travail" className={!modification && etape !== 2 ? "hidden" : !modification ? animationEtape : ""}>
       {!modification ? <h4 id={`${base}-etape-2`} tabIndex={-1} className="m-0 mb-4 text-lg font-bold">Quel travail donner ?</h4> : null}
       {!modification ? (
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[color:var(--color-bordure)] bg-[color:var(--color-fond)] px-4 py-3">
@@ -175,7 +236,7 @@ export function FormulaireDevoir({
             <p className="m-0 text-sm text-[color:var(--color-encre-faible)]">Pour la classe</p>
             <p className="m-0 break-words font-semibold">{destination}</p>
           </div>
-          {cours.length > 1 ? <button type="button" className="bouton bouton-discret bouton-compact" onClick={() => setEtape(1)}>Changer</button> : null}
+          {cours.length > 1 ? <button type="button" className="bouton bouton-discret bouton-compact" onClick={() => allerA(1)}>Changer</button> : null}
         </div>
       ) : null}
       <div className={modification ? "" : "mt-2"}>
@@ -199,6 +260,18 @@ export function FormulaireDevoir({
           className="champ"
         />
       </div>
+      {!modification && titre.trim() ? (
+        <div className={styles.sauvegardeEtat} role="status" aria-live="polite" data-testid="devoir-sauvegarde-auto">
+          {etatSauvegarde === "en_cours" ? <LoaderCircle className={styles.tourne} size={17} aria-hidden="true" />
+            : etatSauvegarde === "ok" ? <CheckCircle2 size={17} aria-hidden="true" />
+              : <CloudUpload size={17} aria-hidden="true" />}
+          <span>{etatSauvegarde === "en_cours" ? "Sauvegarde du brouillon…" : etatSauvegarde === "ok"
+            ? "Brouillon enregistré — visible seulement par toi."
+            : etatSauvegarde === "erreur" ? "Sauvegarde interrompue. Ton texte est toujours ici."
+              : "Sauvegarde automatique après ta saisie."}</span>
+          {etatSauvegarde === "erreur" ? <button type="button" className={styles.relancer} onClick={() => { dernierEssai.current = ""; setSauvegarde("attente"); }}>Réessayer</button> : null}
+        </div>
+      ) : null}
 
       <div className="mt-4">
         <label className="etiquette" htmlFor={`${base}-consigne`}>
@@ -220,7 +293,7 @@ export function FormulaireDevoir({
           <details className="mt-4 rounded-xl border border-[color:var(--color-bordure)] p-4">
             <summary className="cursor-pointer font-semibold">Rattacher à une séance (facultatif)</summary>
             <label className="etiquette mt-4" htmlFor={`${base}-seance`}>Séance</label>
-            <select key={coursChoisi} id={`${base}-seance`} data-testid="devoir-seance" name="seance" className="champ" defaultValue="">
+            <select key={coursChoisi} id={`${base}-seance`} data-testid="devoir-seance" name="seance" className="champ" value={seanceChoisie} onChange={(evenement) => setSeanceChoisie(evenement.target.value)}>
               <option value="">Sans séance</option>
               {seancesDuCours.map((seance) => <option key={seance.id} value={seance.id}>{seance.titre}</option>)}
             </select>
@@ -250,7 +323,7 @@ export function FormulaireDevoir({
       ) : null}
       </section>
 
-      <section aria-label="Organiser la remise" className={!modification && etape !== 2 ? "hidden" : ""}>
+      <section aria-label="Organiser la remise" className={!modification && etape !== 2 ? "hidden" : !modification ? animationEtape : ""}>
       <fieldset className="m-0 mt-5 border-0 p-0">
         <legend className="mb-2 text-base font-bold">Comment les élèves rendent-ils le travail ?</legend>
 
@@ -327,7 +400,8 @@ export function FormulaireDevoir({
               data-testid="devoir-remplacement"
               name="remplacement"
               className="champ"
-              defaultValue={valeurs === undefined || valeurs.remplacement ? "oui" : "non"}
+              value={remplacement}
+              onChange={(evenement) => setRemplacement(evenement.target.value)}
             >
               <option value="oui">Autorisé jusqu&apos;à l&apos;échéance</option>
               <option value="non">Une seule remise</option>
@@ -343,7 +417,8 @@ export function FormulaireDevoir({
               data-testid="devoir-retard"
               name="retard"
               className="champ"
-              defaultValue={valeurs?.retard ?? "accepter_avec_retard"}
+              value={retard}
+              onChange={(evenement) => setRetard(evenement.target.value)}
             >
               <option value="accepter_avec_retard">Accepter, en notant le retard</option>
               <option value="fermer">Fermer la remise</option>
@@ -361,8 +436,12 @@ export function FormulaireDevoir({
       </section>
 
       {!modification ? (
-        <section aria-label="Vérifier le devoir" className={etape === 3 ? "" : "hidden"}>
+        <section aria-label="Vérifier le devoir" className={etape === 3 ? animationEtape : "hidden"}>
           <h4 id={`${base}-etape-3`} tabIndex={-1} className="m-0 mb-4 text-lg font-bold">Prêt à donner ce devoir ?</h4>
+          <p role="status" className="mb-4 mt-0 flex items-center gap-2 text-sm text-[color:var(--color-encre-faible)]">
+            {sauvegardeEnCours ? <LoaderCircle size={17} className={styles.tourne} aria-hidden="true" /> : <CloudUpload size={17} aria-hidden="true" />}
+            {sauvegardeEnCours ? "Le brouillon se sauvegarde…" : sauvegarde === "ok" && saisieSauvee === empreinteBrouillon ? "Une copie privée de ton devoir est enregistrée." : "Ton devoir reste privé jusqu’à sa publication."}
+          </p>
           <dl className="m-0 grid gap-3 rounded-xl border border-[color:var(--color-bordure)] bg-[color:var(--color-fond)] p-4">
             <div>
               <dt className="text-sm text-[color:var(--color-encre-faible)]">Classe et matière</dt>
@@ -381,7 +460,7 @@ export function FormulaireDevoir({
               <dd className="m-0 font-semibold">{libellesRemise[mode]}</dd>
             </div>
           </dl>
-          <button type="button" className="bouton bouton-discret bouton-compact mt-4" onClick={() => setEtape(2)}>Modifier les consignes ou la remise</button>
+          <button type="button" className="bouton bouton-discret bouton-compact mt-4" onClick={() => allerA(2)}>Modifier les consignes ou la remise</button>
         </section>
       ) : null}
 
@@ -401,35 +480,35 @@ export function FormulaireDevoir({
 
       {!modification && etape !== 3 ? (
         <div className="atelier-devoir-actions mt-6 flex flex-wrap items-center gap-3 border-t border-[color:var(--color-bordure)] pt-4">
-          {etape === 2 && cours.length > 1 ? <button type="button" data-testid="devoir-precedent" className="bouton bouton-secondaire" onClick={() => setEtape(1)}>Changer de classe</button> : null}
+          {etape === 2 && cours.length > 1 ? <button type="button" data-testid="devoir-precedent" className="bouton bouton-secondaire" onClick={() => allerA(1)}>Changer de classe</button> : null}
           <button type="button" data-testid="devoir-suivant" className="bouton bouton-primaire ml-auto" onClick={avancer}>{etape === 1 ? "Écrire les consignes" : "Vérifier le devoir"}</button>
         </div>
       ) : null}
       {modification ? <Bouton libelle="Enregistrer le devoir" /> : null}
       </div>
       {!modification ? (
-        <aside className={`atelier-devoir-apercu ${etape === 3 ? "" : "hidden lg:block"}`} data-testid="devoir-recapitulatif">
-          <h4 className="mb-3 mt-0 text-base font-bold text-[color:var(--color-accent)]">Aperçu côté élève</h4>
-          <ApercuDevoirEleve
-            classe={libelleCours}
-            titre={titre.trim()}
-            consigne={consigne}
-            mode={mode}
-            echeance={date ? `${date.split("-").reverse().join("/")} à ${heure || "23 h 59"} (heure de Paris)` : "Sans date limite"}
-            etat="Pas encore remis"
-            simulation
-          />
-          <p className="m-0 mt-3 text-sm font-semibold text-[color:var(--color-accent)]">
-            Les élèves ne verront le devoir que si tu choisis « Publier le devoir ».
-          </p>
+        <aside className={`atelier-devoir-apercu ${etape === 1 ? "hidden lg:block" : ""}`} data-testid="devoir-recapitulatif">
+          {etape === 2 ? (
+            <details className={`${styles.apercuMobile} lg:hidden`}>
+              <summary>Voir l’aperçu élève en direct</summary>
+              <div className="mt-4">{apercu}</div>
+            </details>
+          ) : null}
+          <div className={etape === 2 ? "hidden lg:block" : ""}>
+            <h4 className="mb-3 mt-0 text-base font-bold text-[color:var(--color-accent)]">Aperçu côté élève</h4>
+            {apercu}
+            <p className="m-0 mt-3 text-sm font-semibold text-[color:var(--color-accent)]">
+              Les élèves ne verront le devoir que si tu choisis « Publier le devoir ».
+            </p>
+          </div>
         </aside>
       ) : null}
       </div>
       {!modification && etape === 3 ? (
         <div className="atelier-devoir-actions mt-6 flex flex-col gap-3 border-t border-[color:var(--color-bordure)] pt-5 sm:flex-row sm:items-center sm:justify-end">
-          <button type="button" data-testid="devoir-precedent" className="bouton bouton-discret" onClick={() => setEtape(2)}>Modifier</button>
-          <Bouton libelle="Garder en brouillon" publication="brouillon" />
-          <Bouton libelle="Publier le devoir" publication="publier" accentue />
+          <button type="button" data-testid="devoir-precedent" className="bouton bouton-discret" onClick={() => allerA(2)}>Modifier</button>
+          <Bouton libelle="Garder en brouillon" publication="brouillon" bloque={sauvegardeEnCours} />
+          <Bouton libelle="Publier le devoir" publication="publier" accentue bloque={sauvegardeEnCours} />
         </div>
       ) : null}
       {!modification && etape === 3 ? (
@@ -441,7 +520,7 @@ export function FormulaireDevoir({
   );
 }
 
-function Bouton({ libelle, publication, accentue = false }: { libelle: string; publication?: "brouillon" | "publier"; accentue?: boolean }) {
+function Bouton({ libelle, publication, accentue = false, bloque = false }: { libelle: string; publication?: "brouillon" | "publier"; accentue?: boolean; bloque?: boolean }) {
   const { pending, data } = useFormStatus();
   const actionCourante = data?.get("publication");
   return (
@@ -450,7 +529,7 @@ function Bouton({ libelle, publication, accentue = false }: { libelle: string; p
       data-testid={publication === "brouillon" ? "devoir-garder-brouillon" : "devoir-valider"}
       name={publication === undefined ? undefined : "publication"}
       value={publication}
-      disabled={pending}
+      disabled={pending || bloque}
       className={`bouton ${accentue || publication === undefined ? "bouton-primaire" : "bouton-secondaire"} w-full min-w-0 whitespace-normal py-3 text-center leading-5 sm:w-auto ${publication === undefined ? "mt-5" : ""}`}
     >
       {pending && (publication === undefined || actionCourante === publication) ? "Enregistrement…" : libelle}
