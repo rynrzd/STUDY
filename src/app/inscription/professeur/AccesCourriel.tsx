@@ -53,16 +53,18 @@ export function DemandeLien({ mode, adresse }: { mode: "confirmation" | "recuper
   );
 }
 
-export function UtiliserCode({ adresse }: { adresse?: string }) {
+export function UtiliserCode({ adresse, dansInscription = false }: { adresse?: string; dansInscription?: boolean }) {
   const [etat, action, attente] = useActionState(confirmerCodeProfesseur, ETAT_INSCRIPTION_PROFESSEUR);
   if (etat.etat === "confirmee") return <AdresseConfirmee />;
 
   return (
-    <section aria-labelledby="confirmation-code-titre" className={styles.carte} data-attente={attente || undefined}>
-      <span className={styles.iconeCourriel} aria-hidden="true"><MailCheck size={22} strokeWidth={1.8} /></span>
-      <p className={styles.surtitre}>Plus qu&apos;une petite étape</p>
-      <h2 id="confirmation-code-titre" className={styles.titre}>Vérifie ton adresse.</h2>
-      <p className={styles.introduction}>Recopie les 6 chiffres du mail AvecStudy. Après ça, ton espace est à toi !</p>
+    <section aria-label={dansInscription ? "Saisir le code de vérification" : undefined} aria-labelledby={dansInscription ? undefined : "confirmation-code-titre"} className={styles.carte} data-attente={attente || undefined}>
+      {!dansInscription ? <>
+        <span className={styles.iconeCourriel} aria-hidden="true"><MailCheck size={22} strokeWidth={1.8} /></span>
+        <p className={styles.surtitre}>Plus qu&apos;une petite étape</p>
+        <h2 id="confirmation-code-titre" className={styles.titre}>Vérifie ton adresse.</h2>
+        <p className={styles.introduction}>Recopie les 6 chiffres du mail AvecStudy. Après ça, ton espace est à toi !</p>
+      </> : null}
       <form action={action} className="mt-4 grid gap-4">
         <label className="etiquette" htmlFor="confirmation-code-email">Adresse e-mail du compte</label>
         <input id="confirmation-code-email" className="champ champ-acces -mt-3" name="email" type="email" autoComplete="email" defaultValue={adresse} maxLength={180} required />
