@@ -248,7 +248,7 @@ export function FormulaireDevoir({
             {cours.map((unCours) => (
               <label key={unCours.id} className={`${styles.carteCours} ${coursChoisi === unCours.id ? styles.carteCoursActive : ""}`}>
                 <input type="radio" name="cours" value={unCours.id} checked={coursChoisi === unCours.id}
-                  onChange={() => { setCoursChoisi(unCours.id); setSeanceChoisie(""); }} />
+                  onChange={() => { setCoursChoisi(unCours.id); setSeanceChoisie(""); setChapitreNom(""); }} />
                 <span className={styles.iconeCours}><BookOpenText size={22} aria-hidden="true" /></span>
                 <span className={styles.libelleCarteCours}><strong>{unCours.classe ?? unCours.libelle}</strong><small>{unCours.matiere ?? "Cours de la classe"}</small></span>
                 <span className={styles.cocheCours}><Check size={17} aria-hidden="true" /></span>
@@ -337,15 +337,19 @@ export function FormulaireDevoir({
       </section>
       {!modification ? (
         seancesDuCours.length > 0 ? (
-          <details className={styles.optionsSouples}>
-            <summary>Associer ce devoir à un cours (facultatif)</summary>
-            <label className="etiquette mt-4" htmlFor={`${base}-seance`}>Séance</label>
+          <details open className={styles.optionsSouples}>
+            <summary>Relier le devoir à une leçon (conseillé)</summary>
+            <label className="etiquette mt-4" htmlFor={`${base}-seance`}>Leçon déjà publiée ou en préparation</label>
             <select key={coursChoisi} id={`${base}-seance`} data-testid="devoir-seance" name="seance" className="champ" value={seanceChoisie} onChange={(evenement) => setSeanceChoisie(evenement.target.value)}>
-              <option value="">Sans séance</option>
+              <option value="">Aucune leçon liée — devoir autonome</option>
               {seancesDuCours.map((seance) => <option key={seance.id} value={seance.id}>{seance.titre}</option>)}
             </select>
+            <p className="mb-0 mt-2 text-sm leading-6 text-[color:var(--color-encre-faible)]">Si tu choisis une leçon, les élèves retrouveront plus facilement les explications et les exercices qui préparent ce devoir. Tu peux aussi garder un devoir totalement indépendant.</p>
           </details>
-        ) : <input type="hidden" name="seance" value="" />
+        ) : <div className="mt-3 rounded-xl border border-[color:var(--color-bordure)] p-4 text-sm leading-6">
+          <input type="hidden" name="seance" value="" />
+          Aucune leçon n&apos;est encore préparée dans cette classe. Tu peux donner ce devoir seul, puis ajouter une leçon plus tard.
+        </div>
       ) : null}
       {!modification ? (
         <div className={styles.dateCarte}>
@@ -512,6 +516,10 @@ export function FormulaireDevoir({
             {chapitreNom.trim() ? <div>
               <dt className="text-sm text-[color:var(--color-encre-faible)]">Chapitre</dt>
               <dd className="m-0 font-semibold">{chapitreNom.trim()}</dd>
+            </div> : null}
+            {seanceChoisie ? <div>
+              <dt className="text-sm text-[color:var(--color-encre-faible)]">Leçon liée</dt>
+              <dd className="m-0 font-semibold">{seancesDuCours.find((s) => s.id === seanceChoisie)?.titre ?? "Leçon sélectionnée"}</dd>
             </div> : null}
           </dl>
           <button type="button" className={styles.precedent} onClick={() => allerA(2)}><ArrowLeft size={16} aria-hidden="true" /> Modifier le travail</button>

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { BookOpen, Dumbbell, FileText, RotateCcw } from "lucide-react";
-import { cleSelectionBanque } from "@/lib/banque-informations";
 import { EnTetePage, EtatErreur, EtatVide, ICONE, Ligne, ListeLignes, TuileIcone, dateLisible } from "@/components/study/ui";
 import type { mesCours, seancesParChapitre } from "@/lib/v6/cours";
 
@@ -20,7 +19,7 @@ export function VueUnCours({ id, cours, chapitres, nbSeances, requete }: {
         sousTitre={cours ? [cours.classe, cours.enseignants].filter(Boolean).join(" · ") : null}
         actions={
           nbSeances > 0 && cours ? (
-            <Link href={`/app/banque?selection=${encodeURIComponent(cleSelectionBanque(cours.matiere, cours.classe))}`} className="bouton bouton-primaire">
+            <Link href={`/app/banque?cours=${encodeURIComponent(cours.id)}`} className="bouton bouton-primaire">
               <RotateCcw {...ICONE} /> Leçons et exercices
             </Link>
           ) : null

@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BookOpen, Dumbbell, Search } from "lucide-react";
+import { BookOpen, ClipboardList, Dumbbell, Search } from "lucide-react";
 import { ComplementsDocumentaires } from "@/components/banque/ComplementsDocumentaires";
 import { RubriqueCoursEleve } from "@/components/study/Rubriques";
 import { EnTetePage, EtatErreur } from "@/components/study/ui";
 import { banquesDesCoursSuivis, ressourcesPour } from "@/lib/banque-informations";
 import { rubriquesProfesseur } from "@/lib/banque-chapitres-professeur";
 import { chercherDocumentsPublics } from "@/lib/banque-documentaire-serveur";
+import { devoirsDeLEleve } from "@/lib/devoirs";
 import { parcoursPourRessource } from "@/lib/banque-parcours";
 import { mesCours, seancesParChapitre } from "@/lib/v6/cours";
 import { contexteApp, idRequete } from "@/lib/v6/contexte";
@@ -19,7 +20,7 @@ export const dynamic = "force-dynamic";
 
 /** Une banque visible par l'élève seulement si le cours fait partie de ses affectations vérifiées. */
 export default async function BanqueInformationsEleve({ searchParams }: {
-  searchParams: Promise<{ selection?: string; q?: string }>;
+  searchParams: Promise<{ selection?: string; cours?: string; q?: string }>;
 }) {
   const ctx = await contexteApp();
   const cours = await mesCours(ctx.jeton);
@@ -31,11 +32,20 @@ export default async function BanqueInformationsEleve({ searchParams }: {
 
   const affectations = banquesDesCoursSuivis(cours);
   const params = await searchParams;
-  const selection = affectations.find((a) => a.cle === params.selection) ?? affectations[0] ?? null;
+  const selection = affectations.find((a) => a.coursId === params.cours)
+    ?? affectations.find((a) => a.cle === params.selection)
+    ?? affectations[0] ?? null;
   const recherche = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
   const ressources = selection ? ressourcesPour(selection, recherche) : [];
-  const chapitresDuProfesseur = selection?.coursId ? await seancesParChapitre(ctx.jeton, selection.coursId) : [];
+  const [chapitresDuProfesseur, devoirs] = selection?.coursId
+    ? await Promise.all([seancesParChapitre(ctx.jeton, selection.coursId), devoirsDeLEleve(ctx.jeton)])
+    : [[], []];
   const leconsDeMaClasse = rubriquesProfesseur(chapitresDuProfesseur ?? [], recherche);
+  const motsRecherche = recherche.toLocaleLowerCase("fr").normalize("NFD").replace(/[\u0300-\u036f]/gu, "");
+  const devoirsDuCours = devoirs.filter((devoir) => devoir.cours === selection?.coursId && (
+    !motsRecherche || [devoir.titre, devoir.chapitreNom ?? "", devoir.consigne]
+      .join(" ").toLocaleLowerCase("fr").normalize("NFD").replace(/[\u0300-\u036f]/gu, "").includes(motsRecherche)
+  ));
   // Recherche volontaire uniquement, sur un terme public. Jamais de devoir
   // privé ni de notes de classe envoyés à l'encyclopédie externe.
   const documents = selection && recherche.length >= 3 && ressources.length === 0 && leconsDeMaClasse.length === 0
@@ -101,6 +111,24 @@ export default async function BanqueInformationsEleve({ searchParams }: {
               </ul>
             </article>)}
           </div> : <p className="mb-7 max-w-3xl text-sm text-[color:var(--color-encre-faible)]">{recherche ? "Aucune leçon publiée de ta classe ne correspond à cette recherche." : "Ton professeur n’a pas encore publié de leçon dans ce cours. Tu peux consulter les ressources complémentaires ci-dessous."}</p>}
+
+        {devoirsDuCours.length > 0 ? <section aria-labelledby="devoirs-banque" className="mb-8 max-w-4xl">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <h3 id="devoirs-banque" className="m-0 text-lg font-bold">Devoirs liés à cette matière</h3>
+            <Link href="/app/devoirs" className="text-sm font-bold text-[color:var(--color-accent)]">Tous mes devoirs</Link>
+          </div>
+          <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2">
+            {devoirsDuCours.slice(0, 8).map((devoir) => <li key={devoir.id} className="rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-5">
+              <p className="m-0 mb-1 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[color:var(--color-accent)]"><ClipboardList size={15} aria-hidden="true" /> Travail du professeur</p>
+              <h4 className="mb-1 mt-2 text-base font-bold">{devoir.titre}</h4>
+              {devoir.chapitreNom ? <p className="mb-3 mt-0 text-sm text-[color:var(--color-encre-faible)]">{devoir.chapitreNom}</p> : null}
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Link className="bouton bouton-secondaire text-sm" href={`/app/devoirs/${devoir.id}`}>Voir le devoir</Link>
+                <Link className="bouton bouton-primaire text-sm" href={`/app/devoirs/${devoir.id}/parcours`}>Comprendre et réviser</Link>
+              </div>
+            </li>)}
+          </ul>
+        </section> : null}
 
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="m-0 text-lg font-bold">Fiches et exercices complémentaires</h3>

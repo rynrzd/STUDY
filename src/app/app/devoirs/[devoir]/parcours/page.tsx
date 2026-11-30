@@ -4,7 +4,6 @@ import { BookOpen, Dumbbell } from "lucide-react";
 import { notFound, redirect } from "next/navigation";
 import { EntrainementAdapte } from "@/components/eleve/EntrainementAdapte";
 import { chapitresDuCoursPourDevoir, trouverChapitreDeBanque } from "@/lib/banque-devoir";
-import { cleSelectionBanque } from "@/lib/banque-informations";
 import { parcoursPourRessource } from "@/lib/banque-parcours";
 import { devoir as lireDevoir } from "@/lib/devoirs";
 import { coursDeLEleve, seancesPubliees } from "@/lib/espace-eleve";
@@ -38,7 +37,21 @@ export default async function ParcoursDuDevoir({ params }: { params: Promise<{ d
     .filter((texte) => texte.trim().length >= 20)
     .slice(0, 20)
     .map((texte) => ({ texte: texte.slice(0, 12_000), titre: s.titre, origine: `Séance du professeur` })));
-  const exercices = proposerExercicesDepuisCours(passages, { matiere: cours.matiere, limite: 8 }).propositions;
+  // Un devoir peut être publié sans aucune leçon. Si sa consigne contient une
+  // notion exploitable, proposer un entraînement distinct à partir de celle-ci
+  // (jamais une correction déguisée du devoir à rendre). Sans source assez
+  // précise, ne pas inventer de savoir ou d'exercice corrigé.
+  const consigneSuffisante = leDevoir.consigne.trim().length >= 30;
+  const passagesConsigne = consigneSuffisante ? [{
+    texte: leDevoir.consigne.slice(0, 5_000),
+    titre: [leDevoir.chapitreNom, leDevoir.titre].filter(Boolean).join(" · "),
+    origine: "Consigne publiée du devoir",
+  }] : [];
+  const entrainementDepuisConsigne = passages.length === 0;
+  const exercices = proposerExercicesDepuisCours(
+    entrainementDepuisConsigne ? passagesConsigne : passages,
+    { matiere: cours.matiere, limite: 8 },
+  ).propositions;
 
   const banqueId = leDevoir.banqueId ?? trouverChapitreDeBanque(cours, {
     chapitre: leDevoir.chapitreNom ?? "", titre: leDevoir.titre, consigne: leDevoir.consigne,
@@ -56,7 +69,7 @@ export default async function ParcoursDuDevoir({ params }: { params: Promise<{ d
       <h1 className="mb-3 text-3xl font-bold tracking-tight">Réviser pour « {leDevoir.titre} »</h1>
       {leDevoir.chapitreNom ? <p className="mt-0 text-[color:var(--color-encre-faible)]">Chapitre indiqué par ton professeur : <strong>{leDevoir.chapitreNom}</strong></p> : null}
       <p className="mb-8 text-sm leading-6 text-[color:var(--color-encre-faible)]">
-        Ce parcours recherche les leçons déjà publiées dans <strong>ton cours</strong>, puis prépare des questions à partir de leur contenu. Il ne modifie pas le devoir à rendre.
+        Ce parcours recherche les leçons déjà publiées dans <strong>ton cours</strong>, puis prépare des questions à partir de leur contenu. Si aucune leçon n&apos;est encore disponible, il utilise uniquement les informations présentes dans la consigne. Il ne modifie pas le devoir à rendre.
       </p>
 
       <section aria-labelledby="comprendre-devoir" className="mb-8">
@@ -81,8 +94,13 @@ export default async function ParcoursDuDevoir({ params }: { params: Promise<{ d
         {details.length === 0 && !banque ? <div className="rounded-2xl border border-[color:var(--color-bordure)] p-5">
           <p className="mt-0 font-semibold">Aucune leçon source retrouvée pour le moment.</p>
           <p className="mb-3 text-sm leading-6">Le chapitre peut être librement choisi par ton professeur. Pour éviter d&apos;inventer un cours, AvecStudy attend une leçon publiée ou une ressource vérifiée sur ce sujet. Tu peux demander le support à ton professeur.</p>
+          <ol className="mb-4 grid gap-2 pl-5 text-sm leading-6">
+            <li>Relis la consigne du devoir et repère les notions à travailler.</li>
+            <li>Cherche la notion dans la banque de ta matière ou demande le support au professeur.</li>
+            <li>Si un entraînement est disponible plus bas, essaie-le avant de rendre ta propre réponse.</li>
+          </ol>
           {leDevoir.chapitreNom?.trim() ? <>
-            <Link href={`/app/banque?selection=${encodeURIComponent(cleSelectionBanque(cours.matiere, cours.classe))}&q=${encodeURIComponent(leDevoir.chapitreNom)}`} className="bouton bouton-secondaire">Chercher un document sur ce chapitre</Link>
+            <Link href={`/app/banque?cours=${encodeURIComponent(cours.id)}&q=${encodeURIComponent(leDevoir.chapitreNom)}`} className="bouton bouton-secondaire">Chercher un document sur ce chapitre</Link>
             <p className="mb-0 mt-2 text-xs leading-5 text-[color:var(--color-encre-faible)]">Ce bouton lance une recherche externe sur les seuls mots du chapitre, jamais sur ta copie ni sur les consignes privées.</p>
           </> : null}
         </div> : null}
@@ -90,6 +108,7 @@ export default async function ParcoursDuDevoir({ params }: { params: Promise<{ d
 
       <section aria-labelledby="entrainer-devoir" className="mb-8">
         <h2 id="entrainer-devoir" className="mb-4 flex items-center gap-2 text-xl font-bold"><Dumbbell size={22} aria-hidden="true" /> S&apos;entraîner</h2>
+        {entrainementDepuisConsigne && exercices.length > 0 ? <p className="mb-3 rounded-xl bg-[color:var(--color-surface-douce)] p-3 text-sm leading-6">Ces questions de révision partent de la <strong>consigne du devoir</strong>, faute de leçon publiée correspondante. Ce sont des exercices différents du travail à rendre ; ils ne constituent pas son corrigé.</p> : null}
         {exercices.length > 0 ? <EntrainementAdapte exercices={exercices} /> : null}
         {banque && <div className="mt-4 rounded-2xl border border-[color:var(--color-bordure)] p-5">
           <p className="m-0 mb-3 text-sm">{banque.exercices.length} exercices complémentaires avec indices et corrections sur « {ressource?.titre} ».</p>

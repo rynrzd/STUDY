@@ -92,7 +92,12 @@ export function affectationsDeLaBanque(
   const resultat: AffectationBanque[] = [];
   const vues = new Set<string>();
   const ajoute = (matiere: string, classe: string | null, coursId: string | null, origine: AffectationBanque["origine"]) => {
-    const cle = cleSelectionBanque(matiere, classe);
+    const cleBase = cleSelectionBanque(matiere, classe);
+    // Deux groupes distincts peuvent suivre la même matière sans nom de
+    // classe (et deux années peuvent porter le même libellé). Ils ne doivent
+    // jamais fusionner leurs banques privées sous une clé d'écran identique.
+    const homonyme = coursId !== null && resultat.some((a) => a.cle === cleBase && a.coursId !== null && a.coursId !== coursId);
+    const cle = homonyme ? `${cleBase}|${coursId}` : cleBase;
     if (vues.has(cle)) return;
     vues.add(cle);
     resultat.push({ cle, matiere, classe, coursId, origine, ...contexteDeClasse(classe) });

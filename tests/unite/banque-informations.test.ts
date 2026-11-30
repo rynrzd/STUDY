@@ -66,6 +66,19 @@ test("les banques de l'élève ne viennent que des cours réellement suivis, pas
   assert.ok(ressourcesPour(banques[1]!).every((r) => cleMatiereBanque(r.matiere) === "anglais"));
 });
 
+test("deux groupes d'anglais distincts ne partagent pas artificiellement la même banque", () => {
+  const cours = [
+    { id: "anglais-groupe-a", matiere: "Anglais", classe: null, enseigne: false },
+    { id: "anglais-groupe-b", matiere: "Anglais", classe: null, enseigne: false },
+    { id: "anglais-autre", matiere: "Anglais", classe: "1STI2D2", enseigne: false },
+  ];
+  const banques = banquesDesCoursSuivis(cours);
+  assert.equal(banques.length, 3);
+  assert.deepEqual(banques.map((b) => b.coursId), cours.map((c) => c.id));
+  assert.equal(new Set(banques.map((b) => b.cle)).size, 3);
+  assert.ok(banques.every((b) => b.matiere === "Anglais"));
+});
+
 test("cinq nouveaux chapitres d'histoire-géographie de première technologique relient leçons et exercices", () => {
   const chapitres = ["histoire-tech-1-1848", "histoire-tech-1-troisieme-republique", "histoire-tech-1-premiere-guerre", "geo-tech-1-espaces-ruraux", "geo-tech-1-chine"];
   const [banque] = affectationsDeLaBanque(["Histoire-géographie"], [], [{ classe: "Première STI2D", matiere: "Histoire-géographie" }]);

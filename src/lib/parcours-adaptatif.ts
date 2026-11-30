@@ -27,7 +27,8 @@ const MOTS_IGNORES = new Set([
 ]);
 
 function normaliser(texte: string): string {
-  return texte.normalize("NFD").replace(/[\u0300-\u036f]/gu, "").toLowerCase().replace(/[^a-z0-9]+/gu, " ").trim();
+  return texte.normalize("NFD").replace(/[\u0300-\u036f]/gu, "").toLowerCase().replace(/[^a-z0-9]+/gu, " ")
+    .replace(/\btrigo\b/gu, "trigonometrie").trim();
 }
 
 function mots(texte: string): Set<string> {
@@ -52,7 +53,6 @@ export function choisirSeancesPourDevoir(
   candidates: readonly SeanceCandidate[],
   limite = 3,
 ): SeanceCandidate[] {
-  const demande = [devoir.titre, devoir.consigne].join(" ");
   const cible = devoir.chapitreNom?.trim() ?? "";
   return candidates.map((seance, ordre) => {
     let score = 0;
@@ -60,7 +60,14 @@ export function choisirSeancesPourDevoir(
     else if (devoir.chapitreId && seance.chapter_id === devoir.chapitreId) score = 150;
     else {
       const description = [seance.title, seance.objective ?? ""].join(" ");
-      score = Math.max(pertinence(cible, description) + (cible ? 25 : 0), pertinence(demande, description));
+      // Une longue consigne contient beaucoup de verbes et de détails qui
+      // diluent le titre précis « Trigonométrie » ou « Rotterdam » si l'on
+      // compare tout d'un seul bloc. Chaque indice est rapproché séparément.
+      score = Math.max(
+        pertinence(cible, description) + (cible ? 25 : 0),
+        pertinence(devoir.titre, description),
+        pertinence(devoir.consigne, description),
+      );
     }
     return { seance, score, ordre };
   }).filter(({ score }) => score >= 40)

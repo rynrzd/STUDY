@@ -197,6 +197,67 @@ interface Definition {
   readonly passage: PassagePourExercice;
 }
 
+interface LacuneSource {
+  readonly phrase: string;
+  readonly mot: string;
+  readonly choix: readonly string[];
+  readonly passage: PassagePourExercice;
+  readonly index: number;
+}
+
+// Les QCM de rappel portent sur des mots réellement écrits dans le support.
+// Les distracteurs sont aussi extraits du texte : aucune définition ou date
+// n'est fabriquée, quelle que soit la matière enseignée.
+const MOTS_NON_PEDAGOGIQUES = new Set([
+  "alors", "aussi", "apres", "avant", "autres", "avoir", "bien", "cette", "comme", "comment",
+  "dans", "depuis", "donc", "elles", "encore", "entre", "est", "faire", "faut", "leurs",
+  "mais", "meme", "notre", "nous", "parce", "parmi", "peut", "plus", "pour", "pourquoi",
+  "quand", "quel", "quelle", "quelles", "quels", "sont", "sous", "suite", "tous", "toute",
+  "toutes", "travers", "trois", "vous", "avec", "ainsi", "chaque", "leurs", "utilise",
+  "exemple", "exercice", "exercices", "chapitre", "professeur", "seance", "lecon", "cours",
+  "about", "after", "before", "their", "there", "these", "those", "where", "which", "while",
+  "would", "should", "could", "using", "with", "from", "this", "that", "they", "them",
+]);
+
+function motNormalise(mot: string): string {
+  return mot.normalize("NFD").replace(/[\u0300-\u036f]/gu, "").toLocaleLowerCase("fr");
+}
+
+function motsDeLaPhrase(phrase: string): { mot: string; debut: number }[] {
+  return [...phrase.matchAll(/[\p{L}][\p{L}\p{M}’'-]{4,}/gu)]
+    .map((resultat) => ({ mot: resultat[0], debut: resultat.index }))
+    .filter(({ mot }) => !MOTS_NON_PEDAGOGIQUES.has(motNormalise(mot)));
+}
+
+function lacunesDes(passages: readonly PassagePourExercice[]): LacuneSource[] {
+  const resultat: LacuneSource[] = [];
+  for (const [passageIndex, passage] of passages.entries()) {
+    const toutesPhrases = passage.texte.replace(/\s+/gu, " ").trim().split(/(?<=[.!?;])\s+/u).slice(0, 30);
+    const phrases = toutesPhrases.filter((p) => p.length >= 50 && p.length <= 340);
+    const vues = new Set<string>();
+    for (const [index, phrase] of phrases.entries()) {
+      const mots = motsDeLaPhrase(phrase);
+      const distincts = [...new Map(mots.map((m) => [motNormalise(m.mot), m.mot])).values()];
+      if (distincts.length < 4) continue;
+      const motsTitre = new Set(motsDeLaPhrase(passage.titre).map((m) => motNormalise(m.mot)));
+      const [cible] = [...mots].sort((a, b) => {
+        const score = (m: typeof a) => Number(motsTitre.has(motNormalise(m.mot))) * 12
+          + Number(m.mot[0] !== m.mot[0]?.toLocaleLowerCase("fr")) * 6 + Math.min(m.mot.length, 15);
+        return score(b) - score(a) || a.debut - b.debut;
+      });
+      if (!cible || vues.has(motNormalise(cible.mot))) continue;
+      const autres = distincts.filter((m) => motNormalise(m) !== motNormalise(cible.mot)).slice(0, 3);
+      if (autres.length < 3) continue;
+      vues.add(motNormalise(cible.mot));
+      // Plusieurs blocs d'une même séance ont le même titre : leur identifiant
+      // doit pourtant rester distinct pour le suivi des exercices.
+      resultat.push({ phrase, mot: cible.mot, choix: [cible.mot, ...autres], passage, index: passageIndex * 32 + index });
+      if (vues.size >= 8) break;
+    }
+  }
+  return resultat;
+}
+
 function definitionsDes(passages: readonly PassagePourExercice[]): Definition[] {
   const resultats: Definition[] = [];
   for (const passage of passages) {
@@ -251,6 +312,7 @@ const CONSIGNES: readonly string[] = [
 type Groupe =
   | { readonly type: "calcul"; readonly relation: Relation; readonly passage: PassagePourExercice; readonly nombre: number }
   | { readonly type: "definition"; readonly definition: Definition; readonly distracteurs: readonly Definition[]; readonly nombre: number }
+  | { readonly type: "lacune"; readonly lacune: LacuneSource; readonly nombre: number }
   | { readonly type: "redaction"; readonly passages: readonly PassagePourExercice[]; readonly nombre: number };
 
 /** Nombre d'éléments des premiers tours : sert à indexer sans créer 5 000 objets en mémoire. */
@@ -291,6 +353,22 @@ function construireProposition(groupe: Groupe, variante: number): PropositionExe
       indice: `Recherche le terme « ${definition.terme} » dans la séance.`,
       explication: `D’après « ${sourceDe(definition.passage)} » : ${definition.terme} : ${definition.description}`.slice(0, 4000),
       source: sourceDe(definition.passage), extrait: `${definition.terme} : ${definition.description}`,
+    };
+  }
+
+  if (groupe.type === "lacune") {
+    const { lacune } = groupe;
+    const question = lacune.phrase.replace(lacune.mot, "________");
+    const decalage = lacune.index % lacune.choix.length;
+    const choix = [...lacune.choix.slice(decalage), ...lacune.choix.slice(0, decalage)];
+    return {
+      id: `lacune-${lacune.index}-${sourceDe(lacune.passage)}`,
+      kind: "qcm",
+      enonce: `Selon le support, quel mot complète exactement cette phrase ? « ${question} »`,
+      choix, bonne: String(choix.indexOf(lacune.mot) + 1), tolerance: "0",
+      indice: "Retrouve cette phrase dans la leçon et relève le terme utilisé par le professeur.",
+      explication: `La phrase publiée est : « ${lacune.phrase} ». Source : ${sourceDe(lacune.passage)}.`.slice(0, 4000),
+      source: sourceDe(lacune.passage), extrait: lacune.phrase.slice(0, 280),
     };
   }
 
@@ -335,6 +413,7 @@ export function proposerExercicesDepuisCours(
     return passage ? [{ relation: relation.id, passage }] : [];
   });
   const definitions = definitionsDes(passages);
+  const lacunes = lacunesDes(passages);
   const redactions = passages.filter((p) => p.texte.trim().length >= 50);
   const groupes: Groupe[] = [
     ...trouves.map((t) => ({ type: "calcul" as const, relation: t.relation, passage: t.passage, nombre: VARIANTES_PAR_RELATION })),
@@ -342,6 +421,7 @@ export function proposerExercicesDepuisCours(
       const distracteurs = definitions.filter((d) => d !== definition && d.description !== definition.description).slice(0, 3);
       return distracteurs.length >= 2 ? [{ type: "definition" as const, definition, distracteurs, nombre: 1 }] : [];
     }) : []),
+    ...lacunes.map((lacune) => ({ type: "lacune" as const, lacune, nombre: 1 })),
     ...(redactions.length ? [{ type: "redaction" as const, passages: redactions, nombre: redactions.length * CONSIGNES.length }] : []),
   ];
   const capacite = groupes.reduce((total, groupe) => total + groupe.nombre, 0);
