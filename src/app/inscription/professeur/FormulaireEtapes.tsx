@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, Check, Eye, EyeOff, Plus, X } from "lucide-react";
 import { MATIERES_PROFESSEUR, MAX_MATIERES_PROFESSEUR } from "@/lib/matieres-professeur";
 import { MAX_ENSEIGNEMENTS_SOUHAITES } from "@/lib/projet-professeur";
+import type { EtablissementInscription } from "@/lib/annuaire-inscription-professeur";
 import { RenvoyerCode, UtiliserCode } from "./AccesCourriel";
 import { inscrireProfesseur } from "./actions";
 import { ETAT_INSCRIPTION_PROFESSEUR, type EtatInscriptionProfesseur } from "./etats";
@@ -41,17 +42,17 @@ function Champ({ nom, label, valeur, changer, erreurs, type = "text", autoComple
   </div>;
 }
 
-export function FormulaireInscriptionEtapes() {
+export function FormulaireInscriptionEtapes({ etablissements }: { etablissements: readonly EtablissementInscription[] }) {
   const [etat, action, attente] = useActionState(inscrireProfesseur, ETAT_INSCRIPTION_PROFESSEUR);
   const [aCorriger, setACorriger] = useState<EtatInscriptionProfesseur | null>(null);
   const [erreurIgnoree, setErreurIgnoree] = useState<EtatInscriptionProfesseur | null>(null);
   const [etape, setEtape] = useState<Etape>(0);
   const [erreur, setErreur] = useState("");
   const [compte, setCompte] = useState(INITIAL);
-  const [etablissement, setEtablissement] = useState("");
-  const [classesPlusTard, setClassesPlusTard] = useState(false);
+  const [organisation, setOrganisation] = useState("");
   const [matieres, setMatieres] = useState<string[]>([]);
   const [enseignements, setEnseignements] = useState<Enseignement[]>([{ id: 0, classe: "", matiere: "" }]);
+  const ecole = etablissements.find((entree) => entree.id === organisation);
   const formulaire = useRef<HTMLFormElement>(null);
   const verification = etat.etat === "envoyee" && etat !== aCorriger;
   const erreurActive = etat.etat === "refus" && etat !== erreurIgnoree;
@@ -71,9 +72,12 @@ export function FormulaireInscriptionEtapes() {
     return true;
   }
   function classesValides() {
-    if (classesPlusTard) return true;
-    if (enseignements.some((e) => Boolean(e.classe.trim()) !== Boolean(e.matiere))) {
-      setErreur("Choisis une classe et sa matière, ou laisse ces deux champs vides."); return false;
+    if (!ecole) { setErreur("Choisis ton établissement pour continuer."); return false; }
+    if (enseignements.length === 0 || enseignements.some((e) => !ecole.classes.some((c) => c.id === e.classe) || !matieres.includes(e.matiere))) {
+      setErreur("Sélectionne au moins une classe existante et une matière que tu enseignes."); return false;
+    }
+    if (new Set(enseignements.map((e) => `${e.classe}|${e.matiere}`)).size !== enseignements.length) {
+      setErreur("Tu as sélectionné deux fois le même cours. Une seule sélection suffit."); return false;
     }
     return true;
   }
@@ -158,23 +162,26 @@ export function FormulaireInscriptionEtapes() {
 
         <section className={styles.ecran} data-position={position(2)} inert={etapeVisible !== 2} aria-hidden={etapeVisible !== 2} aria-labelledby="titre-classes">
           <h1 id="titre-classes" className={styles.titre}>Ton établissement et tes classes.</h1>
-          <p className={styles.sousTitre}>Tu pourras aussi compléter cette partie plus tard.</p>
+          <p className={styles.sousTitre}>Un lycée, des classes partagées entre professeurs. Aucun doublon.</p>
           <div className={styles.corps}>
-            <div className={styles.champGroupe}><label className="etiquette" htmlFor="etablissement">Établissement <span className={styles.facultatif}>(facultatif)</span></label>
-              <input className={`champ champ-acces ${styles.champ}`} id="etablissement" name="etablissement" type="text" maxLength={120} value={etablissement} onChange={(e) => setEtablissement(e.target.value)} placeholder="Nom de ton lycée" autoComplete="organization" /></div>
-            <p className={styles.note}>Le nom du lycée ne donne pas automatiquement accès à ses classes.</p>
-            {!classesPlusTard ? <div className={styles.enseignements}>
+            <div className={styles.champGroupe}><label className="etiquette" htmlFor="organisation">Ton lycée <span aria-hidden="true">*</span></label>
+              <select className={`champ champ-acces ${styles.champ}`} id="organisation" name="organisation" required value={organisation} onChange={(e) => { setOrganisation(e.target.value); setEnseignements([{ id: 0, classe: "", matiere: "" }]); }}>
+                <option value="">Choisir mon établissement</option>
+                {etablissements.map((item) => <option key={item.id} value={item.id}>{item.nom}</option>)}
+              </select></div>
+            <p className={styles.note}>Tu rejoindras les classes de ce lycée après validation par leur responsable. Le choix d'un nom ne donne aucun droit d'accès.</p>
+            <div className={styles.enseignements}>
               {enseignements.map((enseignement, index) => <div key={enseignement.id} className={styles.enseignement}>
-                <div className={styles.ligneEnseignement}><strong>Classe {index + 1}</strong><button type="button" className={styles.retirer} onClick={() => setEnseignements((actuels) => actuels.length === 1 ? [{ id: enseignement.id, classe: "", matiere: "" }] : actuels.filter((e) => e.id !== enseignement.id))} aria-label={`Retirer la classe ${index + 1}`}><X size={17} /></button></div>
+                <div className={styles.ligneEnseignement}><strong>Enseignement {index + 1}</strong><button type="button" className={styles.retirer} onClick={() => setEnseignements((actuels) => actuels.length === 1 ? [{ id: enseignement.id, classe: "", matiere: "" }] : actuels.filter((e) => e.id !== enseignement.id))} aria-label={`Retirer l'enseignement ${index + 1}`}><X size={17} /></button></div>
                 <div className={styles.deuxColonnes}>
-                  <div className={styles.champGroupe}><label className="etiquette" htmlFor={`classe-${enseignement.id}`}>Classe</label><input className={`champ ${styles.champ}`} id={`classe-${enseignement.id}`} name="classeSouhaitee" value={enseignement.classe} onChange={(e) => setEnseignements((actuels) => actuels.map((a) => a.id === enseignement.id ? { ...a, classe: e.target.value } : a))} maxLength={80} placeholder="Terminale STI2D" list="niveaux-enseignants" /></div>
+                  <div className={styles.champGroupe}><label className="etiquette" htmlFor={`classe-${enseignement.id}`}>Classe</label><select className={`champ ${styles.champ}`} id={`classe-${enseignement.id}`} name="classeIdSouhaitee" required value={enseignement.classe} onChange={(e) => setEnseignements((actuels) => actuels.map((a) => a.id === enseignement.id ? { ...a, classe: e.target.value } : a))}><option value="">Choisir une classe</option>{ecole?.classes.map((classe) => <option key={classe.id} value={classe.id}>{classe.label}</option>)}</select></div>
                   <div className={styles.champGroupe}><label className="etiquette" htmlFor={`matiere-${enseignement.id}`}>Matière</label><select className={`champ ${styles.champ}`} id={`matiere-${enseignement.id}`} name="matiereSouhaitee" value={enseignement.matiere} onChange={(e) => setEnseignements((actuels) => actuels.map((a) => a.id === enseignement.id ? { ...a, matiere: e.target.value } : a))}><option value="">Choisir ma matière</option>{matieres.map((matiere) => <option key={matiere} value={matiere}>{matiere}</option>)}</select></div>
                 </div>
               </div>)}
-              <button type="button" className={styles.ajouter} disabled={enseignements.length >= MAX_ENSEIGNEMENTS_SOUHAITES} onClick={() => setEnseignements((actuels) => [...actuels, { id: Math.max(...actuels.map((e) => e.id)) + 1, classe: "", matiere: "" }])}><Plus size={16} aria-hidden="true" /> Ajouter une classe</button>
-            </div> : null}
-            <datalist id="niveaux-enseignants"><option value="Seconde générale" /><option value="Première générale" /><option value="Terminale générale" /><option value="Première STI2D" /><option value="Terminale STI2D" /></datalist>
-            <label className={styles.plusTard}><input type="checkbox" checked={classesPlusTard} onChange={(e) => setClassesPlusTard(e.target.checked)} /> Je renseignerai mes classes plus tard</label>
+              <button type="button" className={styles.ajouter} disabled={!ecole?.classes.length || enseignements.length >= MAX_ENSEIGNEMENTS_SOUHAITES} onClick={() => setEnseignements((actuels) => [...actuels, { id: Math.max(...actuels.map((e) => e.id)) + 1, classe: "", matiere: "" }])}><Plus size={16} aria-hidden="true" /> Ajouter un autre enseignement</button>
+            </div>
+            {ecole && ecole.classes.length === 0 ? <p role="status" className={styles.note}>Aucune classe n'est encore enregistrée pour cette année. Demande à l'administration du lycée de les créer.</p> : null}
+            <p className={styles.note}>Une classe manque ? Elle doit être ajoutée par l'administration : tu ne peux pas créer une deuxième « STI2D2 ».</p>
             {etat.champs?.projet ? <p role="alert" className={styles.erreurChamp}>{etat.champs.projet}</p> : null}
           </div>
         </section>
