@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BookOpen, ExternalLink, LibraryBig, Search, Sparkles } from "lucide-react";
+import { BookOpen, Dumbbell, LibraryBig, Search, Sparkles } from "lucide-react";
 import { AccesIndisponible, EnTetePage } from "@/components/study/ui";
 import {
   affectationsDeLaBanque, ressourcesPour, type AffectationBanque, type NiveauBanque,
 } from "@/lib/banque-informations";
+import { parcoursPourRessource } from "@/lib/banque-parcours";
 import { matieresDeclareesDuProfesseur } from "@/lib/matieres-professeur-serveur";
 import { projetDuProfesseur } from "@/lib/projet-professeur-serveur";
 import { seancesDuProfesseur } from "@/lib/espace-professeur";
@@ -61,7 +62,7 @@ export default async function BanqueInformationsProfesseur({
       <EnTetePage
         sourcil="Ressources pédagogiques"
         titre="Banque d'informations"
-        sousTitre="Retrouvez les notions et les références qui correspondent aux matières que vous enseignez et à vos classes."
+        sousTitre="Explorez les chapitres de vos matières avec leurs leçons, exercices et corrections, puis préparez votre séance."
       />
 
       {coursLus.error ? <p role="alert" className="mb-5 text-sm text-[color:var(--color-erreur)]">Les affectations de classes sont temporairement indisponibles. Seules les matières déclarées et les classes souhaitées à l&apos;inscription peuvent apparaître.</p> : null}
@@ -135,7 +136,7 @@ export default async function BanqueInformationsProfesseur({
 
                 <section aria-labelledby="ressources-banque">
                   <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-                    <h3 id="ressources-banque" className="m-0 text-lg font-bold">Fiches et repères</h3>
+                    <h3 id="ressources-banque" className="m-0 text-lg font-bold">Chapitres et fiches pédagogiques</h3>
                     <span className="text-sm text-[color:var(--color-encre-faible)]">{ressources.length} ressource{ressources.length > 1 ? "s" : ""}</span>
                   </div>
                   {ressources.length === 0 ? (
@@ -152,18 +153,11 @@ export default async function BanqueInformationsProfesseur({
                         </div>
                         <h4 className="m-0 text-lg font-bold leading-snug">{ressource.titre}</h4>
                         <p className="mb-3 mt-2 text-sm leading-6 text-[color:var(--color-encre-faible)]">{ressource.resume}</p>
-                        <details className="group border-t border-[color:var(--color-bordure)] pt-3">
-                          <summary className="cursor-pointer text-sm font-bold text-[color:var(--color-accent)]">Lire les repères et la question d&apos;entraînement</summary>
-                          <ul className="mb-4 mt-4 grid list-disc gap-2 pl-5 text-sm leading-6">{ressource.points.map((point) => <li key={point}>{point}</li>)}</ul>
-                          <div className="rounded-xl bg-[color:var(--color-rose-clair)] p-4 text-sm leading-6">
-                            <p className="m-0 font-bold">Pour s&apos;entraîner</p>
-                            <p className="mb-0 mt-1">{ressource.question}</p>
-                            <details className="mt-3"><summary className="cursor-pointer font-semibold underline">Voir une réponse possible</summary><p className="mb-0 mt-2">{ressource.reponse}</p></details>
-                          </div>
-                        </details>
-                        <a href={ressource.source} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-[color:var(--color-accent)] underline">
-                          {ressource.sourceTitre} <ExternalLink size={15} aria-hidden="true" />
-                        </a>
+                        <p className="my-3 text-xs font-semibold text-[color:var(--color-encre-faible)]">{parcoursPourRessource(ressource.id) ? `${parcoursPourRessource(ressource.id)!.parties.length} parties de leçon · ${parcoursPourRessource(ressource.id)!.exercices.length} exercices corrigés` : "Fiche de repères · question corrigée"}</p>
+                        <div className="flex flex-wrap gap-2 border-t border-[color:var(--color-bordure)] pt-4">
+                          <Link href={`/app/prof/banque/chapitres/${ressource.id}?selection=${encodeURIComponent(selection.cle)}`} className="bouton bouton-primaire text-sm"><BookOpen size={17} aria-hidden="true" /> Voir la leçon</Link>
+                          <Link href={`/app/prof/banque/chapitres/${ressource.id}?selection=${encodeURIComponent(selection.cle)}&onglet=exercices`} className="bouton bouton-secondaire text-sm"><Dumbbell size={17} aria-hidden="true" /> Exercices</Link>
+                        </div>
                       </article>
                     ))}
                   </div>}
@@ -181,7 +175,7 @@ export default async function BanqueInformationsProfesseur({
                 ) : <Link href="/professeur/classes" className="bouton bouton-secondaire">Créer ou rejoindre la classe</Link>}
                 <div className="mt-5 border-t border-[color:var(--color-bordure)] pt-4 text-sm">
                   <Link href="/studio/exercices" className="font-semibold text-[color:var(--color-accent)] underline">Banque d&apos;exercices</Link>
-                  <p className="mb-0 mt-2 text-[color:var(--color-encre-faible)]">La banque d&apos;informations et la banque d&apos;exercices restent deux outils complémentaires.</p>
+                  <p className="mb-0 mt-2 text-[color:var(--color-encre-faible)]">Chaque chapitre détaillé relie déjà ses explications à ses exercices. Votre banque d&apos;exercices personnelle reste accessible ici.</p>
                 </div>
               </aside>
             </div>
