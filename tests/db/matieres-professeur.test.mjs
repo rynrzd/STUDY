@@ -101,3 +101,25 @@ test("confirmation : profil et matières sont créés ensemble, jamais avec une 
     "select * from study.classe_autonome_creer($1,'Terminale générale','Français')", [org]));
   assert.match(nonDeclaree.message, /MATIERE_NON_AUTORISEE/);
 });
+
+test("professeur d'histoire : créer 1STI2D2 fabrique un vrai cours d'histoire et interdit le français", async (t) => {
+  const db = await baseDeTest();
+  t.after(() => db.close());
+  await db.query("update study.organizations set autonome=true where id=$1", [ACTEURS.lyceeA]);
+  await enTantQue(db, ACTEURS.profMartin, () => db.query(
+    "select study.professeur_declarer_matieres($1::text[])", [["Histoire-géographie"]],
+  ));
+
+  const [nouvelle] = await lirePour(db, ACTEURS.profMartin,
+    "select * from study.classe_autonome_creer($1,'1STI2D2','Histoire-géographie')", [ACTEURS.lyceeA]);
+  assert.ok(nouvelle.classe && nouvelle.espace);
+  const coursProf = await lirePour(db, ACTEURS.profMartin, "select * from study.mes_cours()");
+  const histoire = coursProf.find((cours) => cours.id === nouvelle.espace);
+  assert.equal(histoire?.matiere, "Histoire-géographie");
+  assert.equal(histoire?.classe, "1STI2D2");
+  assert.equal(histoire?.enseigne, true);
+
+  const refusFrancais = await doitEchouer(() => lirePour(db, ACTEURS.profMartin,
+    "select * from study.classe_autonome_creer($1,'1STI2D3','Français')", [ACTEURS.lyceeA]));
+  assert.match(refusFrancais.message, /MATIERE_NON_AUTORISEE/);
+});
