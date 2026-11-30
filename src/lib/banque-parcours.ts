@@ -10,6 +10,9 @@ import { CHAPITRES_SCIENCES } from "./banque-chapitres-sciences.ts";
 import { CHAPITRES_HISTOIRE } from "./banque-chapitres-histoire.ts";
 import { CHAPITRES_LANGUES } from "./banque-chapitres-langues.ts";
 import { CHAPITRES_SOCIETE } from "./banque-chapitres-societe.ts";
+import { motsRechercheBanque } from "./banque-recherche.ts";
+import { NOUVELLES_LANGUES } from "./banque-nouvelles-langues.ts";
+import { NOUVELLES_TECH } from "./banque-nouvelles-tech.ts";
 export interface PartieLecon {
   readonly id: string;
   readonly titre: string;
@@ -449,6 +452,8 @@ export const PARCOURS_BANQUE: readonly ParcoursBanque[] = [
   ...CHAPITRES_HISTOIRE,
   ...CHAPITRES_LANGUES,
   ...CHAPITRES_SOCIETE,
+  ...NOUVELLES_LANGUES.map((entree) => entree.parcours),
+  ...NOUVELLES_TECH.map((entree) => entree.parcours),
 ];
 
 export function parcoursPourRessource(id: string): ParcoursBanque | null {
@@ -473,11 +478,11 @@ export function idParcoursAssocie(
   chapitre: string | null,
   notions: readonly string[] = [],
 ): string | null {
-  const normalise = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/gu, "")
-    .toLocaleLowerCase("fr").replace(/[^a-z0-9]+/gu, " ").trim();
+  const normalise = motsRechercheBanque;
   const indices = [titreSeance, chapitre ?? "", ...notions].map(normalise).filter(Boolean);
   if (indices.length === 0) return null;
-  const contientMot = (cle: string) => indices.some((indice) => ` ${indice} `.includes(` ${cle} `));
+  const contientMot = (cle: string) => indices.some((indice) =>
+    ` ${indice} `.includes(` ${cle} `) || (/\p{Script=Han}/u.test(cle) && indice.includes(cle)));
   // « Mondialisation » ne suffit pas à identifier Rotterdam, pas plus que
   // « moteur » à identifier une séquence sur le rendement : plusieurs
   // chapitres peuvent traiter ces grands thèmes. Le mot d'ancrage propre au
@@ -487,13 +492,37 @@ export function idParcoursAssocie(
     "calcul", "statistiques", "territoires", "document", "republique",
     "ecole", "guerre", "inégalités", "inegalites", "ville", "flux",
   ]);
+  // Les professeurs reformulent naturellement un intitulé (« coûts fixes et
+  // variables » plutôt que « économie gestion coût fixe variable »). Deux
+  // termes précis issus d'une expression-clé suffisent, mais jamais un seul
+  // mot très général tel que « projet » ou le nom de la discipline.
+  const motsCommuns = new Set([
+    ...motsAmbigus, "lecon", "cours", "devoir", "exercice", "exercices", "chapitre",
+    "professeur", "matiere", "technologie", "sciences", "ingenieur", "histoire",
+    "geographie", "anglais", "francais", "latin", "grec", "ancien", "italien",
+    "chinois", "etlv", "eps", "llcer", "sti2d", "general", "technique",
+    "projet", "analyse", "etude", "presenter", "expliquer", "methode",
+    "pour", "avec", "dans", "entre", "sans", "plusieurs", "autres", "leurs",
+  ]);
+  const singulierPrudent = (mot: string) => mot.length > 4 && mot.endsWith("s") && !mot.endsWith("ss") ? mot.slice(0, -1) : mot;
+  const termesSaisis = new Set(indices.flatMap((indice) => indice.split(/\s+/u).map(singulierPrudent)));
+  const expressionApprox = (cle: string) => {
+    const termes = [...new Set(cle.split(/\s+/u).map(singulierPrudent))]
+      .filter((mot) => mot.length >= 4 && !motsCommuns.has(mot));
+    const communs = termes.filter((mot) => termesSaisis.has(mot)).length;
+    return communs >= 3 ? 7 : communs >= 2 ? 5 : 0;
+  };
   const candidats = PARCOURS_BANQUE.filter((p) => identifiantsAutorises.includes(p.ressourceId));
   const classe = candidats.map((p) => {
     const score = p.motsCles.reduce((total, mot, index) => {
       const cle = normalise(mot);
-      if (cle.length < 3 || !contientMot(cle)) return total;
+      const chinoisDistinctif = /\p{Script=Han}/u.test(cle) && cle.length >= 2;
+      if ((cle.length < 3 && !chinoisDistinctif)) return total;
+      if (!contientMot(cle)) return total + expressionApprox(cle);
       if (motsAmbigus.has(cle) && index !== 0) return total;
-      return total + (index === 0 ? 6 : cle.length >= 8 || /^(pwm|mli|zip)$/u.test(cle) ? 5 : cle.length >= 5 ? 3 : 2);
+      return total + (index === 0 ? 6 : chinoisDistinctif ? 5
+        : /\p{Script=Greek}/u.test(cle) && cle.length >= 4 ? 5
+          : cle.length >= 8 || /^(pwm|mli|zip)$/u.test(cle) ? 5 : cle.length >= 5 ? 3 : 2);
     }, 0);
     return { id: p.ressourceId, score };
   }).sort((a, b) => b.score - a.score);

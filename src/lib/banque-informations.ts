@@ -1,6 +1,9 @@
 import { nomNormalise, type EnseignementSouhaite } from "./projet-professeur.ts";
 import { texteRechercheParcours } from "./banque-parcours.ts";
+import { termeRechercheBanque } from "./banque-recherche.ts";
 import { RESSOURCES_COMPLEMENTAIRES } from "./banque-contenus-etendus.ts";
+import { NOUVELLES_LANGUES } from "./banque-nouvelles-langues.ts";
+import { NOUVELLES_TECH } from "./banque-nouvelles-tech.ts";
 
 /**
  * Référentiel public : une matière ne se déduit jamais de la série STI2D.
@@ -158,19 +161,19 @@ export function banquesDesCoursSuivis(
 
 /** Première sélection ciblée sans confondre les anciennes séries ni les voies. */
 export function ressourcesPour(affectation: AffectationBanque, recherche = ""): RessourceInformation[] {
-  const mots = recherche.trim().split(/\s+/u).map(nomNormalise).filter(Boolean);
+  const mots = recherche.trim().split(/\s+/u).map(termeRechercheBanque).filter(Boolean);
   return RESSOURCES_BANQUE.filter((ressource) => {
     if (cleMatiereBanque(ressource.matiere) !== cleMatiereBanque(affectation.matiere)) return false;
     if (ressource.niveau !== "tous" && affectation.niveau !== "inconnu" && ressource.niveau !== affectation.niveau) return false;
     if (ressource.voie !== "toutes" && affectation.voie !== "inconnue" && ressource.voie !== affectation.voie) return false;
     if (ressource.serie && affectation.serie && ressource.serie !== affectation.serie) return false;
-    const texte = nomNormalise([ressource.titre, ressource.resume, ...ressource.points, texteRechercheParcours(ressource.id)].join(" "));
+    const texte = termeRechercheBanque([ressource.titre, ressource.resume, ...ressource.points, texteRechercheParcours(ressource.id)].join(" "));
     return mots.every((mot) => texte.includes(mot));
   }).sort((a, b) => {
     if (!mots.length) return 0;
     const poids = (ressource: RessourceInformation) => mots.reduce((score, mot) =>
-      score + (nomNormalise(ressource.titre).includes(mot) ? 5 : 0)
-      + (nomNormalise(ressource.resume).includes(mot) ? 2 : 0), 0);
+      score + (termeRechercheBanque(ressource.titre).includes(mot) ? 5 : 0)
+      + (termeRechercheBanque(ressource.resume).includes(mot) ? 2 : 0), 0);
     return poids(b) - poids(a);
   });
 }
@@ -566,4 +569,6 @@ export const RESSOURCES_BANQUE: readonly RessourceInformation[] = [
     source: SOURCE_STI2D, sourceTitre: "Éduscol · Référence technologique interdisciplinaire (chapitre original transversal)",
   },
   ...RESSOURCES_COMPLEMENTAIRES,
+  ...NOUVELLES_LANGUES.map((entree) => entree.fiche),
+  ...NOUVELLES_TECH.map((entree) => entree.fiche),
 ] as const;
