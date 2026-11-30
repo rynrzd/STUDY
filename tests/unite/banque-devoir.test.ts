@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { chapitreValidePourDevoir, chapitresDuCoursPourDevoir, propositionDevoirBanque, trouverChapitreDeBanque } from "../../src/lib/banque-devoir.ts";
+import { chapitreValidePourDevoir, chapitresDuCoursPourDevoir, trouverChapitreDeBanque } from "../../src/lib/banque-devoir.ts";
 import { parcoursPourRessource } from "../../src/lib/banque-parcours.ts";
 
 const histoirePremiere = { id: "cours-histoire", matiere: "Histoire-géographie", classe: "1STI2D2" };
@@ -11,11 +11,6 @@ test("parcours complet : un professeur d'histoire en première STI2D peut associ
   const chapitre = chapitresDuCoursPourDevoir(histoirePremiere).find((r) => r.id === "geo-tech-1-rotterdam");
   assert.ok(chapitre);
   assert.equal(chapitreValidePourDevoir(histoirePremiere, chapitre.id), true);
-  const proposition = propositionDevoirBanque(chapitre);
-  assert.match(proposition.titre, /Rotterdam/iu);
-  assert.match(proposition.consigne, /6 exercices/iu);
-  assert.match(proposition.consigne, /correction/iu);
-  assert.ok(proposition.consigne.length <= 5000);
   assert.equal(parcoursPourRessource(chapitre.id)?.exercices.length, 6);
 });
 

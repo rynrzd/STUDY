@@ -28,13 +28,3 @@ export function trouverChapitreDeBanque(
   return idParcoursAssocie(autorisees, saisie.titre, saisie.chapitre, [saisie.consigne]);
 }
 
-/** Un devoir d'entraînement relié à un chapitre, modifiable avant publication. */
-export function propositionDevoirBanque(ressource: RessourceInformation): { titre: string; consigne: string } {
-  const parcours = parcoursPourRessource(ressource.id);
-  if (!parcours) throw new Error("Chapitre non développé");
-  const total = parcours.exercices.length;
-  return {
-    titre: `${ressource.titre} — entraînement`,
-    consigne: `Lis la leçon « ${ressource.titre} » dans la banque d'informations de ta matière. Ensuite, réalise les ${total} exercices associés, en commençant par ceux de découverte. Utilise les indices si nécessaire, puis lis les corrections pour comprendre tes erreurs. Reviens à la partie de leçon indiquée si une notion reste difficile.`,
-  };
-}
