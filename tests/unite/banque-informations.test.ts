@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   affectationsDeLaBanque, cleMatiereBanque, contexteDeClasse, ressourcesPour,
 } from "../../src/lib/banque-informations.ts";
+import { idParcoursAssocie, PARCOURS_BANQUE, parcoursPourRessource } from "../../src/lib/banque-parcours.ts";
 
 test("inscription : histoire-géographie + première STI2D ouvre l'histoire technologique, jamais le français", () => {
   const [banque] = affectationsDeLaBanque(
@@ -65,18 +66,63 @@ test("les cours authentifiés priment sur les souhaits, sans révéler un cours 
   assert.equal(banques[0]?.coursId, "cours-vrai");
 });
 
-test("sans classe renseignée, aucune voie n'est inventée", () => {
+test("sans classe renseignée, une banque disciplinaire est visible sans prétendre connaître la voie", () => {
   const [banque] = affectationsDeLaBanque(["Histoire-géographie"], [], []);
   assert.ok(banque);
   assert.equal(banque.voie, "inconnue");
-  assert.deepEqual(ressourcesPour(banque), []);
+  assert.ok(ressourcesPour(banque).some((r) => r.id === "geo-tech-1-rotterdam"));
+  assert.ok(ressourcesPour(banque).every((r) => r.matiere === "Histoire-géographie"));
 });
 
 test("la recherche reste confinée à la discipline et au programme sélectionnés", () => {
   const [banque] = affectationsDeLaBanque(["Histoire-géographie"], [], [{ classe: "Première STI2D", matiere: "Histoire-géographie" }]);
   assert.ok(banque);
-  assert.deepEqual(ressourcesPour(banque, "ROTTERDAM").map((r) => r.id), ["geo-tech-1-production"]);
+  assert.deepEqual(ressourcesPour(banque, "ROTTERDAM").map((r) => r.id), ["geo-tech-1-rotterdam", "geo-tech-1-production"]);
   assert.deepEqual(ressourcesPour(banque, "PWM"), []);
+  assert.equal(ressourcesPour(banque, "hinterland port")[0]?.id, "geo-tech-1-rotterdam");
+});
+
+test("Rotterdam comporte une vraie leçon en plusieurs parties et six exercices corrigés", () => {
+  const parcours = parcoursPourRessource("geo-tech-1-rotterdam");
+  assert.ok(parcours);
+  assert.equal(parcours.parties.length, 4);
+  assert.equal(parcours.exercices.length, 6);
+  assert.ok(parcours.exercices.every((e) => parcours.parties.some((p) => p.id === e.partieId)));
+  assert.ok(parcours.exercices.every((e) => e.correction.length > 35 && e.indice.length > 10));
+  assert.ok(parcours.exercices.some((e) => e.type === "qcm"));
+  assert.ok(parcours.exercices.some((e) => e.type === "redaction"));
+});
+
+test("tous les chapitres détaillés ont des exercices cohérents et des corrections disponibles", () => {
+  assert.ok(PARCOURS_BANQUE.length >= 8);
+  const ids = new Set<string>();
+  for (const parcours of PARCOURS_BANQUE) {
+    assert.ok(!ids.has(parcours.ressourceId), `chapitre dupliqué : ${parcours.ressourceId}`);
+    ids.add(parcours.ressourceId);
+    assert.ok(parcours.parties.length >= 2 && parcours.exercices.length >= 3);
+    for (const exercice of parcours.exercices) {
+      assert.ok(parcours.parties.some((p) => p.id === exercice.partieId), `${exercice.id} sans leçon correspondante`);
+      assert.ok(exercice.correction.length > 30, `${exercice.id} sans correction détaillée`);
+      if (exercice.type === "qcm") assert.ok(exercice.choix && exercice.bonneReponse !== undefined && exercice.choix[exercice.bonneReponse]);
+    }
+  }
+});
+
+test("la leçon et les exercices d'une séance de Rotterdam se retrouvent dans les deux sens", () => {
+  const [histoire] = affectationsDeLaBanque(["Histoire-géographie"], [], [{ classe: "1STI2D2", matiere: "Histoire-géographie" }]);
+  assert.ok(histoire);
+  const autorisees = ressourcesPour(histoire).map((r) => r.id);
+  assert.equal(idParcoursAssocie(autorisees, "Le port de Rotterdam", "Mondialisation"), "geo-tech-1-rotterdam");
+  assert.equal(idParcoursAssocie(autorisees, "Les ports", "", ["hinterland", "Rotterdam"]), "geo-tech-1-rotterdam");
+  assert.equal(idParcoursAssocie(autorisees, "Séquence sans mot-clé", ""), null);
+});
+
+test("l'association pédagogique refuse un chapitre d'une autre matière ou niveau", () => {
+  const [maths] = affectationsDeLaBanque(["Mathématiques"], [], [{ classe: "1STI2D2", matiere: "Mathématiques" }]);
+  const [terminale] = affectationsDeLaBanque(["Histoire-géographie"], [], [{ classe: "TSTI2D2", matiere: "Histoire-géographie" }]);
+  assert.ok(maths && terminale);
+  assert.equal(idParcoursAssocie(ressourcesPour(maths).map((r) => r.id), "Rotterdam", ""), null);
+  assert.equal(idParcoursAssocie(ressourcesPour(terminale).map((r) => r.id), "Rotterdam", ""), null);
 });
 
 test("l'anglais en STI2D reçoit des méthodes d'anglais et d'ETLV, jamais de français", () => {
