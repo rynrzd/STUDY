@@ -307,6 +307,134 @@ export const PARCOURS_BANQUE: readonly ParcoursBanque[] = [
     ],
     precisionSource: "Exemples originaux d'entraînement aux proportions et pourcentages.",
   },
+  {
+    ressourceId: "maths-trigonometrie",
+    motsCles: ["trigonométrie", "trigo", "sinus", "cosinus", "tangente", "triangle rectangle", "SOH CAH TOA"],
+    objectifs: ["Identifier les côtés par rapport à un angle", "Choisir le bon rapport trigonométrique", "Calculer et contrôler une longueur"],
+    parties: [
+      { id: "rapports", titre: "1. Choisir le bon rapport", paragraphes: ["Dans un triangle rectangle, l'hypoténuse est le côté opposé à l'angle droit. Pour l'angle aigu étudié, le côté opposé est en face de lui et l'adjacent est à côté de lui, hors hypoténuse.", "On utilise sinus = opposé / hypoténuse, cosinus = adjacent / hypoténuse, tangente = opposé / adjacent. Un schéma annoté permet d'éviter de confondre les côtés."] },
+      { id: "calculer", titre: "2. Organiser son calcul", paragraphes: ["Exemple : dans un triangle rectangle, un angle mesure 30° et l'hypoténuse mesure 10 cm. Le côté opposé vaut 10 × sin(30°) = 5 cm.", "La calculatrice doit être réglée en degrés si l'angle est donné en degrés. Un résultat supérieur à l'hypoténuse pour une longueur de côté dans le triangle serait incohérent."] },
+    ],
+    vocabulaire: [{ terme: "Hypoténuse", definition: "Côté opposé à l'angle droit d'un triangle rectangle." }, { terme: "Cosinus", definition: "Rapport adjacent / hypoténuse pour un angle aigu du triangle rectangle." }, { terme: "Tangente", definition: "Rapport opposé / adjacent pour un angle aigu du triangle rectangle." }],
+    exercices: [
+      { id: "trigo-1", partieId: "rapports", rubrique: "Identifier", niveau: "Découvrir", type: "qcm", enonce: "Dans un triangle rectangle, quel rapport utilise le côté opposé et l'hypoténuse ?", choix: ["Le cosinus", "Le sinus", "La tangente"], bonneReponse: 1, indice: "Rappelle-toi SOH.", correction: "Le sinus d'un angle aigu vaut la longueur du côté opposé divisée par celle de l'hypoténuse." },
+      { id: "trigo-2", partieId: "calculer", rubrique: "Calculer", niveau: "Appliquer", type: "calcul", enonce: "L'hypoténuse vaut 10 cm et l'angle vaut 30°. Quelle est la longueur du côté opposé en cm ?", indice: "Côté opposé = hypoténuse × sinus de l'angle.", correction: "On calcule 10 × sin(30°) = 10 × 0,5 = 5 cm. Le résultat est inférieur à l'hypoténuse." },
+      { id: "trigo-3", partieId: "calculer", rubrique: "Expliquer", niveau: "Approfondir", type: "redaction", enonce: "Décris trois vérifications à faire avant un calcul de trigonométrie dans un triangle rectangle.", indice: "Repère angle, côtés et unité de la calculatrice.", correction: "Vérifier que le triangle est rectangle ; identifier le côté connu et celui recherché par rapport à l'angle ; choisir le rapport adapté et vérifier le mode degrés de la calculatrice si nécessaire." },
+    ],
+    precisionSource: "Synthèse mathématique originale fondée sur les rapports du triangle rectangle, à adapter aux prérequis réels de la classe.",
+  },
+  {
+    ressourceId: "nsi-algorithmique",
+    motsCles: ["algorithme", "algorithmique", "boucle", "condition", "variable", "itération", "programme Python"],
+    objectifs: ["Comprendre conditions et boucles", "Simuler une exécution pas à pas", "Identifier un risque de boucle infinie"],
+    parties: [
+      { id: "controle", titre: "1. Organiser les instructions", paragraphes: ["Une variable mémorise une valeur ; une condition choisit une branche selon le résultat d'un test ; une boucle répète un groupe d'instructions.", "Une boucle for convient souvent lorsque les éléments ou itérations à parcourir sont définis. Une boucle while dépend d'une condition qui est réévaluée avant chaque tour."] },
+      { id: "trace", titre: "2. Tracer et tester un algorithme", paragraphes: ["On peut suivre l'évolution des variables dans un tableau pour prévoir les sorties d'un programme. Tester zéro élément, un seul élément ou une entrée inhabituelle aide à détecter des erreurs.", "Exemple : partir de n = 0 puis répéter n = n + 1 tant que n < 3 donne successivement n = 1, n = 2 et n = 3. La boucle s'arrête parce que sa condition devient fausse."] },
+    ],
+    vocabulaire: [{ terme: "Condition", definition: "Expression dont le résultat permet de choisir ou poursuivre des instructions." }, { terme: "Itération", definition: "Exécution d'un tour de boucle." }, { terme: "Trace", definition: "Suivi des valeurs et des opérations d'un programme pendant son exécution." }],
+    exercices: [
+      { id: "nsi-algo-1", partieId: "controle", rubrique: "Comprendre", niveau: "Découvrir", type: "qcm", enonce: "Quelle structure permet de répéter plusieurs fois des instructions ?", choix: ["Une boucle", "Une variable seule", "Un commentaire"], bonneReponse: 0, indice: "Pense au mot itération.", correction: "Une boucle répète un bloc d'instructions ; une condition détermine souvent l'entrée dans la boucle ou son arrêt." },
+      { id: "nsi-algo-2", partieId: "trace", rubrique: "Exécuter", niveau: "Appliquer", type: "calcul", enonce: "La variable n vaut 0. Tant que n < 4, on ajoute 1 à n. Quelle est la valeur finale de n ?", indice: "Trace chaque itération puis vérifie la condition d'arrêt.", correction: "Les valeurs sont 1, 2, 3 puis 4. Quand n vaut 4, n < 4 est faux ; la valeur finale est donc 4." },
+      { id: "nsi-algo-3", partieId: "trace", rubrique: "Diagnostiquer", niveau: "Approfondir", type: "redaction", enonce: "Explique pourquoi une boucle while sans évolution de sa condition peut poser problème.", indice: "Que se passe-t-il si la condition reste toujours vraie ?", correction: "Si la condition reste vraie et qu'aucune instruction ni événement ne peut la rendre fausse, la boucle ne se termine pas. Il faut prévoir une condition d'arrêt atteignable ou un mécanisme explicite de sortie." },
+    ],
+    precisionSource: "Exemples originaux de structures de contrôle et de trace d'algorithme, alignés sur les fondamentaux de NSI.",
+  },
+  {
+    ressourceId: "svt-biodiversite",
+    motsCles: ["biodiversité", "écosystème", "diversité génétique", "espèces", "échantillonnage", "milieu naturel"],
+    objectifs: ["Distinguer les niveaux de biodiversité", "Interpréter un relevé de terrain", "Identifier les limites d'un échantillonnage"],
+    parties: [
+      { id: "niveaux", titre: "1. Trois façons de décrire la biodiversité", paragraphes: ["La biodiversité désigne la diversité du vivant à plusieurs niveaux : la diversité des écosystèmes, des espèces et des individus d'une même espèce, notamment par leurs caractéristiques génétiques.", "Deux forêts peuvent avoir un nombre d'espèces différent ; au sein d'une espèce donnée, les individus ne sont pas forcément identiques. Il faut nommer le niveau comparé avant de conclure."] },
+      { id: "observer", titre: "2. Observer sans généraliser trop vite", paragraphes: ["Un relevé permet de décrire les espèces observées sur un site, à un moment donné. Le choix du lieu, de la saison, de la durée et de la méthode influence le résultat.", "L'absence d'une espèce dans un relevé ne prouve pas qu'elle est absente de tout le territoire. On peut comparer des relevés répétés et expliciter leurs limites."] },
+    ],
+    vocabulaire: [{ terme: "Espèce", definition: "Ensemble d'organismes étudiés comme un groupe biologique, défini à partir de plusieurs critères." }, { terme: "Écosystème", definition: "Ensemble constitué d'un milieu, des êtres vivants présents et de leurs interactions." }, { terme: "Échantillonnage", definition: "Méthode consistant à observer une partie limitée d'un ensemble pour recueillir des données." }],
+    exercices: [
+      { id: "svt-bio-1", partieId: "niveaux", rubrique: "Comprendre", niveau: "Découvrir", type: "qcm", enonce: "Comparer les espèces d'une forêt et d'une prairie porte d'abord sur quel niveau de biodiversité ?", choix: ["La diversité des espèces", "Uniquement la diversité génétique", "La taille d'un seul individu"], bonneReponse: 0, indice: "On compare les types d'organismes présents.", correction: "La comparaison porte sur la diversité des espèces recensées dans ces deux milieux. L'analyse peut ensuite être précisée selon la méthode utilisée." },
+      { id: "svt-bio-2", partieId: "observer", rubrique: "Méthode", niveau: "Appliquer", type: "redaction", enonce: "Un groupe observe cinq espèces dans une parcelle pendant dix minutes. Peut-il conclure que la forêt entière ne contient que cinq espèces ? Justifie.", indice: "Réfléchis à l'étendue et à la durée du relevé.", correction: "Non. Ce relevé est limité à une parcelle et à un moment précis ; d'autres espèces peuvent être présentes ailleurs ou à d'autres périodes. Répéter et diversifier les observations renforcerait l'étude." },
+      { id: "svt-bio-3", partieId: "niveaux", rubrique: "Classer", niveau: "Approfondir", type: "redaction", enonce: "Donne un exemple distinct de diversité des écosystèmes, des espèces et des individus d'une espèce.", indice: "Change d'échelle à chaque exemple.", correction: "Écosystèmes : une forêt et une mare. Espèces : deux espèces différentes recensées dans une mare. Individus : différences de caractères entre individus d'une même espèce, sans généraliser sur leurs causes." },
+    ],
+    precisionSource: "Synthèse originale des notions de biodiversité et de démarche d'observation en SVT de seconde.",
+  },
+  {
+    ressourceId: "ses-marche",
+    motsCles: ["marché concurrentiel", "offre et demande", "prix d'équilibre", "concurrence", "offre", "demande"],
+    objectifs: ["Distinguer offre et demande", "Lire un modèle simplifié d'équilibre", "Identifier les hypothèses du raisonnement économique"],
+    parties: [
+      { id: "acteurs", titre: "1. Acheteurs, vendeurs et décisions", paragraphes: ["La demande décrit les quantités que des acheteurs souhaitent acquérir à différents prix, toutes choses égales par ailleurs. L'offre décrit les quantités que des vendeurs souhaitent proposer.", "Dans un modèle simple, la quantité demandée diminue souvent lorsque le prix augmente, tandis que la quantité offerte augmente. Il faut distinguer ces tendances théoriques d'une situation réelle complexe."] },
+      { id: "equilibre", titre: "2. Comprendre un équilibre simplifié", paragraphes: ["Un prix d'équilibre dans le modèle correspond à une situation où les quantités offertes et demandées coïncident. Ce n'est pas une promesse que tous les marchés réels sont parfaitement concurrentiels.", "Un changement de coût de production ou de préférence des acheteurs peut modifier les offres et demandes. Pour expliquer un effet, préciser la variable qui change et celles qu'on suppose constantes."] },
+    ],
+    vocabulaire: [{ terme: "Offre", definition: "Quantités qu'un ensemble de producteurs ou vendeurs souhaite proposer selon le prix." }, { terme: "Demande", definition: "Quantités qu'un ensemble d'acheteurs souhaite acquérir selon le prix." }, { terme: "Équilibre", definition: "Situation d'un modèle où les quantités offertes et demandées correspondent." }],
+    exercices: [
+      { id: "ses-marche-1", partieId: "acteurs", rubrique: "Distinguer", niveau: "Découvrir", type: "qcm", enonce: "Dans un marché, qui exprime la demande ?", choix: ["Les acheteurs", "Uniquement l'État", "Uniquement les vendeurs"], bonneReponse: 0, indice: "Qui souhaite acquérir un bien ?", correction: "La demande exprime les quantités que les acheteurs souhaitent acquérir aux différents prix envisagés." },
+      { id: "ses-marche-2", partieId: "equilibre", rubrique: "Interpréter", niveau: "Appliquer", type: "redaction", enonce: "Si la demande augmente à offre supposée inchangée, explique l'effet attendu sur le prix d'équilibre dans le modèle concurrentiel simple.", indice: "Imagine davantage d'acheteurs pour une même offre.", correction: "Dans le modèle usuel, une hausse de la demande à offre inchangée conduit généralement à un prix d'équilibre plus élevé et à une quantité échangée plus importante. La conclusion dépend des hypothèses du modèle." },
+      { id: "ses-marche-3", partieId: "equilibre", rubrique: "Nuancer", niveau: "Approfondir", type: "redaction", enonce: "Pourquoi faut-il préciser « toutes choses égales par ailleurs » lorsqu'on discute de l'effet du prix sur les quantités demandées ?", indice: "Pense aux revenus et préférences des acheteurs.", correction: "Cette hypothèse isole l'effet étudié. Si le revenu, les préférences ou d'autres prix varient en même temps, on ne peut plus attribuer automatiquement le changement de demande au seul prix du bien." },
+    ],
+    precisionSource: "Synthèse originale du modèle simplifié d'offre et de demande ; toute application doit vérifier les hypothèses et le contexte.",
+  },
+  {
+    ressourceId: "pc-ohm",
+    motsCles: ["loi d'Ohm", "Ohm", "résistance électrique", "tension", "intensité", "conducteur ohmique"],
+    objectifs: ["Nommer les grandeurs électriques", "Appliquer U = R × I", "Vérifier unités et ordre de grandeur"],
+    parties: [
+      { id: "grandeurs", titre: "1. Relier tension, résistance et intensité", paragraphes: ["Pour un conducteur ohmique, la tension U à ses bornes et l'intensité I qui le traverse sont liées par U = R × I. La résistance R caractérise la proportionnalité dans les conditions étudiées.", "Les unités sont : volt (V) pour la tension, ampère (A) pour l'intensité et ohm (Ω) pour la résistance. Pour isoler I, on écrit I = U/R si R est non nulle."] },
+      { id: "mesurer", titre: "2. Calculer et interpréter", paragraphes: ["Si R = 20 Ω et I = 0,3 A, la tension vaut U = 20 × 0,3 = 6 V. Si le résultat est incohérent, contrôler le branchement, les unités et les valeurs relevées.", "La loi d'Ohm ne décrit pas à elle seule tous les composants électriques : une lampe, par exemple, peut présenter un comportement non ohmique selon les conditions."] },
+    ],
+    vocabulaire: [{ terme: "Tension", definition: "Différence de potentiel électrique entre deux points, exprimée en volts." }, { terme: "Intensité", definition: "Débit de charge électrique, exprimé en ampères." }, { terme: "Résistance", definition: "Grandeur exprimée en ohms reliant U et I dans le modèle du conducteur ohmique." }],
+    exercices: [
+      { id: "ohm-1", partieId: "grandeurs", rubrique: "Identifier", niveau: "Découvrir", type: "qcm", enonce: "Dans U = R × I, quelle grandeur est exprimée en ampères ?", choix: ["La tension U", "L'intensité I", "La résistance R"], bonneReponse: 1, indice: "Cherche le symbole A.", correction: "L'intensité I s'exprime en ampères (A). La tension U s'exprime en volts et la résistance R en ohms." },
+      { id: "ohm-2", partieId: "mesurer", rubrique: "Calculer", niveau: "Appliquer", type: "calcul", enonce: "Une résistance de 20 Ω est parcourue par un courant de 0,3 A. Quelle est la tension en volts ?", indice: "Multiplie R par I.", correction: "La loi d'Ohm donne U = R × I = 20 × 0,3 = 6 V. Les unités sont cohérentes : Ω × A = V." },
+      { id: "ohm-3", partieId: "mesurer", rubrique: "Nuancer", niveau: "Approfondir", type: "redaction", enonce: "Pourquoi faut-il éviter d'appliquer U = R × I sans vérifier le type de composant et les unités ?", indice: "Loi d'Ohm : conducteur ohmique et grandeurs compatibles.", correction: "La relation avec une résistance constante est valable pour le modèle du conducteur ohmique. Un composant non ohmique peut avoir une caractéristique différente, et une confusion entre mA et A fausse le résultat d'un facteur mille." },
+    ],
+    precisionSource: "Explications originales de la loi d'Ohm, sans présumer que tous les composants sont ohmiques.",
+  },
+  {
+    ressourceId: "philo-dissertation",
+    motsCles: ["dissertation philosophique", "philosophie", "problématique", "argumentation", "objection", "problématiser"],
+    objectifs: ["Clarifier le sens des termes du sujet", "Faire émerger un problème", "Construire une discussion argumentée"],
+    parties: [
+      { id: "probleme", titre: "1. De la question au problème", paragraphes: ["Une dissertation philosophique ne consiste pas seulement à donner son avis. Il faut examiner plusieurs sens possibles des mots du sujet et faire apparaître une tension ou une difficulté à résoudre.", "Par exemple, « être libre » peut signifier agir sans contrainte, décider par soi-même ou répondre de ses choix. Définir les termes permet de comprendre pourquoi plusieurs réponses sont discutables."] },
+      { id: "argumenter", titre: "2. Faire progresser l'argumentation", paragraphes: ["Un argument avance une raison en faveur d'une thèse. Une objection met cette raison à l'épreuve, tandis qu'une distinction peut aider à dépasser une opposition trop simple.", "Une référence à un philosophe n'est utile que si son idée est expliquée et reliée au sujet. La conclusion formule une réponse nuancée qui s'appuie sur le raisonnement développé."] },
+    ],
+    vocabulaire: [{ terme: "Thèse", definition: "Position argumentée que l'on soutient ou que l'on examine." }, { terme: "Objection", definition: "Raison soulevant une difficulté contre une thèse ou un argument." }, { terme: "Problématique", definition: "Formulation de la difficulté principale qui rend la question intéressante à examiner." }],
+    exercices: [
+      { id: "philo-dissert-1", partieId: "probleme", rubrique: "Définir", niveau: "Découvrir", type: "qcm", enonce: "Que faut-il faire avant de défendre une opinion sur un sujet philosophique ?", choix: ["Définir les termes et repérer le problème", "Accumuler des citations sans les commenter", "Éviter toutes les objections"], bonneReponse: 0, indice: "Commence par clarifier la question.", correction: "Clarifier les termes et la difficulté du sujet permet ensuite de construire une argumentation réellement pertinente." },
+      { id: "philo-dissert-2", partieId: "argumenter", rubrique: "Raisonner", niveau: "Appliquer", type: "redaction", enonce: "À partir de « Peut-on être libre sans règles ? », propose deux sens du mot liberté et explique pourquoi la question se discute.", indice: "Distingue liberté d'agir et autonomie.", correction: "On peut distinguer la liberté comme absence de contrainte et l'autonomie comme capacité à choisir selon des règles réfléchies. Des règles peuvent limiter certaines actions tout en rendant possible une vie commune ; il faut examiner les conditions et les limites de cette idée." },
+      { id: "philo-dissert-3", partieId: "argumenter", rubrique: "Réviser", niveau: "Approfondir", type: "redaction", enonce: "Transforme « Je pense que c'est vrai » en un argument accompagné d'une objection et d'une réponse.", indice: "Nommer la thèse, donner une raison, examiner une difficulté.", correction: "Une réponse acceptable énonce une thèse précise, avance une raison vérifiable ou défendable, expose une objection plausible et y répond en justifiant la distinction retenue. Il ne faut pas présumer d'une réponse unique sans connaître le sujet." },
+    ],
+    precisionSource: "Méthode originale de dissertation, sans attribuer d'idée à un auteur absent du support étudié.",
+  },
+  {
+    ressourceId: "espagnol-document",
+    motsCles: ["comprender un documento", "comprensión", "documento en español", "quién habla", "de qué trata", "espagnol document"],
+    objectifs: ["Présenter un document en espagnol", "Relever les informations explicites", "Justifier une interprétation par la source"],
+    parties: [
+      { id: "identificar", titre: "1. Identificar el documento", paragraphes: ["Pour commencer, repère la nature du document : artículo, entrevista, fotografía, cartel, vídeo. Cherche les éléments explicites de date, d'auteur et de lieu si le support les indique.", "Les questions ¿Quién?, ¿Dónde?, ¿Cuándo? et ¿De qué trata? servent à organiser la compréhension. Ne déduis pas automatiquement l'identité d'une personne à partir d'une photographie."] },
+      { id: "justificar", titre: "2. Justificar una respuesta", paragraphes: ["Une réponse doit s'appuyer sur un détail exact du document. La formule « En el documento podemos ver… » permet de décrire un élément visible, tandis que « Según el texto… » annonce une information attribuée au texte.", "Distingue les faits de ton interprétation. Lorsque l'auteur ne donne pas une information, mieux vaut expliquer qu'elle n'apparaît pas dans le support plutôt que l'inventer."] },
+    ],
+    vocabulaire: [{ terme: "Según el texto", definition: "« Selon le texte » : formule pour attribuer une information au document." }, { terme: "¿De qué trata?", definition: "« De quoi cela parle-t-il ? »" }, { terme: "Sin embargo", definition: "« Cependant » : connecteur qui introduit une opposition." }],
+    exercices: [
+      { id: "esp-doc-1", partieId: "identificar", rubrique: "Vocabulaire", niveau: "Découvrir", type: "qcm", enonce: "Que signifie « ¿Dónde? » ?", choix: ["Où ?", "Quand ?", "Pourquoi ?"], bonneReponse: 0, indice: "Pense à un lieu.", correction: "¿Dónde? signifie « Où ? ». La réponse attendue identifie un lieu indiqué ou observable dans le document." },
+      { id: "esp-doc-2", partieId: "justificar", rubrique: "Méthode", niveau: "Appliquer", type: "redaction", enonce: "Formule en espagnol une phrase qui annonce un fait tiré d'un article, sans inventer le contenu de l'article.", indice: "Commence par « Según el texto… ».", correction: "Par exemple : « Según el texto, … » puis recopier ou reformuler une information réellement présente dans l'article étudié. Aucun fait précis ne peut être exigé sans le document." },
+      { id: "esp-doc-3", partieId: "justificar", rubrique: "Distinguer", niveau: "Approfondir", type: "redaction", enonce: "Explique pourquoi une interprétation sur un personnage doit être reliée à un passage précis du texte.", indice: "Distingue observation et hypothèse.", correction: "Une interprétation argumentée repose sur des indices du document. Sans passage ou détail identifiable, elle risque de devenir une supposition non vérifiable." },
+    ],
+    precisionSource: "Méthode originale de compréhension de documents en espagnol ; aucune réponse de contenu n'est inventée sans document.",
+  },
+  {
+    ressourceId: "allemand-document",
+    motsCles: ["Dokument verstehen", "Deutsch", "allemand document", "Wann", "Wer", "Wo", "Textverständnis"],
+    objectifs: ["Identifier nature et sujet d'un document allemand", "Comprendre les questions de repérage", "Distinguer information du document et déduction"],
+    parties: [
+      { id: "fragen", titre: "1. Les questions qui orientent la lecture", paragraphes: ["Dans un document allemand, Wer? demande qui est concerné, Wo? où se déroule la situation et Wann? quand elle a lieu. Was? permet de demander ce qui se passe.", "On relève d'abord le type de support, son titre, sa date et son auteur s'ils sont indiqués. Les noms propres et les chiffres servent d'indices mais ne suffisent pas à comprendre tout le sens."] },
+      { id: "belegen", titre: "2. Justifier et nuancer", paragraphes: ["Pour justifier une réponse, citer ou reformuler une information présente dans le texte. « Im Text steht, dass… » introduit ce que dit le texte ; « Ich vermute, dass… » annonce une hypothèse.", "Lorsque la réponse n'est pas donnée par la source, il faut reconnaître cette limite. L'objectif est de comprendre le document réel, pas de deviner une information manquante."] },
+    ],
+    vocabulaire: [{ terme: "Wer?", definition: "Qui ?" }, { terme: "Wann?", definition: "Quand ?" }, { terme: "Wo?", definition: "Où ?" }, { terme: "Im Text steht, dass…", definition: "Il est écrit dans le texte que…" }],
+    exercices: [
+      { id: "de-doc-1", partieId: "fragen", rubrique: "Vocabulaire", niveau: "Découvrir", type: "qcm", enonce: "À quelle information répond « Wann? » ?", choix: ["Une date ou un moment", "Un lieu", "Une personne"], bonneReponse: 0, indice: "Wann? signifie « quand ? ».", correction: "Wann? interroge le moment d'un événement : une date, une période ou une indication temporelle." },
+      { id: "de-doc-2", partieId: "belegen", rubrique: "Comprendre", niveau: "Appliquer", type: "redaction", enonce: "Complète une phrase qui annonce un fait du texte sans inventer ce fait : « Im Text steht, dass… ».", indice: "Cherche d'abord une information dans le document.", correction: "Il faut poursuivre par une information réellement attestée dans le document étudié, avec le verbe conjugué placé à la fin de la subordonnée introduite par dass." },
+      { id: "de-doc-3", partieId: "belegen", rubrique: "Nuancer", niveau: "Approfondir", type: "redaction", enonce: "Distingue « Im Text steht, dass… » et « Ich vermute, dass… » dans une analyse de document.", indice: "L'une renvoie à la source, l'autre à une hypothèse.", correction: "« Im Text steht, dass… » attribue une information au document ; « Ich vermute, dass… » exprime une supposition du locuteur, qui doit être signalée comme telle et discutée." },
+    ],
+    precisionSource: "Méthode originale de compréhension de documents allemands ; aucune lecture factuelle n'est inventée sans support.",
+  },
 ];
 
 export function parcoursPourRessource(id: string): ParcoursBanque | null {
@@ -331,15 +459,27 @@ export function idParcoursAssocie(
   chapitre: string | null,
   notions: readonly string[] = [],
 ): string | null {
-  const normalise = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/gu, "").toLocaleLowerCase("fr").replace(/[^a-z0-9]/gu, "");
-  const mention = normalise([titreSeance, chapitre ?? "", ...notions].join(" "));
-  if (!mention) return null;
+  const normalise = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/gu, "")
+    .toLocaleLowerCase("fr").replace(/[^a-z0-9]+/gu, " ").trim();
+  const indices = [titreSeance, chapitre ?? "", ...notions].map(normalise).filter(Boolean);
+  if (indices.length === 0) return null;
+  const contientMot = (cle: string) => indices.some((indice) => ` ${indice} `.includes(` ${cle} `));
+  // « Mondialisation » ne suffit pas à identifier Rotterdam, pas plus que
+  // « moteur » à identifier une séquence sur le rendement : plusieurs
+  // chapitres peuvent traiter ces grands thèmes. Le mot d'ancrage propre au
+  // chapitre (premier terme) reste pertinent s'il est précisément cité.
+  const motsAmbigus = new Set([
+    "mondialisation", "port", "moteur", "energie", "puissance", "signal",
+    "calcul", "statistiques", "territoires", "document", "republique",
+    "ecole", "guerre", "inégalités", "inegalites", "ville", "flux",
+  ]);
   const candidats = PARCOURS_BANQUE.filter((p) => identifiantsAutorises.includes(p.ressourceId));
   const classe = candidats.map((p) => {
-    const score = p.motsCles.reduce((total, mot) => {
+    const score = p.motsCles.reduce((total, mot, index) => {
       const cle = normalise(mot);
-      if (cle.length < 3 || !mention.includes(cle)) return total;
-      return total + (cle.length >= 8 || /^(pwm|mli|zip)$/u.test(cle) ? 5 : cle.length >= 5 ? 3 : 2);
+      if (cle.length < 3 || !contientMot(cle)) return total;
+      if (motsAmbigus.has(cle) && index !== 0) return total;
+      return total + (index === 0 ? 6 : cle.length >= 8 || /^(pwm|mli|zip)$/u.test(cle) ? 5 : cle.length >= 5 ? 3 : 2);
     }, 0);
     return { id: p.ressourceId, score };
   }).sort((a, b) => b.score - a.score);

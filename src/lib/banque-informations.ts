@@ -46,6 +46,15 @@ export const SOURCE_FRANCAIS = "https://eduscol.education.gouv.fr/5793/programme
 export const SOURCE_LANGUES = "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt";
 export const SOURCE_MATHS = "https://eduscol.education.gouv.fr/5817/programmes-et-ressources-en-mathematiques-voie-gt";
 export const SOURCE_PHYSIQUE = "https://eduscol.education.gouv.fr/5829/programmes-et-ressources-en-physique-chimie-voie-gt";
+export const SOURCE_SVT = "https://eduscol.education.gouv.fr/5835/programmes-et-ressources-en-sciences-de-la-vie-et-de-la-terre-voie-gt";
+export const SOURCE_NSI = "https://eduscol.education.gouv.fr/5823/programmes-et-ressources-en-numerique-et-sciences-informatiques-voie-g";
+export const SOURCE_SES = "https://eduscol.education.gouv.fr/5838/programmes-et-ressources-en-sciences-economiques-et-sociales-voie-gt";
+export const SOURCE_PHILOSOPHIE = "https://eduscol.education.gouv.fr/5826/programmes-et-ressources-en-philosophie-voie-gt";
+export const SOURCE_SI = "https://eduscol.education.gouv.fr/5832/programmes-et-ressources-en-sciences-de-l-ingenieur-voie-gt";
+export const SOURCE_EPS = "https://eduscol.education.gouv.fr/5784/programmes-et-ressources-en-education-physique-et-sportive-eps-voie-gt";
+export const SOURCE_ARTS = "https://eduscol.education.gouv.fr/5772/programmes-et-ressources-en-arts-plastiques-voie-gt";
+export const SOURCE_ETLV = "https://eduscol.education.gouv.fr/5868/ressources-en-enseignement-technologique-en-langue-vivante-etlv-au-cycle-terminal-de-la-voie-technologique";
+export const SOURCE_HGGSP = "https://eduscol.education.gouv.fr/5802/programmes-et-ressources-en-histoire-geographie-geopolitique-et-sciences-politiques-voie-g";
 
 const SERIES_TECHNOLOGIQUES = ["sti2d", "stmg", "stl", "st2s", "std2a", "sthr", "s2tmd", "stav"];
 
@@ -68,10 +77,17 @@ export function contexteDeClasse(classe: string | null): ContextePedagogique {
 /** Associe « Histoire » et « Histoire-géographie » sans assimiler Français. */
 export function cleMatiereBanque(matiere: string): string {
   const cle = nomNormalise(matiere);
-  if (["histoire", "geographie", "histoiregeo", "histoiregeographie"].includes(cle)) return "histoiregeographie";
+  if (["histoire", "geographie", "histoiregeo", "histoiregeographie", "histoireetgeographie", "hg"].includes(cle)) return "histoiregeographie";
   if (["maths", "mathematique", "mathematiques"].includes(cle)) return "mathematiques";
-  if (["physique", "chimie", "physiquechimie"].includes(cle)) return "physiquechimie";
+  if (["physique", "chimie", "physiquechimie", "physiqueetchimie", "pc"].includes(cle)) return "physiquechimie";
   if (["sti2d", "i2d", "it", "2i2d", "ingenierieetdeveloppementdurable", "innovationtechnologique"].includes(cle)) return "sti2d";
+  if (["svt", "sciencesdelavieetdelaterre", "sciencesdelavieterre"].includes(cle)) return "svt";
+  if (["nsi", "numeriqueetsciencesinformatiques", "numeriqueetscienceinformatique"].includes(cle)) return "nsi";
+  if (["ses", "scienceseconomiquesetsociales"].includes(cle)) return "ses";
+  if (["si", "sciencesdelingenieur", "sciencesdelingenierie"].includes(cle)) return "si";
+  if (["eps", "educationphysiqueetsportive"].includes(cle)) return "eps";
+  if (["hggsp", "histoiregeographiegeopolitiqueetsciencespolitiques"].includes(cle)) return "hggsp";
+  if (["etlv", "enseignementtechnologiqueenlanguevivante"].includes(cle)) return "etlv";
   return cle;
 }
 
@@ -353,5 +369,189 @@ export const RESSOURCES_BANQUE: readonly RessourceInformation[] = [
     points: ["Présenter le but : This device is designed to…", "Décrire une entrée et une sortie : It converts electrical energy into motion.", "Expliquer un bénéfice et une limite en phrases simples."],
     question: "Complete: This motor converts electrical energy into ____.",
     reponse: "motion (ou mechanical energy selon le contexte).", source: SOURCE_LANGUES, sourceTitre: "Éduscol · Langues vivantes et ETLV",
+  },
+  {
+    id: "maths-trigonometrie", matiere: "Mathématiques", niveau: "tous", voie: "toutes", type: "mathematiques",
+    titre: "Trigonométrie : sinus, cosinus et tangente",
+    resume: "Dans un triangle rectangle, les rapports trigonométriques relient les longueurs des côtés aux mesures des angles aigus.",
+    points: ["sinus = côté opposé / hypoténuse ; cosinus = côté adjacent / hypoténuse.", "tangente = côté opposé / côté adjacent, pour un angle aigu du triangle rectangle.", "Identifier les côtés par rapport à l'angle choisi avant de remplacer les données."],
+    question: "Dans un triangle rectangle, si le côté opposé mesure 3 cm et l'hypoténuse 5 cm, quel est le sinus de l'angle ?",
+    reponse: "sinus = 3/5 = 0,6.", source: SOURCE_MATHS, sourceTitre: "Éduscol · Mathématiques au lycée",
+  },
+  {
+    id: "maths-fonctions-affines", matiere: "Mathématiques", niveau: "tous", voie: "toutes", type: "mathematiques",
+    titre: "Fonctions affines et lecture graphique",
+    resume: "Une fonction affine s'écrit f(x) = ax + b. Sa représentation graphique est une droite dont le coefficient directeur est a.",
+    points: ["b est l'ordonnée à l'origine : f(0) = b.", "a décrit la variation de f(x) lorsque x augmente d'une unité.", "Pour calculer une image, remplacer x dans l'expression puis effectuer les opérations."],
+    question: "Pour f(x) = 2x + 3, quelle est l'image de 4 ?",
+    reponse: "f(4) = 2 × 4 + 3 = 11.", source: SOURCE_MATHS, sourceTitre: "Éduscol · Mathématiques au lycée",
+  },
+  {
+    id: "maths-statistiques", matiere: "Mathématiques", niveau: "tous", voie: "toutes", type: "mathematiques",
+    titre: "Moyenne, médiane et dispersion",
+    resume: "La moyenne décrit une valeur représentative, tandis que la médiane partage une série ordonnée en deux parties d'effectif comparable.",
+    points: ["La moyenne est la somme des valeurs divisée par leur nombre si chaque valeur est comptée une fois.", "Pour une série de taille impaire, la médiane est la valeur centrale après classement.", "Une valeur extrême peut déplacer fortement la moyenne sans déplacer autant la médiane."],
+    question: "Quelle est la médiane des valeurs 2, 4, 5, 6, 12 ?",
+    reponse: "5, car c'est la valeur centrale des cinq données rangées.", source: SOURCE_MATHS, sourceTitre: "Éduscol · Mathématiques au lycée",
+  },
+  {
+    id: "pc-ohm", matiere: "Physique-chimie", niveau: "tous", voie: "toutes", type: "physique",
+    titre: "Loi d'Ohm : tension, résistance et intensité",
+    resume: "Pour un conducteur ohmique, la tension U à ses bornes est proportionnelle à l'intensité I qui le traverse : U = R × I.",
+    points: ["U s'exprime en volts, R en ohms et I en ampères.", "La relation U = R × I concerne un conducteur ohmique dans des conditions adaptées.", "Vérifier la cohérence des unités avant de calculer."],
+    question: "Une résistance de 10 Ω est parcourue par 0,2 A. Quelle est la tension ?",
+    reponse: "U = 10 × 0,2 = 2 V.", source: SOURCE_PHYSIQUE, sourceTitre: "Éduscol · Physique-chimie au lycée",
+  },
+  {
+    id: "pc-periode-frequence", matiere: "Physique-chimie", niveau: "tous", voie: "toutes", type: "physique",
+    titre: "Signaux périodiques : période et fréquence",
+    resume: "La période T est la durée d'un motif qui se répète. La fréquence f est le nombre de répétitions par seconde.",
+    points: ["Pour un signal périodique : f = 1/T et T = 1/f.", "T est en secondes et f en hertz.", "Pour 50 Hz, la période vaut 0,02 s, soit 20 ms."],
+    question: "Quelle est la période d'un signal de fréquence 100 Hz ?",
+    reponse: "T = 1/100 = 0,01 s = 10 ms.", source: SOURCE_PHYSIQUE, sourceTitre: "Éduscol · Physique-chimie au lycée",
+  },
+  {
+    id: "svt-cellules", matiere: "SVT", niveau: "seconde", voie: "toutes", type: "methode",
+    titre: "La cellule, unité du vivant",
+    resume: "Les êtres vivants sont constitués d'une ou plusieurs cellules. Selon les organismes, les cellules présentent des structures différentes.",
+    points: ["La membrane plasmique délimite la cellule et permet des échanges avec son environnement.", "Le cytoplasme contient différents constituants cellulaires.", "Un microscope permet d'observer des structures qu'on ne distingue pas à l'œil nu."],
+    question: "Quelle structure délimite une cellule et participe aux échanges avec son milieu ?",
+    reponse: "La membrane plasmique.", source: SOURCE_SVT, sourceTitre: "Éduscol · SVT, lycée",
+  },
+  {
+    id: "svt-biodiversite", matiere: "SVT", niveau: "seconde", voie: "toutes", type: "methode",
+    titre: "Biodiversité : observer, comparer, expliquer",
+    resume: "La biodiversité concerne la diversité des écosystèmes, des espèces et des individus d'une même espèce.",
+    points: ["Une espèce n'est pas la même chose qu'un individu observé.", "La diversité génétique contribue à la variation entre individus d'une espèce.", "Pour comparer deux milieux, préciser la méthode d'échantillonnage et les limites des observations."],
+    question: "Cite les trois niveaux fréquemment utilisés pour décrire la biodiversité.",
+    reponse: "Diversité des écosystèmes, des espèces et diversité génétique au sein des espèces.", source: SOURCE_SVT, sourceTitre: "Éduscol · SVT, seconde",
+  },
+  {
+    id: "nsi-algorithmique", matiere: "NSI", niveau: "premiere", voie: "generale", type: "methode",
+    titre: "Algorithmique : variables, conditions et boucles",
+    resume: "Un algorithme décrit une suite finie et précise d'opérations. Les variables mémorisent des valeurs et les structures de contrôle organisent l'exécution.",
+    points: ["Une condition permet de choisir entre plusieurs traitements.", "Une boucle répète un traitement selon un nombre d'itérations ou un critère d'arrêt.", "Tester un algorithme exige de considérer les cas ordinaires et les cas limites."],
+    question: "Quel est le rôle d'une boucle dans un programme ?",
+    reponse: "Répéter un bloc d'instructions selon la règle de boucle choisie.", source: SOURCE_NSI, sourceTitre: "Éduscol · NSI, voie générale",
+  },
+  {
+    id: "nsi-structures", matiere: "NSI", niveau: "premiere", voie: "generale", type: "methode",
+    titre: "Données : listes et dictionnaires",
+    resume: "On peut représenter un ensemble de données par une liste ordonnée ou par un dictionnaire reliant des clés à des valeurs.",
+    points: ["Une liste permet de parcourir des éléments et d'accéder à une position.", "Un dictionnaire associe une clé à une valeur ; les clés sont uniques au sein du dictionnaire.", "Le choix de structure dépend des opérations utiles : parcours, accès par clé ou modification."],
+    question: "Quelle structure choisir pour retrouver la note d'un élève à partir de son identifiant ?",
+    reponse: "Un dictionnaire dont les clés sont des identifiants uniques et les valeurs les notes correspondantes.", source: SOURCE_NSI, sourceTitre: "Éduscol · NSI, voie générale",
+  },
+  {
+    id: "ses-marche", matiere: "SES", niveau: "premiere", voie: "generale", type: "methode",
+    titre: "Comment un marché concurrentiel fonctionne-t-il ?",
+    resume: "Sur un marché, l'offre et la demande décrivent des comportements de vendeurs et d'acheteurs ; leur rencontre contribue à déterminer un prix.",
+    points: ["En général, une hausse du prix réduit les quantités demandées, toutes choses égales par ailleurs.", "En général, un prix plus élevé peut inciter les vendeurs à offrir davantage.", "Un modèle de marché simplifie la réalité : il faut préciser ses hypothèses."],
+    question: "Quelle différence entre offre et demande ?",
+    reponse: "L'offre décrit ce que les vendeurs proposent à un prix donné ; la demande ce que les acheteurs souhaitent acquérir.", source: SOURCE_SES, sourceTitre: "Éduscol · SES, première générale",
+  },
+  {
+    id: "ses-socialisation", matiere: "SES", niveau: "premiere", voie: "generale", type: "methode",
+    titre: "La socialisation et la diversité des parcours",
+    resume: "La socialisation est un processus par lequel un individu intériorise des normes, des valeurs et des façons d'agir au contact de groupes et d'institutions.",
+    points: ["La famille, l'école, les pairs et les médias jouent des rôles différents selon les situations.", "Les normes orientent les comportements, tandis que les valeurs désignent des idéaux jugés importants.", "Les expériences de socialisation varient selon les milieux sociaux et les trajectoires individuelles."],
+    question: "Pourquoi deux personnes n'ont-elles pas forcément les mêmes habitudes sociales ?",
+    reponse: "Leurs environnements et expériences de socialisation peuvent être différents.", source: SOURCE_SES, sourceTitre: "Éduscol · SES, première générale",
+  },
+  {
+    id: "philo-dissertation", matiere: "Philosophie", niveau: "terminale", voie: "toutes", type: "methode",
+    titre: "Construire une dissertation philosophique",
+    resume: "La dissertation examine une difficulté posée par une question, au lieu de juxtaposer des opinions ou des citations.",
+    points: ["Définir les termes de la question et faire apparaître ce qui fait problème.", "Présenter des arguments et des objections articulés, avec des exemples pertinents.", "La conclusion répond à la question en tenant compte des distinctions acquises."],
+    question: "À quoi sert une problématique dans une dissertation ?",
+    reponse: "À faire apparaître la difficulté réelle que l'argumentation doit examiner.", source: SOURCE_PHILOSOPHIE, sourceTitre: "Éduscol · Philosophie, terminale",
+  },
+  {
+    id: "philo-liberte", matiere: "Philosophie", niveau: "terminale", voie: "toutes", type: "methode",
+    titre: "Liberté : distinguer choix, contrainte et responsabilité",
+    resume: "Réfléchir à la liberté conduit à distinguer pouvoir choisir, agir sans contrainte et répondre de ses actes.",
+    points: ["La liberté d'agir ne signifie pas automatiquement absence de toute règle.", "Une contrainte extérieure peut réduire les possibilités d'action.", "Pour argumenter, préciser le sens de « liberté » que l'on examine et envisager des objections."],
+    question: "Pourquoi faut-il définir le mot « liberté » avant de répondre à un sujet ?",
+    reponse: "Parce que liberté de choix, liberté d'action et autonomie ne renvoient pas exactement à la même question.", source: SOURCE_PHILOSOPHIE, sourceTitre: "Éduscol · Philosophie, terminale",
+  },
+  {
+    id: "espagnol-document", matiere: "Espagnol", niveau: "tous", voie: "toutes", type: "methode",
+    titre: "Comprender un documento en español",
+    resume: "Pour comprendre un texte ou une image en espagnol, identifier d'abord le type de document, son sujet et son contexte.",
+    points: ["¿Quién habla? ¿A quién se dirige? ¿De qué trata el documento?", "Séparer les informations explicitement présentes des interprétations.", "Appuyer sa réponse sur un mot, une phrase ou un élément visuel précis."],
+    question: "Que signifie « ¿De qué trata el documento? » ?",
+    reponse: "« De quoi parle le document ? »", source: SOURCE_LANGUES, sourceTitre: "Éduscol · Langues vivantes au lycée, espagnol",
+  },
+  {
+    id: "espagnol-argumenter", matiere: "Espagnol", niveau: "tous", voie: "toutes", type: "methode",
+    titre: "Expresar una opinión y justificarla",
+    resume: "Pour argumenter en espagnol, annoncer une idée, la justifier puis nuancer si nécessaire.",
+    points: ["Creo que… / Pienso que… introduisent une opinion.", "Porque… apporte une justification ; por ejemplo… introduit un exemple.", "Sin embargo… permet d'opposer ou de nuancer une idée."],
+    question: "Quel connecteur espagnol signifie « cependant » ?",
+    reponse: "Sin embargo.", source: SOURCE_LANGUES, sourceTitre: "Éduscol · Langues vivantes au lycée, espagnol",
+  },
+  {
+    id: "allemand-document", matiere: "Allemand", niveau: "tous", voie: "toutes", type: "methode",
+    titre: "Ein Dokument auf Deutsch verstehen",
+    resume: "Comprendre un document allemand commence par le contexte, les personnes concernées et la recherche d'indices explicites.",
+    points: ["Wer? signifie « qui ? » ; was? signifie « quoi ? ».", "Wann? demande « quand ? », wo? demande « où ? ».", "Pour vérifier une hypothèse, relire la phrase du document qui la soutient."],
+    question: "Que signifie « Wann? » en allemand ?",
+    reponse: "« Quand ? »", source: SOURCE_LANGUES, sourceTitre: "Éduscol · Langues vivantes au lycée, allemand",
+  },
+  {
+    id: "allemand-argumenter", matiere: "Allemand", niveau: "tous", voie: "toutes", type: "methode",
+    titre: "Begründen : exprimer et justifier une opinion",
+    resume: "En allemand, une réponse argumentée doit être compréhensible et reliée aux éléments du document.",
+    points: ["Ich denke, dass… annonce ce que l'on pense ; le verbe conjugué est à la fin de la subordonnée.", "Weil… introduit une cause et place généralement le verbe conjugué en fin de proposition subordonnée.", "Zum Beispiel… permet d'appuyer une idée sur un exemple."],
+    question: "Quel mot allemand peut introduire une cause ?",
+    reponse: "Weil.", source: SOURCE_LANGUES, sourceTitre: "Éduscol · Langues vivantes au lycée, allemand",
+  },
+  {
+    id: "si-demarche", matiere: "Sciences de l'ingénieur", niveau: "premiere", voie: "generale", type: "technologie",
+    titre: "Démarche de l'ingénieur : analyser, modéliser, vérifier",
+    resume: "L'étude d'un système technique mobilise un besoin, des exigences, un modèle, des essais et une comparaison entre résultats attendus et observés.",
+    points: ["Décrire la fonction de service et les contraintes du système.", "Construire un modèle en explicitant les hypothèses et grandeurs considérées.", "Comparer simulation, mesure et exigence pour identifier les écarts."],
+    question: "Pourquoi une simulation doit-elle être confrontée à des mesures ?",
+    reponse: "Pour vérifier si le modèle représente suffisamment le système réel dans les conditions étudiées.", source: SOURCE_SI, sourceTitre: "Éduscol · Sciences de l'ingénieur, voie générale",
+  },
+  {
+    id: "etlv-systeme", matiere: "ETLV", niveau: "tous", voie: "technologique", type: "methode",
+    titre: "ETLV : présenter un projet technologique en langue vivante",
+    resume: "L'ETLV relie une situation technique à une communication dans une langue vivante, en co-enseignement.",
+    points: ["Décrire à qui le système s'adresse et à quoi il sert.", "Préciser ses entrées, ses transformations et ses sorties avec des termes techniques simples.", "Distinguer ce qui est mesuré de ce qui relève d'une promesse ou d'un avis."],
+    question: "Dans la présentation d'un produit, pourquoi décrire le public visé ?",
+    reponse: "Pour expliquer le besoin concret auquel répond le système.", source: SOURCE_ETLV, sourceTitre: "Éduscol · ETLV, voie technologique",
+  },
+  {
+    id: "eps-effort", matiere: "EPS", niveau: "tous", voie: "toutes", type: "methode",
+    titre: "Analyser son effort et progresser en sécurité",
+    resume: "En EPS, observer son effort et ses sensations aide à adapter un projet d'entraînement aux objectifs et aux consignes données par l'enseignant.",
+    points: ["Définir un objectif réaliste et mesurable pour la séance.", "Prendre en compte l'échauffement, les règles de sécurité et le temps de récupération.", "Noter les résultats et le ressenti pour comparer les séances, sans confondre progrès et performance absolue."],
+    question: "Pourquoi conserver une trace des résultats de plusieurs séances ?",
+    reponse: "Pour observer une évolution en tenant compte des conditions d'effort et adapter le projet d'entraînement.", source: SOURCE_EPS, sourceTitre: "Éduscol · EPS au lycée",
+  },
+  {
+    id: "arts-composition", matiere: "Arts plastiques", niveau: "tous", voie: "generale", type: "methode",
+    titre: "Composition, cadrage et intention artistique",
+    resume: "L'analyse d'une image relie les choix de composition, de matériaux et de cadrage à l'effet ressenti et à l'intention de création.",
+    points: ["Identifier ce que montre l'œuvre, sans interpréter trop vite.", "Observer cadrage, échelle, couleurs, matériaux et organisation de l'espace.", "Proposer une interprétation en citant un choix plastique précis."],
+    question: "Quelle différence entre décrire et interpréter une image ?",
+    reponse: "Décrire relève les éléments observables ; interpréter propose un sens en s'appuyant sur ces observations.", source: SOURCE_ARTS, sourceTitre: "Éduscol · Arts plastiques, lycée",
+  },
+  {
+    id: "hggsp-information", matiere: "HGGSP", niveau: "premiere", voie: "generale", type: "histoire",
+    titre: "S'informer : analyser les sources et leur fiabilité",
+    resume: "Étudier l'information suppose d'identifier producteurs, supports, publics et méthodes de vérification, avant d'interpréter un fait.",
+    points: ["Distinguer le fait documenté, l'opinion et l'hypothèse.", "Comparer plusieurs sources indépendantes et repérer leur contexte de production.", "Un titre accrocheur ne suffit pas pour établir qu'une information est exacte."],
+    question: "Pourquoi croiser des sources différentes ?",
+    reponse: "Pour confronter les affirmations à des preuves et repérer leurs limites ou contradictions.", source: SOURCE_HGGSP, sourceTitre: "Éduscol · HGGSP, première générale",
+  },
+  {
+    id: "hggsp-environnement", matiere: "HGGSP", niveau: "terminale", voie: "generale", type: "geographie",
+    titre: "L'environnement : exploiter, préserver et coopérer",
+    resume: "Les enjeux environnementaux combinent des décisions politiques, des connaissances scientifiques et des intérêts parfois divergents.",
+    points: ["Définir l'échelle spatiale et temporelle du problème étudié.", "Identifier les acteurs : États, entreprises, habitants et organisations.", "Évaluer une décision à partir de ses effets, de ses limites et de ses conditions de mise en œuvre."],
+    question: "Pourquoi une question environnementale peut-elle susciter des conflits d'usage ?",
+    reponse: "Parce que plusieurs acteurs peuvent rechercher des usages différents d'une même ressource ou d'un même territoire.", source: SOURCE_HGGSP, sourceTitre: "Éduscol · HGGSP, terminale générale",
   },
 ] as const;

@@ -41,3 +41,23 @@ test("le professeur garde son texte libre et la banque reconnaît le chapitre se
     titre: "Rotterdam", chapitre: "Rotterdam", consigne: "Parle du port.",
   }), null);
 });
+
+test("les mots trop larges n'associent pas abusivement une étude de cas à un devoir libre", () => {
+  for (const mot of ["Mondialisation", "Colonisation", "Industrialisation", "Port", "Moteur", "Énergie", "Front"]) {
+    assert.equal(trouverChapitreDeBanque(histoirePremiere, {
+      titre: `Leçon sur ${mot}`, chapitre: "", consigne: "Faire une synthèse personnelle.",
+    }), null, `Un seul mot général ne doit pas imposer une ressource : ${mot}`);
+  }
+  assert.equal(trouverChapitreDeBanque(histoirePremiere, {
+    titre: "Le port de Rotterdam et la mondialisation", chapitre: "", consigne: "Comprendre le rôle du port.",
+  }), "geo-tech-1-rotterdam");
+});
+
+test("un élève de terminale ne reçoit pas une ressource spécifique de première", () => {
+  assert.equal(trouverChapitreDeBanque(histoireTerminale, {
+    titre: "Rotterdam", chapitre: "Rotterdam", consigne: "Décris ses échanges.",
+  }), null);
+  assert.equal(trouverChapitreDeBanque(histoireTerminale, {
+    titre: "Seconde Guerre mondiale", chapitre: "Seconde Guerre mondiale", consigne: "",
+  }), "histoire-tech-t-guerre");
+});

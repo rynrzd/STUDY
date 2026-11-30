@@ -12,6 +12,7 @@ import { QuestionsDeLaSeance } from "@/components/study/QuestionsDeLaSeance";
 import { AccesIndisponible, EnTetePage, Etiquette, EtatVide, ICONE, Panneau, dateLisible } from "@/components/study/ui";
 import { dejaSignales } from "@/lib/moderation";
 import { affectationsDeLaBanque, banquesDesCoursSuivis, ressourcesPour } from "@/lib/banque-informations";
+import { parametresBanque } from "@/lib/banque-navigation";
 import { idParcoursAssocie, parcoursPourRessource } from "@/lib/banque-parcours";
 import { filsDeLaSeance } from "@/lib/parcours-eleve";
 import { proposerExercicesDepuisCours } from "@/lib/revision/propositions-depuis-cours";
@@ -82,8 +83,13 @@ export default async function PageSeance({
     exercices.map((e) => e.notion).filter((n): n is string => Boolean(n)),
   );
   const ressourceAssociee = ressourcesAutorisees.find((r) => r.id === chapitreAssocie) ?? null;
-  const racineBanque = ctx.roles.professeur && !ctx.roles.eleve ? "/app/prof/banque" : "/app/banque";
-  const selectionBanque = affectation ? `?selection=${encodeURIComponent(affectation.cle)}` : "";
+  // Un compte cumulant les deux rôles reste dans la banque professeur quand
+  // il lit sa propre séance, et dans la banque élève pour un cours suivi.
+  const racineBanque = ctx.roles.professeur && (!ctx.roles.eleve || leCours?.enseigne)
+    ? "/app/prof/banque" : "/app/banque";
+  const selectionBanque = affectation ? `?${racineBanque === "/app/banque"
+    ? parametresBanque(affectation).toString()
+    : `selection=${encodeURIComponent(affectation.cle)}`}` : "";
   const lienLecon = ressourceAssociee ? `${racineBanque}/chapitres/${ressourceAssociee.id}${selectionBanque}` : `${racineBanque}${selectionBanque}`;
   const lienExercices = ressourceAssociee ? `${racineBanque}/chapitres/${ressourceAssociee.id}${selectionBanque}${selectionBanque ? "&" : "?"}onglet=exercices` : `${racineBanque}${selectionBanque}`;
 

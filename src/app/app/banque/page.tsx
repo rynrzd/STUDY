@@ -7,6 +7,7 @@ import { EnTetePage, EtatErreur } from "@/components/study/ui";
 import { banquesDesCoursSuivis, ressourcesPour } from "@/lib/banque-informations";
 import { rubriquesProfesseur } from "@/lib/banque-chapitres-professeur";
 import { chercherDocumentsPublics } from "@/lib/banque-documentaire-serveur";
+import { choisirBanqueAutorisee, devoirsDuCoursDansLaBanque, lienBanque, lienFicheBanque } from "@/lib/banque-navigation";
 import { devoirsDeLEleve } from "@/lib/devoirs";
 import { parcoursPourRessource } from "@/lib/banque-parcours";
 import { mesCours, seancesParChapitre } from "@/lib/v6/cours";
@@ -20,7 +21,7 @@ export const dynamic = "force-dynamic";
 
 /** Une banque visible par l'élève seulement si le cours fait partie de ses affectations vérifiées. */
 export default async function BanqueInformationsEleve({ searchParams }: {
-  searchParams: Promise<{ selection?: string; cours?: string; q?: string }>;
+  searchParams: Promise<{ selection?: string | string[]; cours?: string | string[]; q?: string | string[] }>;
 }) {
   const ctx = await contexteApp();
   const cours = await mesCours(ctx.jeton);
@@ -32,23 +33,17 @@ export default async function BanqueInformationsEleve({ searchParams }: {
 
   const affectations = banquesDesCoursSuivis(cours);
   const params = await searchParams;
-  const selection = affectations.find((a) => a.coursId === params.cours)
-    ?? affectations.find((a) => a.cle === params.selection)
-    ?? affectations[0] ?? null;
+  const selection = choisirBanqueAutorisee(affectations, params);
   const recherche = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
   const ressources = selection ? ressourcesPour(selection, recherche) : [];
   const [chapitresDuProfesseur, devoirs] = selection?.coursId
-    ? await Promise.all([seancesParChapitre(ctx.jeton, selection.coursId), devoirsDeLEleve(ctx.jeton)])
+    ? await Promise.all([seancesParChapitre(ctx.jeton, selection.coursId), devoirsDeLEleve(ctx.jeton, selection.coursId)])
     : [[], []];
   const leconsDeMaClasse = rubriquesProfesseur(chapitresDuProfesseur ?? [], recherche);
-  const motsRecherche = recherche.toLocaleLowerCase("fr").normalize("NFD").replace(/[\u0300-\u036f]/gu, "");
-  const devoirsDuCours = devoirs.filter((devoir) => devoir.cours === selection?.coursId && (
-    !motsRecherche || [devoir.titre, devoir.chapitreNom ?? "", devoir.consigne]
-      .join(" ").toLocaleLowerCase("fr").normalize("NFD").replace(/[\u0300-\u036f]/gu, "").includes(motsRecherche)
-  ));
+  const devoirsDuCours = devoirsDuCoursDansLaBanque(devoirs, selection?.coursId ?? null, recherche);
   // Recherche volontaire uniquement, sur un terme public. Jamais de devoir
   // privé ni de notes de classe envoyés à l'encyclopédie externe.
-  const documents = selection && recherche.length >= 3 && ressources.length === 0 && leconsDeMaClasse.length === 0
+  const documents = selection && recherche.length >= 3 && ressources.length === 0 && leconsDeMaClasse.length === 0 && devoirsDuCours.length === 0
     ? await chercherDocumentsPublics(recherche) : [];
 
   return <>
@@ -62,14 +57,26 @@ export default async function BanqueInformationsEleve({ searchParams }: {
       </section>
     ) : <>
       <nav aria-label="Choisir une matière" className="mb-5 flex flex-wrap gap-2">
-        {affectations.map((a) => (
-          <Link href={`/app/banque?selection=${encodeURIComponent(a.cle)}`} key={a.cle}
-            aria-current={selection?.cle === a.cle ? "page" : undefined}
-            className={`inline-flex min-h-11 items-center rounded-xl border px-4 py-2 text-sm font-semibold no-underline ${selection?.cle === a.cle
+        {affectations.map((a, index) => {
+          const memeLibelle = (autre: typeof a) => autre.matiere === a.matiere && autre.classe === a.classe;
+          const groupeEnDouble = affectations.some((autre, i) => i !== index && memeLibelle(autre));
+          const numeroGroupe = affectations.slice(0, index + 1).filter(memeLibelle).length;
+          const enseignants = cours.find((c) => c.id === a.coursId)?.enseignants;
+          return <Link href={lienBanque(a)} key={a.coursId ?? a.cle}
+            aria-current={selection?.coursId === a.coursId && selection?.cle === a.cle ? "page" : undefined}
+            className={`inline-flex min-h-11 flex-col items-start justify-center rounded-xl border px-4 py-2 text-sm font-semibold no-underline ${selection?.coursId === a.coursId && selection?.cle === a.cle
               ? "border-[color:var(--color-accent)] bg-[color:var(--color-rose-clair)] text-[color:var(--color-accent)]"
-              : "border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] text-[color:var(--color-encre)]"}`}>{a.matiere} · {a.classe ?? "Ma classe"}</Link>
-        ))}
+              : "border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] text-[color:var(--color-encre)]"}`}>
+            <span>{a.matiere} · {a.classe ?? "Ma classe"}</span>
+            {groupeEnDouble ? <span className="mt-1 text-xs font-normal opacity-80">Cours {numeroGroupe}{enseignants ? ` · ${enseignants}` : ""}</span> : null}
+          </Link>;
+        })}
       </nav>
+
+      {!selection ? <section role="status" className="panneau mb-6 max-w-2xl p-6">
+        <h2 className="m-0 text-lg font-bold">Ce cours n’est pas dans tes affectations</h2>
+        <p className="mt-2 text-sm leading-6">Le lien a peut-être changé. Choisis l’une de tes matières ci-dessus pour retrouver les ressources de ta classe.</p>
+      </section> : null}
 
       {selection ? <>
         <section className="mb-5 rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-5">
@@ -80,7 +87,7 @@ export default async function BanqueInformationsEleve({ searchParams }: {
         </section>
 
         <form action="/app/banque" method="get" role="search" className="mb-6 flex max-w-3xl flex-col gap-2 sm:flex-row">
-          <input type="hidden" name="selection" value={selection.cle} />
+          <input type="hidden" name={selection.coursId ? "cours" : "selection"} value={selection.coursId ?? selection.cle} />
           <label className="sr-only" htmlFor="recherche-banque-eleve">Chercher une notion</label>
           <div className="relative min-w-0 flex-1">
             <Search size={19} aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[color:var(--color-encre-faible)]" />
@@ -141,8 +148,8 @@ export default async function BanqueInformationsEleve({ searchParams }: {
             <p className="mt-2 text-sm leading-6 text-[color:var(--color-encre-faible)]">{r.resume}</p>
             <p className="mb-3 mt-auto text-xs font-semibold text-[color:var(--color-encre-faible)]">{parcoursPourRessource(r.id) ? `${parcoursPourRessource(r.id)!.parties.length} parties · ${parcoursPourRessource(r.id)!.exercices.length} exercices corrigés` : "Repères · question corrigée"}</p>
             <div className="flex flex-wrap gap-2 border-t border-[color:var(--color-bordure)] pt-3">
-              <Link className="bouton bouton-primaire text-sm" href={`/app/banque/chapitres/${r.id}?selection=${encodeURIComponent(selection.cle)}`}><BookOpen size={16} aria-hidden="true" /> La leçon</Link>
-              <Link className="bouton bouton-secondaire text-sm" href={`/app/banque/chapitres/${r.id}?selection=${encodeURIComponent(selection.cle)}&onglet=exercices`}><Dumbbell size={16} aria-hidden="true" /> Exercices</Link>
+              <Link className="bouton bouton-primaire text-sm" href={lienFicheBanque(selection, r.id)}><BookOpen size={16} aria-hidden="true" /> La leçon</Link>
+              <Link className="bouton bouton-secondaire text-sm" href={lienFicheBanque(selection, r.id, true)}><Dumbbell size={16} aria-hidden="true" /> Exercices</Link>
             </div>
           </article>)}
         </div> : <div className="max-w-3xl rounded-xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-6">

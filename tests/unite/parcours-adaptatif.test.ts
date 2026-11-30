@@ -39,6 +39,35 @@ test("un devoir libre et sans sujet reconnaissable n'emprunte pas une leçon au 
   assert.deepEqual(choisirSeancesPourDevoir({ titre: "Travail du lundi", consigne: "Faire les questions et rendre la feuille." }, cours), []);
 });
 
+test("Première et Seconde Guerres mondiales restent des chapitres distincts", () => {
+  const cours = [
+    { id: "premiere", title: "Première Guerre mondiale", objective: "Guerres mondiales", chapter_id: "a" },
+    { id: "seconde", title: "Seconde Guerre mondiale", objective: "Guerres mondiales", chapter_id: "b" },
+  ];
+  assert.deepEqual(choisirSeancesPourDevoir({ titre: "Première Guerre mondiale", consigne: "" }, cours).map((s) => s.id), ["premiere"]);
+  assert.deepEqual(choisirSeancesPourDevoir({ titre: "Deuxième Guerre mondiale", consigne: "" }, cours).map((s) => s.id), ["seconde"]);
+  assert.deepEqual(choisirSeancesPourDevoir({ titre: "Évaluation", chapitreNom: "Seconde Guerre mondiale", consigne: "" }, cours).map((s) => s.id), ["seconde"]);
+});
+
+test("un chapitre de terminale ou d'une autre classe est ignoré même si les titres sont identiques", () => {
+  const cours = [
+    { id: "autre-lycee", title: "La photosynthèse", objective: null, chapter_id: "chapitre-a", teaching_space_id: "cours-physique-terminal" },
+    { id: "mon-lycee", title: "La photosynthèse", objective: null, chapter_id: "chapitre-b", teaching_space_id: "cours-svt-premiere" },
+  ];
+  assert.deepEqual(choisirSeancesPourDevoir({ cours: "cours-svt-premiere", titre: "La photosynthèse", consigne: "" }, cours).map((s) => s.id), ["mon-lycee"]);
+  assert.deepEqual(choisirSeancesPourDevoir({ cours: "cours-svt-premiere", titre: "Leçon liée", seance: "autre-lycee", chapitreId: "chapitre-a", consigne: "" }, cours), []);
+  assert.deepEqual(choisirSeancesPourDevoir({ cours: "cours-inconnu", titre: "La photosynthèse", consigne: "" }, cours), []);
+});
+
+test("Rotterdam ne devient pas Amsterdam et une consigne longue peut indiquer le sujet exact", () => {
+  const cours = [
+    { id: "rotterdam", title: "Le port de Rotterdam et ses flux", objective: null, chapter_id: "chapitre-a" },
+    { id: "amsterdam", title: "Le patrimoine d'Amsterdam", objective: null, chapter_id: "chapitre-b" },
+  ];
+  assert.deepEqual(choisirSeancesPourDevoir({ titre: "Devoir d'histoire", consigne: "Rédige un paragraphe sur Rotterdam puis justifie ta réponse, utilise des exemples et relis soigneusement ton travail avant de déposer ta copie." }, cours).map((s) => s.id), ["rotterdam"]);
+  assert.deepEqual(choisirSeancesPourDevoir({ titre: "Devoir d'histoire", consigne: "Rédige un paragraphe sur Lille puis justifie ta réponse, utilise des exemples et relis soigneusement ton travail avant de déposer ta copie." }, cours), []);
+});
+
 test("produit une question d'après un cours réellement publié, pas une leçon inventée", () => {
   const sources = [{ titre: "Le port de Rotterdam", origine: "Séance du professeur", texte: "Le port de Rotterdam se situe aux Pays-Bas, à proximité de la mer du Nord. Il relie l'hinterland européen aux échanges mondiaux par le rail, la route et les canaux." }];
   const resultats = proposerExercicesDepuisCours(sources, { limite: 6, matiere: "Histoire-géographie" });

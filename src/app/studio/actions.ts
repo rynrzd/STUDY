@@ -8,6 +8,7 @@ import { dupliquerSeance } from "@/lib/duplication";
 import { clientUtilisateur } from "@/lib/supabase-serveur";
 import { MODELES_LECON, type ModeleLecon } from "@/lib/modeles-lecon";
 import { nomNormalise } from "@/lib/projet-professeur";
+import { isoVersParis, parisVersIso } from "@/lib/evaluations/dates";
 import type { EtatStudio } from "./etats";
 
 /**
@@ -59,25 +60,33 @@ export async function creerChapitre(
   }
 
   const client = clientUtilisateur(jeton);
+  const organisation = await organisationDuCours(jeton, analyse.data.cours);
+  if (!organisation) return REFUS;
+
+  // Réutiliser un chapitre actif homonyme dans le même cours. Les libellés
+  // avec accents/espaces différents ne doivent pas créer deux rubriques.
+  const { data: existants, error: erreurExistants } = await client
+    .from("chapters")
+    .select("id,label,position")
+    .eq("teaching_space_id", analyse.data.cours)
+    .is("archived_at", null)
+    .order("position", { ascending: false });
+  if (erreurExistants !== null) return REFUS;
+  const identique = (existants ?? []).find((c) => nomNormalise(c.label) === nomNormalise(analyse.data.label));
+  if (identique) {
+    return { etat: "ok", message: "Ce chapitre existe déjà dans ce cours.", cree: identique.id };
+  }
 
   // La position suit le dernier chapitre du cours. On la lit sous RLS : si le
   // cours n'est pas le nôtre, la lecture ne renvoie rien et l'insertion sera
   // refusée juste après.
-  const { data: dernier } = await client
-    .from("chapters")
-    .select("position")
-    .eq("teaching_space_id", analyse.data.cours)
-    .order("position", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
   const { data, error } = await client
     .from("chapters")
     .insert({
-      organization_id: await organisationDuCours(jeton, analyse.data.cours),
+      organization_id: organisation,
       teaching_space_id: analyse.data.cours,
       label: analyse.data.label,
-      position: ((dernier as { position: number } | null)?.position ?? -1) + 1,
+      position: (existants?.[0]?.position ?? -1) + 1,
     })
     .select("id")
     .single();
@@ -206,6 +215,16 @@ export async function creerSeance(
     return { etat: "erreur", message: "Renseigne le titre de la leçon et son chapitre." };
   }
 
+  // Une date forgée dans une requête doit être refusée avant toute écriture
+  // (notamment avant la création éventuelle d'un chapitre), et 08h signifie
+  // 08h au lycée, pas 08h dans le fuseau du serveur Vercel.
+  const dateLocale = analyse.data.date?.trim() ?? "";
+  const horaireLocal = dateLocale ? `${dateLocale}T08:00` : "";
+  const datePrevue = horaireLocal ? parisVersIso(horaireLocal) : null;
+  if (horaireLocal && (!datePrevue || isoVersParis(datePrevue) !== horaireLocal)) {
+    return { etat: "erreur", message: "La date prévue n'est pas valide." };
+  }
+
   const client = clientUtilisateur(jeton);
   const organisation = await organisationDuCours(jeton, analyse.data.cours);
   if (!organisation) return REFUS;
@@ -255,10 +274,7 @@ export async function creerSeance(
       // Brouillon par défaut : une séance n'est jamais visible tant qu'elle
       // n'a pas été publiée (§9.3).
       state: "brouillon",
-      scheduled_for:
-        analyse.data.date === "" || analyse.data.date === undefined
-          ? null
-          : new Date(`${analyse.data.date}T08:00:00`).toISOString(),
+      scheduled_for: datePrevue,
       created_by: personne.profileId,
     })
     .select("id")

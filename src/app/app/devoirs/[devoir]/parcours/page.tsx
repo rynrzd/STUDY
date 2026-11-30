@@ -59,6 +59,7 @@ export default async function ParcoursDuDevoir({ params }: { params: Promise<{ d
   const ressourcesAutorisees = chapitresDuCoursPourDevoir(cours);
   const ressource = ressourcesAutorisees.find((r) => r.id === banqueId);
   const banque = ressource ? parcoursPourRessource(ressource.id) : null;
+  const contexteBanque = `cours=${encodeURIComponent(cours.id)}`;
 
   return (
     <article className="mx-auto max-w-[800px] pb-16">
@@ -69,7 +70,7 @@ export default async function ParcoursDuDevoir({ params }: { params: Promise<{ d
       <h1 className="mb-3 text-3xl font-bold tracking-tight">Réviser pour « {leDevoir.titre} »</h1>
       {leDevoir.chapitreNom ? <p className="mt-0 text-[color:var(--color-encre-faible)]">Chapitre indiqué par ton professeur : <strong>{leDevoir.chapitreNom}</strong></p> : null}
       <p className="mb-8 text-sm leading-6 text-[color:var(--color-encre-faible)]">
-        Ce parcours recherche les leçons déjà publiées dans <strong>ton cours</strong>, puis prépare des questions à partir de leur contenu. Si aucune leçon n&apos;est encore disponible, il utilise uniquement les informations présentes dans la consigne. Il ne modifie pas le devoir à rendre.
+        Ce parcours recherche les leçons déjà publiées dans <strong>ton cours</strong>, puis prépare des questions à partir de leur contenu lisible. Si aucun texte de leçon n&apos;est exploitable, il utilise uniquement les informations présentes dans la consigne. Il ne modifie pas le devoir à rendre.
       </p>
 
       <section aria-labelledby="comprendre-devoir" className="mb-8">
@@ -81,6 +82,7 @@ export default async function ParcoursDuDevoir({ params }: { params: Promise<{ d
               <p className="mt-0 text-xs font-semibold uppercase tracking-wide text-[color:var(--color-accent)]">Leçon publiée par ton professeur</p>
               <h3 className="mb-3 text-lg font-semibold">{seance.titre}</h3>
               {extraits.map((extrait, i) => <p key={i} className="my-2 whitespace-pre-wrap text-sm leading-7">{extrait.slice(0, 800)}{extrait.length > 800 ? "…" : ""}</p>)}
+              {extraits.length === 0 ? <p className="my-3 text-sm leading-6 text-[color:var(--color-encre-faible)]">Ce support est publié, mais aucun passage en texte lisible n’a été retrouvé pour créer un exercice automatiquement. Ouvre la leçon pour consulter ses documents ; si le support est une image ou un PDF scanné, demande à ton professeur une version avec du texte.</p> : null}
               <Link href={`/app/seances/${seance.id}`} className="bouton bouton-secondaire mt-3">Lire toute la leçon</Link>
             </section>;
           })}
@@ -89,7 +91,7 @@ export default async function ParcoursDuDevoir({ params }: { params: Promise<{ d
           <p className="mt-0 text-xs font-semibold uppercase tracking-wide text-[color:var(--color-accent)]">Complément AvecStudy · {ressource?.matiere}</p>
           <h3 className="mb-2 text-lg font-semibold">{ressource?.titre}</h3>
           <p className="mt-0 text-sm leading-6">Une leçon et ses exemples sur le même sujet, distincts du cours de ton professeur.</p>
-          <Link href={`/app/banque/chapitres/${banque.ressourceId}`} className="bouton bouton-secondaire">Consulter la leçon complémentaire</Link>
+          <Link href={`/app/banque/chapitres/${banque.ressourceId}?${contexteBanque}`} className="bouton bouton-secondaire">Consulter la leçon complémentaire</Link>
         </div> : null}
         {details.length === 0 && !banque ? <div className="rounded-2xl border border-[color:var(--color-bordure)] p-5">
           <p className="mt-0 font-semibold">Aucune leçon source retrouvée pour le moment.</p>
@@ -99,8 +101,9 @@ export default async function ParcoursDuDevoir({ params }: { params: Promise<{ d
             <li>Cherche la notion dans la banque de ta matière ou demande le support au professeur.</li>
             <li>Si un entraînement est disponible plus bas, essaie-le avant de rendre ta propre réponse.</li>
           </ol>
+          <Link href={`/app/banque?${contexteBanque}`} className="bouton bouton-secondaire mb-3">Explorer la banque de {cours.matiere}</Link>
           {leDevoir.chapitreNom?.trim() ? <>
-            <Link href={`/app/banque?cours=${encodeURIComponent(cours.id)}&q=${encodeURIComponent(leDevoir.chapitreNom)}`} className="bouton bouton-secondaire">Chercher un document sur ce chapitre</Link>
+            <Link href={`/app/banque?${contexteBanque}&q=${encodeURIComponent(leDevoir.chapitreNom)}`} className="bouton bouton-secondaire">Chercher un document sur ce chapitre</Link>
             <p className="mb-0 mt-2 text-xs leading-5 text-[color:var(--color-encre-faible)]">Ce bouton lance une recherche externe sur les seuls mots du chapitre, jamais sur ta copie ni sur les consignes privées.</p>
           </> : null}
         </div> : null}
@@ -108,11 +111,11 @@ export default async function ParcoursDuDevoir({ params }: { params: Promise<{ d
 
       <section aria-labelledby="entrainer-devoir" className="mb-8">
         <h2 id="entrainer-devoir" className="mb-4 flex items-center gap-2 text-xl font-bold"><Dumbbell size={22} aria-hidden="true" /> S&apos;entraîner</h2>
-        {entrainementDepuisConsigne && exercices.length > 0 ? <p className="mb-3 rounded-xl bg-[color:var(--color-surface-douce)] p-3 text-sm leading-6">Ces questions de révision partent de la <strong>consigne du devoir</strong>, faute de leçon publiée correspondante. Ce sont des exercices différents du travail à rendre ; ils ne constituent pas son corrigé.</p> : null}
+        {entrainementDepuisConsigne && exercices.length > 0 ? <p className="mb-3 rounded-xl bg-[color:var(--color-surface-douce)] p-3 text-sm leading-6">Ces questions de révision partent de la <strong>consigne du devoir</strong>, faute de texte de leçon exploitable. Ce sont des exercices différents du travail à rendre ; ils ne constituent pas son corrigé.</p> : null}
         {exercices.length > 0 ? <EntrainementAdapte exercices={exercices} /> : null}
         {banque && <div className="mt-4 rounded-2xl border border-[color:var(--color-bordure)] p-5">
           <p className="m-0 mb-3 text-sm">{banque.exercices.length} exercices complémentaires avec indices et corrections sur « {ressource?.titre} ».</p>
-          <Link href={`/app/banque/chapitres/${banque.ressourceId}?onglet=exercices`} className="bouton bouton-secondaire">Faire les exercices du chapitre</Link>
+          <Link href={`/app/banque/chapitres/${banque.ressourceId}?${contexteBanque}&onglet=exercices`} className="bouton bouton-secondaire">Faire les exercices du chapitre</Link>
         </div>}
         {exercices.length === 0 && !banque ? <p className="rounded-2xl border border-[color:var(--color-bordure)] p-5 text-sm leading-6">Les exercices automatiques ne sont proposés que lorsqu&apos;un support publié et correspondant au devoir est disponible. Ton professeur peut aussi ajouter ses propres exercices au cours.</p> : null}
       </section>

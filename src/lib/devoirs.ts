@@ -272,13 +272,18 @@ export async function devoir(jeton: string, id: string): Promise<Devoir | null> 
   return data === null ? null : enDevoir(data as unknown as LigneDevoir);
 }
 
-/** Les devoirs visibles par un élève : publiés, non archivés. */
-export async function devoirsDeLEleve(jeton: string): Promise<Devoir[]> {
-  const { data, error } = await clientUtilisateur(jeton)
+/**
+ * Les devoirs visibles par un élève : publiés, non archivés. Le filtre de
+ * cours est appliqué en SQL AVANT la limite, sans élargir les droits RLS.
+ */
+export async function devoirsDeLEleve(jeton: string, coursId?: string): Promise<Devoir[]> {
+  let demande = clientUtilisateur(jeton)
     .from("assignments")
     .select(CHAMPS_DEVOIR)
     .eq("state", "publiee")
-    .is("archived_at", null)
+    .is("archived_at", null);
+  if (coursId) demande = demande.eq("teaching_space_id", coursId);
+  const { data, error } = await demande
     .order("due_at", { ascending: true, nullsFirst: false })
     .limit(200);
 

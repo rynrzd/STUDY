@@ -39,9 +39,20 @@ export function NouvelleSeance({
   const [ouvert, setOuvert] = useState(false);
   const [mode, setMode] = useState<"ecrire" | "pdf">("ecrire");
   const [modele, setModele] = useState<keyof typeof MODELES_LECON>("vide");
-  const [chapitreChoisi, setChapitreChoisi] = useState(chapitreParDefaut ?? "nouveau");
+  const [chapitreChoisi, setChapitreChoisi] = useState(
+    chapitreParDefaut && chapitres.some((c) => c.id === chapitreParDefaut) ? chapitreParDefaut : "nouveau",
+  );
+  // « Changer de choix » ne doit pas effacer un titre ou un chapitre déjà
+  // saisis : le professeur peut hésiter entre écrire et joindre un PDF.
+  const [titre, setTitre] = useState("");
+  const [nouveauChapitre, setNouveauChapitre] = useState("");
+  const [date, setDate] = useState("");
   const [etat, action] = useActionState<EtatStudio, FormData>(creerSeance, ETAT_STUDIO_INITIAL);
   const routeur = useRouter();
+  // Un chapitre archivé dans un autre onglet ne doit pas rester sélectionné,
+  // même si le serveur actualise la liste pendant que le formulaire est ouvert.
+  const chapitreAffiche = chapitreChoisi === "nouveau" || chapitres.some((c) => c.id === chapitreChoisi)
+    ? chapitreChoisi : "nouveau";
 
   // Créer puis ouvrir : c'est la séance qu'on veut voir, pas la liste.
   useEffect(() => {
@@ -124,6 +135,8 @@ export function NouvelleSeance({
           type="text"
           className="champ min-w-0"
           placeholder="Ex. Comprendre le cosinus et le sinus"
+          value={titre}
+          onChange={(e) => setTitre(e.target.value)}
           required
           maxLength={160}
         />
@@ -147,13 +160,13 @@ export function NouvelleSeance({
 
       <div className="mt-5 rounded-xl border border-[color:var(--color-bordure)] bg-[color:var(--color-rose-clair)] p-4">
         <label className="etiquette" htmlFor={`chapitre-${cours}`}>Dans quel chapitre ranger cette leçon ?</label>
-        <select id={`chapitre-${cours}`} data-testid="seance-chapitre" name="chapitre" className="champ min-w-0" value={chapitreChoisi} onChange={(e) => setChapitreChoisi(e.target.value)}>
+        <select id={`chapitre-${cours}`} data-testid="seance-chapitre" name="chapitre" className="champ min-w-0" value={chapitreAffiche} onChange={(e) => setChapitreChoisi(e.target.value)}>
           <option value="nouveau">Créer un nouveau chapitre</option>
           {chapitres.map((chapitre) => <option key={chapitre.id} value={chapitre.id}>{chapitre.label}</option>)}
         </select>
-        {chapitreChoisi === "nouveau" ? <div className="mt-3">
+        {chapitreAffiche === "nouveau" ? <div className="mt-3">
           <label className="etiquette" htmlFor={`nouveau-chapitre-${cours}`}>Nom du chapitre</label>
-          <input id={`nouveau-chapitre-${cours}`} name="nouveauChapitre" className="champ min-w-0" placeholder="Ex. Trigonométrie" maxLength={120} required />
+          <input id={`nouveau-chapitre-${cours}`} name="nouveauChapitre" className="champ min-w-0" placeholder="Ex. Trigonométrie" maxLength={120} value={nouveauChapitre} onChange={(e) => setNouveauChapitre(e.target.value)} required />
         </div> : null}
         <p className="aide-champ mb-0">Les élèves retrouveront cette leçon et ses exercices dans la bonne matière, sous ce chapitre.</p>
       </div>
@@ -162,7 +175,7 @@ export function NouvelleSeance({
         <summary className="cursor-pointer text-sm font-bold text-[color:var(--color-accent)]">Date prévue (facultatif)</summary>
         <div className="mt-4">
           <label className="etiquette" htmlFor={`date-${cours}`}>Date prévue</label>
-          <input id={`date-${cours}`} data-testid="seance-date" name="date" type="date" className="champ min-w-0" />
+          <input id={`date-${cours}`} data-testid="seance-date" name="date" type="date" className="champ min-w-0" value={date} onChange={(e) => setDate(e.target.value)} />
         </div>
       </details>
 

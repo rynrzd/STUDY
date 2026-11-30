@@ -3,9 +3,10 @@
  *
  * Aucun service externe ni modèle génératif : nous reconnaissons des relations
  * mathématiques connues seulement si la source les évoque, puis construisons
- * des variantes dont la correction est calculée. Le professeur relit et
- * publie lui-même chaque proposition. Les questions rédigées ne sont pas
- * présentées comme auto-corrigées.
+ * des variantes dont la correction est calculée. Les propositions ajoutées à
+ * une séance sont relues par le professeur ; celles du parcours élève restent
+ * des entraînements non notés, liés à la source. Les questions rédigées ne
+ * sont jamais présentées comme auto-corrigées.
  */
 
 export interface PassagePourExercice {
@@ -200,7 +201,16 @@ interface Definition {
 interface LacuneSource {
   readonly phrase: string;
   readonly mot: string;
+  readonly position: number;
   readonly choix: readonly string[];
+  readonly passage: PassagePourExercice;
+  readonly index: number;
+}
+
+interface AnneeSource {
+  readonly phrase: string;
+  readonly annee: string;
+  readonly position: number;
   readonly passage: PassagePourExercice;
   readonly index: number;
 }
@@ -229,11 +239,15 @@ function motsDeLaPhrase(phrase: string): { mot: string; debut: number }[] {
     .filter(({ mot }) => !MOTS_NON_PEDAGOGIQUES.has(motNormalise(mot)));
 }
 
+function phrasesDe(passage: PassagePourExercice): string[] {
+  return passage.texte.replace(/\s+/gu, " ").trim().split(/(?<=[.!?;])\s+/u).slice(0, 30)
+    .filter((phrase) => phrase.length >= 50 && phrase.length <= 340);
+}
+
 function lacunesDes(passages: readonly PassagePourExercice[]): LacuneSource[] {
   const resultat: LacuneSource[] = [];
   for (const [passageIndex, passage] of passages.entries()) {
-    const toutesPhrases = passage.texte.replace(/\s+/gu, " ").trim().split(/(?<=[.!?;])\s+/u).slice(0, 30);
-    const phrases = toutesPhrases.filter((p) => p.length >= 50 && p.length <= 340);
+    const phrases = phrasesDe(passage);
     const vues = new Set<string>();
     for (const [index, phrase] of phrases.entries()) {
       const mots = motsDeLaPhrase(phrase);
@@ -246,20 +260,49 @@ function lacunesDes(passages: readonly PassagePourExercice[]): LacuneSource[] {
         return score(b) - score(a) || a.debut - b.debut;
       });
       if (!cible || vues.has(motNormalise(cible.mot))) continue;
-      const autres = distincts.filter((m) => motNormalise(m) !== motNormalise(cible.mot)).slice(0, 3);
+      const autres = distincts.filter((m) => motNormalise(m) !== motNormalise(cible.mot))
+        .sort((a, b) => {
+          const ecart = (mot: string) =>
+            Number(mot[0] !== mot[0]?.toLocaleLowerCase("fr") ? 1 : 0) !== Number(cible.mot[0] !== cible.mot[0]?.toLocaleLowerCase("fr") ? 1 : 0)
+              ? 10 + Math.abs(mot.length - cible.mot.length)
+              : Math.abs(mot.length - cible.mot.length);
+          return ecart(a) - ecart(b);
+        }).slice(0, 3);
       if (autres.length < 3) continue;
       vues.add(motNormalise(cible.mot));
       // Plusieurs blocs d'une même séance ont le même titre : leur identifiant
       // doit pourtant rester distinct pour le suivi des exercices.
-      resultat.push({ phrase, mot: cible.mot, choix: [cible.mot, ...autres], passage, index: passageIndex * 32 + index });
+      resultat.push({ phrase, mot: cible.mot, position: cible.debut, choix: [cible.mot, ...autres], passage, index: passageIndex * 32 + index });
       if (vues.size >= 8) break;
     }
   }
   return resultat;
 }
 
+/** Une date mémorisée est extraite du texte, jamais inventée. */
+function anneesDes(passages: readonly PassagePourExercice[]): AnneeSource[] {
+  const resultats: AnneeSource[] = [];
+  for (const [passageIndex, passage] of passages.entries()) {
+    let compte = 0;
+    for (const [index, phrase] of phrasesDe(passage).entries()) {
+      const match = /(?<!\d)(?:1\d{3}|20\d{2})(?!\d)/u.exec(phrase);
+      if (!match || match.index === undefined) continue;
+      // Une année dans une expression de code ou une formule n'est pas
+      // forcément un repère historique pertinent pour l'élève. Une quantité
+      // de 1 000 objets ou 2 000 euros n'est pas une date non plus.
+      const contexte = motNormalise(phrase.slice(Math.max(0, match.index - 55), match.index));
+      const estUneAnnee = /(?:\ben|\bvers|\bdepuis|\bentre|\bannees?|\bautour de|\ba partir de|\bau cours de|\btraite de|\brevolution de|\bguerre de|\bconflit de|\bconstitution de|\bdeclaration de)\s*$/u.test(contexte);
+      if (!estUneAnnee || /https?:\/\/|<\/?script|\b(?:const|var|let)\s+\w+\s*=/iu.test(phrase)) continue;
+      resultats.push({ phrase, annee: match[0], position: match.index, passage, index: passageIndex * 32 + index });
+      if (++compte >= 3) break;
+    }
+  }
+  return resultats;
+}
+
 function definitionsDes(passages: readonly PassagePourExercice[]): Definition[] {
   const resultats: Definition[] = [];
+  const ambigus = new Set<string>();
   for (const passage of passages) {
     const lignes = passage.texte.split(/\n/u).slice(0, 30);
     for (const ligne of lignes) {
@@ -268,12 +311,17 @@ function definitionsDes(passages: readonly PassagePourExercice[]): Definition[] 
       const terme = match[1]!.trim();
       const description = match[2]!.trim();
       if (/^(?:d[ée]finition|exemple|attention|remarque|correction)$/iu.test(terme)) continue;
-      if (!resultats.some((d) => d.terme.toLocaleLowerCase("fr") === terme.toLocaleLowerCase("fr"))) {
+      const cle = motNormalise(terme);
+      const existante = resultats.find((d) => motNormalise(d.terme) === cle);
+      // Si deux chapitres donnent des descriptions incompatibles pour un
+      // homonyme, ne jamais prétendre qu'une seule est l'unique corrigé.
+      if (existante && motNormalise(existante.description) !== motNormalise(description)) ambigus.add(cle);
+      else if (!existante) {
         resultats.push({ terme, description, passage });
       }
     }
   }
-  return resultats;
+  return resultats.filter((definition) => !ambigus.has(motNormalise(definition.terme)));
 }
 
 /**
@@ -310,9 +358,10 @@ const CONSIGNES: readonly string[] = [
 ];
 
 type Groupe =
-  | { readonly type: "calcul"; readonly relation: Relation; readonly passage: PassagePourExercice; readonly nombre: number }
+  | { readonly type: "calcul"; readonly relation: Relation; readonly passages: readonly PassagePourExercice[]; readonly nombre: number }
   | { readonly type: "definition"; readonly definition: Definition; readonly distracteurs: readonly Definition[]; readonly nombre: number }
   | { readonly type: "lacune"; readonly lacune: LacuneSource; readonly nombre: number }
+  | { readonly type: "annee"; readonly annee: AnneeSource; readonly nombre: number }
   | { readonly type: "redaction"; readonly passages: readonly PassagePourExercice[]; readonly nombre: number };
 
 /** Nombre d'éléments des premiers tours : sert à indexer sans créer 5 000 objets en mémoire. */
@@ -339,7 +388,7 @@ function elementAuRang(groupes: readonly Groupe[], rang: number): { groupe: Grou
 }
 
 function construireProposition(groupe: Groupe, variante: number): PropositionExercice {
-  if (groupe.type === "calcul") return proposerCalcul(groupe.relation, groupe.passage, variante);
+  if (groupe.type === "calcul") return proposerCalcul(groupe.relation, groupe.passages[variante % groupe.passages.length]!, variante);
 
   if (groupe.type === "definition") {
     const { definition, distracteurs } = groupe;
@@ -358,7 +407,7 @@ function construireProposition(groupe: Groupe, variante: number): PropositionExe
 
   if (groupe.type === "lacune") {
     const { lacune } = groupe;
-    const question = lacune.phrase.replace(lacune.mot, "________");
+    const question = `${lacune.phrase.slice(0, lacune.position)}________${lacune.phrase.slice(lacune.position + lacune.mot.length)}`;
     const decalage = lacune.index % lacune.choix.length;
     const choix = [...lacune.choix.slice(decalage), ...lacune.choix.slice(0, decalage)];
     return {
@@ -369,6 +418,19 @@ function construireProposition(groupe: Groupe, variante: number): PropositionExe
       indice: "Retrouve cette phrase dans la leçon et relève le terme utilisé par le professeur.",
       explication: `La phrase publiée est : « ${lacune.phrase} ». Source : ${sourceDe(lacune.passage)}.`.slice(0, 4000),
       source: sourceDe(lacune.passage), extrait: lacune.phrase.slice(0, 280),
+    };
+  }
+
+  if (groupe.type === "annee") {
+    const { annee } = groupe;
+    const question = `${annee.phrase.slice(0, annee.position)}____${annee.phrase.slice(annee.position + annee.annee.length)}`;
+    return {
+      id: `annee-${annee.index}-${sourceDe(annee.passage)}`,
+      kind: "numerique", enonce: `Selon le support, quelle année complète cette phrase ? « ${question} »`,
+      choix: [], bonne: annee.annee, tolerance: "0",
+      indice: "Retrouve cette phrase dans le support de cours et repère l'année indiquée.",
+      explication: `La source publiée indique : « ${annee.phrase} ». Source : ${sourceDe(annee.passage)}.`.slice(0, 4000),
+      source: sourceDe(annee.passage), extrait: annee.phrase.slice(0, 280),
     };
   }
 
@@ -401,27 +463,49 @@ export function proposerExercicesDepuisCours(
   const lot = borne(Number.isInteger(options.lot) ? options.lot! : 0, 0, 9_999);
   const limite = borne(Number.isInteger(options.limite) ? options.limite! : 12, 1, 24);
   const vus = new Set<string>();
-  const passages = sources.filter((p) => {
-    if (p.texte.trim().length < 20 || p.texte.length > 12_000) return false;
-    const empreinte = `${p.titre}\n${p.texte.trim()}`;
-    if (vus.has(empreinte)) return false;
-    vus.add(empreinte);
-    return true;
-  }).slice(0, 300);
+  const passages: PassagePourExercice[] = [];
+  // Un long support doit être exploitable ; avant, le moindre bloc dépassant
+  // 12 000 caractères était purement ignoré. Découper évite cette page vide.
+  for (const p of sources) {
+    if (passages.length >= 300) break;
+    if (!p || typeof p.texte !== "string" || typeof p.titre !== "string") continue;
+    const texte = p.texte.trim();
+    if (texte.length < 20) continue;
+    let debut = 0;
+    let morceau = 0;
+    while (debut < texte.length && passages.length < 300) {
+      let fin = Math.min(debut + 12_000, texte.length);
+      if (fin < texte.length) {
+        const finParagraphe = texte.lastIndexOf("\n", fin);
+        if (finParagraphe > debut + 4_000) fin = finParagraphe + 1;
+      }
+      const extrait = texte.slice(debut, fin).trim();
+      const empreinte = `${p.titre}\n${extrait}`;
+      if (extrait.length >= 20 && !vus.has(empreinte)) {
+        vus.add(empreinte);
+        passages.push({ titre: p.titre, texte: extrait,
+          origine: morceau ? [p.origine, `extrait ${morceau + 1}`].filter(Boolean).join(" · ") : p.origine });
+      }
+      debut = fin;
+      morceau++;
+    }
+  }
   const trouves = RELATIONS.flatMap((relation) => {
-    const passage = passages.find((p) => relation.expression.test(p.texte) || (relation.id === "trigonometrie" && relation.expression.test(p.titre)));
-    return passage ? [{ relation: relation.id, passage }] : [];
+    const sourcesRelation = passages.filter((p) => relation.expression.test(p.texte) || (relation.id === "trigonometrie" && relation.expression.test(p.titre)));
+    return sourcesRelation.length ? [{ relation: relation.id, passages: sourcesRelation }] : [];
   });
   const definitions = definitionsDes(passages);
   const lacunes = lacunesDes(passages);
+  const annees = anneesDes(passages);
   const redactions = passages.filter((p) => p.texte.trim().length >= 50);
   const groupes: Groupe[] = [
-    ...trouves.map((t) => ({ type: "calcul" as const, relation: t.relation, passage: t.passage, nombre: VARIANTES_PAR_RELATION })),
+    ...trouves.map((t) => ({ type: "calcul" as const, relation: t.relation, passages: t.passages, nombre: VARIANTES_PAR_RELATION })),
     ...(definitions.length >= 3 ? definitions.flatMap((definition) => {
       const distracteurs = definitions.filter((d) => d !== definition && d.description !== definition.description).slice(0, 3);
       return distracteurs.length >= 2 ? [{ type: "definition" as const, definition, distracteurs, nombre: 1 }] : [];
     }) : []),
     ...lacunes.map((lacune) => ({ type: "lacune" as const, lacune, nombre: 1 })),
+    ...annees.map((annee) => ({ type: "annee" as const, annee, nombre: 1 })),
     ...(redactions.length ? [{ type: "redaction" as const, passages: redactions, nombre: redactions.length * CONSIGNES.length }] : []),
   ];
   const capacite = groupes.reduce((total, groupe) => total + groupe.nombre, 0);
