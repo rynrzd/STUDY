@@ -153,7 +153,7 @@ export default async function BanqueInformationsProfesseur({
                     {fichesClassees.map((ressource) => (
                       <article key={ressource.id} className="border-b border-[color:var(--color-bordure)] p-5 transition-colors last:border-b-0 hover:bg-[color:var(--color-surface-douce)] sm:p-6">
                         <div className="mb-2 flex flex-wrap items-center gap-2 text-sm font-semibold text-[color:var(--color-accent)]">
-                          <span>{ressource.type === "geographie" ? "Géographie" : ressource.type === "histoire" ? "Histoire" : ressource.type === "technologie" ? "Technologie" : ressource.type === "physique" ? ressource.matiere === "Enseignement scientifique" ? "Sciences" : "Physique-chimie" : ressource.type === "methode" ? "Méthode" : "Mathématiques"}</span>
+                          <span>{ressource.matiere === "Histoire-géographie" ? ressource.type === "histoire" ? "Histoire" : "Géographie" : ressource.matiere}</span>
                           <span>{ressource.niveau === "tous" ? "Notion transversale" : `${niveauLisible(ressource.niveau)} ${ressource.voie === "technologique" ? "technologique" : ressource.voie === "generale" ? "générale" : ""}`}</span>
                         </div>
                         <h4 className="m-0 text-lg font-bold leading-snug">{ressource.titre}</h4>

@@ -122,7 +122,7 @@ export default async function BanqueInformationsEleve({ searchParams }: {
           </Link>)}
         </nav>
 
-        {vue === "cours" ? <section aria-labelledby="lecons-classe" className="max-w-4xl">
+        {vue === "cours" ? <section aria-labelledby="lecons-classe" className="panneau-onglet max-w-4xl">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
           <h3 id="lecons-classe" className="m-0 text-xl font-bold">Les chapitres de mon professeur</h3>
           <span className="text-sm text-[color:var(--color-encre-faible)]">{leconsDeMaClasse.length} chapitre{leconsDeMaClasse.length > 1 ? "s" : ""}</span>
@@ -150,7 +150,7 @@ export default async function BanqueInformationsEleve({ searchParams }: {
           </div>}
         </section> : null}
 
-        {vue === "devoirs" ? <section aria-labelledby="devoirs-banque" className="mb-8 max-w-4xl">
+        {vue === "devoirs" ? <section aria-labelledby="devoirs-banque" className="panneau-onglet mb-8 max-w-4xl">
           <div className="mb-3 flex items-center justify-between gap-3">
             <h3 id="devoirs-banque" className="m-0 text-xl font-bold">Devoirs liés à cette matière</h3>
             <Link href="/app/devoirs" className="text-sm font-bold text-[color:var(--color-accent)]">Tous mes devoirs</Link>
@@ -172,14 +172,14 @@ export default async function BanqueInformationsEleve({ searchParams }: {
           </div>}
         </section> : null}
 
-        {vue === "revisions" ? <section aria-labelledby="revisions-banque" className="max-w-4xl">
+        {vue === "revisions" ? <section aria-labelledby="revisions-banque" className="panneau-onglet max-w-4xl">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
           <h3 id="revisions-banque" className="m-0 text-xl font-bold">Choisis une notion à réviser</h3>
           <span className="text-sm text-[color:var(--color-encre-faible)]">{chapitresComplets} chapitre{chapitresComplets > 1 ? "s" : ""} détaillé{chapitresComplets > 1 ? "s" : ""} · {ressources.length} fiche{ressources.length > 1 ? "s" : ""}</span>
         </div>
         {ressources.length ? <div className="grid max-w-4xl gap-3 sm:grid-cols-2">
           {fichesClassees.map((r) => <article key={r.id} className="flex min-w-0 flex-col rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-5 transition-colors hover:border-[color:var(--color-accent)]">
-            <span className="mb-2 text-sm font-bold text-[color:var(--color-accent)]">{r.niveau === "premiere" ? "Première" : r.niveau === "terminale" ? "Terminale" : r.niveau === "seconde" ? "Seconde" : "Notion transversale"} · {r.type === "histoire" ? "Histoire" : r.type === "geographie" ? "Géographie" : r.type === "technologie" ? "Technologie" : r.type === "physique" ? r.matiere === "Enseignement scientifique" ? "Sciences" : "Physique-chimie" : r.type === "methode" ? "Méthode" : "Mathématiques"}</span>
+            <span className="mb-2 text-sm font-bold text-[color:var(--color-accent)]">{r.niveau === "premiere" ? "Première" : r.niveau === "terminale" ? "Terminale" : r.niveau === "seconde" ? "Seconde" : "Notion transversale"} · {r.matiere === "Histoire-géographie" ? r.type === "histoire" ? "Histoire" : "Géographie" : r.matiere}</span>
             <h4 className="m-0 text-base font-bold">{r.titre}</h4>
             <p className="mt-2 text-sm leading-6 text-[color:var(--color-encre-faible)]">{r.resume}</p>
             <p className="mb-3 mt-auto text-sm font-semibold text-[color:var(--color-encre-faible)]">{parcoursPourRessource(r.id) ? `Chapitre complet · ${parcoursPourRessource(r.id)!.parties.length} parties · ${parcoursPourRessource(r.id)!.exercices.length} exercices corrigés` : "Fiche de révision · une question corrigée"}</p>
