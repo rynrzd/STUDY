@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import test from "node:test";
 import { ACTEURS, OBJETS, baseDeTest, doitEchouer, enTantQue, lirePour } from "./harness.mjs";
 
@@ -122,4 +122,26 @@ test("professeur d'histoire : créer 1STI2D2 fabrique un vrai cours d'histoire e
   const refusFrancais = await doitEchouer(() => lirePour(db, ACTEURS.profMartin,
     "select * from study.classe_autonome_creer($1,'1STI2D3','Français')", [ACTEURS.lyceeA]));
   assert.match(refusFrancais.message, /MATIERE_NON_AUTORISEE/);
+
+  // Parcours réel d'un élève : code de la classe d'histoire, demande,
+  // validation du professeur, puis cours présent dans `mes_cours`.
+  const eleve = ACTEURS.eleveA1Rayan;
+  const coursAvant = await lirePour(db, eleve, "select * from study.mes_cours()");
+  assert.ok(!coursAvant.some((cours) => cours.id === nouvelle.espace));
+  const empreinte = createHash("sha256").update("HISTOIRE26").digest();
+  await lirePour(db, ACTEURS.profMartin,
+    "select study.classe_creer_code($1,$2,$3)", [nouvelle.classe, empreinte, 48]);
+  const [demande] = await lirePour(db, eleve, "select * from study.classe_rejoindre($1)", [empreinte]);
+  assert.equal(demande.etat, "en_attente");
+  assert.ok(!(await lirePour(db, eleve, "select * from study.mes_cours()"))
+    .some((cours) => cours.id === nouvelle.espace), "la banque attend l'approbation");
+
+  const [validation] = await lirePour(db, ACTEURS.profMartin,
+    "select study.classe_decider_demande($1,true) as etat", [demande.demande]);
+  assert.equal(validation.etat, "acceptee");
+  const banqueEleve = (await lirePour(db, eleve, "select * from study.mes_cours()"))
+    .find((cours) => cours.id === nouvelle.espace);
+  assert.equal(banqueEleve?.matiere, "Histoire-géographie");
+  assert.equal(banqueEleve?.classe, "1STI2D2");
+  assert.equal(banqueEleve?.enseigne, false);
 });
