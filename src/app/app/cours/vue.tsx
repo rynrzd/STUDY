@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, BookOpen, CalendarClock, Search } from "lucide-react";
-import { EnTetePage, EtatVide, ICONE, dateLisible } from "@/components/study/ui";
+import { BookOpen, CalendarClock, ChevronRight, Search } from "lucide-react";
+import { EtatVide, ICONE, dateLisible } from "@/components/study/ui";
 import type { mesCours } from "@/lib/v6/cours";
 import { RubriqueCoursEleve } from "@/components/study/Rubriques";
 
@@ -12,17 +12,12 @@ export function VueCours({ classes, filtre, visibles, listeAteliers }: {
   listeAteliers: readonly { id: string; titre: string; kind: string; etat: string }[];
 }) {
   return (
-    <>
+    <div className="eleve-page eleve-liste-cours">
       <RubriqueCoursEleve actif="/app/cours" />
-      <EnTetePage
-        titre="Mes cours"
-        sousTitre="Tes matières, leurs chapitres et toutes les séances publiées par tes professeurs."
-        actions={
-          <Link href="/app/rattrapage" className="bouton bouton-secondaire">
-            <CalendarClock {...ICONE} /> Rattraper une absence
-          </Link>
-        }
-      />
+      <header className="eleve-introduction">
+        <div><p className="eleve-surtitre">TON ESPACE D’APPRENTISSAGE</p><h1>Mes cours</h1><p className="eleve-sous-titre">Tout est ici, au même endroit.</p></div>
+        <Link href="/app/rattrapage" className="eleve-action-discrete"><CalendarClock {...ICONE} /> Rattraper une absence</Link>
+      </header>
 
       <form action="/app/recherche" method="get" role="search" className="mb-5 flex max-w-[640px] items-center gap-2">
         <label htmlFor="recherche-cours" className="sr-only">
@@ -62,30 +57,18 @@ export function VueCours({ classes, filtre, visibles, listeAteliers }: {
           texte="Tes cours apparaîtront ici dès que ton établissement aura confirmé ton inscription dans une classe."
         />
       ) : (
-        <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
+        <ul className="eleve-grille-matieres">
           {visibles.map((c) => (
             <li key={c.id}>
               <Link
                 href={`/app/cours/${c.id}`}
-                className="carte-souleve flex h-full items-start gap-4 rounded-[var(--radius-carte)] border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-4 no-underline sm:flex-col sm:p-5"
+                className="eleve-verre eleve-carte-matiere"
               >
-                <span aria-hidden="true" className="livre">
-                  {c.matiere.charAt(0).toUpperCase()}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[1.0625rem] font-extrabold text-[color:var(--color-encre)]">{c.matiere}</span>
-                  <span className="meta block">{[c.classe, c.enseignants].filter(Boolean).join(" · ") || "Cours"}</span>
-                  <span className="mt-2 block text-[0.9375rem] text-[color:var(--color-encre)]">
-                    {c.chapitreCourant ? `En cours : ${c.chapitreCourant}` : "Pas encore de chapitre"}
-                  </span>
-                  <span className="meta mt-1 block">
-                    {c.seances === 0 ? "Aucune séance publiée" : `${c.seances} séance${c.seances > 1 ? "s" : ""} publiée${c.seances > 1 ? "s" : ""}`}
-                    {c.dernierePublication ? ` · dernière le ${dateLisible(c.dernierePublication, { day: "numeric", month: "short" })}` : ""}
-                  </span>
-                  <span className="mt-3 inline-flex items-center gap-1 text-[0.9375rem] font-bold text-[color:var(--color-accent)]">
-                    Ouvrir <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
-                  </span>
-                </span>
+                <span aria-hidden="true" className="eleve-icone-matiere">{c.matiere.slice(0, 2).toUpperCase()}</span>
+                <span><strong>{c.matiere}</strong><span className="eleve-meta">{[c.classe, c.enseignants].filter(Boolean).join(" · ") || "Cours"}</span></span>
+                <span className="eleve-matiere-chapitre">{c.chapitreCourant ?? "Ton prochain chapitre sera bientôt disponible"}</span>
+                <span className="eleve-meta">{c.seances === 0 ? "Aucune séance publiée" : `${c.seances} séance${c.seances > 1 ? "s" : ""} publiée${c.seances > 1 ? "s" : ""}`}{c.dernierePublication ? ` · dernière le ${dateLisible(c.dernierePublication, { day: "numeric", month: "short" })}` : ""}</span>
+                <span className="eleve-carte-bas">Ouvrir le cours <ChevronRight size={18} aria-hidden="true" /></span>
               </Link>
             </li>
           ))}
@@ -108,6 +91,6 @@ export function VueCours({ classes, filtre, visibles, listeAteliers }: {
           </ul>
         </section>
       ) : null}
-    </>
+    </div>
   );
 }

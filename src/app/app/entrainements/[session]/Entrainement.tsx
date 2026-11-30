@@ -142,15 +142,13 @@ export function Entrainement({
   };
 
   return (
-    <div>
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <p className="meta m-0">
-          Question {index + 1} sur {questions.length}
-          {q.notion ? ` · ${q.notion}` : ""}
-        </p>
+    <div className="eleve-exercice-grille">
+      <div className="min-w-0">
+      <div className="eleve-question-progression">
+        <strong>Exercice {index + 1} sur {questions.length}</strong>
         <BarreProgression fait={index} total={questions.length} />
       </div>
-      <section className="panneau">
+      <section className="eleve-verre eleve-exercice-carte">
         <h2 ref={titre} tabIndex={-1} className="titre-section outline-none">
           {q.enonce}
         </h2>
@@ -271,6 +269,12 @@ export function Entrainement({
         ) : null}
         {consolidees[q.versionId] ? <NotionConsolidee notion={consolidees[q.versionId]!} /> : null}
       </section>
+      </div>
+      <aside className="eleve-exercice-aside" aria-label="Accompagnement de l’exercice">
+        <section className="eleve-verre" aria-labelledby="parcours-exercice"><h3 id="parcours-exercice">Ton parcours</h3><p className="eleve-meta">Question {index + 1} sur {questions.length}</p><div className="h-2 overflow-hidden rounded-full bg-[color:var(--color-rose-clair)]"><div className="h-full rounded-full bg-[color:var(--color-accent)]" style={{ width: `${Math.round((index / questions.length) * 100)}%` }} /></div><p className="mt-3 text-[0.875rem]">Tu avances à ton rythme, sans note ni classement.</p></section>
+        <section className="eleve-verre" aria-labelledby="aide-exercice"><h3 id="aide-exercice">Besoin d’aide ?</h3><p>Retrouve un indice sans dévoiler la réponse.</p><button type="button" className="eleve-action-discrete" onClick={() => void aide("indice")}><Lightbulb size={17} aria-hidden="true" /> Afficher un indice</button></section>
+        {q.notion ? <section className="eleve-verre" aria-labelledby="notion-exercice"><h3 id="notion-exercice">La notion</h3><p className="eleve-meta">{q.notion}</p><Link href="/app/reviser" className="eleve-lien-simple">Revoir mes révisions</Link></section> : null}
+      </aside>
     </div>
   );
 }

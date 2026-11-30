@@ -126,7 +126,6 @@ export function Recherche({
           value={q}
           onChange={(e) => setQ(e.target.value)}
           maxLength={500}
-          autoFocus
           autoComplete="off"
           placeholder="Un mot, une notion, une question…"
           className="w-full border-0 bg-transparent py-2 text-[1rem] outline-none focus-visible:outline-none"

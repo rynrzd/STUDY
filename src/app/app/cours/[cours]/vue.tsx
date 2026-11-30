@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { BookOpen, FileText, RotateCcw } from "lucide-react";
-import { EnTetePage, EtatErreur, EtatVide, ICONE, Ligne, ListeLignes, TuileIcone, dateLisible } from "@/components/study/ui";
+import { EtatErreur, EtatVide, ICONE, Ligne, ListeLignes, TuileIcone, dateLisible } from "@/components/study/ui";
 import type { mesCours, seancesParChapitre } from "@/lib/v6/cours";
 
 /** Vue de la page, rendue avec des données réelles (page.tsx) ou fictives (aperçu de développement). */
@@ -12,19 +12,8 @@ export function VueUnCours({ id, cours, chapitres, nbSeances, requete }: {
   requete: string | null;
 }) {
   return (
-    <div className="mx-auto max-w-[960px]">
-      <EnTetePage
-        filAriane={[{ href: "/app/cours", libelle: "Mes cours" }]}
-        titre={cours?.matiere ?? "Cours"}
-        sousTitre={cours ? [cours.classe, cours.enseignants].filter(Boolean).join(" · ") : null}
-        actions={
-          nbSeances > 0 ? (
-            <Link href="/app/reviser" className="bouton bouton-primaire">
-              <RotateCcw {...ICONE} /> Réviser
-            </Link>
-          ) : null
-        }
-      />
+    <div className="eleve-page eleve-detail-cours">
+      <header className="eleve-introduction"><div><p className="eleve-surtitre"><Link href="/app/cours">Mes cours</Link> · Ton chapitre</p><h1>{cours?.matiere ?? "Cours"}</h1>{cours ? <p className="eleve-sous-titre">{[cours.classe, cours.enseignants].filter(Boolean).join(" · ")}</p> : null}</div>{nbSeances > 0 ? <Link href="/app/reviser" className="eleve-bouton-principal"><RotateCcw {...ICONE} /> Réviser</Link> : null}</header>
       {/* PED-07 : la règle, dite à l'élève. */}
       <p className="meta m-0 mb-6 max-w-[70ch]">
         Tu vois toutes les séances publiées de ce cours, y compris celles publiées avant ton arrivée. Les copies et les réponses des autres élèves ne sont jamais visibles.
@@ -39,7 +28,7 @@ export function VueUnCours({ id, cours, chapitres, nbSeances, requete }: {
         />
       ) : (
         <>
-          <div className="mb-6 flex items-center gap-4 rounded-[var(--radius-carte)] bg-[color:var(--color-rose-clair)] p-5">
+          <div className="eleve-verre mb-6 flex items-center gap-4 p-5">
             <TuileIcone icone={BookOpen} ton="neutre" grande />
             <p className="m-0">
               <span className="block font-bold">

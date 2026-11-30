@@ -125,7 +125,7 @@ export function VueReglages({ onglet, ctx, p, initiales, role, mfaActive = false
 
           {onglet === "affichage" ? (
             <div className="grid gap-4">
-              {ctx.roles.professeur ? <Panneau titre="Finition Liquid Glass"><PreferencesVerre /></Panneau> : null}
+              <Panneau titre="Finition Liquid Glass"><PreferencesVerre /></Panneau>
               <Panneau id="effets" titre="Animations et accessibilité"><PreferencesMouvement /></Panneau>
               <Panneau id="appareil" titre="Copies sur cet appareil">
                 {ctx.copiesLocales ? <CopiesLocales /> : (

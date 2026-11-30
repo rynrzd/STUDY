@@ -2,7 +2,7 @@ import Link from "next/link";
 import { BookOpen, ClipboardCheck, FileText, Layers, LifeBuoy, Lightbulb, NotebookText, Sparkles, Target } from "lucide-react";
 import { MaSemaine } from "@/components/study/Celebrations";
 import { Progression } from "@/components/study/Progression";
-import { EnTetePage, Etiquette, EtatVide, ICONE, Ligne, ListeLignes, TuileIcone, dateLisible } from "@/components/study/ui";
+import { Etiquette, EtatVide, ICONE, Ligne, ListeLignes, TuileIcone, dateLisible } from "@/components/study/ui";
 import type { Semaine } from "@/lib/semaine";
 import { ETATS_FICHE, FORMATS, type mesFiches } from "@/lib/v6/fiches";
 import type { MatiereSuivie } from "@/lib/v6/progression";
@@ -33,31 +33,25 @@ export function VueReviser({
   afficherEntete?: boolean;
 }) {
   return (
-    <div className="mx-auto max-w-[1100px]">
-      {afficherEntete ? <EnTetePage
-        sourcil="Réviser"
-        titre="Un peu chaque jour."
-        sousTitre="Des fiches tirées de tes cours, les exercices de tes professeurs et ton carnet d'erreurs."
-        actions={
-          <>
-            <Link href="/app/erreurs" className="bouton bouton-secondaire">
-              <NotebookText {...ICONE} /> Carnet d&apos;erreurs
-            </Link>
-            <Link href="/app/aide" className="bouton bouton-secondaire">
-              <LifeBuoy {...ICONE} /> Débloque-moi
-            </Link>
-          </>
-        }
-      /> : null}
+    <div className="eleve-page eleve-reviser">
+      {afficherEntete ? <header className="eleve-introduction">
+        <div><p className="eleve-surtitre">TON ESPACE DE RÉVISION</p><h1>Un peu chaque jour.</h1><p className="eleve-sous-titre">Des exercices issus de tes cours, des fiches et des explications à ton rythme.</p></div>
+        <div className="eleve-action-rangee"><Link href="/app/erreurs" className="eleve-action-discrete"><NotebookText {...ICONE} /> Carnet d&apos;erreurs</Link><Link href="/app/aide" className="eleve-action-discrete"><LifeBuoy {...ICONE} /> Débloque-moi</Link></div>
+      </header> : null}
       {erreur ? (
         <p role="alert" className="mb-4 rounded-[var(--rayon-m)] bg-[color:var(--color-erreur-fond)] p-3 text-[color:var(--color-erreur)]">
           {erreur === "aucun-exercice" ? "Aucun exercice disponible pour cet entraînement." : "L'entraînement n'a pas pu être ouvert."}
         </p>
       ) : null}
 
-      {/* Bento : ce qui presse, et la semaine à côté. */}
+      <section className="eleve-verre eleve-bandeau-reviser" aria-label="Choisir une révision">
+        <div><p className="eleve-surtitre">UNE ÉTAPE À LA FOIS</p><h2>Choisis ce que tu veux comprendre.</h2><p>Commence par les notions proposées par tes professeurs, ou crée une révision à partir d’une séance.</p></div>
+        <Link href="/app/recherche" className="eleve-bouton-principal">Rechercher une notion</Link>
+      </section>
+
+      {/* Les priorités et la progression sont issues des vraies données. */}
       <div className="bento mb-8">
-      <section aria-labelledby="dues" className={`bento-carte md-6 ${semaine ? "lg-8" : "lg-12"}`}>
+      <section aria-labelledby="dues" className={`bento-carte eleve-verre md-6 ${semaine ? "lg-8" : "lg-12"}`}>
         <h2 id="dues" className="bento-titre">
           À revoir en premier
         </h2>
@@ -102,7 +96,7 @@ export function VueReviser({
       </section>
 
       {semaine ? (
-        <section aria-label="Ta semaine" className="bento-carte md-6 lg-4">
+        <section aria-label="Ta semaine" className="bento-carte eleve-verre md-6 lg-4">
           <MaSemaine semaine={semaine} />
         </section>
       ) : null}
@@ -119,13 +113,13 @@ export function VueReviser({
             <ClipboardCheck {...ICONE} /> Préparer un contrôle
           </Link>
         </div>
-        <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="eleve-etapes-reviser m-0 list-none p-0">
           {ACTIVITES.map((a) => (
             <li key={a.format}>
-              <Link href={`/app/fiches/nouvelle?format=${a.format}`} className="carte-chiffre min-h-0">
+              <Link href={`/app/fiches/nouvelle?format=${a.format}`} className="eleve-verre eleve-activite">
                 <TuileIcone icone={a.icone} />
-                <span className="font-bold">{a.titre}</span>
-                <span className="meta">{a.texte}</span>
+                <strong>{a.titre}</strong>
+                <small>{a.texte}</small>
               </Link>
             </li>
           ))}
