@@ -23,9 +23,9 @@ Une classe nommée `STI2D2` ne suffit pas à déduire « seconde », « premièr
 - **Professeur** : `/app/prof/banque`. Sélectionner un enseignement, rechercher une notion (par exemple « port Rotterdam »), consulter une leçon et ses exercices, retrouver ses séances publiées, préparer un nouveau devoir.
 - **Élève** : `/app/banque`. Lecture des chapitres liés exclusivement à ses cours, onglets « La leçon » et « Exercices », indices et corrections détaillées. La saisie dans la banque reste locale, sans fausse note enregistrée.
 - **Chapitre détaillé** : `/app/banque/chapitres/[id]` (élève) et `/app/prof/banque/chapitres/[id]` (professeur). L'autorisation est revérifiée côté serveur : il ne suffit pas de deviner l'identifiant d'une fiche pour y accéder dans une autre matière.
-- **Séance publiée par le professeur** : lorsqu'un titre, un chapitre ou une notion correspond à un chapitre éditorial de la même matière et du même niveau, des liens vers la leçon et les exercices complémentaires sont proposés automatiquement dans les onglets cours et exercices. L'absence d'exercice du professeur ne mène plus à une impasse.
-- **Création de devoir** : depuis un chapitre détaillé, le professeur peut ouvrir « Préparer un devoir sur ce chapitre ». Son cours est présélectionné, le titre et la consigne sont proposés (mais modifiables) et le chapitre reste associé au devoir en base, dans `assignments.instructions.banque_id`. Le professeur peut également choisir un chapitre dans son formulaire de devoir habituel.
-- **Devoir vu par l'élève** : une fois publié, le devoir affiche « Pour réussir ce devoir », avec accès direct à la leçon et aux exercices corrigés du chapitre choisi. Les réponses d'entraînement dans la banque ne sont pas assimilées à une copie rendue.
+- **Séance publiée par le professeur** : le texte et les exercices publiés par le professeur restent la référence. Dans l'onglet « Exercices », le site prépare aussi des questions complémentaires à partir des passages écrits de cette séance, même si aucun exercice du professeur n'y a encore été ajouté ; ce complément est distinct et non noté.
+- **Création de devoir** : le professeur conserve les champs libres **titre** et **consigne**. Le champ **chapitre** accepte une saisie complètement libre avec des suggestions des chapitres de son cours et, si disponibles, de la banque. Un raccourci depuis la banque présélectionne uniquement le chapitre, sans imposer de devoir préfabriqué. L'association éventuelle est recalculée côté serveur dans `assignments.instructions` (`chapitre_nom`, `chapitre_id`, `banque_id`) et ne donne aucun droit sur une autre matière.
+- **Devoir vu par l'élève** : chaque devoir publié renvoie au nouveau parcours `/app/devoirs/[devoir]/parcours`. Le site cherche d'abord les **leçons publiées dans le même cours** : séance liée explicitement, chapitre privé exact, puis mots-clés suffisamment précis. Il propose des extraits de ces leçons et de nouvelles questions d'entraînement fondées sur leurs textes. Si une fiche validée de la banque correspond aussi, il propose la leçon et ses exercices en complément. La copie à rendre reste inchangée.
 - **Inscription** : aperçu de la future banque à partir de la matière et de la classe saisies.
 - **Mes classes** : raccourci direct vers la banque de chaque enseignement.
 
@@ -39,28 +39,28 @@ La recherche indexe aussi les définitions, paragraphes, objectifs et énoncés 
 
 Les leçons et exercices éditoriaux sont des contenus **AvecStudy**, qui renvoient à des programmes officiels de référence ; ils ne sont ni extraits verbatim des manuels ni rédigés par les professeurs. Les exercices des séances et devoirs restent des publications de l'enseignant et sont visuellement séparés des compléments de la banque.
 
-## Parcours vérifiable : Rotterdam
+## Parcours vérifiable : Rotterdam ou n'importe quel autre chapitre
 
 1. Une personne enregistrée comme **professeur d'histoire-géographie** ouvre la banque de la classe **1STI2D2**. Elle n'a pas accès à une banque de français inventée par URL.
 2. Recherche « Rotterdam » → chapitre **Rotterdam : un grand port au cœur de la mondialisation**.
 3. Consultation des quatre parties de leçon et des six exercices corrigés, eux-mêmes reliés à leur passage de leçon.
-4. Clic sur **Préparer un devoir sur ce chapitre** → formulaire réel de publication. Les informations du chapitre sont suggérées, la remise est par défaut « rien à rendre » pour un entraînement autocorrigé ; le professeur reste libre de modifier la remise ou de demander une copie.
-5. Publication du devoir dans ce cours → le chapitre associé est enregistré dans les instructions du devoir, sous une clé `banque_id`. Le serveur refuse le même identifiant de chapitre pour un professeur de maths ou de terminale STI2D.
-6. Dans **À faire**, les élèves de ce cours voient la consigne réelle et un encadré « Pour réussir ce devoir » avec deux actions : **Lire la leçon** puis **Faire les exercices**. Les réponses dans la banque sont locales et les exercices du professeur restent distincts.
-7. Pendant un exercice, l'élève peut demander un indice, comparer à la correction, puis revenir à la partie de leçon correspondante. Une remise papier ou fichier, si demandée par le professeur, continue d'utiliser le système de devoirs existant.
+4. Clic sur **Préparer un devoir sur ce chapitre**, ou départ du formulaire habituel. Le champ « chapitre » propose Rotterdam ; le professeur choisit librement le titre, la consigne et le mode de remise. Il peut aussi écrire un chapitre qui **n'existe pas dans la banque**.
+5. Publication du devoir → son chapitre privé est retrouvé par le nom exact s'il existe ; un éventuel chapitre éditorial est automatiquement reconnu parmi les seuls parcours autorisés de la matière/niveau. Aucun choix dans une liste fixe n'est obligatoire.
+6. Dans **À faire**, l'élève suit **Ouvrir mon parcours de révision**. Une séance publiée sur Rotterdam dans **son** cours est retrouvée par association explicite, identifiant de chapitre ou rapprochement des titres ; ses passages permettent de proposer des questions contextualisées.
+7. L'élève lit le cours réel de son professeur et répond aux questions non notées, avec indices et rappels des sources. Une fiche de la banque apporte des exercices corrigés en plus si elle correspond. La remise papier ou fichier continue de passer par le devoir normal.
 
 L'ensemble repose sur les affectations vérifiées et les règles RLS déjà présentes ; aucune migration de base de données n'est nécessaire pour stocker l'identifiant de la fiche dans le JSON d'instructions existant.
 
-Ce changement **ne crée pas encore automatiquement des exercices inédits dans la base à chaque nouveau devoir**. Il suggère un parcours complet existant quand une correspondance fiable est trouvée, sans toucher aux devoirs ni publier à la place du professeur. Pour une couverture vraiment exhaustive, il reste à prévoir :
+Les questions complémentaires sont **générées à la lecture** des supports publiés, sans créer de nouveaux exercices notés dans la base. Les formules reconnues permettent des calculs vérifiables ; les questions rédigées sont guidées par des passages exacts et **ne sont jamais autocorrigées comme si une machine connaissait la réponse d'un élève**. Quand aucune leçon publiée ou fiche fiable ne correspond à un devoir, la page **ne crée pas artificiellement une leçon factuelle** et explique l'absence de source. Pour une couverture vraiment exhaustive, il reste à prévoir :
 
 1. Référentiel versionné et relu pour chaque programme/niveau/matière, et import structuré des ressources libres de droits.
 2. Rattacher en plus les exercices de la banque aux notions privées du cours et au suivi enseignant ; l'association persistée au chapitre éditorial est maintenant possible, même sans séance préalable.
-3. Génération d'exercices de types variés ; vérification déterministe des calculs et barèmes explicites des réponses rédigées.
+3. Étendre et évaluer les types d'exercices générés à toute la variété des disciplines, avec barèmes éventuellement relus par un enseignant.
 4. Prévisualisation et validation par le professeur avant publication au groupe ; suivi des versions et des sources.
 5. Recherche unifiée entre les fiches de référence, les cours autorisés et les devoirs de l'élève.
 
-Le routage personnalisé, des chapitres complets pilotes et les liens pédagogiques bidirectionnels sont implémentés. La banque **exhaustive** et la **génération automatique contrôlée** restent des développements distincts.
+Le routage personnalisé, les chapitres complets pilotes, la recherche de séances de la classe et l'entraînement fondé sur les textes sont implémentés. Une **banque exhaustive** et la génération de **nouvelles leçons factuelles sur n'importe quel sujet** nécessitent encore des sources éducatives vérifiées, ou un dispositif génératif avec contrôle de fiabilité.
 
 ## Tests
 
-`tests/unite/banque-informations.test.ts` vérifie les cas histoire/STI2D, niveaux 1re/terminale, classe `STI2D2` ambiguë, professeur multimatères, cours non attribué, recherche, Rotterdam et le rattachement séance ↔ chapitre avec isolement disciplinaire.
+`tests/unite/banque-informations.test.ts` vérifie les cas histoire/STI2D, niveaux 1re/terminale, classe `STI2D2` ambiguë, professeur multimatères, cours non attribué, recherche et Rotterdam. `banque-devoir.test.ts` et `parcours-adaptatif.test.ts` vérifient la saisie libre, le rapprochement du chapitre, l'isolement disciplinaire, la priorité aux séances liées et l'exercice appuyé sur un vrai passage de cours.
