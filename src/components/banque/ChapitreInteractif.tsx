@@ -26,6 +26,7 @@ export function ChapitreInteractif({ ressource, parcours, retour, modeInitial, c
   }];
   const partieDe = (id: string) => parcours?.parties.find((p) => p.id === id)?.titre ?? "Repères de la leçon";
   const reponseSaisie = (exercice: ExerciceBanque) => (reponses[exercice.id] ?? "").trim();
+  const exercicesTermines = exercices.filter((exercice) => corriges[exercice.id]).length;
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -83,6 +84,10 @@ export function ChapitreInteractif({ ressource, parcours, retour, modeInitial, c
           <div className="rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-5">
             <h2 className="m-0 text-xl font-extrabold">À toi de jouer</h2>
             <p className="mb-0 mt-2 text-sm leading-6 text-[color:var(--color-encre-faible)]">Commence par une réponse, demande un indice si besoin, puis compare avec la correction. Les réponses restent sur cet écran et ne sont pas notées par ton professeur.</p>
+            <div className="mt-4 flex items-center justify-between text-sm font-bold"><span>Ta progression</span><span>{exercicesTermines} sur {exercices.length}</span></div>
+            <div role="progressbar" aria-label="Exercices corrigés" aria-valuemin={0} aria-valuemax={exercices.length} aria-valuenow={exercicesTermines} className="mt-2 h-2.5 overflow-hidden rounded-full bg-[color:var(--color-rose-clair)]">
+              <div className="h-full rounded-full bg-[color:var(--color-accent)] transition-[width] duration-300" style={{ width: `${exercicesTermines / exercices.length * 100}%` }} />
+            </div>
           </div>
           {exercices.map((exercice, i) => {
             const revele = corriges[exercice.id] === true;
@@ -115,13 +120,18 @@ export function ChapitreInteractif({ ressource, parcours, retour, modeInitial, c
               </div> : null}
             </section>;
           })}
+          {exercicesTermines === exercices.length ? <section role="status" className="rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-rose-clair)] p-5 sm:p-6">
+            <h2 className="m-0 flex items-center gap-2 text-xl font-bold"><CheckCircle2 size={22} aria-hidden="true" /> Parcours terminé !</h2>
+            <p className="mt-3 text-sm leading-6">Tu as comparé tes réponses aux corrections des {exercices.length} exercices. Tu peux reprendre les questions difficiles ou relire le chapitre à ton rythme.</p>
+            <button type="button" className="bouton bouton-primaire" onClick={() => setMode("lecon")}>Relire la leçon</button>
+          </section> : null}
         </div>
       )}
 
       <footer className="mt-8 rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-5 text-sm leading-6">
         <p className="m-0 text-[color:var(--color-encre-faible)]">{parcours?.precisionSource ?? "Fiche de repères éditoriale ; vérifie les notions avec le cours de ton professeur."}</p>
         <a href={ressource.source} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-10 items-center gap-2 font-bold text-[color:var(--color-accent)] underline">Programmes et ressources de référence <ExternalLink size={16} aria-hidden="true" /></a>
-        {professeur && coursId ? <div className="mt-5 flex flex-wrap gap-2 border-t border-[color:var(--color-bordure)] pt-5"><Link href={`/studio?cours=${encodeURIComponent(coursId)}#creer-une-seance`} className="bouton bouton-primaire">Préparer une séance</Link><Link href={`/professeur/devoirs/nouveau?cours=${encodeURIComponent(coursId)}`} className="bouton bouton-secondaire">Créer un devoir</Link></div> : null}
+        {professeur && coursId ? <div className="mt-5 flex flex-wrap gap-2 border-t border-[color:var(--color-bordure)] pt-5"><Link href={`/studio?cours=${encodeURIComponent(coursId)}#creer-une-seance`} className="bouton bouton-secondaire">Préparer une séance</Link><Link href={`/professeur/devoirs/nouveau?cours=${encodeURIComponent(coursId)}&banque=${encodeURIComponent(ressource.id)}`} className="bouton bouton-primaire">Préparer un devoir sur ce chapitre</Link></div> : null}
       </footer>
     </div>
   );
