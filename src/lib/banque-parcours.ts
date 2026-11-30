@@ -34,6 +34,116 @@ export interface ParcoursBanque {
 
 export const PARCOURS_BANQUE: readonly ParcoursBanque[] = [
   {
+    ressourceId: "histoire-tech-1-1848",
+    motsCles: ["1848", "Deuxième République", "Second Empire", "Napoléon III", "suffrage universel", "industrialisation", "chemin de fer", "Creusot"],
+    objectifs: ["Identifier les avancées démocratiques de 1848", "Distinguer Deuxième République et Second Empire", "Relier industrialisation et changements sociaux"],
+    parties: [
+      { id: "regimes", titre: "De 1848 à 1852 : l'espoir républicain et ses limites", paragraphes: [
+        "La révolution de février 1848 met fin à la monarchie de Juillet et ouvre la Deuxième République. Le suffrage universel masculin est instauré : tous les hommes adultes peuvent participer aux élections, mais les femmes restent exclues du vote. L'abolition de l'esclavage dans les colonies françaises est décrétée la même année.",
+        "Les tensions sociales demeurent fortes, comme le révèlent les journées de Juin 1848 à Paris. Louis-Napoléon Bonaparte est élu président de la République en décembre 1848 ; son coup d'État du 2 décembre 1851 ouvre la voie au Second Empire, proclamé en 1852.",
+      ] },
+      { id: "societe", titre: "Le Second Empire et les transformations du travail", paragraphes: [
+        "Sous Napoléon III, le pouvoir est d'abord autoritaire : l'opposition et la presse sont étroitement contrôlées. Le régime accompagne pourtant une modernisation économique, illustrée par l'extension du chemin de fer, l'essor des banques et le développement des usines.",
+        "L'industrialisation transforme les métiers et accélère l'urbanisation. Les conditions de vie et de travail restent difficiles pour de nombreux ouvriers. La défaite française contre la Prusse en 1870 entraîne la chute du Second Empire et ouvre une nouvelle période républicaine.",
+      ] },
+    ],
+    vocabulaire: [{ terme: "Suffrage universel masculin", definition: "Droit de vote accordé à tous les hommes adultes, indépendamment de leur fortune." }, { terme: "Industrialisation", definition: "Développement de la production mécanisée et des activités industrielles." }, { terme: "Régime autoritaire", definition: "Régime dans lequel le pouvoir est concentré et les libertés politiques limitées." }],
+    exercices: [
+      { id: "1848-1", partieId: "regimes", rubrique: "Repères", niveau: "Découvrir", type: "qcm", enonce: "Quelle mesure politique majeure est prise en France en 1848 ?", choix: ["Le droit de vote des femmes", "Le suffrage universel masculin", "L'instauration du Second Empire"], bonneReponse: 1, indice: "Cherche qui obtient le droit de voter à partir de 1848.", correction: "En 1848, la Deuxième République instaure le suffrage universel masculin. Les femmes ne votent pas encore et le Second Empire ne commence qu'en 1852." },
+      { id: "1848-2", partieId: "regimes", rubrique: "Chronologie", niveau: "Appliquer", type: "redaction", enonce: "Remets dans l'ordre la révolution de Février, le coup d'État de Louis-Napoléon Bonaparte et le début du Second Empire, avec leurs années.", indice: "Les dates sont 1848, 1851 et 1852.", correction: "Février 1848 : chute de la monarchie et proclamation de la Deuxième République. 2 décembre 1851 : coup d'État de Louis-Napoléon Bonaparte. 1852 : proclamation du Second Empire." },
+      { id: "1848-3", partieId: "societe", rubrique: "Expliquer", niveau: "Approfondir", type: "redaction", enonce: "Explique pourquoi le Second Empire peut être décrit à la fois comme autoritaire et comme une période de modernisation.", indice: "Distingue les libertés politiques et les transformations économiques.", correction: "Le pouvoir de Napoléon III limite d'abord l'opposition et la liberté de la presse. Dans le même temps, l'économie se modernise avec l'industrie, les chemins de fer, les banques et l'extension des villes." },
+    ],
+    precisionSource: "Synthèse originale alignée sur le thème 2 d'histoire de première technologique, programme officiel Éduscol ; à compléter par les documents choisis par le professeur.",
+  },
+  {
+    ressourceId: "histoire-tech-1-troisieme-republique",
+    motsCles: ["Troisième République", "République", "colonisation", "Dreyfus", "laïcité", "1905", "école", "Jules Ferry", "empire colonial"],
+    objectifs: ["Comprendre la stabilisation républicaine", "Expliquer le rôle de l'école et de la laïcité", "Identifier les contradictions de l'expansion coloniale"],
+    parties: [
+      { id: "republique", titre: "Affirmer les institutions et les libertés républicaines", paragraphes: [
+        "La Troisième République s'installe à partir de 1870 et se consolide au fil des décennies. Elle développe des libertés publiques et fait de l'école un lieu majeur de formation des citoyens. Les lois scolaires de 1881-1882 rendent l'enseignement primaire public gratuit et obligatoire, et posent le cadre de sa laïcisation.",
+        "L'affaire Dreyfus révèle à partir de 1894 des tensions profondes liées à l'antisémitisme et au rôle de l'armée et de la justice. La loi de 1905 établit la séparation des Églises et de l'État. Ces débats interrogent la mise en pratique des valeurs républicaines.",
+      ] },
+      { id: "colonies", titre: "Un régime républicain et un empire colonial", paragraphes: [
+        "La Troisième République participe à l'expansion coloniale française en Afrique et en Asie. Dans les territoires colonisés, la domination repose sur des conquêtes, des administrations inégalitaires et des rapports de pouvoir qui contredisent souvent les principes d'égalité affirmés en métropole.",
+        "Étudier une société coloniale impose de distinguer les groupes d'habitants, leurs droits, leurs conditions de vie et les formes de résistance. On peut ainsi expliquer pourquoi l'histoire républicaine ne se résume pas à une succession de progrès sans contradictions.",
+      ] },
+    ],
+    vocabulaire: [{ terme: "Laïcité", definition: "Principe d'organisation de l'État qui garantit la liberté de conscience et la neutralité des pouvoirs publics à l'égard des cultes." }, { terme: "Antisémitisme", definition: "Hostilité, discrimination ou haine visant les personnes juives." }, { terme: "Colonisation", definition: "Prise de contrôle et domination d'un territoire par une puissance extérieure." }],
+    exercices: [
+      { id: "rep-1", partieId: "republique", rubrique: "Dates", niveau: "Découvrir", type: "qcm", enonce: "Quelle loi marque la séparation des Églises et de l'État en France ?", choix: ["La loi de 1848", "La loi de 1905", "La loi de 1918"], bonneReponse: 1, indice: "Elle est adoptée quelques années après l'affaire Dreyfus.", correction: "La loi du 9 décembre 1905 organise la séparation des Églises et de l'État et constitue un repère fondamental de la laïcité française." },
+      { id: "rep-2", partieId: "republique", rubrique: "Expliquer", niveau: "Appliquer", type: "redaction", enonce: "En quoi l'école publique joue-t-elle un rôle dans le projet de la Troisième République ?", indice: "Pense à l'instruction et à la formation des futurs citoyens.", correction: "L'école publique vise à étendre l'instruction et à former des citoyens connaissant des valeurs et des institutions communes. Les lois scolaires renforcent ce projet tout en révélant les débats de l'époque." },
+      { id: "rep-3", partieId: "colonies", rubrique: "Nuancer", niveau: "Approfondir", type: "redaction", enonce: "Explique une contradiction entre les principes républicains et les réalités de l'empire colonial.", indice: "Compare le principe d'égalité avec le statut des populations colonisées.", correction: "La République affirme l'égalité en droit, mais la colonisation soumet de nombreuses populations à une domination politique et à des statuts inégalitaires. Il faut nommer cette contradiction, sans présenter la colonisation comme un simple progrès." },
+    ],
+    precisionSource: "Synthèse originale alignée sur le thème 3 d'histoire de première technologique, programme officiel Éduscol ; l'histoire coloniale est présentée avec ses rapports de domination.",
+  },
+  {
+    ressourceId: "histoire-tech-1-premiere-guerre",
+    motsCles: ["Première Guerre mondiale", "1914", "1918", "1916", "Somme", "tranchées", "génocide arménien", "empires", "Versailles", "front"],
+    objectifs: ["Situer la guerre dans le temps", "Distinguer la mobilisation des militaires et des civils", "Expliquer les transformations politiques après le conflit"],
+    parties: [
+      { id: "conflit", titre: "1914-1918 : une guerre industrielle et mondiale", paragraphes: [
+        "Déclenchée en Europe en 1914, la Première Guerre mondiale mobilise des puissances et leurs empires sur plusieurs continents. Les fronts s'étendent et les combats utilisent massivement l'artillerie et des armes industrielles. Les tranchées symbolisent la guerre de position sur une partie du front occidental.",
+        "La mobilisation touche les soldats, mais également les économies et les populations civiles : usines, transports, approvisionnements et propagande participent à l'effort de guerre. Des combattants et travailleurs venus des empires coloniaux contribuent au conflit. Le génocide des Arméniens, engagé en 1915 dans l'Empire ottoman, appartient à l'histoire des violences massives contre les civils.",
+      ] },
+      { id: "paix", titre: "La fin des empires et une paix difficile", paragraphes: [
+        "L'armistice du 11 novembre 1918 met fin aux combats sur le front occidental, mais les traités qui suivent réorganisent durablement l'Europe. Les empires allemand, austro-hongrois, russe et ottoman s'effondrent ou se transforment profondément au cours de cette période.",
+        "Les nouveaux tracés frontaliers et les choix des vainqueurs ne résolvent pas toutes les tensions. La Société des Nations, créée après la guerre, cherche à favoriser la coopération internationale, tandis que les sociétés doivent affronter les pertes humaines et les destructions.",
+      ] },
+    ],
+    vocabulaire: [{ terme: "Mobilisation", definition: "Mise en œuvre des personnes, ressources et moyens d'une société pour un conflit." }, { terme: "Front", definition: "Zone où les armées adverses se font face et combattent." }, { terme: "Armistice", definition: "Accord qui suspend les combats, distinct d'un traité de paix." }],
+    exercices: [
+      { id: "pgm-1", partieId: "conflit", rubrique: "Repères", niveau: "Découvrir", type: "qcm", enonce: "Quelles dates encadrent la Première Guerre mondiale ?", choix: ["1789-1815", "1914-1918", "1939-1945"], bonneReponse: 1, indice: "Ne la confonds pas avec la Seconde Guerre mondiale.", correction: "La Première Guerre mondiale commence en 1914 et s'achève en 1918. Le 11 novembre 1918 est la date de l'armistice sur le front occidental." },
+      { id: "pgm-2", partieId: "conflit", rubrique: "Argumenter", niveau: "Appliquer", type: "redaction", enonce: "Montre en trois phrases que le conflit mobilise des acteurs bien au-delà des soldats au front.", indice: "Appuie-toi sur les usines, les civils et les empires coloniaux.", correction: "La production industrielle et les transports sont mobilisés pour approvisionner les armées. Les civils subissent des pénuries et des violences. Des soldats et des travailleurs provenant des empires coloniaux participent également à l'effort de guerre." },
+      { id: "pgm-3", partieId: "paix", rubrique: "Expliquer", niveau: "Approfondir", type: "redaction", enonce: "Pourquoi l'armistice de 1918 ne suffit-il pas à garantir une paix durable en Europe ?", indice: "Distingue la fin des combats et les conséquences des traités.", correction: "Un armistice suspend les combats, mais les traités doivent redessiner des frontières et définir des relations entre États après l'effondrement des empires. Ils suscitent de nouveaux désaccords, et les sociétés portent les traces des destructions et des pertes." },
+    ],
+    precisionSource: "Synthèse originale alignée sur le thème 4 d'histoire de première technologique, programme officiel Éduscol ; les victimes et le génocide arménien sont mentionnés explicitement.",
+  },
+  {
+    ressourceId: "geo-tech-1-espaces-ruraux",
+    motsCles: ["espaces ruraux", "campagnes", "périurbanisation", "multifonctionnalité", "agrotourisme", "agriculture", "tourisme rural"],
+    objectifs: ["Définir la multifonctionnalité rurale", "Identifier les effets de la périurbanisation", "Comparer les usages d'un espace rural"],
+    parties: [
+      { id: "fonctions", titre: "Des campagnes qui ne sont pas seulement agricoles", paragraphes: [
+        "Les espaces ruraux restent marqués par des activités agricoles, mais ils accueillent aussi des logements, des entreprises, des loisirs, des espaces naturels protégés et des services. On parle de multifonctionnalité lorsque plusieurs usages coexistent sur un même territoire.",
+        "Ces usages peuvent se compléter ou entrer en concurrence : une activité touristique peut soutenir l'économie locale, tandis que des constructions nouvelles peuvent réduire des terres agricoles ou modifier les paysages.",
+      ] },
+      { id: "transformations", titre: "Périurbanisation, mobilités et nouvelles activités", paragraphes: [
+        "La périurbanisation correspond à l'extension des espaces urbanisés autour des villes. Des habitants s'installent dans des communes auparavant rurales tout en se déplaçant vers les pôles d'emploi et de services. Les mobilités quotidiennes et l'aménagement des routes prennent alors de l'importance.",
+        "L'agrotourisme valorise des activités et des produits agricoles auprès des visiteurs. Il peut créer des revenus supplémentaires et renforcer l'intérêt pour le patrimoine local, mais demande de prendre en compte la préservation des paysages et des ressources.",
+      ] },
+    ],
+    vocabulaire: [{ terme: "Multifonctionnalité", definition: "Coexistence de fonctions agricoles, résidentielles, touristiques, économiques et environnementales." }, { terme: "Périurbanisation", definition: "Extension de l'habitat et des activités urbaines dans les espaces proches des villes." }, { terme: "Agrotourisme", definition: "Activité touristique liée aux exploitations, aux produits ou aux savoir-faire agricoles." }],
+    exercices: [
+      { id: "rural-1", partieId: "fonctions", rubrique: "Définir", niveau: "Découvrir", type: "qcm", enonce: "Quel exemple illustre la multifonctionnalité d'une campagne ?", choix: ["Un territoire où seule l'agriculture est possible", "Un territoire combinant agriculture, logement et tourisme", "Un espace entièrement recouvert de bureaux"], bonneReponse: 1, indice: "Cherche plusieurs fonctions réunies dans le même espace.", correction: "La multifonctionnalité rurale désigne la coexistence de plusieurs usages : agriculture, habitat, tourisme, activités économiques et protection des milieux." },
+      { id: "rural-2", partieId: "transformations", rubrique: "Expliquer", niveau: "Appliquer", type: "redaction", enonce: "Pourquoi la périurbanisation peut-elle augmenter les déplacements quotidiens ?", indice: "Pense au lieu d'habitation et au lieu de travail.", correction: "Des personnes habitent plus loin du centre-ville tout en travaillant ou utilisant des services dans les pôles urbains. Elles effectuent donc des déplacements entre leurs communes de résidence et les villes proches." },
+      { id: "rural-3", partieId: "transformations", rubrique: "Nuancer", niveau: "Approfondir", type: "redaction", enonce: "Donne un avantage et une limite du développement de l'agrotourisme dans une commune rurale.", indice: "Compare les revenus et la préservation des paysages.", correction: "L'agrotourisme peut diversifier les revenus des exploitations et faire connaître des produits locaux. Il peut aussi augmenter les pressions sur les milieux, les circulations ou les équipements : son développement doit être organisé." },
+    ],
+    precisionSource: "Synthèse originale alignée sur le thème 3 de géographie de première technologique, programme officiel Éduscol.",
+  },
+  {
+    ressourceId: "geo-tech-1-chine",
+    motsCles: ["Chine", "recompositions spatiales", "urbanisation chinoise", "littoral chinois", "campagnes chinoises", "Shenzhen", "mondialisation chinoise"],
+    objectifs: ["Comprendre les transformations spatiales de la Chine", "Distinguer littoraux, métropoles et espaces intérieurs", "Expliquer les disparités territoriales"],
+    parties: [
+      { id: "littoraux", titre: "Urbanisation et ouverture des territoires", paragraphes: [
+        "La Chine a connu une industrialisation et une urbanisation rapides. De grandes métropoles se sont développées, notamment sur la façade littorale, grâce aux investissements, aux infrastructures de transport et aux échanges internationaux.",
+        "La littoralisation concentre des habitants et des activités près des côtes, mais elle ne signifie pas que tous les territoires chinois évoluent au même rythme. Les espaces de l'intérieur et les campagnes participent aussi aux transformations du pays.",
+      ] },
+      { id: "contrastes", titre: "Des campagnes transformées et des inégalités spatiales", paragraphes: [
+        "Les campagnes connaissent une diversification des activités et des mobilités vers les villes. Les infrastructures, l'emploi et l'accès aux services restent cependant très différents d'une région à l'autre et d'un milieu social à l'autre.",
+        "Étudier la Chine à plusieurs échelles permet de relier les réseaux de production mondiaux, les décisions d'aménagement, la croissance des villes et les enjeux environnementaux. Une réponse juste doit expliquer à la fois les dynamiques et les contrastes.",
+      ] },
+    ],
+    vocabulaire: [{ terme: "Recomposition spatiale", definition: "Transformation de l'organisation d'un territoire, de ses activités ou de ses populations." }, { terme: "Littoralisation", definition: "Concentration de populations et d'activités sur certains littoraux." }, { terme: "Urbanisation", definition: "Croissance des villes et de la part de la population vivant dans les espaces urbains." }],
+    exercices: [
+      { id: "chine-1", partieId: "littoraux", rubrique: "Identifier", niveau: "Découvrir", type: "qcm", enonce: "Quel processus concentre des activités sur les façades maritimes chinoises ?", choix: ["La désertification", "La littoralisation", "La déforestation"], bonneReponse: 1, indice: "Le mot contient la racine « littoral ».", correction: "La littoralisation décrit la concentration de populations et d'activités sur certains littoraux. Elle contribue au dynamisme des façades maritimes chinoises." },
+      { id: "chine-2", partieId: "littoraux", rubrique: "Expliquer", niveau: "Appliquer", type: "redaction", enonce: "Relie l'urbanisation et l'insertion de la Chine dans les échanges mondiaux.", indice: "Appuie-toi sur les villes, l'industrie et les transports.", correction: "Le développement industriel et commercial a favorisé la croissance de grandes villes et la construction de réseaux de transport. Les métropoles et les ports participent à l'organisation des échanges mondiaux." },
+      { id: "chine-3", partieId: "contrastes", rubrique: "Comparer", niveau: "Approfondir", type: "redaction", enonce: "Pourquoi ne peut-on pas dire que tous les territoires chinois se sont transformés de la même façon ?", indice: "Compare les littoraux, les régions de l'intérieur et les campagnes.", correction: "Les métropoles littorales concentrent de nombreuses activités et infrastructures, tandis que les espaces intérieurs et ruraux présentent d'autres dynamiques. Les inégalités d'accès à l'emploi et aux services montrent des recompositions spatiales différenciées." },
+    ],
+    precisionSource: "Synthèse originale alignée sur le thème conclusif de géographie de première technologique, programme officiel Éduscol.",
+  },
+  {
     ressourceId: "geo-tech-1-rotterdam",
     motsCles: ["Rotterdam", "Pays-Bas", "port", "hinterland", "littoralisation", "conteneurs", "delta", "mondialisation", "Rhin", "Meuse", "logistique", "ZIP"],
     objectifs: ["Localiser Rotterdam et expliquer les atouts de sa situation", "Relier le port, les flux mondiaux et l'arrière-pays européen", "Analyser les effets économiques et environnementaux d'un espace industrialo-portuaire"],

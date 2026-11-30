@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BookOpen, Dumbbell, LibraryBig, Search, Sparkles } from "lucide-react";
+import { ComplementsDocumentaires } from "@/components/banque/ComplementsDocumentaires";
 import { AccesIndisponible, EnTetePage } from "@/components/study/ui";
 import {
   affectationsDeLaBanque, ressourcesPour, type AffectationBanque, type NiveauBanque,
 } from "@/lib/banque-informations";
 import { parcoursPourRessource } from "@/lib/banque-parcours";
+import { chercherDocumentsPublics } from "@/lib/banque-documentaire-serveur";
 import { matieresDeclareesDuProfesseur } from "@/lib/matieres-professeur-serveur";
 import { projetDuProfesseur } from "@/lib/projet-professeur-serveur";
 import { seancesDuProfesseur } from "@/lib/espace-professeur";
@@ -52,6 +54,8 @@ export default async function BanqueInformationsProfesseur({
   const selection = affectations.find((a) => a.cle === params.selection) ?? affectations[0] ?? null;
   const recherche = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
   const ressources = selection ? ressourcesPour(selection, recherche) : [];
+  const documents = selection && recherche.length >= 3 && ressources.length === 0
+    ? await chercherDocumentsPublics(recherche) : [];
   const coursPublies = selection?.coursId ? seances.filter((s) =>
     s.teaching_space_id === selection.coursId && s.state === "publiee" &&
     (!recherche || s.title.toLocaleLowerCase("fr").includes(recherche.toLocaleLowerCase("fr")))) : [];
@@ -118,6 +122,7 @@ export default async function BanqueInformationsProfesseur({
                   </div>
                   <button type="submit" className="bouton bouton-primaire">Rechercher</button>
                 </form>
+                <p className="-mt-4 mb-6 text-xs leading-5 text-[color:var(--color-encre-faible)]">Si aucune fiche ne correspond, la recherche peut consulter Wikipédia avec les seuls mots saisis. Les séances, devoirs et données des élèves ne sont jamais transmis.</p>
 
                 {coursPublies.length > 0 ? (
                   <section aria-labelledby="cours-publies-banque" className="mb-7">
@@ -142,7 +147,7 @@ export default async function BanqueInformationsProfesseur({
                   {ressources.length === 0 ? (
                     <div className="rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-6">
                       <p className="m-0 font-bold">Pas encore de fiche pour cette sélection.</p>
-                      <p className="mb-0 mt-2 text-sm leading-6 text-[color:var(--color-encre-faible)]">{recherche ? "Essayez un autre mot-clé ou effacez votre recherche." : "La bibliothèque est en cours de constitution. Nous n'affichons pas de fiches d'une autre matière pour remplir la page."}</p>
+                      <p className="mb-0 mt-2 text-sm leading-6 text-[color:var(--color-encre-faible)]">{recherche ? documents.length ? "Des documents externes sont proposés ci-dessous, à vérifier avant de les utiliser en cours." : "Essayez un autre mot-clé ou effacez votre recherche." : "La bibliothèque est en cours de constitution. Nous n'affichons pas de fiches d'une autre matière pour remplir la page."}</p>
                     </div>
                   ) : <div className="grid gap-3">
                     {ressources.map((ressource) => (
@@ -162,6 +167,7 @@ export default async function BanqueInformationsProfesseur({
                     ))}
                   </div>}
                 </section>
+                <ComplementsDocumentaires documents={documents} matiere={selection.matiere} />
               </div>
 
               <aside className="rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-5">

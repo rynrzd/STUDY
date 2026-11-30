@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  affectationsDeLaBanque, cleMatiereBanque, contexteDeClasse, ressourcesPour,
+  affectationsDeLaBanque, banquesDesCoursSuivis, cleMatiereBanque, contexteDeClasse, ressourcesPour,
 } from "../../src/lib/banque-informations.ts";
 import { idParcoursAssocie, PARCOURS_BANQUE, parcoursPourRessource } from "../../src/lib/banque-parcours.ts";
 
@@ -20,6 +20,69 @@ test("inscription : histoire-géographie + première STI2D ouvre l'histoire tech
   assert.ok(ressources.every((r) => r.voie === "technologique"));
   assert.ok(ressources.every((r) => r.niveau === "premiere"));
   assert.equal(ressources.some((r) => r.titre.includes("Révolution")), true);
+});
+
+test("parcours complet : histoire déclarée → classe créée → élève inscrit → banque d'histoire disponible", () => {
+  const declarations = ["Histoire-géographie"];
+  const profAvantClasse = affectationsDeLaBanque(declarations, [], []);
+  assert.equal(profAvantClasse.length, 1);
+  assert.equal(profAvantClasse[0]?.origine, "declaration");
+  assert.ok(ressourcesPour(profAvantClasse[0]!).every((r) => r.matiere === "Histoire-géographie"));
+
+  const coursProf = [{ id: "histoire-1sti2d2", matiere: "Histoire-géographie", classe: "1STI2D2", enseigne: true }];
+  const profApresClasse = affectationsDeLaBanque(declarations, coursProf, []);
+  assert.equal(profApresClasse[0]?.coursId, "histoire-1sti2d2");
+  assert.equal(profApresClasse[0]?.niveau, "premiere");
+  assert.equal(profApresClasse[0]?.serie, "STI2D");
+
+  // `mes_cours` ne renvoie rien avant l'inscription effective en base.
+  assert.deepEqual(banquesDesCoursSuivis([]), []);
+  const eleveApresInscription = banquesDesCoursSuivis([
+    { ...coursProf[0]!, enseigne: false },
+  ]);
+  assert.equal(eleveApresInscription.length, 1);
+  assert.equal(eleveApresInscription[0]?.coursId, "histoire-1sti2d2");
+  assert.equal(eleveApresInscription[0]?.cle, profApresClasse[0]?.cle);
+  const fichesEleve = ressourcesPour(eleveApresInscription[0]!);
+  assert.ok(fichesEleve.length >= 9);
+  assert.ok(fichesEleve.every((r) => r.matiere === "Histoire-géographie" && r.voie === "technologique" && r.niveau === "premiere"));
+  assert.ok(fichesEleve.some((r) => r.id === "geo-tech-1-rotterdam"));
+  assert.ok(fichesEleve.some((r) => r.id === "histoire-tech-1-premiere-guerre"));
+
+  // Changer le `selection` de l'URL ne crée ni matière ni cours supplémentaire.
+  assert.equal(eleveApresInscription.some((b) => b.matiere === "Français"), false);
+  assert.deepEqual(banquesDesCoursSuivis([]).map((b) => b.coursId), []);
+});
+
+test("les banques de l'élève ne viennent que des cours réellement suivis, pas des cours qu'il enseigne", () => {
+  const enseignements = [
+    { id: "histoire", matiere: "Histoire-géographie", classe: "1STI2D2", enseigne: false },
+    { id: "anglais", matiere: "Anglais", classe: "1STI2D2", enseigne: false },
+    { id: "maths-non-suivi", matiere: "Mathématiques", classe: "1STI2D2", enseigne: true },
+  ];
+  const banques = banquesDesCoursSuivis(enseignements);
+  assert.deepEqual(banques.map((b) => b.coursId), ["histoire", "anglais"]);
+  assert.ok(ressourcesPour(banques[0]!).every((r) => cleMatiereBanque(r.matiere) === "histoiregeographie"));
+  assert.ok(ressourcesPour(banques[1]!).every((r) => cleMatiereBanque(r.matiere) === "anglais"));
+});
+
+test("cinq nouveaux chapitres d'histoire-géographie de première technologique relient leçons et exercices", () => {
+  const chapitres = ["histoire-tech-1-1848", "histoire-tech-1-troisieme-republique", "histoire-tech-1-premiere-guerre", "geo-tech-1-espaces-ruraux", "geo-tech-1-chine"];
+  const [banque] = affectationsDeLaBanque(["Histoire-géographie"], [], [{ classe: "Première STI2D", matiere: "Histoire-géographie" }]);
+  assert.ok(banque);
+  const ressources = ressourcesPour(banque);
+  for (const id of chapitres) {
+    const ressource = ressources.find((r) => r.id === id);
+    assert.ok(ressource, `ressource introuvable pour ${id}`);
+    const chapitre = parcoursPourRessource(id);
+    assert.ok(chapitre, `parcours introuvable pour ${id}`);
+    assert.ok(chapitre.parties.length >= 2);
+    assert.ok(chapitre.exercices.length >= 3);
+    assert.ok(chapitre.exercices.every((e) => chapitre.parties.some((p) => p.id === e.partieId)));
+  }
+  const [terminale] = affectationsDeLaBanque(["Histoire-géographie"], [], [{ classe: "TSTI2D2", matiere: "Histoire-géographie" }]);
+  assert.ok(terminale);
+  assert.ok(ressourcesPour(terminale).every((r) => !chapitres.includes(r.id)));
 });
 
 test("classes de première et terminale STI2D sont deux banques distinctes", () => {

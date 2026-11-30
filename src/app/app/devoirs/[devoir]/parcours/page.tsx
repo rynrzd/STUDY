@@ -4,6 +4,7 @@ import { BookOpen, Dumbbell } from "lucide-react";
 import { notFound, redirect } from "next/navigation";
 import { EntrainementAdapte } from "@/components/eleve/EntrainementAdapte";
 import { chapitresDuCoursPourDevoir, trouverChapitreDeBanque } from "@/lib/banque-devoir";
+import { cleSelectionBanque } from "@/lib/banque-informations";
 import { parcoursPourRessource } from "@/lib/banque-parcours";
 import { devoir as lireDevoir } from "@/lib/devoirs";
 import { coursDeLEleve, seancesPubliees } from "@/lib/espace-eleve";
@@ -79,7 +80,11 @@ export default async function ParcoursDuDevoir({ params }: { params: Promise<{ d
         </div> : null}
         {details.length === 0 && !banque ? <div className="rounded-2xl border border-[color:var(--color-bordure)] p-5">
           <p className="mt-0 font-semibold">Aucune leçon source retrouvée pour le moment.</p>
-          <p className="mb-0 text-sm leading-6">Le chapitre peut être librement choisi par ton professeur. Pour éviter d&apos;inventer un cours, AvecStudy attend une leçon publiée ou une ressource vérifiée sur ce sujet. Tu peux demander le support à ton professeur.</p>
+          <p className="mb-3 text-sm leading-6">Le chapitre peut être librement choisi par ton professeur. Pour éviter d&apos;inventer un cours, AvecStudy attend une leçon publiée ou une ressource vérifiée sur ce sujet. Tu peux demander le support à ton professeur.</p>
+          {leDevoir.chapitreNom?.trim() ? <>
+            <Link href={`/app/banque?selection=${encodeURIComponent(cleSelectionBanque(cours.matiere, cours.classe))}&q=${encodeURIComponent(leDevoir.chapitreNom)}`} className="bouton bouton-secondaire">Chercher un document sur ce chapitre</Link>
+            <p className="mb-0 mt-2 text-xs leading-5 text-[color:var(--color-encre-faible)]">Ce bouton lance une recherche externe sur les seuls mots du chapitre, jamais sur ta copie ni sur les consignes privées.</p>
+          </> : null}
         </div> : null}
       </section>
 

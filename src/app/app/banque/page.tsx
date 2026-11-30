@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BookOpen, Dumbbell, Search } from "lucide-react";
+import { ComplementsDocumentaires } from "@/components/banque/ComplementsDocumentaires";
 import { RubriqueCoursEleve } from "@/components/study/Rubriques";
 import { EnTetePage, EtatErreur } from "@/components/study/ui";
-import { affectationsDeLaBanque, ressourcesPour } from "@/lib/banque-informations";
+import { banquesDesCoursSuivis, ressourcesPour } from "@/lib/banque-informations";
+import { chercherDocumentsPublics } from "@/lib/banque-documentaire-serveur";
 import { parcoursPourRessource } from "@/lib/banque-parcours";
 import { mesCours } from "@/lib/v6/cours";
 import { contexteApp, idRequete } from "@/lib/v6/contexte";
@@ -26,13 +28,15 @@ export default async function BanqueInformationsEleve({ searchParams }: {
     <EtatErreur requestId={idRequete()} action={<Link href="/app/banque" className="bouton bouton-secondaire">Réessayer</Link>} />
   </>;
 
-  const affectations = affectationsDeLaBanque([], cours.filter((c) => !c.enseigne).map((c) => ({
-    id: c.id, matiere: c.matiere, classe: c.classe, enseigne: true,
-  })), []);
+  const affectations = banquesDesCoursSuivis(cours);
   const params = await searchParams;
   const selection = affectations.find((a) => a.cle === params.selection) ?? affectations[0] ?? null;
   const recherche = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
   const ressources = selection ? ressourcesPour(selection, recherche) : [];
+  // Recherche volontaire uniquement, sur un terme public. Jamais de devoir
+  // privé ni de notes de classe envoyés à l'encyclopédie externe.
+  const documents = selection && recherche.length >= 3 && ressources.length === 0
+    ? await chercherDocumentsPublics(recherche) : [];
 
   return <>
     <RubriqueCoursEleve actif="/app/banque" />
@@ -71,6 +75,7 @@ export default async function BanqueInformationsEleve({ searchParams }: {
           </div>
           <button type="submit" className="bouton bouton-primaire">Rechercher</button>
         </form>
+        <p className="-mt-4 mb-6 max-w-3xl text-xs leading-5 text-[color:var(--color-encre-faible)]">Si aucune fiche ne correspond, cette recherche peut consulter Wikipédia avec les seuls mots que tu as saisis. Ni les devoirs ni les contenus privés de ta classe ne sont envoyés.</p>
 
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="m-0 text-lg font-bold">Chapitres, leçons et exercices</h3>
@@ -89,9 +94,10 @@ export default async function BanqueInformationsEleve({ searchParams }: {
           </article>)}
         </div> : <div className="max-w-3xl rounded-xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-6">
           <p className="m-0 font-semibold">Aucune fiche correspondante pour le moment.</p>
-          <p className="mb-0 mt-2 text-sm leading-6 text-[color:var(--color-encre-faible)]">{recherche ? "Essaie un autre mot-clé." : "Nous ajoutons progressivement les chapitres vérifiés. Les autres matières ne sont pas mélangées à la tienne."}</p>
-          <Link href={`/app/cours/${selection.coursId}`} className="mt-3 inline-flex items-center gap-2 font-semibold text-[color:var(--color-accent)] underline"><BookOpen size={17} /> Voir mon cours</Link>
+          <p className="mb-0 mt-2 text-sm leading-6 text-[color:var(--color-encre-faible)]">{recherche ? documents.length ? "Des documents complémentaires sont proposés plus bas. Ils restent distincts des chapitres validés par ton professeur." : "Essaie un autre mot-clé ou demande une leçon à ton professeur." : "Nous ajoutons progressivement les chapitres vérifiés. Les autres matières ne sont pas mélangées à la tienne."}</p>
+          {selection.coursId ? <Link href={`/app/cours/${selection.coursId}`} className="mt-3 inline-flex items-center gap-2 font-semibold text-[color:var(--color-accent)] underline"><BookOpen size={17} /> Voir mon cours</Link> : null}
         </div>}
+        <ComplementsDocumentaires documents={documents} matiere={selection.matiere} />
       </> : null}
     </>}
   </>;

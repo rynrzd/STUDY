@@ -117,6 +117,21 @@ export function affectationsDeLaBanque(
   return resultat;
 }
 
+/**
+ * Éléments visibles côté élève : exclusivement les enseignements remontés par
+ * `mes_cours` après vérification serveur de l'inscription à la classe/groupe.
+ * Une déclaration de matière du professeur n'ouvre JAMAIS une banque privée
+ * à un élève qui n'a pas rejoint ce cours.
+ */
+export function banquesDesCoursSuivis(
+  cours: readonly { id: string; matiere: string; classe: string | null; enseigne: boolean }[],
+): AffectationBanque[] {
+  const suivis = cours.filter((c) => !c.enseigne);
+  return affectationsDeLaBanque([], suivis.map(({ id, matiere, classe }) => ({
+    id, matiere, classe, enseigne: true,
+  })), []);
+}
+
 /** Première sélection ciblée sans confondre les anciennes séries ni les voies. */
 export function ressourcesPour(affectation: AffectationBanque, recherche = ""): RessourceInformation[] {
   const mots = recherche.trim().split(/\s+/u).map(nomNormalise).filter(Boolean);
@@ -183,6 +198,30 @@ export const RESSOURCES_BANQUE: readonly RessourceInformation[] = [
     reponse: "Par exemple, l'affirmation de la souveraineté nationale ou l'égalité devant la loi.", source: SOURCE_HISTOIRE, sourceTitre: "Éduscol · Première technologique",
   },
   {
+    id: "histoire-tech-1-1848", matiere: "Histoire-géographie", niveau: "premiere", voie: "technologique", type: "histoire",
+    titre: "La France de 1848 à 1870 : République, Empire et industrialisation",
+    resume: "Suffrage universel masculin, Deuxième République, Second Empire et transformations de la société industrielle.",
+    points: ["1848 : suffrage universel masculin et abolition de l'esclavage dans les colonies françaises.", "Le Second Empire de Napoléon III conjugue pouvoir autoritaire et modernisation économique.", "Chemin de fer, usines et urbanisation transforment le travail et les villes."],
+    question: "Comment le régime politique et la société française évoluent-ils entre 1848 et 1870 ?",
+    reponse: "Le suffrage universel masculin s'affirme en 1848 ; le Second Empire restreint ensuite les libertés politiques tout en accompagnant l'industrialisation et l'urbanisation.", source: SOURCE_HISTOIRE, sourceTitre: "Éduscol · Première technologique, histoire, thème 2",
+  },
+  {
+    id: "histoire-tech-1-troisieme-republique", matiere: "Histoire-géographie", niveau: "premiere", voie: "technologique", type: "histoire",
+    titre: "La Troisième République, ses libertés et son empire colonial",
+    resume: "L'affirmation républicaine avant 1914, les lois scolaires, la laïcité, l'affaire Dreyfus et les sociétés coloniales.",
+    points: ["Les institutions républicaines se stabilisent et de nouvelles libertés sont affirmées.", "L'école publique, l'affaire Dreyfus et la séparation des Églises et de l'État marquent la période.", "L'expansion coloniale repose sur des rapports de domination et de fortes inégalités."],
+    question: "Pourquoi faut-il étudier ensemble les progrès républicains et les limites de la Troisième République ?",
+    reponse: "Les libertés et l'instruction progressent, alors que persistent l'antisémitisme et les inégalités, notamment dans les territoires colonisés.", source: SOURCE_HISTOIRE, sourceTitre: "Éduscol · Première technologique, histoire, thème 3",
+  },
+  {
+    id: "histoire-tech-1-premiere-guerre", matiere: "Histoire-géographie", niveau: "premiere", voie: "technologique", type: "histoire",
+    titre: "La Première Guerre mondiale et la fin des empires européens",
+    resume: "Une guerre mondiale et industrielle de 1914 à 1918, de grandes violences et des traités qui redessinent l'Europe.",
+    points: ["Les fronts mobilisent combattants, civils et ressources des empires coloniaux.", "Les violences frappent aussi les civils, notamment lors du génocide des Arméniens.", "Les traités de paix suivent l'effondrement de plusieurs empires multinationaux."],
+    question: "Pourquoi la Première Guerre mondiale bouleverse-t-elle l'Europe ?",
+    reponse: "Par la mobilisation et les destructions, la violence contre les populations et la disparition de plusieurs empires, suivie d'un nouvel ordre territorial difficile à stabiliser.", source: SOURCE_HISTOIRE, sourceTitre: "Éduscol · Première technologique, histoire, thème 4",
+  },
+  {
     id: "geo-tech-1-metropolisation", matiere: "Histoire-géographie", niveau: "premiere", voie: "technologique", type: "geographie",
     titre: "La métropolisation : un processus mondial différencié",
     resume: "Les grandes villes concentrent des populations, des emplois qualifiés et des fonctions de commandement, mais toutes les métropoles n'exercent pas la même influence.",
@@ -205,6 +244,22 @@ export const RESSOURCES_BANQUE: readonly RessourceInformation[] = [
     points: ["Au débouché du Rhin et de la Meuse, Rotterdam relie les échanges maritimes aux territoires européens.", "Les terminaux et la zone industrialo-portuaire organisent les flux de marchandises et de matières premières.", "Le transport par train, péniche et route dessert l'hinterland européen ; la transition environnementale constitue un enjeu majeur."],
     question: "Montre comment Rotterdam relie la mondialisation aux espaces productifs européens.",
     reponse: "Ce port reçoit des marchandises transportées par mer, accueille des activités industrielles et logistiques, puis les redistribue dans son arrière-pays par différents modes de transport.", source: SOURCE_HISTOIRE, sourceTitre: "Éduscol · Géographie, première technologique",
+  },
+  {
+    id: "geo-tech-1-espaces-ruraux", matiere: "Histoire-géographie", niveau: "premiere", voie: "technologique", type: "geographie",
+    titre: "Les espaces ruraux : des fonctions de plus en plus variées",
+    resume: "Agriculture, périurbanisation, fonctions résidentielles, tourisme et nouveaux enjeux des campagnes.",
+    points: ["Les campagnes restent agricoles tout en accueillant des habitants et des activités diverses.", "La périurbanisation transforme les paysages et les mobilités près des villes.", "L'agrotourisme peut soutenir les territoires mais soulève aussi des enjeux de préservation."],
+    question: "Pourquoi parle-t-on de multifonctionnalité des espaces ruraux ?",
+    reponse: "Parce que des usages agricoles, résidentiels, touristiques, industriels et environnementaux coexistent dans les mêmes territoires.", source: SOURCE_HISTOIRE, sourceTitre: "Éduscol · Première technologique, géographie, thème 3",
+  },
+  {
+    id: "geo-tech-1-chine", matiere: "Histoire-géographie", niveau: "premiere", voie: "technologique", type: "geographie",
+    titre: "La Chine : des recompositions spatiales multiples",
+    resume: "Urbanisation rapide, littoralisation des activités, transformation des campagnes et fortes disparités territoriales.",
+    points: ["Les grandes villes et les littoraux concentrent de nombreuses activités connectées aux échanges mondiaux.", "Les campagnes connaissent des mutations économiques et démographiques importantes.", "Les contrastes entre régions et entre habitants demeurent un enjeu majeur."],
+    question: "Cite deux processus qui recomposent les territoires chinois.",
+    reponse: "L'urbanisation et la littoralisation, auxquelles s'ajoutent les transformations des espaces ruraux.", source: SOURCE_HISTOIRE, sourceTitre: "Éduscol · Première technologique, géographie, thème conclusif",
   },
   {
     id: "histoire-tech-t-guerre", matiere: "Histoire-géographie", niveau: "terminale", voie: "technologique", type: "histoire",

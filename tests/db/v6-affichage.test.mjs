@@ -37,6 +37,32 @@ test("Mes cours : nombre reel de seances, professeurs nommes, rien d'une autre c
   assert.ok(!cours.some((c) => c.id === OBJETS.espaceMathsA2));
 });
 
+test("Mes cours : un enseignement apparaît après inscription réelle à la classe, disparaît au départ", async (t) => {
+  const db = await baseDeTest();
+  t.after(() => db.close());
+
+  const coursAvant = await lirePour(db, ACTEURS.eleveA2Samir, "select * from study.mes_cours()");
+  assert.ok(!coursAvant.some((cours) => cours.id === OBJETS.espaceMathsA1), "pas de cours de la classe A1 avant adhésion");
+
+  await db.query(
+    `insert into study.class_enrollments (organization_id, class_id, profile_id, is_principal, starts_on)
+     values ($1, $2, $3, false, current_date - 2)`,
+    [ACTEURS.lyceeA, OBJETS.classeA1, ACTEURS.eleveA2Samir],
+  );
+  const coursApres = await lirePour(db, ACTEURS.eleveA2Samir, "select * from study.mes_cours()");
+  const nouveauCours = coursApres.find((cours) => cours.id === OBJETS.espaceMathsA1);
+  assert.ok(nouveauCours, "le cours rejoint doit apparaître dans les enseignements suivis");
+  assert.equal(nouveauCours.enseigne, false, "l'élève ne devient pas professeur");
+
+  await db.query(
+    `update study.class_enrollments set ends_on = current_date - 1
+      where class_id = $1 and profile_id = $2 and is_principal = false`,
+    [OBJETS.classeA1, ACTEURS.eleveA2Samir],
+  );
+  const coursDepart = await lirePour(db, ACTEURS.eleveA2Samir, "select * from study.mes_cours()");
+  assert.ok(!coursDepart.some((cours) => cours.id === OBJETS.espaceMathsA1), "l'accès est retiré après le départ");
+});
+
 test("Membres de classe : roles publics pour l'eleve, etat du compte pour l'equipe", async (t) => {
   const db = await baseDeTest();
   t.after(() => db.close());
