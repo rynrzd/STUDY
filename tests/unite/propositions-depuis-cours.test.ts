@@ -39,6 +39,40 @@ test("reconnaît plusieurs notions des matières scientifiques", () => {
   assert.equal(resultat.propositions.length, 12);
 });
 
+test("une leçon de trigonométrie crée des exercices de sinus, cosinus et tangente vérifiables", () => {
+  const source = [{ titre: "Trigonométrie", texte: "Dans un triangle rectangle, le sinus, le cosinus et la tangente lient les angles et les longueurs." }];
+  const lot = proposerExercicesDepuisCours(source, { matiere: "Mathématiques", limite: 9 });
+  assert.equal(lot.relationsReconnues, 1);
+  assert.ok(lot.capacite >= 5_000);
+  const fonctions = [Math.sin, Math.cos, Math.tan];
+  for (const [i, exercice] of lot.propositions.filter((p) => p.kind === "numerique").slice(0, 3).entries()) {
+    assert.equal(exercice.kind, "numerique");
+    const valeurs = /mesure (\d+)°.*mesure (\d+) cm/u.exec(exercice.enonce)!;
+    const angle = Number(valeurs[1]);
+    const cote = Number(valeurs[2]);
+    const attendu = Number((cote * fonctions[i]!(angle * Math.PI / 180)).toFixed(2));
+    assert.equal(Number(exercice.bonne.replace(",", ".")), attendu);
+    assert.match(exercice.indice, /1\. Repère.*2\. Utilise.*3\. Isole/u);
+    const formulaire = new FormData();
+    formulaire.set("kind", exercice.kind);
+    formulaire.set("enonce", exercice.enonce);
+    formulaire.set("bonne", exercice.bonne);
+    formulaire.set("tolerance", exercice.tolerance);
+    formulaire.set("explication", exercice.explication);
+    formulaire.set("indice", exercice.indice);
+    assert.equal(lireExercice(formulaire).valide, true);
+  }
+  assert.ok(lot.propositions.some((e) => /tangente/u.test(e.indice)));
+});
+
+test("un cours sans trigonométrie ne déclenche pas d'exercices trigonométriques", () => {
+  const exercices = proposerExercicesDepuisCours([{
+    titre: "Moyen Âge", texte: "Les transformations politiques de l'Europe médiévale sont à situer selon les territoires et les époques.",
+  }], { matiere: "Histoire" });
+  assert.equal(exercices.relationsReconnues, 0);
+  assert.ok(exercices.propositions.every((p) => p.kind === "texte"));
+});
+
 test("les définitions fournies par le professeur permettent des QCM sans réponses inventées", () => {
   const texte = "Métaphore : rapprochement de deux images sans outil de comparaison.\nPersonnification : attribution de qualités humaines à un objet ou une idée.\nHyperbole : exagération volontaire pour produire un effet fort.";
   const resultat = proposerExercicesDepuisCours([{ titre: "Figures de style", texte }], { limite: 5 });
@@ -90,7 +124,7 @@ test("5 000 variantes numériques indexées sans dupliquer les énoncés", () =>
   assert.equal(enonces.size, capacite);
 });
 
-test("les dix familles de calcul produisent chacune 5 000 exercices différents", () => {
+test("les onze familles de calcul produisent chacune 5 000 exercices différents", () => {
   const familles = [
     "Loi d'Ohm : U = R × I.",
     "La puissance électrique suit P = U × I.",
@@ -98,6 +132,7 @@ test("les dix familles de calcul produisent chacune 5 000 exercices différents"
     "La période et fréquence sont reliées par T = 1 / f.",
     "La vitesse moyenne est v = d / t.",
     "Le théorème de Pythagore s'applique aux triangles rectangles.",
+    "La trigonométrie repose sur le sinus, le cosinus et la tangente dans le triangle rectangle.",
     "Une fonction affine est une fonction de la forme ax+b.",
     "Le pourcentage mesure une proportion de l'ensemble.",
     "L'énergie électrique est E = P × t.",

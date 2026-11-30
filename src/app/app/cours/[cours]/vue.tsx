@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { BookOpen, FileText, RotateCcw } from "lucide-react";
+import { BookOpen, Dumbbell, FileText, RotateCcw } from "lucide-react";
+import { cleSelectionBanque } from "@/lib/banque-informations";
 import { EnTetePage, EtatErreur, EtatVide, ICONE, Ligne, ListeLignes, TuileIcone, dateLisible } from "@/components/study/ui";
 import type { mesCours, seancesParChapitre } from "@/lib/v6/cours";
 
@@ -18,9 +19,9 @@ export function VueUnCours({ id, cours, chapitres, nbSeances, requete }: {
         titre={cours?.matiere ?? "Cours"}
         sousTitre={cours ? [cours.classe, cours.enseignants].filter(Boolean).join(" · ") : null}
         actions={
-          nbSeances > 0 ? (
-            <Link href="/app/reviser" className="bouton bouton-primaire">
-              <RotateCcw {...ICONE} /> Réviser
+          nbSeances > 0 && cours ? (
+            <Link href={`/app/banque?selection=${encodeURIComponent(cleSelectionBanque(cours.matiere, cours.classe))}`} className="bouton bouton-primaire">
+              <RotateCcw {...ICONE} /> Leçons et exercices
             </Link>
           ) : null
         }
@@ -66,6 +67,10 @@ export function VueUnCours({ id, cours, chapitres, nbSeances, requete }: {
                     />
                   ))}
                 </ListeLignes>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <Link href={`/app/seances/${ch.seances[0]!.id}`} className="bouton bouton-secondaire bouton-compact"><BookOpen size={16} aria-hidden="true" /> Lire le chapitre</Link>
+                  <Link href={`/app/seances/${ch.seances[0]!.id}?onglet=exercices`} className="bouton bouton-secondaire bouton-compact"><Dumbbell size={16} aria-hidden="true" /> Exercices associés</Link>
+                </div>
               </section>
             ))}
           </div>

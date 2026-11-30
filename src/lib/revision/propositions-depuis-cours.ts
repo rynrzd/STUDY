@@ -38,7 +38,7 @@ export interface LotPropositions {
 
 export const VARIANTES_PAR_RELATION = 5_000;
 
-type Relation = "ohm" | "puissance" | "rendement" | "periode" | "vitesse" | "pythagore" | "affine" | "proportion" | "energie" | "masse_volumique";
+type Relation = "ohm" | "puissance" | "rendement" | "periode" | "vitesse" | "pythagore" | "trigonometrie" | "affine" | "proportion" | "energie" | "masse_volumique";
 
 const RELATIONS: readonly { id: Relation; expression: RegExp }[] = [
   { id: "ohm", expression: /(?:loi\s+d['’\s]*ohm|u\s*=\s*r\s*[×*x·]\s*i)/iu },
@@ -47,6 +47,7 @@ const RELATIONS: readonly { id: Relation; expression: RegExp }[] = [
   { id: "periode", expression: /(?:t\s*=\s*1\s*[/÷]\s*f|p[ée]riode\s+et\s+fr[ée]quence)/iu },
   { id: "vitesse", expression: /(?:v\s*=\s*d\s*[/÷]\s*t|vitesse\s*=\s*distance\s*[/÷]\s*(?:temps|dur[ée]e))/iu },
   { id: "pythagore", expression: /(?:pythagore|a\s*[²^2]+\s*\+\s*b\s*[²^2]+\s*=\s*c\s*[²^2]+)/iu },
+  { id: "trigonometrie", expression: /(?:trigonom[ée]trie|\btrigo\b|\bsinus\b|\bcosinus\b|\btangente\s+d['’]un\s+angle|soh[\s-]*cah[\s-]*toa)/iu },
   { id: "affine", expression: /(?:fonction\s+affine|f\s*\(\s*x\s*\)\s*=\s*[+-]?\d+\s*x\s*[+-]\s*\d+)/iu },
   { id: "proportion", expression: /(?:pourcentage|taux\s+d['’]?[ée]volution|calcul\s+de\s+proportion)/iu },
   { id: "energie", expression: /(?:e\s*=\s*p\s*[×*x·]\s*t|[ée]nergie\s*=\s*puissance\s*[×*x·]\s*(?:temps|dur[ée]e))/iu },
@@ -123,6 +124,23 @@ function proposerCalcul(relation: Relation, passage: PassagePourExercice, varian
       enonce = `Un triangle rectangle a deux côtés de l’angle droit de ${a * facteur} cm et ${b * facteur} cm. Calcule la longueur de l’hypoténuse en cm.`;
       indiceCalcul = "Théorème de Pythagore : c² = a² + b².";
       calcul = `c = √(${a * facteur}² + ${b * facteur}²) = ${nombre(resultat)} cm.`;
+      break;
+    }
+    case "trigonometrie": {
+      const fonctions = ["sinus", "cosinus", "tangente"] as const;
+      const angles = [30, 45, 60] as const;
+      const fonction = fonctions[variante % 3]!;
+      const angle = angles[Math.floor(variante / 3) % angles.length]!;
+      const longueur = 5 + Math.floor(variante / 9);
+      const angleRadians = angle * Math.PI / 180;
+      const ratio = fonction === "sinus" ? Math.sin(angleRadians) : fonction === "cosinus" ? Math.cos(angleRadians) : Math.tan(angleRadians);
+      resultat = Number((longueur * ratio).toFixed(2));
+      const coteConnu = fonction === "tangente" ? "adjacent" : "hypoténuse";
+      const coteCherche = fonction === "cosinus" ? "adjacent" : "opposé";
+      enonce = `Dans un triangle rectangle, un angle aigu mesure ${angle}° et le côté ${coteConnu} à cet angle mesure ${longueur} cm. Calcule la longueur du côté ${coteCherche} en cm (arrondis au centième).`;
+      indiceCalcul = `1. Repère l'angle de ${angle}°. 2. Utilise le ${fonction} : ${fonction}(${angle}°) = côté ${coteCherche} ÷ côté ${coteConnu}. 3. Isole la longueur cherchée.`;
+      calcul = `On utilise ${fonction}(${angle}°) = côté ${coteCherche} ÷ côté ${coteConnu}. Donc côté ${coteCherche} = ${longueur} × ${fonction}(${angle}°) ≈ ${nombre(resultat)} cm.`;
+      tolerance = "0,01";
       break;
     }
     case "affine": {
@@ -313,7 +331,7 @@ export function proposerExercicesDepuisCours(
     return true;
   }).slice(0, 300);
   const trouves = RELATIONS.flatMap((relation) => {
-    const passage = passages.find((p) => relation.expression.test(p.texte));
+    const passage = passages.find((p) => relation.expression.test(p.texte) || (relation.id === "trigonometrie" && relation.expression.test(p.titre)));
     return passage ? [{ relation: relation.id, passage }] : [];
   });
   const definitions = definitionsDes(passages);

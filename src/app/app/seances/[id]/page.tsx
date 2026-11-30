@@ -92,6 +92,7 @@ export default async function PageSeance({
       .map((texte) => ({ texte: texte.slice(0, 12_000), titre: seance.titre, origine: "Cours publié" })),
     { matiere: seance.matiere ?? "", limite: 6 }).propositions
     : [];
+  const trigonometrieAbordee = propositionsAdaptees.some((p) => p.id.startsWith("trigonometrie-"));
 
   const salonLien =
     salon.data && (salon.data as { class_id: string | null }).class_id
@@ -164,6 +165,17 @@ export default async function PageSeance({
                 ) : null}
               </article>
             </LectureSeance>
+            {trigonometrieAbordee ? <section className="mt-5 rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-5 sm:p-6" aria-labelledby="methode-trigo">
+              <p className="m-0 text-xs font-bold uppercase tracking-wider text-[color:var(--color-accent)]">Méthode de révision complémentaire</p>
+              <h2 id="methode-trigo" className="mb-3 mt-2 text-lg font-bold">Trigonométrie : comprendre point par point</h2>
+              <ol className="m-0 grid gap-3 pl-5 text-sm leading-6">
+                <li><strong>Repère le triangle rectangle.</strong> Choisis l&apos;angle aigu étudié et identifie l&apos;hypoténuse, le côté opposé et le côté adjacent.</li>
+                <li><strong>Choisis la formule.</strong> Sinus = opposé ÷ hypoténuse ; cosinus = adjacent ÷ hypoténuse ; tangente = opposé ÷ adjacent.</li>
+                <li><strong>Remplace les valeurs connues.</strong> Isole la longueur cherchée avant de calculer, sans confondre les côtés.</li>
+                <li><strong>Vérifie ton résultat.</strong> Mets ta calculatrice en degrés si l&apos;angle est donné en degrés, puis arrondis seulement à la fin.</li>
+              </ol>
+              <p className="mb-0 mt-3 text-xs text-[color:var(--color-encre-faible)]">Ce rappel de méthode complète la leçon de ton professeur ; il ne la remplace pas.</p>
+            </section> : null}
             <section className="mt-5 rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-5 sm:p-6">
               <h2 className="m-0 flex items-center gap-2 text-lg font-bold"><Dumbbell size={20} className="text-[color:var(--color-accent)]" aria-hidden="true" /> Pour t&apos;entraîner après la leçon</h2>
               <p className="my-3 text-sm leading-6 text-[color:var(--color-encre-faible)]">{propositionsAdaptees.length > 0 ? `${propositionsAdaptees.length} questions complémentaires ont été construites à partir du texte de cette séance, sans modifier les exercices du professeur.` : ressourceAssociee ? `La banque propose un parcours complémentaire sur « ${ressourceAssociee.titre} ».` : "Retrouve les exercices publiés par ton professeur ou explore la banque de ta matière."}</p>

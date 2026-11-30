@@ -39,6 +39,7 @@ export function NouvelleSeance({
   const [ouvert, setOuvert] = useState(false);
   const [mode, setMode] = useState<"ecrire" | "pdf">("ecrire");
   const [modele, setModele] = useState<keyof typeof MODELES_LECON>("vide");
+  const [chapitreChoisi, setChapitreChoisi] = useState(chapitreParDefaut ?? "nouveau");
   const [etat, action] = useActionState<EtatStudio, FormData>(creerSeance, ETAT_STUDIO_INITIAL);
   const routeur = useRouter();
 
@@ -57,8 +58,8 @@ export function NouvelleSeance({
           onClick={() => { setMode("ecrire"); setOuvert(true); }}
         >
           <span className="grid size-10 place-items-center rounded-xl bg-[color:var(--color-rose-clair)] text-[color:var(--color-accent)]"><PenLine size={21} aria-hidden="true" /></span>
-          <span className="text-base font-bold">Écrire ma séance</span>
-          <span className="text-sm leading-6 text-[color:var(--color-encre-faible)]">Page libre ou modèle de séance.</span>
+          <span className="text-base font-bold">Écrire une leçon</span>
+          <span className="text-sm leading-6 text-[color:var(--color-encre-faible)]">Expliquer une notion, étape par étape.</span>
         </button>
         <button
           type="button"
@@ -89,7 +90,7 @@ export function NouvelleSeance({
         onClick={() => setOuvert(true)}
         className={`bouton ${compact ? "bouton-discret bouton-compact" : "bouton-rose"}`}
       >
-        + Nouvelle séance
+        + Nouvelle leçon
       </button>
     );
   }
@@ -104,7 +105,7 @@ export function NouvelleSeance({
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="m-0 mb-1 text-xs font-bold uppercase tracking-[0.12em] text-[color:var(--color-accent)]">Préparer le brouillon</p>
-          <h3 className="m-0 text-xl font-bold">{mode === "pdf" ? "Une séance avec ton PDF" : "Ta nouvelle séance"}</h3>
+          <h3 className="m-0 text-xl font-bold">{mode === "pdf" ? "Une leçon avec ton PDF" : "Ta nouvelle leçon"}</h3>
           <p className="m-0 mt-2 text-sm leading-6 text-[color:var(--color-encre-faible)]">
             {mode === "pdf"
               ? "Commence par lui donner un nom. Tu ajouteras ton PDF tel quel dans l'éditeur à l'étape suivante."
@@ -115,14 +116,14 @@ export function NouvelleSeance({
       </div>
 
       <div className="min-w-0">
-        <label className="etiquette" htmlFor={`titre-${cours}`}>Quel est le sujet de la séance ?</label>
+        <label className="etiquette" htmlFor={`titre-${cours}`}>Titre de la leçon</label>
         <input
           id={`titre-${cours}`}
           data-testid="seance-titre"
           name="titre"
           type="text"
           className="champ min-w-0"
-          placeholder="Ex. Les suites géométriques"
+          placeholder="Ex. Comprendre le cosinus et le sinus"
           required
           maxLength={160}
         />
@@ -144,28 +145,30 @@ export function NouvelleSeance({
         </div>
       ) : null}
 
-      <details className="mt-5 rounded-xl border border-[color:var(--color-bordure)] p-4">
-        <summary className="cursor-pointer text-sm font-bold text-[color:var(--color-accent)]">Date et rangement (facultatif)</summary>
-        <div className="mt-4 grid min-w-0 gap-4 sm:grid-cols-2">
-          <div className="min-w-0">
-            <label className="etiquette" htmlFor={`date-${cours}`}>Date prévue</label>
-            <input id={`date-${cours}`} data-testid="seance-date" name="date" type="date" className="champ min-w-0" />
-          </div>
-          {chapitres.length > 0 ? (
-            <div className="min-w-0">
-              <label className="etiquette" htmlFor={`chapitre-${cours}`}>Chapitre</label>
-              <select id={`chapitre-${cours}`} data-testid="seance-chapitre" name="chapitre" className="champ min-w-0" defaultValue={chapitreParDefaut ?? ""}>
-                <option value="">Sans chapitre</option>
-                {chapitres.map((chapitre) => <option key={chapitre.id} value={chapitre.id}>{chapitre.label}</option>)}
-              </select>
-            </div>
-          ) : null}
+      <div className="mt-5 rounded-xl border border-[color:var(--color-bordure)] bg-[color:var(--color-rose-clair)] p-4">
+        <label className="etiquette" htmlFor={`chapitre-${cours}`}>Dans quel chapitre ranger cette leçon ?</label>
+        <select id={`chapitre-${cours}`} data-testid="seance-chapitre" name="chapitre" className="champ min-w-0" value={chapitreChoisi} onChange={(e) => setChapitreChoisi(e.target.value)}>
+          <option value="nouveau">Créer un nouveau chapitre</option>
+          {chapitres.map((chapitre) => <option key={chapitre.id} value={chapitre.id}>{chapitre.label}</option>)}
+        </select>
+        {chapitreChoisi === "nouveau" ? <div className="mt-3">
+          <label className="etiquette" htmlFor={`nouveau-chapitre-${cours}`}>Nom du chapitre</label>
+          <input id={`nouveau-chapitre-${cours}`} name="nouveauChapitre" className="champ min-w-0" placeholder="Ex. Trigonométrie" maxLength={120} required />
+        </div> : null}
+        <p className="aide-champ mb-0">Les élèves retrouveront cette leçon et ses exercices dans la bonne matière, sous ce chapitre.</p>
+      </div>
+
+      <details className="mt-4 rounded-xl border border-[color:var(--color-bordure)] p-4">
+        <summary className="cursor-pointer text-sm font-bold text-[color:var(--color-accent)]">Date prévue (facultatif)</summary>
+        <div className="mt-4">
+          <label className="etiquette" htmlFor={`date-${cours}`}>Date prévue</label>
+          <input id={`date-${cours}`} data-testid="seance-date" name="date" type="date" className="champ min-w-0" />
         </div>
       </details>
 
       <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:items-center">
         <button type="button" onClick={() => setOuvert(false)} className="bouton bouton-discret w-full sm:w-auto">Annuler</button>
-        <Bouton libelle="Créer mon brouillon" marque="seance-valider" />
+        <Bouton libelle="Continuer vers ma leçon" marque="seance-valider" />
       </div>
       <p className="aide-champ m-0 mt-3">Personne ne verra la séance avant que tu décides de la publier.</p>
       <Retour etat={etat} />

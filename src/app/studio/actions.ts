@@ -7,6 +7,7 @@ import { deposerSupport } from "@/lib/documents";
 import { dupliquerSeance } from "@/lib/duplication";
 import { clientUtilisateur } from "@/lib/supabase-serveur";
 import { MODELES_LECON, type ModeleLecon } from "@/lib/modeles-lecon";
+import { nomNormalise } from "@/lib/projet-professeur";
 import type { EtatStudio } from "./etats";
 
 /**
@@ -188,27 +189,68 @@ export async function creerSeance(
   const analyse = z
     .object({
       cours: z.string().uuid(),
-      chapitre: z.string().uuid().optional().or(z.literal("")),
+      chapitre: z.union([z.string().uuid(), z.literal("nouveau")]),
+      nouveauChapitre: z.string().trim().max(120).optional(),
       titre: z.string().trim().min(1).max(160),
       date: z.string().trim().optional().or(z.literal("")),
-    })
+    }).refine((valeur) => valeur.chapitre !== "nouveau" || Boolean(valeur.nouveauChapitre?.trim()))
     .safeParse({
       cours: donnees.get("cours"),
-      chapitre: donnees.get("chapitre") ?? "",
+      chapitre: donnees.get("chapitre"),
+      nouveauChapitre: donnees.get("nouveauChapitre") ?? "",
       titre: donnees.get("titre"),
       date: donnees.get("date") ?? "",
     });
 
   if (!analyse.success) {
-    return { etat: "erreur", message: "Donnez un titre à la séance." };
+    return { etat: "erreur", message: "Renseigne le titre de la leçon et son chapitre." };
   }
 
-  const { data, error } = await clientUtilisateur(jeton)
+  const client = clientUtilisateur(jeton);
+  const organisation = await organisationDuCours(jeton, analyse.data.cours);
+  if (!organisation) return REFUS;
+
+  // Ne jamais accepter un chapitre d'un autre cours, même au sein du même
+  // établissement. Les élèves ne doivent voir que leur matière et classe.
+  let chapitreId: string;
+  if (analyse.data.chapitre === "nouveau") {
+    const { data: existants, error: erreurChapitres } = await client.from("chapters")
+      .select("id,label,position")
+      .eq("teaching_space_id", analyse.data.cours)
+      .is("archived_at", null)
+      .order("position");
+    if (erreurChapitres !== null) return REFUS;
+    const chapitres = (existants ?? []) as { id: string; label: string; position: number }[];
+    const identique = chapitres.find((c) => nomNormalise(c.label) === nomNormalise(analyse.data.nouveauChapitre!));
+    if (identique) {
+      chapitreId = identique.id;
+    } else {
+      const { data: cree, error: erreurCreation } = await client.from("chapters").insert({
+        organization_id: organisation,
+        teaching_space_id: analyse.data.cours,
+        label: analyse.data.nouveauChapitre!,
+        position: (chapitres.at(-1)?.position ?? -1) + 1,
+      }).select("id").single();
+      if (erreurCreation !== null || !cree) return REFUS;
+      chapitreId = cree.id;
+    }
+  } else {
+    const { data: chapitre, error: erreurChapitre } = await client.from("chapters")
+      .select("id")
+      .eq("id", analyse.data.chapitre)
+      .eq("teaching_space_id", analyse.data.cours)
+      .is("archived_at", null)
+      .maybeSingle();
+    if (erreurChapitre !== null || !chapitre) return REFUS;
+    chapitreId = chapitre.id;
+  }
+
+  const { data, error } = await client
     .from("lessons")
     .insert({
-      organization_id: await organisationDuCours(jeton, analyse.data.cours),
+      organization_id: organisation,
       teaching_space_id: analyse.data.cours,
-      chapter_id: analyse.data.chapitre === "" ? null : analyse.data.chapitre,
+      chapter_id: chapitreId,
       title: analyse.data.titre,
       // Brouillon par défaut : une séance n'est jamais visible tant qu'elle
       // n'a pas été publiée (§9.3).

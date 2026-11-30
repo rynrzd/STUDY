@@ -5,9 +5,10 @@ import { ComplementsDocumentaires } from "@/components/banque/ComplementsDocumen
 import { RubriqueCoursEleve } from "@/components/study/Rubriques";
 import { EnTetePage, EtatErreur } from "@/components/study/ui";
 import { banquesDesCoursSuivis, ressourcesPour } from "@/lib/banque-informations";
+import { rubriquesProfesseur } from "@/lib/banque-chapitres-professeur";
 import { chercherDocumentsPublics } from "@/lib/banque-documentaire-serveur";
 import { parcoursPourRessource } from "@/lib/banque-parcours";
-import { mesCours } from "@/lib/v6/cours";
+import { mesCours, seancesParChapitre } from "@/lib/v6/cours";
 import { contexteApp, idRequete } from "@/lib/v6/contexte";
 
 export const metadata: Metadata = {
@@ -33,9 +34,11 @@ export default async function BanqueInformationsEleve({ searchParams }: {
   const selection = affectations.find((a) => a.cle === params.selection) ?? affectations[0] ?? null;
   const recherche = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
   const ressources = selection ? ressourcesPour(selection, recherche) : [];
+  const chapitresDuProfesseur = selection?.coursId ? await seancesParChapitre(ctx.jeton, selection.coursId) : [];
+  const leconsDeMaClasse = rubriquesProfesseur(chapitresDuProfesseur ?? [], recherche);
   // Recherche volontaire uniquement, sur un terme public. Jamais de devoir
   // privé ni de notes de classe envoyés à l'encyclopédie externe.
-  const documents = selection && recherche.length >= 3 && ressources.length === 0
+  const documents = selection && recherche.length >= 3 && ressources.length === 0 && leconsDeMaClasse.length === 0
     ? await chercherDocumentsPublics(recherche) : [];
 
   return <>
@@ -78,7 +81,29 @@ export default async function BanqueInformationsEleve({ searchParams }: {
         <p className="-mt-4 mb-6 max-w-3xl text-xs leading-5 text-[color:var(--color-encre-faible)]">Si aucune fiche ne correspond, cette recherche peut consulter Wikipédia avec les seuls mots que tu as saisis. Ni les devoirs ni les contenus privés de ta classe ne sont envoyés.</p>
 
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-          <h3 className="m-0 text-lg font-bold">Chapitres, leçons et exercices</h3>
+          <h3 className="m-0 text-lg font-bold">Les chapitres de mon professeur</h3>
+          <span className="text-sm text-[color:var(--color-encre-faible)]">{leconsDeMaClasse.length} chapitre{leconsDeMaClasse.length > 1 ? "s" : ""}</span>
+        </div>
+        {chapitresDuProfesseur === null ? <p role="alert" className="mb-5 text-sm text-[color:var(--color-erreur)]">Les leçons de ta classe ne peuvent pas être chargées pour le moment. Réessaie dans un instant.</p>
+          : leconsDeMaClasse.length ? <div className="mb-8 grid max-w-4xl gap-3 sm:grid-cols-2">
+            {leconsDeMaClasse.map((chapitre) => <article key={chapitre.id} className="rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-5">
+              <p className="m-0 mb-2 text-xs font-bold uppercase tracking-wider text-[color:var(--color-accent)]">Publié dans ta classe · {selection.matiere}</p>
+              <h4 className="m-0 text-lg font-bold">{chapitre.titre}</h4>
+              <p className="mb-3 mt-2 text-sm text-[color:var(--color-encre-faible)]">{chapitre.lecons.length} leçon{chapitre.lecons.length > 1 ? "s" : ""} avec le cours du professeur et les exercices associés.</p>
+              <ul className="m-0 grid list-none gap-3 p-0">
+                {chapitre.lecons.map((lecon) => <li key={lecon.id} className="border-t border-[color:var(--color-bordure)] pt-3">
+                  <p className="mb-2 mt-0 text-sm font-semibold">{lecon.titre}</p>
+                  <div className="flex flex-wrap gap-2">
+                    <Link className="bouton bouton-primaire text-sm" href={`/app/seances/${lecon.id}`}><BookOpen size={16} aria-hidden="true" /> Lire la leçon</Link>
+                    <Link className="bouton bouton-secondaire text-sm" href={`/app/seances/${lecon.id}?onglet=exercices`}><Dumbbell size={16} aria-hidden="true" /> Exercices</Link>
+                  </div>
+                </li>)}
+              </ul>
+            </article>)}
+          </div> : <p className="mb-7 max-w-3xl text-sm text-[color:var(--color-encre-faible)]">{recherche ? "Aucune leçon publiée de ta classe ne correspond à cette recherche." : "Ton professeur n’a pas encore publié de leçon dans ce cours. Tu peux consulter les ressources complémentaires ci-dessous."}</p>}
+
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+          <h3 className="m-0 text-lg font-bold">Fiches et exercices complémentaires</h3>
           <span className="text-sm text-[color:var(--color-encre-faible)]">{ressources.length} fiche{ressources.length > 1 ? "s" : ""}</span>
         </div>
         {ressources.length ? <div className="grid max-w-4xl gap-3 sm:grid-cols-2">
@@ -94,7 +119,7 @@ export default async function BanqueInformationsEleve({ searchParams }: {
           </article>)}
         </div> : <div className="max-w-3xl rounded-xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-6">
           <p className="m-0 font-semibold">Aucune fiche correspondante pour le moment.</p>
-          <p className="mb-0 mt-2 text-sm leading-6 text-[color:var(--color-encre-faible)]">{recherche ? documents.length ? "Des documents complémentaires sont proposés plus bas. Ils restent distincts des chapitres validés par ton professeur." : "Essaie un autre mot-clé ou demande une leçon à ton professeur." : "Nous ajoutons progressivement les chapitres vérifiés. Les autres matières ne sont pas mélangées à la tienne."}</p>
+          <p className="mb-0 mt-2 text-sm leading-6 text-[color:var(--color-encre-faible)]">{recherche ? leconsDeMaClasse.length ? "Tu peux déjà lire le cours de ton professeur affiché plus haut." : documents.length ? "Des documents complémentaires sont proposés plus bas. Ils restent distincts des chapitres de ton professeur." : "Essaie un autre mot-clé ou demande une leçon à ton professeur." : "Nous ajoutons progressivement les fiches publiques. Les autres matières ne sont pas mélangées à la tienne."}</p>
           {selection.coursId ? <Link href={`/app/cours/${selection.coursId}`} className="mt-3 inline-flex items-center gap-2 font-semibold text-[color:var(--color-accent)] underline"><BookOpen size={17} /> Voir mon cours</Link> : null}
         </div>}
         <ComplementsDocumentaires documents={documents} matiere={selection.matiere} />
