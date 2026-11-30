@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, ClipboardCheck, ClipboardList, FilePen, FileText, FileUp, MessageCircleQuestion, Plus, type LucideIcon } from "lucide-react";
+import { BookOpen, CalendarDays, ClipboardCheck, ClipboardList, Dumbbell, FilePen, FileText, FileUp, MessageCircleQuestion, Plus, type LucideIcon } from "lucide-react";
 import { EnTetePage, Etiquette, ICONE, Ligne, ListeLignes, TuileIcone, dateLisible } from "@/components/study/ui";
 import type { devoirsDuProfesseur, seancesDuProfesseur } from "@/lib/espace-professeur";
 import { echeanceLisible } from "@/lib/echeances";
@@ -31,10 +31,10 @@ export function VueAccueilProfesseur({ prenom, organisation, cours = [], tableau
       <EnTetePage
         sourcil={organisation}
         titre={`Bonjour ${prenom}`}
-        sousTitre="Ce qui attend une réponse, ce qui reste à préparer."
+        sousTitre="Une classe et une matière par cours. À l'intérieur : vos chapitres, vos leçons et vos devoirs."
         actions={
           <Link href="/studio" className="bouton bouton-primaire">
-            <Plus {...ICONE} /> Préparer un cours
+            <Plus {...ICONE} /> Créer une leçon
           </Link>
         }
       />
@@ -61,31 +61,30 @@ export function VueAccueilProfesseur({ prenom, organisation, cours = [], tableau
 
       <section className="atelier-hero mb-6 flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8" aria-labelledby="atelier-prochaine-action">
         <div className="min-w-0">
-          <span className="mb-2 block text-xs font-bold uppercase tracking-[.12em] text-[color:var(--color-accent)]">Votre atelier pédagogique</span>
+          <span className="mb-2 block text-xs font-bold uppercase tracking-[.12em] text-[color:var(--color-accent)]">Ma prochaine leçon</span>
           <h2 id="atelier-prochaine-action" className="m-0 text-xl font-extrabold sm:text-2xl">
             {(aujourdhui[0] ?? brouillons[0] ?? publiees[0])?.title ?? "Un bel espace pour préparer vos cours"}
           </h2>
           <p className="mb-0 mt-2 max-w-[56ch] text-sm text-[color:var(--color-encre-faible)]">
-            {aujourdhui[0] ? "La séance du jour est prête à retrouver." : brouillons[0] ? "Votre brouillon vous attend, reprenez là où vous en étiez." : "Préparez vos séances, vos documents et vos devoirs dans un espace clair."}
+            {aujourdhui[0] ? "La leçon du jour est prête à retrouver." : brouillons[0] ? "Votre brouillon vous attend, reprenez là où vous en étiez." : "Choisissez votre classe, puis le chapitre : vos élèves retrouveront tout dans leur matière."}
           </p>
         </div>
         <Link href={`/studio/${(aujourdhui[0] ?? brouillons[0] ?? publiees[0])?.id ?? ""}`} className="bouton bouton-primaire shrink-0">
-          {(aujourdhui[0] ?? brouillons[0] ?? publiees[0]) ? "Ouvrir la séance" : "Créer une séance"}
+          {(aujourdhui[0] ?? brouillons[0] ?? publiees[0]) ? "Ouvrir la leçon" : "Créer une leçon"}
         </Link>
       </section>
 
-      {/* Les quatre gestes du métier, nommés comme dans le menu : on part
-          d'ici sans avoir à savoir où chaque chose se range. */}
+      {/* Les trois actions de publication. Les outils secondaires restent accessibles. */}
       <section aria-labelledby="que-faire" className="mb-6">
         <h2 id="que-faire" className="titre-section mb-3">
           Que voulez-vous faire ?
         </h2>
-        <ul className="atelier-actions-mobile m-0 grid list-none gap-3 p-0 sm:grid-cols-2 xl:grid-cols-4">
+        <p className="mb-4 mt-0 text-sm leading-6 text-[color:var(--color-encre-faible)]">Une leçon explique. Un devoir demande un travail à rendre. Les exercices permettent de s&apos;entraîner sur la leçon.</p>
+        <ul className="atelier-actions-mobile m-0 grid list-none gap-3 p-0 md:grid-cols-3">
           {[
-            { href: "/studio", titre: "Préparer une séance", detail: "Écrire, ajouter un document, publier", Icone: FilePen, n: null },
-            { href: "/professeur/studio", titre: "Importer un document", detail: "Un PDF ou un Word que vous avez déjà", Icone: FileUp, n: null },
-            { href: "/professeur/devoirs", titre: "Corriger les copies", detail: "Devoirs rendus en attente de retour", Icone: ClipboardCheck, n: tableau.copiesAEvaluer },
-            { href: "/professeur/evaluations", titre: "Créer une évaluation", detail: "Questionnaire ou contrôle en ligne", Icone: ClipboardList, n: null },
+            { href: "/studio", titre: "Créer une leçon", detail: "Choisir la classe, le chapitre, expliquer et publier", Icone: BookOpen, n: null },
+            { href: "/professeur/devoirs/nouveau", titre: "Donner un devoir", detail: "Choisir un chapitre, écrire le travail et la date de remise", Icone: ClipboardList, n: null },
+            { href: "/studio/exercices", titre: "Retrouver mes exercices", detail: "Réutiliser les exercices liés à mes leçons", Icone: Dumbbell, n: null },
           ].map(({ href, titre, detail, Icone, n }) => (
             <li key={href}>
               <Link href={href} className="carte-chiffre carte-souleve min-h-0">
@@ -99,6 +98,12 @@ export function VueAccueilProfesseur({ prenom, organisation, cours = [], tableau
             </li>
           ))}
         </ul>
+        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+          <span className="font-semibold text-[color:var(--color-encre-faible)]">Autres outils :</span>
+          <Link href="/professeur/studio" className="inline-flex items-center gap-1.5 font-semibold text-[color:var(--color-accent)]"><FileUp size={16} aria-hidden="true" /> Importer un document</Link>
+          <Link href="/professeur/devoirs" className="inline-flex items-center gap-1.5 font-semibold text-[color:var(--color-accent)]"><ClipboardCheck size={16} aria-hidden="true" /> Corriger les copies{tableau.copiesAEvaluer ? ` (${tableau.copiesAEvaluer})` : ""}</Link>
+          <Link href="/professeur/evaluations" className="inline-flex items-center gap-1.5 font-semibold text-[color:var(--color-accent)]"><ClipboardList size={16} aria-hidden="true" /> Évaluations</Link>
+        </div>
       </section>
 
       {/* Les statistiques n'arrivent qu'après la première activité : à ce

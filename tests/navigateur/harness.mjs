@@ -22,11 +22,16 @@ chargerEnv();
 
 export const BASE = (process.env.SITE_BASE ?? "http://localhost:3100").replace(/\/+$/, "");
 const CANAL = process.env.NAVIGATEUR_RECETTE ?? "msedge";
+const EXECUTABLE = process.env.NAVIGATEUR_CHEMIN ?? "";
 
 let navigateur = null;
 
 export async function ouvrirNavigateur() {
-  navigateur ??= await chromium.launch({ channel: CANAL });
+  // En recette Linux sans Edge, piloter le Chromium déjà installé évite de
+  // télécharger un navigateur et permet une vraie vérification mobile/PC.
+  navigateur ??= await chromium.launch(EXECUTABLE
+    ? { executablePath: EXECUTABLE, args: ["--no-sandbox"] }
+    : { channel: CANAL });
   return navigateur;
 }
 

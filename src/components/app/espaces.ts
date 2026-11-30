@@ -18,7 +18,7 @@ export const LIENS_PROFESSEUR: readonly LienEspace[] = [
   { href: "/studio", libelle: "Mes cours" },
   { href: "/professeur/studio", libelle: "Studio" },
   { href: "/studio/exercices", libelle: "Banque d’exercices" },
-  { href: "/app/prof/ateliers", libelle: "Ateliers" },
+  { href: "/app/prof/banque", libelle: "Banque d'informations" },
   { href: "/professeur/evaluations", libelle: "Évaluations" },
   { href: "/professeur/devoirs", libelle: "Devoirs" },
   { href: "/parametres", libelle: "Paramètres" },

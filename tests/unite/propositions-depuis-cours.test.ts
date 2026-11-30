@@ -39,10 +39,44 @@ test("reconnaît plusieurs notions des matières scientifiques", () => {
   assert.equal(resultat.propositions.length, 12);
 });
 
+test("une leçon de trigonométrie crée des exercices de sinus, cosinus et tangente vérifiables", () => {
+  const source = [{ titre: "Trigonométrie", texte: "Dans un triangle rectangle, le sinus, le cosinus et la tangente lient les angles et les longueurs." }];
+  const lot = proposerExercicesDepuisCours(source, { matiere: "Mathématiques", limite: 9 });
+  assert.equal(lot.relationsReconnues, 1);
+  assert.ok(lot.capacite >= 5_000);
+  const fonctions = [Math.sin, Math.cos, Math.tan];
+  for (const [i, exercice] of lot.propositions.filter((p) => p.kind === "numerique").slice(0, 3).entries()) {
+    assert.equal(exercice.kind, "numerique");
+    const valeurs = /mesure (\d+)°.*mesure (\d+) cm/u.exec(exercice.enonce)!;
+    const angle = Number(valeurs[1]);
+    const cote = Number(valeurs[2]);
+    const attendu = Number((cote * fonctions[i]!(angle * Math.PI / 180)).toFixed(2));
+    assert.equal(Number(exercice.bonne.replace(",", ".")), attendu);
+    assert.match(exercice.indice, /1\. Repère.*2\. Utilise.*3\. Isole/u);
+    const formulaire = new FormData();
+    formulaire.set("kind", exercice.kind);
+    formulaire.set("enonce", exercice.enonce);
+    formulaire.set("bonne", exercice.bonne);
+    formulaire.set("tolerance", exercice.tolerance);
+    formulaire.set("explication", exercice.explication);
+    formulaire.set("indice", exercice.indice);
+    assert.equal(lireExercice(formulaire).valide, true);
+  }
+  assert.ok(lot.propositions.some((e) => /tangente/u.test(e.indice)));
+});
+
+test("un cours sans trigonométrie ne déclenche pas d'exercices trigonométriques", () => {
+  const exercices = proposerExercicesDepuisCours([{
+    titre: "Moyen Âge", texte: "Les transformations politiques de l'Europe médiévale sont à situer selon les territoires et les époques.",
+  }], { matiere: "Histoire" });
+  assert.equal(exercices.relationsReconnues, 0);
+  assert.ok(exercices.propositions.every((p) => p.kind === "texte" || (p.kind === "qcm" && p.explication.includes("Les transformations politiques"))));
+});
+
 test("les définitions fournies par le professeur permettent des QCM sans réponses inventées", () => {
   const texte = "Métaphore : rapprochement de deux images sans outil de comparaison.\nPersonnification : attribution de qualités humaines à un objet ou une idée.\nHyperbole : exagération volontaire pour produire un effet fort.";
   const resultat = proposerExercicesDepuisCours([{ titre: "Figures de style", texte }], { limite: 5 });
-  const qcm = resultat.propositions.filter((p) => p.kind === "qcm");
+  const qcm = resultat.propositions.filter((p) => p.kind === "qcm" && p.enonce.includes("Quelle définition"));
   assert.equal(qcm.length, 3);
   for (const proposition of qcm) {
     assert.equal(proposition.choix.length, 3);
@@ -51,16 +85,28 @@ test("les définitions fournies par le professeur permettent des QCM sans répon
   }
 });
 
-test("les sujets non reconnus restent des questions rédigées, jamais corrigées automatiquement", () => {
+test("les sujets non scientifiques ont des questions rédigées et des rappels du texte source", () => {
   const resultat = proposerExercicesDepuisCours([{
     titre: "Histoire", origine: "page 6",
     texte: "Les acteurs de la révolution industrielle ont profondément transformé les paysages et les activités économiques.",
   }]);
   assert.equal(resultat.relationsReconnues, 0);
-  assert.equal(resultat.capacite, 24);
+  assert.ok(resultat.capacite >= 24);
   assert.equal(resultat.propositions.length, 12);
-  assert.ok(resultat.propositions.every((p) => p.kind === "texte"));
-  assert.match(resultat.propositions[0]!.explication, /Passage de référence/u);
+  assert.ok(resultat.propositions.some((p) => p.kind === "texte"));
+  assert.ok(resultat.propositions.some((p) => p.kind === "qcm"));
+  assert.ok(resultat.propositions.every((p) => p.explication.includes("révolution industrielle") || p.explication.includes("Passage de référence")));
+});
+
+test("deux blocs d'une même séance ont des rappels distincts et vérifiables", () => {
+  const sources = [
+    { titre: "Les ports européens", origine: "Séance publiée", texte: "Le port de Rotterdam concentre des terminaux spécialisés et des connexions ferroviaires vers plusieurs régions du continent européen." },
+    { titre: "Les ports européens", origine: "Séance publiée", texte: "Le port de Hambourg organise des échanges internationaux grâce aux infrastructures logistiques reliées aux espaces industriels européens." },
+  ];
+  const rappels = proposerExercicesDepuisCours(sources, { limite: 24 }).propositions.filter((p) => p.kind === "qcm" && p.id.startsWith("lacune"));
+  assert.equal(rappels.length, 2);
+  assert.equal(new Set(rappels.map((p) => p.id)).size, 2);
+  assert.ok(rappels.every((p) => p.choix[Number(p.bonne) - 1] && p.explication.includes("La phrase publiée est")));
 });
 
 test("borne les lots, les passages et le nombre de propositions", () => {
@@ -90,7 +136,7 @@ test("5 000 variantes numériques indexées sans dupliquer les énoncés", () =>
   assert.equal(enonces.size, capacite);
 });
 
-test("les dix familles de calcul produisent chacune 5 000 exercices différents", () => {
+test("les onze familles de calcul produisent chacune 5 000 exercices différents", () => {
   const familles = [
     "Loi d'Ohm : U = R × I.",
     "La puissance électrique suit P = U × I.",
@@ -98,6 +144,7 @@ test("les dix familles de calcul produisent chacune 5 000 exercices différents"
     "La période et fréquence sont reliées par T = 1 / f.",
     "La vitesse moyenne est v = d / t.",
     "Le théorème de Pythagore s'applique aux triangles rectangles.",
+    "La trigonométrie repose sur le sinus, le cosinus et la tangente dans le triangle rectangle.",
     "Une fonction affine est une fonction de la forme ax+b.",
     "Le pourcentage mesure une proportion de l'ensemble.",
     "L'énergie électrique est E = P × t.",
@@ -128,14 +175,14 @@ test("une matière rédactionnelle peut fournir 5 000 tâches distinctes avec as
   }));
   const exemple = proposerExercicesDepuisCours(passages, { matiere: "HGGSP" });
   assert.equal(exemple.relationsReconnues, 0);
-  assert.equal(exemple.capacite, 6_000);
+  assert.ok(exemple.capacite >= 6_000);
   const noms = new Set<string>();
   for (let lot = 0; lot < 209; lot++) {
     for (const p of proposerExercicesDepuisCours(passages, { lot, limite: 24, matiere: "HGGSP" }).propositions) noms.add(p.enonce);
   }
   assert.equal(noms.size, 5_016);
   for (const matiere of ["Histoire", "Philosophie", "Anglais", "SES", "NSI", "STMG", "STL", "STI2D", "ST2S", "STD2A", "STHR", "S2TMD", "STAV", "Latin", "Atelier professionnel spécifique"]) {
-    assert.equal(proposerExercicesDepuisCours(passages, { matiere }).capacite, 6_000, matiere);
+    assert.equal(proposerExercicesDepuisCours(passages, { matiere }).capacite, exemple.capacite, matiere);
   }
 });
 

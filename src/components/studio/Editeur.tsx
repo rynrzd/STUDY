@@ -709,12 +709,6 @@ function AjoutBloc({ seance, vide }: { seance: string; vide: boolean }) {
   const [type, setType] = useState<string | null>(vide ? "texte" : null);
   const [etat, action] = useActionState<EtatStudio, FormData>(ajouterBloc, ETAT_STUDIO_INITIAL);
 
-  // Après création, retrouver le choix de contenu avec un formulaire neuf.
-  // Un champ contrôlé ne se vide pas automatiquement après une Server Action.
-  useEffect(() => {
-    if (etat.etat === "ok") setType(null);
-  }, [etat]);
-
   // Le bloc ajouté, le formulaire se referme et rend la main à la barre de
   // choix. Sans cela il restait ouvert sur le type précédent, champs vidés :
   // pour ajouter un bloc d'un autre type, il fallait deviner qu'il faut

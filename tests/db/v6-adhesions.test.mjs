@@ -39,6 +39,8 @@ test("MEM-01 — un code valide cree une demande, et ne montre ni cours ni membr
 
   const seances = await lirePour(db, ACTEURS.eleveA2Samir, "select id from study.lessons where id = $1", [OBJETS.seanceA1]);
   assert.equal(seances.length, 0, "aucune seance de la classe demandee");
+  const coursEnAttente = await lirePour(db, ACTEURS.eleveA2Samir, "select id from study.mes_cours()");
+  assert.ok(!coursEnAttente.some((c) => c.id === OBJETS.espaceMathsA1), "un code saisi ne donne pas encore la banque de la classe");
   const membres = await lirePour(
     db,
     ACTEURS.eleveA2Samir,
@@ -124,6 +126,11 @@ test("Acceptation : inscription effective, aucun role ajoute ; refus d'un compte
 
   const decision = await lirePour(db, ACTEURS.profMartin, "select study.classe_decider_demande($1, true) as r", [demande]);
   assert.equal(decision[0].r, "acceptee");
+
+  const coursApprouves = await lirePour(db, ACTEURS.eleveA2Samir, "select id, matiere, enseigne from study.mes_cours()");
+  const coursRejoint = coursApprouves.find((c) => c.id === OBJETS.espaceMathsA1);
+  assert.ok(coursRejoint, "après validation, la banque de la matière de la classe est disponible");
+  assert.equal(coursRejoint.enseigne, false, "l'élève suit ce cours, il ne l'enseigne pas");
 
   const seances = await lirePour(db, ACTEURS.eleveA2Samir, "select id from study.lessons where id = $1", [OBJETS.seanceA1]);
   assert.equal(seances.length, 1, "la seance devient visible apres acceptation");

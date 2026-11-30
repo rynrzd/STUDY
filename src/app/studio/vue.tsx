@@ -33,17 +33,18 @@ export function VueStudio({ cours, choisi, chapitres, seances, sansChapitre, bro
     <>
       <RubriqueCours actif="/studio" />
       <header className="mb-6 overflow-hidden rounded-3xl bg-[#49283a] px-5 py-6 text-white sm:px-8">
-        <p className="m-0 text-sm text-[#f0dce6]">Mon cahier de cours</p>
+        <p className="m-0 text-sm text-[#f0dce6]">Ma classe et ma matière</p>
         <h1 className="my-2 text-3xl font-semibold tracking-tight sm:text-4xl">{choisi.libelle}</h1>
-        <p className="m-0 text-sm text-[#f0dce6]">{total ?? seances.length} séances · {brouillons} brouillons</p>
+        <p className="m-0 text-sm text-[#f0dce6]">{total ?? seances.length} leçons · {brouillons} brouillons · Un chapitre relie les leçons et les exercices des élèves.</p>
       </header>
-      {cours.length > 1 && <details className="mb-5 rounded-2xl border border-[color:var(--color-bordure)] px-4">
-        <summary className="cursor-pointer py-3 font-semibold">Changer de cours</summary>
+      {cours.length > 1 && <section aria-label="Choisir la classe et la matière" className="mb-5 rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] px-4 pt-4">
+        <h2 className="mb-2 mt-0 text-base font-bold">Dans quelle classe et quelle matière ?</h2>
+        <p className="mb-3 mt-0 text-sm text-[color:var(--color-encre-faible)]">Vérifie ton cours avant de créer : ta leçon ne sera visible que dans cette classe et cette matière.</p>
         <ChoixCours cours={cours} choisi={choisi.id} favoris={favoris} />
-      </details>}
+      </section>}
       <section id="creer-une-seance" className="mb-6 scroll-mt-24" aria-label="Préparer le cours">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="m-0 text-xl font-bold">Préparer</h2>
+          <h2 className="m-0 text-xl font-bold">Créer une leçon</h2>
           <Link href={`/professeur/devoirs/nouveau?cours=${choisi.id}`} className="bouton bouton-secondaire bouton-compact"><ClipboardPen size={16} aria-hidden="true" /> Donner un devoir</Link>
         </div>
         <NouvelleSeance key={choisi.id} cours={choisi.id} chapitres={chapitres} menu />
@@ -66,10 +67,8 @@ export function VueStudio({ cours, choisi, chapitres, seances, sansChapitre, bro
             <form method="get" action="/studio" role="search" aria-label="Chercher une séance" className="grid gap-2 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto] sm:items-end">
               <input type="hidden" name="cours" value={choisi.id} />
               <div>
-                <label className="etiquette" htmlFor="seance-q">
-                  Chercher une séance
-                </label>
-                <input id="seance-q" name="q" type="search" defaultValue={recherche.q} placeholder="Titre de la séance" className="champ" maxLength={80} />
+                <label className="etiquette" htmlFor="seance-q">Chercher une leçon</label>
+                <input id="seance-q" name="q" type="search" defaultValue={recherche.q} placeholder="Titre de la leçon" className="champ" maxLength={80} />
               </div>
               <div>
                 <label className="etiquette" htmlFor="seance-etat">

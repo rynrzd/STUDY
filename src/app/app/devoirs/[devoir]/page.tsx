@@ -65,7 +65,9 @@ export default async function PageDevoirEleve({
     // correction est en cours d'écriture.
     correctionCommune(jeton, identifiant),
   ]);
-  const libelle = cours.find((unCours) => unCours.id === leDevoir.cours)?.libelle ?? "Cours";
+  const coursDuDevoir = cours.find((unCours) => unCours.id === leDevoir.cours) ?? null;
+  if (!coursDuDevoir) notFound();
+  const libelle = coursDuDevoir.libelle;
 
   const attendUnFichier = leDevoir.mode === "numerique" || leDevoir.mode === "mixte";
   // L echeance est passee ? On ne le recalcule pas ici : l etat vient du
@@ -92,6 +94,13 @@ export default async function PageDevoirEleve({
         codeEtat={remise?.etat ?? "non_commence"}
         echeancePassee={echu && leDevoir.etat === "publie_en_retard"}
       />
+
+      <section className="mt-7 rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-5 print:hidden sm:p-6" aria-labelledby="parcours-devoir-banque">
+        <p className="m-0 text-xs font-bold uppercase tracking-wider text-[color:var(--color-accent)]">Pour réussir ce devoir</p>
+        <h2 id="parcours-devoir-banque" className="mb-2 mt-2 text-xl font-bold">Comprendre le chapitre, puis s&apos;entraîner</h2>
+        <p className="m-0 mb-4 text-sm leading-6 text-[color:var(--color-encre-faible)]">AvecStudy cherche les leçons publiées par ton professeur sur ce sujet. Si un support correspond, tu peux le relire et t&apos;entraîner avec des questions complémentaires non notées.</p>
+        <Link href={`/app/devoirs/${identifiant}/parcours`} className="bouton bouton-primaire">Ouvrir mon parcours de révision</Link>
+      </section>
 
       {/* ----------------------------------------------------- Ma remise -- */}
 

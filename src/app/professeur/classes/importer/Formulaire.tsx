@@ -109,7 +109,7 @@ function ApercuImport({ classe, initiaux, message }: { classe: string; initiaux:
           <p role="status" className="m-0 font-bold text-[color:var(--color-succes)]">{application.message}</p>
           <h2 className="mb-1 mt-3 text-xl font-bold">Maintenant, invite tes élèves</h2>
           <p className="m-0 text-sm leading-6 text-[color:var(--color-encre-faible)]">
-            Prépare un lien ou un QR code pour chacun. Remets-le uniquement à l’élève concerné : il pourra activer son compte et choisir son mot de passe.
+            Ces élèves sont déjà inscrits à ta classe. Prépare un lien ou un QR code personnel pour que chacun active son compte et choisisse son mot de passe. Ils n’ont aucun code de classe à saisir.
           </p>
         </div>
         <ul className="mt-4 grid list-none gap-3 p-0 sm:grid-cols-2">

@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { Bookmark, BookmarkCheck, Dumbbell, FileText, HandHelping, Sparkles } from "lucide-react";
+import { BookOpen, Bookmark, BookmarkCheck, Dumbbell, FileText, HandHelping, Sparkles } from "lucide-react";
 import { Entraide } from "@/components/app/Entraide";
+import { EntrainementAdapte } from "@/components/eleve/EntrainementAdapte";
 import { VueSeance } from "@/components/seance/VueSeance";
 import { RenduDocument } from "@/components/studio/RenduDocument";
 import { BoutonHorsLigne } from "@/components/study/HorsLigne";
@@ -10,10 +11,14 @@ import { MesPassagesIncompris, PassagesIncomprisClasse } from "@/components/stud
 import { QuestionsDeLaSeance } from "@/components/study/QuestionsDeLaSeance";
 import { AccesIndisponible, EnTetePage, Etiquette, EtatVide, ICONE, Panneau, dateLisible } from "@/components/study/ui";
 import { dejaSignales } from "@/lib/moderation";
+import { affectationsDeLaBanque, banquesDesCoursSuivis, ressourcesPour } from "@/lib/banque-informations";
+import { parametresBanque } from "@/lib/banque-navigation";
+import { idParcoursAssocie, parcoursPourRessource } from "@/lib/banque-parcours";
 import { filsDeLaSeance } from "@/lib/parcours-eleve";
+import { proposerExercicesDepuisCours } from "@/lib/revision/propositions-depuis-cours";
 import { clientUtilisateur } from "@/lib/supabase-serveur";
 import { contexteApp } from "@/lib/v6/contexte";
-import { exercicesDeLaSeance, mesCours, notePersonnelle, reperesDeLaSeance, seanceDetail } from "@/lib/v6/cours";
+import { exercicesDeLaSeance, mesCours, notePersonnelle, paragraphesDeLaSeance, reperesDeLaSeance, seanceDetail } from "@/lib/v6/cours";
 import { mesPassagesIncompris, passagesIncomprisDeLaSeance } from "@/lib/v6/passages";
 import { questionsDeLaSeance } from "@/lib/v6/questions-seance";
 import { basculerRepere, sEntrainer } from "../actions";
@@ -68,6 +73,33 @@ export default async function PageSeance({
   // qui l'enseigne.
   const leCours = (cours ?? []).find((c) => c.id === seance.coursId) ?? null;
   const origine = [seance.matiere, leCours?.classe, seance.chapitre].filter(Boolean).join(" · ");
+  const affectationParCours = (cours ? banquesDesCoursSuivis(cours) : []).find((a) => a.coursId === seance.coursId);
+  const affectation = affectationParCours ?? (leCours ? affectationsDeLaBanque([], [{
+    id: leCours.id, matiere: leCours.matiere, classe: leCours.classe, enseigne: true,
+  }], [])[0] : null);
+  const ressourcesAutorisees = affectation ? ressourcesPour(affectation) : [];
+  const chapitreAssocie = idParcoursAssocie(
+    ressourcesAutorisees.map((r) => r.id), seance.titre, seance.chapitre,
+    exercices.map((e) => e.notion).filter((n): n is string => Boolean(n)),
+  );
+  const ressourceAssociee = ressourcesAutorisees.find((r) => r.id === chapitreAssocie) ?? null;
+  // Un compte cumulant les deux rôles reste dans la banque professeur quand
+  // il lit sa propre séance, et dans la banque élève pour un cours suivi.
+  const racineBanque = ctx.roles.professeur && (!ctx.roles.eleve || leCours?.enseigne)
+    ? "/app/prof/banque" : "/app/banque";
+  const selectionBanque = affectation ? `?${racineBanque === "/app/banque"
+    ? parametresBanque(affectation).toString()
+    : `selection=${encodeURIComponent(affectation.cle)}`}` : "";
+  const lienLecon = ressourceAssociee ? `${racineBanque}/chapitres/${ressourceAssociee.id}${selectionBanque}` : `${racineBanque}${selectionBanque}`;
+  const lienExercices = ressourceAssociee ? `${racineBanque}/chapitres/${ressourceAssociee.id}${selectionBanque}${selectionBanque ? "&" : "?"}onglet=exercices` : `${racineBanque}${selectionBanque}`;
+
+  const propositionsAdaptees = ctx.roles.eleve && seance.etat === "publiee"
+    ? proposerExercicesDepuisCours(paragraphesDeLaSeance(seance)
+      .filter((texte) => texte.trim().length >= 20)
+      .map((texte) => ({ texte: texte.slice(0, 12_000), titre: seance.titre, origine: "Cours publié" })),
+    { matiere: seance.matiere ?? "", limite: 6 }).propositions
+    : [];
+  const trigonometrieAbordee = propositionsAdaptees.some((p) => p.id.startsWith("trigonometrie-"));
 
   const salonLien =
     salon.data && (salon.data as { class_id: string | null }).class_id
@@ -104,6 +136,7 @@ export default async function PageSeance({
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0">
           {onglet === "cours" ? (
+            <>
             <LectureSeance seance={id} salonQuestion={salonLien} incompris={ctx.roles.eleve && seance.etat === "publiee" && mesPassages !== null}>
               <article className="panneau lecture max-w-none">
                 <p className="meta m-0 mb-4 flex flex-wrap items-center gap-2">
@@ -139,12 +172,30 @@ export default async function PageSeance({
                 ) : null}
               </article>
             </LectureSeance>
+            {trigonometrieAbordee ? <section className="mt-5 rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-5 sm:p-6" aria-labelledby="methode-trigo">
+              <p className="m-0 text-xs font-bold uppercase tracking-wider text-[color:var(--color-accent)]">Méthode de révision complémentaire</p>
+              <h2 id="methode-trigo" className="mb-3 mt-2 text-lg font-bold">Trigonométrie : comprendre point par point</h2>
+              <ol className="m-0 grid gap-3 pl-5 text-sm leading-6">
+                <li><strong>Repère le triangle rectangle.</strong> Choisis l&apos;angle aigu étudié et identifie l&apos;hypoténuse, le côté opposé et le côté adjacent.</li>
+                <li><strong>Choisis la formule.</strong> Sinus = opposé ÷ hypoténuse ; cosinus = adjacent ÷ hypoténuse ; tangente = opposé ÷ adjacent.</li>
+                <li><strong>Remplace les valeurs connues.</strong> Isole la longueur cherchée avant de calculer, sans confondre les côtés.</li>
+                <li><strong>Vérifie ton résultat.</strong> Mets ta calculatrice en degrés si l&apos;angle est donné en degrés, puis arrondis seulement à la fin.</li>
+              </ol>
+              <p className="mb-0 mt-3 text-xs text-[color:var(--color-encre-faible)]">Ce rappel de méthode complète la leçon de ton professeur ; il ne la remplace pas.</p>
+            </section> : null}
+            <section className="mt-5 rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-5 sm:p-6">
+              <h2 className="m-0 flex items-center gap-2 text-lg font-bold"><Dumbbell size={20} className="text-[color:var(--color-accent)]" aria-hidden="true" /> Pour t&apos;entraîner après la leçon</h2>
+              <p className="my-3 text-sm leading-6 text-[color:var(--color-encre-faible)]">{propositionsAdaptees.length > 0 ? `${propositionsAdaptees.length} questions complémentaires ont été construites à partir du texte de cette séance, sans modifier les exercices du professeur.` : ressourceAssociee ? `La banque propose un parcours complémentaire sur « ${ressourceAssociee.titre} ».` : "Retrouve les exercices publiés par ton professeur ou explore la banque de ta matière."}</p>
+              <Link href={`/app/seances/${id}?onglet=exercices`} className="bouton bouton-secondaire"><Dumbbell size={17} aria-hidden="true" /> Voir les exercices de cette leçon</Link>
+            </section>
+            </>
           ) : onglet === "exercices" ? (
-            exercices.length === 0 ? (
+            <div className="grid gap-5">
+            {exercices.length === 0 ? (
               <EtatVide
                 icone={Dumbbell}
                 titre="Pas d'exercice publié pour cette séance"
-                texte="Ton professeur n'a pas encore ajouté d'exercice ici. Study n'en invente pas : tu peux t'entraîner sur une autre séance, ou poser une question."
+                texte={propositionsAdaptees.length ? "Ton professeur n'a pas encore publié d'exercice noté ici. Tu peux essayer l'entraînement complémentaire ci-dessous." : "Ton professeur n'a pas encore publié d'exercice dans cette séance. Tu peux explorer les ressources de ta matière."}
               />
             ) : (
               <Panneau titre="S'entraîner sur cette séance">
@@ -169,7 +220,20 @@ export default async function PageSeance({
                   </button>
                 </form>
               </Panneau>
-            )
+            )}
+            {propositionsAdaptees.length > 0 ? <section aria-label="Entraînement à partir de la leçon">
+              <EntrainementAdapte exercices={propositionsAdaptees} />
+            </section> : null}
+            <section className="rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-5 sm:p-6">
+              <p className="m-0 text-xs font-bold uppercase tracking-wider text-[color:var(--color-accent)]">Complément de la banque d&apos;informations</p>
+              <h2 className="mb-2 mt-2 text-lg font-bold">{ressourceAssociee ? ressourceAssociee.titre : "Comprendre avant de s'entraîner"}</h2>
+              <p className="mb-4 mt-0 text-sm leading-6 text-[color:var(--color-encre-faible)]">{ressourceAssociee ? `Cette fiche publique propose ${parcoursPourRessource(ressourceAssociee.id)?.exercices.length ?? 1} exercices corrigés et les explications correspondantes. Elle complète les exercices du professeur sans les modifier.` : "Recherche les explications et les exercices d'un chapitre de ta matière dans la banque."}</p>
+              <div className="flex flex-wrap gap-2">
+                <Link href={lienLecon} className="bouton bouton-secondaire"><BookOpen size={17} aria-hidden="true" /> {ressourceAssociee ? "Revoir la leçon" : "Trouver une leçon"}</Link>
+                {ressourceAssociee ? <Link href={lienExercices} className="bouton bouton-primaire"><Dumbbell size={17} aria-hidden="true" /> Exercices complémentaires</Link> : null}
+              </div>
+            </section>
+            </div>
           ) : (
             <div className="grid gap-8">
               <QuestionsDeLaSeance questions={questionsClasse} salonLien={salonLien} seance={id} />

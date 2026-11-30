@@ -58,10 +58,10 @@ export const ONGLETS_COURS_ELEVE = [
   { href: "/app/cours", libelle: "Mes cours" },
   { href: "/app/devoirs", libelle: "À faire" },
   { href: "/app/evaluations", libelle: "Évaluations" },
-  { href: "/app/ateliers", libelle: "Ateliers" },
+  { href: "/app/banque", libelle: "Banque d'informations" },
 ] as const satisfies readonly Onglet[];
 
-export function RubriqueCoursEleve({ actif }: { actif: (typeof ONGLETS_COURS_ELEVE)[number]["href"] }) {
+export function RubriqueCoursEleve({ actif }: { actif: (typeof ONGLETS_COURS_ELEVE)[number]["href"] | "/app/ateliers" }) {
   return <Rubrique etiquette="Cours" onglets={ONGLETS_COURS_ELEVE} actif={actif} />;
 }
 

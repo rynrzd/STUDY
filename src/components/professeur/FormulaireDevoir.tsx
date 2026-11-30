@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
+import Link from "next/link";
 import { ArrowLeft, BookOpenText, CalendarDays, Check, CheckCircle2, ChevronRight, CloudUpload, FileText, Laptop, LoaderCircle, NotebookPen, ShieldCheck } from "lucide-react";
 import { creerUnDevoir, modifierUnDevoir, sauvegarderBrouillonAutomatique } from "@/app/professeur/devoirs/actions";
 import { ETAT_DEVOIR_INITIAL, type EtatDevoirAction } from "@/app/professeur/devoirs/etats";
@@ -42,6 +43,13 @@ export interface ValeursDevoir {
   readonly mode: string;
   readonly remplacement: boolean;
   readonly retard: string;
+  readonly banqueId?: string | null;
+  readonly chapitreNom?: string | null;
+}
+
+export interface ChapitreDisponibleDevoir {
+  readonly cours: string;
+  readonly titre: string;
 }
 
 export function FormulaireDevoir({
@@ -49,6 +57,8 @@ export function FormulaireDevoir({
   seances,
   valeurs,
   coursInitial,
+  chapitresParCours = [],
+  chapitreInitial = "",
   idempotenceCreation,
   demonstration = false,
 }: {
@@ -57,6 +67,8 @@ export function FormulaireDevoir({
   /** Absent : on crée. Présent : on modifie. */
   valeurs?: ValeursDevoir;
   coursInitial?: string;
+  chapitresParCours?: readonly ChapitreDisponibleDevoir[];
+  chapitreInitial?: string;
   /** Cle creee par la page serveur, stable pour toute tentative de creation. */
   idempotenceCreation?: string;
   /** Parcours cliquable avec des données fictives, sans écriture serveur. */
@@ -78,8 +90,10 @@ export function FormulaireDevoir({
   const [titre, setTitre] = useState(valeurs?.titre ?? (demonstration ? "Exercices sur les fonctions" : ""));
   const [consigne, setConsigne] = useState(valeurs?.consigne ?? (demonstration ? "Terminer les exercices 3, 4 et 5 de la fiche. Justifie tes réponses et pense à présenter les calculs." : ""));
   const [date, setDate] = useState(valeurs?.date ?? "");
-  const [heure, setHeure] = useState(valeurs?.heure ?? "");
+  // Ne pas conserver une heure isolée si l'enseignant a supprimé la date.
+  const [heure, setHeure] = useState(valeurs?.date ? valeurs.heure : "");
   const [seanceChoisie, setSeanceChoisie] = useState("");
+  const [chapitreNom, setChapitreNom] = useState(valeurs?.chapitreNom ?? chapitreInitial);
   const [remplacement, setRemplacement] = useState(valeurs === undefined || valeurs.remplacement ? "oui" : "non");
   const [retard, setRetard] = useState(valeurs?.retard ?? "accepter_avec_retard");
   const [sauvegarde, setSauvegarde] = useState<"attente" | "en_cours" | "ok" | "erreur">("attente");
@@ -92,7 +106,7 @@ export function FormulaireDevoir({
   const champTitre = useRef<HTMLInputElement>(null);
   const etapePrecedente = useRef(etape);
 
-  const empreinteBrouillon = JSON.stringify({ coursChoisi, titre, consigne, date, heure, mode, seanceChoisie, remplacement, retard });
+  const empreinteBrouillon = JSON.stringify({ coursChoisi, titre, consigne, date, heure, mode, seanceChoisie, chapitreNom, remplacement, retard });
   useEffect(() => {
     if (modification || demonstration || !titre.trim() || !coursChoisi || sauvegardeEnCours) return;
     if (empreinteBrouillon === derniereSauvegarde.current || empreinteBrouillon === dernierEssai.current) return;
@@ -126,6 +140,7 @@ export function FormulaireDevoir({
 
   const attendUnFichier = mode === "numerique" || mode === "mixte";
   const seancesDuCours = seances.filter((seance) => seance.cours === coursChoisi);
+  const chapitresDuCours = chapitresParCours.filter((chapitre) => chapitre.cours === coursChoisi);
   const libelleCours = cours.find((unCours) => unCours.id === coursChoisi)?.libelle ?? "Classe non choisie";
   const matiereCours = cours.find((unCours) => unCours.id === coursChoisi)?.matiere;
   const nomClasse = cours.find((unCours) => unCours.id === coursChoisi)?.classe;
@@ -154,6 +169,7 @@ export function FormulaireDevoir({
   }
 
   function avancer() {
+    if (etape === 1 && !cours.some((unCours) => unCours.id === coursChoisi)) return;
     if (etape === 2) {
       champTitre.current?.setCustomValidity(titre.trim() ? "" : "Indique un titre pour le devoir.");
       if (!champTitre.current?.reportValidity()) return;
@@ -230,12 +246,17 @@ export function FormulaireDevoir({
         <section aria-label="Choisir les destinataires" className={etape === 1 ? animationEtape : "hidden"}>
         <h4 id={`${base}-etape-1`} tabIndex={-1} className={styles.sectionTitle}>Choisis ton enseignement</h4>
         <p className={styles.sectionSubtitle}>Chaque devoir appartient à une classe et à une matière précises.</p>
-        {cours.length <= 8 ? (
+        {cours.length === 0 ? (
+          <div className="rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface-douce)] p-5 text-sm leading-6" role="status">
+            Aucun enseignement n&apos;est encore disponible sur ton compte. Ajoute d&apos;abord ta classe et ta matière pour pouvoir lui donner un devoir.
+            <Link href="/professeur/classes" className="bouton bouton-secondaire mt-4 w-fit">Gérer mes classes</Link>
+          </div>
+        ) : cours.length <= 8 ? (
           <div className={styles.choixCours} role="radiogroup" aria-label="Classe et matière" data-testid="devoir-cours-cartes">
             {cours.map((unCours) => (
               <label key={unCours.id} className={`${styles.carteCours} ${coursChoisi === unCours.id ? styles.carteCoursActive : ""}`}>
-                <input type="radio" name="cours" value={unCours.id} checked={coursChoisi === unCours.id}
-                  onChange={() => { setCoursChoisi(unCours.id); setSeanceChoisie(""); }} />
+                <input type="radio" name="cours" value={unCours.id} required checked={coursChoisi === unCours.id}
+                  onChange={() => { setCoursChoisi(unCours.id); setSeanceChoisie(""); setChapitreNom(""); }} />
                 <span className={styles.iconeCours}><BookOpenText size={22} aria-hidden="true" /></span>
                 <span className={styles.libelleCarteCours}><strong>{unCours.classe ?? unCours.libelle}</strong><small>{unCours.matiere ?? "Cours de la classe"}</small></span>
                 <span className={styles.cocheCours}><Check size={17} aria-hidden="true" /></span>
@@ -246,7 +267,7 @@ export function FormulaireDevoir({
           <div>
             <label className="etiquette" htmlFor={`${base}-cours`}>Classe et matière</label>
             <select id={`${base}-cours`} data-testid="devoir-cours" name="cours" required className={`champ ${styles.inputSerein}`}
-              value={coursChoisi} onChange={(evenement) => { setCoursChoisi(evenement.target.value); setSeanceChoisie(""); }}>
+              value={coursChoisi} onChange={(evenement) => { setCoursChoisi(evenement.target.value); setSeanceChoisie(""); setChapitreNom(""); }}>
               {cours.map((unCours) => <option key={unCours.id} value={unCours.id}>{unCours.classe && unCours.matiere ? `${unCours.classe} · ${unCours.matiere}` : unCours.libelle}</option>)}
             </select>
           </div>
@@ -313,17 +334,30 @@ export function FormulaireDevoir({
           className="champ min-h-[7rem] py-2.5"
         />
       </div>
+      <section className="mt-5 rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface-douce)] p-4 sm:p-5">
+        <label htmlFor={`${base}-chapitre`} className="mb-2 block text-sm font-bold">Sur quel chapitre porte ce devoir ?</label>
+        <input id={`${base}-chapitre`} data-testid="devoir-chapitre" list={`${base}-chapitres`} name="chapitre" value={chapitreNom} maxLength={140}
+          onChange={(evenement) => setChapitreNom(evenement.target.value)} className="champ w-full" placeholder="Ex. Rotterdam et la mondialisation" />
+        <datalist id={`${base}-chapitres`}>
+          {[...new Set(chapitresDuCours.map((chapitre) => chapitre.titre))].map((titreChapitre) => <option key={titreChapitre} value={titreChapitre} />)}
+        </datalist>
+        <p className="mb-0 mt-2 text-sm leading-6 text-[color:var(--color-encre-faible)]">Choisis un chapitre de la classe ou écris librement le tien. Tu gardes tes propres consignes : AvecStudy cherchera les leçons et exercices qui correspondent réellement au sujet.</p>
+      </section>
       {!modification ? (
         seancesDuCours.length > 0 ? (
-          <details className={styles.optionsSouples}>
-            <summary>Associer ce devoir à un cours (facultatif)</summary>
-            <label className="etiquette mt-4" htmlFor={`${base}-seance`}>Séance</label>
+          <details open className={styles.optionsSouples}>
+            <summary>Relier le devoir à une leçon (conseillé)</summary>
+            <label className="etiquette mt-4" htmlFor={`${base}-seance`}>Leçon déjà publiée ou en préparation</label>
             <select key={coursChoisi} id={`${base}-seance`} data-testid="devoir-seance" name="seance" className="champ" value={seanceChoisie} onChange={(evenement) => setSeanceChoisie(evenement.target.value)}>
-              <option value="">Sans séance</option>
+              <option value="">Aucune leçon liée — devoir autonome</option>
               {seancesDuCours.map((seance) => <option key={seance.id} value={seance.id}>{seance.titre}</option>)}
             </select>
+            <p className="mb-0 mt-2 text-sm leading-6 text-[color:var(--color-encre-faible)]">Si tu choisis une leçon, les élèves retrouveront ses explications et exercices dès qu&apos;elle sera publiée. Tu peux aussi garder un devoir totalement indépendant.</p>
           </details>
-        ) : <input type="hidden" name="seance" value="" />
+        ) : <div className="mt-3 rounded-xl border border-[color:var(--color-bordure)] p-4 text-sm leading-6">
+          <input type="hidden" name="seance" value="" />
+          Aucune leçon n&apos;est encore préparée dans cette classe. Tu peux donner ce devoir seul, puis ajouter une leçon plus tard.
+        </div>
       ) : null}
       {!modification ? (
         <div className={styles.dateCarte}>
@@ -391,7 +425,7 @@ export function FormulaireDevoir({
             name="date"
             type="date"
             value={date}
-            onChange={(evenement) => setDate(evenement.target.value)}
+            onChange={(evenement) => { setDate(evenement.target.value); if (!evenement.target.value) setHeure(""); }}
             className="champ"
           />
         </div>
@@ -406,6 +440,7 @@ export function FormulaireDevoir({
             type="time"
             value={heure}
             onChange={(evenement) => setHeure(evenement.target.value)}
+            disabled={!date}
             className="champ"
           />
           <p className="aide-champ">
@@ -487,6 +522,14 @@ export function FormulaireDevoir({
               <dt className="text-sm text-[color:var(--color-encre-faible)]">Mode de remise</dt>
               <dd className="m-0 font-semibold">{libellesRemise[mode]}</dd>
             </div>
+            {chapitreNom.trim() ? <div>
+              <dt className="text-sm text-[color:var(--color-encre-faible)]">Chapitre</dt>
+              <dd className="m-0 font-semibold">{chapitreNom.trim()}</dd>
+            </div> : null}
+            {seanceChoisie ? <div>
+              <dt className="text-sm text-[color:var(--color-encre-faible)]">Leçon liée</dt>
+              <dd className="m-0 font-semibold">{seancesDuCours.find((s) => s.id === seanceChoisie)?.titre ?? "Leçon sélectionnée"}</dd>
+            </div> : null}
           </dl>
           <button type="button" className={styles.precedent} onClick={() => allerA(2)}><ArrowLeft size={16} aria-hidden="true" /> Modifier le travail</button>
         </section>
@@ -509,7 +552,7 @@ export function FormulaireDevoir({
       {!modification && etape !== 3 ? (
         <div className={`atelier-devoir-actions ${styles.actions}`}>
           {etape === 2 && cours.length > 1 ? <button type="button" data-testid="devoir-precedent" className={styles.precedent} onClick={() => allerA(1)}><ArrowLeft size={17} aria-hidden="true" /> Revenir</button> : null}
-          <button type="button" data-testid="devoir-suivant" className={`${styles.continuer} ml-auto`} onClick={avancer}>{etape === 1 ? "Continuer" : "Vérifier le devoir"} <ChevronRight size={18} aria-hidden="true" /></button>
+          <button type="button" data-testid="devoir-suivant" className={`${styles.continuer} ml-auto`} onClick={avancer} disabled={etape === 1 && !cours.some((unCours) => unCours.id === coursChoisi)}>{etape === 1 ? "Continuer" : "Vérifier le devoir"} <ChevronRight size={18} aria-hidden="true" /></button>
         </div>
       ) : null}
       {modification ? <Bouton libelle="Enregistrer le devoir" /> : null}

@@ -10,6 +10,7 @@ import { coursDuProfesseur } from "@/lib/studio";
 import { clientUtilisateur } from "@/lib/supabase-serveur";
 import { projetDuProfesseur } from "@/lib/projet-professeur-serveur";
 import { matiereDeclaree } from "@/lib/matieres-professeur";
+import { cleSelectionBanque } from "@/lib/banque-informations";
 import { matieresDeclareesDuProfesseur } from "@/lib/matieres-professeur-serveur";
 import {
   classesDuProfesseur,
@@ -171,7 +172,7 @@ export default async function PageClasses({
             <div className="mt-5 rounded-2xl border border-[#e7cad6] bg-[#fff3f7] p-5">
               <p className="m-0 text-xs font-bold uppercase tracking-[0.12em] text-[#874b62]">Ta prochaine étape</p>
               <h3 className="mb-1 mt-2 text-lg font-bold text-[#44333d]">Ajoute les élèves de {choisie.label}.</h3>
-              <p className="mt-0 text-sm leading-6 text-[#65545e]">Ajoute un élève par son nom ou importe une liste, puis crée son invitation directement. Chacun recevra son propre lien ou QR code.</p>
+              <p className="mt-0 text-sm leading-6 text-[#65545e]">Ajoute tes élèves ou importe leur liste : ils seront directement rattachés à cette classe. Le lien ou QR code personnel sert seulement à activer leur compte. Aucun code de classe à saisir.</p>
               <div className="flex flex-wrap gap-2">
                 <Link className="bouton bouton-primaire" href={`/professeur/classes/importer?classe=${choisie.id}`}>Ajouter mes élèves</Link>
                 <Link className="bouton bouton-secondaire" href="/studio">Préparer un cours</Link>
@@ -195,6 +196,7 @@ export default async function PageClasses({
                     <span className="meta block">Votre matière dans {choisie.label}</span>
                   </span>
                   <div className="grid min-w-0 gap-2 min-[430px]:grid-cols-2 sm:flex sm:flex-wrap">
+                    <Link className="bouton bouton-secondaire bouton-compact justify-center text-center" href={`/app/prof/banque?selection=${encodeURIComponent(cleSelectionBanque(matiere, choisie.label))}`}>Banque d&apos;informations</Link>
                     <Link className="bouton bouton-secondaire bouton-compact justify-center text-center" href={`/studio?cours=${id}#creer-une-seance`}>Préparer une séance</Link>
                     <Link className="bouton bouton-discret bouton-compact justify-center text-center" href={`/professeur/devoirs/nouveau?cours=${id}`}>Donner un devoir</Link>
                   </div>
