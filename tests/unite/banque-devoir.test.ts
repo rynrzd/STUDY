@@ -61,3 +61,20 @@ test("un élève de terminale ne reçoit pas une ressource spécifique de premi�
     titre: "Seconde Guerre mondiale", chapitre: "Seconde Guerre mondiale", consigne: "",
   }), "histoire-tech-t-guerre");
 });
+
+test("les devoirs en caractères chinois et grecs retrouvent automatiquement la bonne leçon", () => {
+  const chinois = { id: "cours-zh", matiere: "Chinois", classe: "Première générale" };
+  const grec = { id: "cours-gr", matiere: "Grec ancien", classe: "Première générale" };
+  assert.equal(trouverChapitreDeBanque(chinois, {
+    titre: "Lire la date 三月五日", chapitre: "日期", consigne: "Comprendre un horaire en chinois.",
+  }), "chinois-nombres-dates");
+  assert.equal(trouverChapitreDeBanque(grec, {
+    titre: "Traduire ὁ φίλος γράφει", chapitre: "Le nominatif", consigne: "Justifie l'analyse du sujet.",
+  }), "grec-ancien-cas");
+  assert.equal(trouverChapitreDeBanque(chinois, {
+    titre: "Les volcans", chapitre: "", consigne: "Prépare une présentation sur un volcan de ton choix.",
+  }), null);
+  assert.equal(trouverChapitreDeBanque(grec, {
+    titre: "Un portrait littéraire", chapitre: "", consigne: "Décris le personnage principal du texte étudié.",
+  }), null);
+});

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { BookOpenText, FileText, FileUp, PenLine } from "lucide-react";
 import { MODELES_LECON } from "@/lib/modeles-lecon";
+import { proposerChapitreExistant } from "@/lib/propositions-chapitre";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
 import { useFormStatus } from "react-dom";
@@ -53,6 +54,7 @@ export function NouvelleSeance({
   // même si le serveur actualise la liste pendant que le formulaire est ouvert.
   const chapitreAffiche = chapitreChoisi === "nouveau" || chapitres.some((c) => c.id === chapitreChoisi)
     ? chapitreChoisi : "nouveau";
+  const chapitreSuggere = chapitreAffiche === "nouveau" ? proposerChapitreExistant(titre, chapitres) : null;
 
   // Créer puis ouvrir : c'est la séance qu'on veut voir, pas la liste.
   useEffect(() => {
@@ -166,7 +168,15 @@ export function NouvelleSeance({
         </select>
         {chapitreAffiche === "nouveau" ? <div className="mt-3">
           <label className="etiquette" htmlFor={`nouveau-chapitre-${cours}`}>Nom du chapitre</label>
-          <input id={`nouveau-chapitre-${cours}`} name="nouveauChapitre" className="champ min-w-0" placeholder="Ex. Trigonométrie" maxLength={120} value={nouveauChapitre} onChange={(e) => setNouveauChapitre(e.target.value)} required />
+          <input id={`nouveau-chapitre-${cours}`} name="nouveauChapitre" className="champ min-w-0" placeholder="Ex. Trigonométrie" maxLength={120} value={nouveauChapitre || titre.slice(0, 120)} onChange={(e) => setNouveauChapitre(e.target.value)} required />
+          <p className="aide-champ">AvecStudy propose le titre de la leçon comme chapitre. Modifie-le si plusieurs leçons doivent partager le même thème.</p>
+          {chapitreSuggere ? <button
+            type="button"
+            onClick={() => setChapitreChoisi(chapitreSuggere.id)}
+            className="mt-2 w-full rounded-xl border border-[color:var(--color-accent)] bg-white px-4 py-3 text-left text-sm font-medium text-[color:var(--color-accent)] transition-colors hover:bg-[color:var(--color-rose-clair)]"
+          >
+            Ce chapitre existe déjà : « {chapitreSuggere.label} ». Le réutiliser
+          </button> : null}
         </div> : null}
         <p className="aide-champ mb-0">Les élèves retrouveront cette leçon et ses exercices dans la bonne matière, sous ce chapitre.</p>
       </div>

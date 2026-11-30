@@ -6,6 +6,7 @@ import {
   type RessourceInformation,
 } from "../../src/lib/banque-informations.ts";
 import { PARCOURS_BANQUE, idParcoursAssocie, parcoursPourRessource } from "../../src/lib/banque-parcours.ts";
+import { chapitresDuCoursPourDevoir, trouverChapitreDeBanque } from "../../src/lib/banque-devoir.ts";
 
 const fiches = new Map(RESSOURCES_BANQUE.map((fiche) => [fiche.id, fiche]));
 
@@ -20,7 +21,7 @@ test("les 32 matières enseignables ont chacune une véritable leçon et ses exe
   assert.equal(new Set(RESSOURCES_BANQUE.map((fiche) => fiche.id)).size, RESSOURCES_BANQUE.length);
   assert.equal(new Set(PARCOURS_BANQUE.map((chapitre) => chapitre.ressourceId)).size, PARCOURS_BANQUE.length);
   assert.equal(PARCOURS_BANQUE.length, RESSOURCES_BANQUE.length, "aucune fiche sans chapitre détaillé");
-  assert.ok(RESSOURCES_BANQUE.length >= 89, "la banque doit conserver les contenus ajoutés");
+  assert.ok(RESSOURCES_BANQUE.length >= 101, "la banque doit conserver les contenus ajoutés");
 
   for (const matiere of MATIERES_PROFESSEUR) {
     const disponibles = RESSOURCES_BANQUE.filter((fiche) => cleMatiereBanque(fiche.matiere) === cleMatiereBanque(matiere));
@@ -65,7 +66,7 @@ test("chaque chapitre a un vrai corps de cours et trois niveaux d'exercices corr
       total++;
     }
   }
-  assert.ok(total >= 270, `seulement ${total} exercices`);
+  assert.ok(total >= 306, `seulement ${total} exercices`);
 });
 
 test("chaque fiche est accessible dans son enseignement, sans ressources d'une autre discipline", () => {
@@ -156,4 +157,28 @@ test("les titres sans chapitre identifié ne forcent pas une leçon sans rapport
   const italien = RESSOURCES_BANQUE.filter((fiche) => fiche.matiere === "Italien").map((fiche) => fiche.id);
   assert.equal(idParcoursAssocie(maths, "Lecture du roman de science-fiction", null), null);
   assert.equal(idParcoursAssocie(italien, "Les volcans du Vésuve", null), null);
+});
+
+test("12 nouvelles notions retrouvent automatiquement leur leçon depuis un devoir libre", () => {
+  const exemples = [
+    ["Espagnol", "Première générale", "Indefinido et imperfecto", "espagnol-passes"],
+    ["Allemand", "Première générale", "Une sortie au Perfekt", "allemand-perfekt"],
+    ["SES", "Première générale", "Autofinancement ou emprunt pour investir", "ses-financement"],
+    ["NSI", "Première générale", "Les boucles Python avec range", "nsi-boucles-tests"],
+    ["Philosophie", "Terminale générale", "Opinion et vérité, la preuve", "philo-verite-preuve"],
+    ["SNT", "Seconde générale", "Réseaux sociaux et graphes", "snt-reseaux-sociaux"],
+    ["HGGSP", "Première générale", "Les frontières et la souveraineté", "hggsp-frontieres"],
+    ["EPS", "Première générale", "Échauffement progressif avant effort", "eps-echauffement"],
+    ["Arts", "Première générale", "Contrastes et couleurs complémentaires", "arts-contrastes"],
+    ["Sciences de l'ingénieur", "Première générale", "Boucle fermée et asservissement", "si-boucle-fermee"],
+    ["STI2D", "Première STI2D", "Régulation moteur PWM en boucle fermée", "sti2d-boucle-regulation"],
+    ["ETLV", "Terminale STI2D", "Explain the technical test procedure", "etlv-protocole-essai"],
+  ] as const;
+  for (const [matiere, classe, titre, attendu] of exemples) {
+    const cours = { id: `cours-${attendu}`, matiere, classe };
+    assert.ok(chapitresDuCoursPourDevoir(cours).some((r) => r.id === attendu), `${matiere}: accès au chapitre`);
+    assert.equal(trouverChapitreDeBanque(cours, { titre, chapitre: "", consigne: "Faire une activité sur le sujet étudié en classe." }), attendu, `${matiere}: ${titre}`);
+    const contenu = parcoursPourRessource(attendu);
+    assert.ok(contenu && contenu.exercices.length === 3 && contenu.parties.length >= 2, attendu);
+  }
 });

@@ -4,6 +4,7 @@ import { termeRechercheBanque } from "./banque-recherche.ts";
 import { RESSOURCES_COMPLEMENTAIRES } from "./banque-contenus-etendus.ts";
 import { NOUVELLES_LANGUES } from "./banque-nouvelles-langues.ts";
 import { NOUVELLES_TECH } from "./banque-nouvelles-tech.ts";
+import { CHAPITRES_RENFORCES } from "./banque-chapitres-renforcement.ts";
 
 /**
  * Référentiel public : une matière ne se déduit jamais de la série STI2D.
@@ -571,4 +572,5 @@ export const RESSOURCES_BANQUE: readonly RessourceInformation[] = [
   ...RESSOURCES_COMPLEMENTAIRES,
   ...NOUVELLES_LANGUES.map((entree) => entree.fiche),
   ...NOUVELLES_TECH.map((entree) => entree.fiche),
+  ...CHAPITRES_RENFORCES.map((entree) => entree.fiche),
 ] as const;

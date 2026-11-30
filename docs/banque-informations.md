@@ -1,5 +1,16 @@
 # Banque d'informations — parcours pédagogiques
 
+## État mesuré au 1er décembre 2026
+
+- 32 matières déclarables sur 32 disposent d'au moins deux chapitres détaillés.
+- 101 chapitres éditoriaux originaux et 306 exercices corrigés, répartis en trois niveaux, avec renvoi à la partie de leçon correspondante.
+- 12 chapitres supplémentaires ont été rédigés en espagnol, allemand, SES, NSI, philosophie, SNT, HGGSP, EPS, arts, sciences de l'ingénieur, STI2D et ETLV.
+- Le professeur peut commencer une leçon sans choisir une fiche de la banque. Le Studio propose son titre comme nouveau chapitre, ou un chapitre déjà existant lorsque le titre contient une correspondance précise, sans imposer cette proposition.
+- La création d'un devoir garde le titre et la consigne libres ; le rattachement à une leçon éditoriale reconnue se fait automatiquement dans le cours autorisé, même avec des caractères chinois ou grecs. Les formulations vagues et les sujets étrangers à la matière ne doivent pas créer de faux rattachement.
+- Les « 5 000 variantes » sont vérifiables pour chacune des onze relations de calcul reconnues dans un support textuel ; **ce n'est pas une promesse de 5 000 exercices pour chaque chapitre ou notion**, ni un remplacement d'une relecture pédagogique.
+
+Ces chiffres mesurent le référentiel présent dans le code et ses tests, **pas** une couverture exhaustive des programmes du lycée. Une recette connectée professeur/élève et une relecture par de vrais enseignants restent nécessaires.
+
 ## Objectif
 
 Une banque est associée à un **enseignement**, jamais à un simple compte « professeur » :
