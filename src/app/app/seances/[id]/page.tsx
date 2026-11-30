@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BookOpen, Bookmark, BookmarkCheck, Dumbbell, FileText, HandHelping, Sparkles } from "lucide-react";
 import { Entraide } from "@/components/app/Entraide";
+import { EntrainementAdapte } from "@/components/eleve/EntrainementAdapte";
 import { VueSeance } from "@/components/seance/VueSeance";
 import { RenduDocument } from "@/components/studio/RenduDocument";
 import { BoutonHorsLigne } from "@/components/study/HorsLigne";
@@ -13,9 +14,10 @@ import { dejaSignales } from "@/lib/moderation";
 import { affectationsDeLaBanque, ressourcesPour } from "@/lib/banque-informations";
 import { idParcoursAssocie, parcoursPourRessource } from "@/lib/banque-parcours";
 import { filsDeLaSeance } from "@/lib/parcours-eleve";
+import { proposerExercicesDepuisCours } from "@/lib/revision/propositions-depuis-cours";
 import { clientUtilisateur } from "@/lib/supabase-serveur";
 import { contexteApp } from "@/lib/v6/contexte";
-import { exercicesDeLaSeance, mesCours, notePersonnelle, reperesDeLaSeance, seanceDetail } from "@/lib/v6/cours";
+import { exercicesDeLaSeance, mesCours, notePersonnelle, paragraphesDeLaSeance, reperesDeLaSeance, seanceDetail } from "@/lib/v6/cours";
 import { mesPassagesIncompris, passagesIncomprisDeLaSeance } from "@/lib/v6/passages";
 import { questionsDeLaSeance } from "@/lib/v6/questions-seance";
 import { basculerRepere, sEntrainer } from "../actions";
@@ -83,6 +85,13 @@ export default async function PageSeance({
   const selectionBanque = affectation ? `?selection=${encodeURIComponent(affectation.cle)}` : "";
   const lienLecon = ressourceAssociee ? `${racineBanque}/chapitres/${ressourceAssociee.id}${selectionBanque}` : `${racineBanque}${selectionBanque}`;
   const lienExercices = ressourceAssociee ? `${racineBanque}/chapitres/${ressourceAssociee.id}${selectionBanque}${selectionBanque ? "&" : "?"}onglet=exercices` : `${racineBanque}${selectionBanque}`;
+
+  const propositionsAdaptees = ctx.roles.eleve && seance.etat === "publiee"
+    ? proposerExercicesDepuisCours(paragraphesDeLaSeance(seance)
+      .filter((texte) => texte.trim().length >= 20)
+      .map((texte) => ({ texte: texte.slice(0, 12_000), titre: seance.titre, origine: "Cours publié" })),
+    { matiere: seance.matiere ?? "", limite: 6 }).propositions
+    : [];
 
   const salonLien =
     salon.data && (salon.data as { class_id: string | null }).class_id
@@ -157,8 +166,8 @@ export default async function PageSeance({
             </LectureSeance>
             <section className="mt-5 rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-5 sm:p-6">
               <h2 className="m-0 flex items-center gap-2 text-lg font-bold"><Dumbbell size={20} className="text-[color:var(--color-accent)]" aria-hidden="true" /> Pour t&apos;entraîner après la leçon</h2>
-              <p className="my-3 text-sm leading-6 text-[color:var(--color-encre-faible)]">{ressourceAssociee ? `La banque propose un parcours complémentaire sur « ${ressourceAssociee.titre} » : des exercices expliqués et reliés à leurs passages de leçon.` : "Tu peux rechercher dans la banque une notion de la même matière, avec sa leçon et ses exercices associés."}</p>
-              <Link href={lienExercices} className="bouton bouton-secondaire"><Dumbbell size={17} aria-hidden="true" /> {ressourceAssociee ? "Faire les exercices associés" : "Explorer ma banque"}</Link>
+              <p className="my-3 text-sm leading-6 text-[color:var(--color-encre-faible)]">{propositionsAdaptees.length > 0 ? `${propositionsAdaptees.length} questions complémentaires ont été construites à partir du texte de cette séance, sans modifier les exercices du professeur.` : ressourceAssociee ? `La banque propose un parcours complémentaire sur « ${ressourceAssociee.titre} ».` : "Retrouve les exercices publiés par ton professeur ou explore la banque de ta matière."}</p>
+              <Link href={`/app/seances/${id}?onglet=exercices`} className="bouton bouton-secondaire"><Dumbbell size={17} aria-hidden="true" /> Voir les exercices de cette leçon</Link>
             </section>
             </>
           ) : onglet === "exercices" ? (
@@ -167,7 +176,7 @@ export default async function PageSeance({
               <EtatVide
                 icone={Dumbbell}
                 titre="Pas d'exercice publié pour cette séance"
-                texte="Ton professeur n'a pas encore publié d'exercice dans cette séance. Tu peux toutefois t'entraîner avec la banque d'informations de ta matière."
+                texte={propositionsAdaptees.length ? "Ton professeur n'a pas encore publié d'exercice noté ici. Tu peux essayer l'entraînement complémentaire ci-dessous." : "Ton professeur n'a pas encore publié d'exercice dans cette séance. Tu peux explorer les ressources de ta matière."}
               />
             ) : (
               <Panneau titre="S'entraîner sur cette séance">
@@ -193,6 +202,9 @@ export default async function PageSeance({
                 </form>
               </Panneau>
             )}
+            {propositionsAdaptees.length > 0 ? <section aria-label="Entraînement à partir de la leçon">
+              <EntrainementAdapte exercices={propositionsAdaptees} />
+            </section> : null}
             <section className="rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-5 sm:p-6">
               <p className="m-0 text-xs font-bold uppercase tracking-wider text-[color:var(--color-accent)]">Complément de la banque d&apos;informations</p>
               <h2 className="mb-2 mt-2 text-lg font-bold">{ressourceAssociee ? ressourceAssociee.titre : "Comprendre avant de s'entraîner"}</h2>

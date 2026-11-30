@@ -19,9 +19,10 @@ import {
 import { deposerPieceJointe } from "@/lib/documents";
 import { echeanceDevoirVersIso } from "@/lib/echeances-devoirs";
 import { jetonAccesDe, sessionCourante } from "@/lib/session-serveur";
-import { coursDuProfesseur } from "@/lib/studio";
+import { chapitresDuCours, coursDuProfesseur } from "@/lib/studio";
 import { clientUtilisateur } from "@/lib/supabase-serveur";
-import { chapitreValidePourDevoir } from "@/lib/banque-devoir";
+import { trouverChapitreDeBanque } from "@/lib/banque-devoir";
+import { nomNormalise } from "@/lib/projet-professeur";
 
 import { type EtatDevoirAction } from "./etats";
 
@@ -77,7 +78,7 @@ const SCHEMA_DEVOIR = z.object({
 const SCHEMA_NOUVEAU_DEVOIR = SCHEMA_DEVOIR.extend({
   cours: z.string().uuid(),
   seance: z.string().uuid().nullable(),
-  banque: z.string().max(120).nullable(),
+  chapitre: z.string().trim().max(140),
   idempotence: z.string().uuid(),
 });
 
@@ -85,7 +86,7 @@ function lireSaisieNouveauDevoir(donnees: FormData) {
   return {
     cours: donnees.get("cours"),
     seance: donnees.get("seance") === "" || donnees.get("seance") === null ? null : donnees.get("seance"),
-    banque: donnees.get("banque") === "" || donnees.get("banque") === null ? null : donnees.get("banque"),
+    chapitre: donnees.get("chapitre") ?? "",
     titre: donnees.get("titre"),
     consigne: donnees.get("consigne") ?? "",
     date: donnees.get("date") ?? "",
@@ -111,11 +112,19 @@ async function sauvegarderSaisiePrivee(
 
   const cours = await coursDuProfesseur(session.jeton);
   const coursAutorise = cours.find((c) => c.id === saisie.cours);
-  if (!coursAutorise || !chapitreValidePourDevoir({
-    id: coursAutorise.id, matiere: coursAutorise.matiere, classe: coursAutorise.classe ?? coursAutorise.groupe,
-  }, saisie.banque)) return null;
+  if (!coursAutorise) return null;
   const organisation = session.personne.organizationId;
   if (!organisation) return null;
+
+  const banqueId = trouverChapitreDeBanque({
+    id: coursAutorise.id, matiere: coursAutorise.matiere, classe: coursAutorise.classe ?? coursAutorise.groupe,
+  }, { titre: saisie.titre, consigne: saisie.consigne, chapitre: saisie.chapitre });
+  const chapitrePrive = (await chapitresDuCours(session.jeton, coursAutorise.id))
+    .find((chapitre) => nomNormalise(chapitre.label) === nomNormalise(saisie.chapitre) && saisie.chapitre !== "");
+  const instructions = {
+    consigne: saisie.consigne, chapitre_nom: saisie.chapitre || null,
+    chapitre_id: chapitrePrive?.id ?? null, banque_id: banqueId,
+  };
 
   const client = clientUtilisateur(session.jeton);
   if (saisie.seance) {
@@ -140,7 +149,7 @@ async function sauvegarderSaisiePrivee(
       lesson_id: saisie.seance,
       ...(notions ? { revision_notions: notions } : {}),
       title: saisie.titre,
-      instructions: { consigne: saisie.consigne, banque_id: saisie.banque },
+      instructions,
       due_at: echeance,
       submission_mode: saisie.mode,
       allow_replacement: saisie.remplacement === "oui",
@@ -159,7 +168,9 @@ async function sauvegarderSaisiePrivee(
     auteur: session.personne.profileId,
     titre: saisie.titre,
     consigne: saisie.consigne,
-    banqueId: saisie.banque,
+    banqueId,
+    chapitreNom: saisie.chapitre || null,
+    chapitreId: chapitrePrive?.id ?? null,
     echeance,
     mode: saisie.mode,
     remplacementAutorise: saisie.remplacement === "oui",
@@ -232,9 +243,9 @@ export async function modifierUnDevoir(
   const session = await professeur();
   if (session === null) return REFUS;
 
-  const analyse = SCHEMA_DEVOIR.extend({ devoir: z.string().uuid(), banque: z.string().max(120).nullable() }).safeParse({
+  const analyse = SCHEMA_DEVOIR.extend({ devoir: z.string().uuid(), chapitre: z.string().trim().max(140) }).safeParse({
     devoir: donnees.get("devoir"),
-    banque: donnees.get("banque") === "" || donnees.get("banque") === null ? null : donnees.get("banque"),
+    chapitre: donnees.get("chapitre") ?? "",
     titre: donnees.get("titre"),
     consigne: donnees.get("consigne") ?? "",
     date: donnees.get("date") ?? "",
@@ -251,16 +262,21 @@ export async function modifierUnDevoir(
   }
   const [leDevoir, cours] = await Promise.all([lireDevoir(session.jeton, analyse.data.devoir), coursDuProfesseur(session.jeton)]);
   const coursAutorise = cours.find((c) => c.id === leDevoir?.cours);
-  if (!leDevoir || !coursAutorise || !chapitreValidePourDevoir({
+  if (!leDevoir || !coursAutorise) return REFUS;
+  const banqueId = trouverChapitreDeBanque({
     id: coursAutorise.id, matiere: coursAutorise.matiere, classe: coursAutorise.classe ?? coursAutorise.groupe,
-  }, analyse.data.banque)) return REFUS;
+  }, { titre: analyse.data.titre, consigne: analyse.data.consigne, chapitre: analyse.data.chapitre });
+  const chapitrePrive = (await chapitresDuCours(session.jeton, coursAutorise.id))
+    .find((chapitre) => nomNormalise(chapitre.label) === nomNormalise(analyse.data.chapitre) && analyse.data.chapitre !== "");
 
   const fait = await majDevoir({
     jeton: session.jeton,
     devoir: analyse.data.devoir,
     titre: analyse.data.titre,
     consigne: analyse.data.consigne,
-    banqueId: analyse.data.banque,
+    banqueId,
+    chapitreNom: analyse.data.chapitre || null,
+    chapitreId: chapitrePrive?.id ?? null,
     echeance,
     mode: analyse.data.mode,
     remplacementAutorise: analyse.data.remplacement === "oui",

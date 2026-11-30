@@ -1,5 +1,6 @@
 import { affectationsDeLaBanque, ressourcesPour, type RessourceInformation } from "./banque-informations.ts";
 import { parcoursPourRessource } from "./banque-parcours.ts";
+import { idParcoursAssocie } from "./banque-parcours.ts";
 
 export interface CoursDeBanque {
   readonly id: string;
@@ -16,6 +17,15 @@ export function chapitresDuCoursPourDevoir(cours: CoursDeBanque): RessourceInfor
 
 export function chapitreValidePourDevoir(cours: CoursDeBanque, chapitreId: string | null): boolean {
   return chapitreId === null || chapitresDuCoursPourDevoir(cours).some((r) => r.id === chapitreId);
+}
+
+/** Un titre et une consigne libres restent la vérité ; la banque n'est qu'un complément. */
+export function trouverChapitreDeBanque(
+  cours: CoursDeBanque,
+  saisie: { titre: string; consigne: string; chapitre: string },
+): string | null {
+  const autorisees = chapitresDuCoursPourDevoir(cours).map((r) => r.id);
+  return idParcoursAssocie(autorisees, saisie.titre, saisie.chapitre, [saisie.consigne]);
 }
 
 /** Un devoir d'entraînement relié à un chapitre, modifiable avant publication. */

@@ -12,7 +12,7 @@ import { correctionCommune, devoir as lireDevoir, suiviDuDevoir } from "@/lib/de
 import { instantLisible } from "@/lib/horodatage";
 import { pagePrivee } from "@/lib/metadonnees";
 import { jetonAccesDe, sessionCourante } from "@/lib/session-serveur";
-import { coursDuProfesseur } from "@/lib/studio";
+import { chapitresDuCours, coursDuProfesseur } from "@/lib/studio";
 import { clientUtilisateur } from "@/lib/supabase-serveur";
 import { NotionsDevoir } from "@/components/professeur/NotionsDevoir";
 import { notionsMentionneesDansDevoir } from "@/lib/revision/notions-de-devoir";
@@ -70,6 +70,9 @@ export default async function PageDevoirProfesseur({
   const banquesParCours = cours.flatMap((unCours) => chapitresDuCoursPourDevoir({
     id: unCours.id, matiere: unCours.matiere, classe: unCours.classe ?? unCours.groupe,
   }).map((ressource) => ({ cours: unCours.id, id: ressource.id, titre: ressource.titre })));
+  const chapitresPrives = (await Promise.all(cours.map(async (unCours) =>
+    (await chapitresDuCours(jeton, unCours.id)).map((chapitre) => ({ cours: unCours.id, titre: chapitre.label })),
+  ))).flat();
   const banqueAssociee = banquesParCours.find((chapitre) => chapitre.cours === leDevoir.cours && chapitre.id === leDevoir.banqueId) ?? null;
   const client = clientUtilisateur(jeton);
   const [notions, choix] = await Promise.all([
@@ -180,7 +183,7 @@ export default async function PageDevoirProfesseur({
           cours={cours.map((unCours) => ({ id: unCours.id, libelle: unCours.libelle, matiere: unCours.matiere, classe: unCours.classe ?? unCours.groupe }))}
           seances={[]}
           coursInitial={leDevoir.cours}
-          banquesParCours={banquesParCours}
+          chapitresParCours={[...chapitresPrives, ...banquesParCours.map((b) => ({ cours: b.cours, titre: b.titre }))]}
           valeurs={{
             id: leDevoir.id,
             titre: leDevoir.titre,
@@ -190,6 +193,7 @@ export default async function PageDevoirProfesseur({
             remplacement: leDevoir.remplacementAutorise,
             retard: leDevoir.politiqueRetard,
             banqueId: leDevoir.banqueId,
+            chapitreNom: leDevoir.chapitreNom ?? banqueAssociee?.titre ?? "",
           }}
         />
       </section>

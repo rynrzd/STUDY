@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { chapitreValidePourDevoir, chapitresDuCoursPourDevoir, propositionDevoirBanque } from "../../src/lib/banque-devoir.ts";
+import { chapitreValidePourDevoir, chapitresDuCoursPourDevoir, propositionDevoirBanque, trouverChapitreDeBanque } from "../../src/lib/banque-devoir.ts";
 import { parcoursPourRessource } from "../../src/lib/banque-parcours.ts";
 
 const histoirePremiere = { id: "cours-histoire", matiere: "Histoire-géographie", classe: "1STI2D2" };
@@ -33,4 +33,16 @@ test("l'association vide reste toujours possible pour un devoir libre", () => {
   assert.equal(chapitreValidePourDevoir(mathsPremiere, null), true);
   assert.equal(chapitreValidePourDevoir(histoirePremiere, null), true);
   assert.equal(chapitreValidePourDevoir(histoirePremiere, "__inconnu__"), false);
+});
+
+test("le professeur garde son texte libre et la banque reconnaît le chapitre seulement si pertinent", () => {
+  assert.equal(trouverChapitreDeBanque(histoirePremiere, {
+    titre: "Étude de documents du vendredi", chapitre: "Rotterdam et son hinterland", consigne: "Compare les flux de marchandises.",
+  }), "geo-tech-1-rotterdam");
+  assert.equal(trouverChapitreDeBanque(histoirePremiere, {
+    titre: "Étude de documents du vendredi", chapitre: "La Réunion en 2026", consigne: "Étudie l'histoire de ton choix.",
+  }), null);
+  assert.equal(trouverChapitreDeBanque(mathsPremiere, {
+    titre: "Rotterdam", chapitre: "Rotterdam", consigne: "Parle du port.",
+  }), null);
 });

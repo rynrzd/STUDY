@@ -42,6 +42,8 @@ export interface Devoir {
   readonly consigne: string;
   /** Chapitre éditorial facultatif, sans accès supplémentaire aux autres matières. */
   readonly banqueId?: string | null;
+  readonly chapitreNom?: string | null;
+  readonly chapitreId?: string | null;
   readonly echeance: string | null;
   readonly mode: ModeRemise;
   readonly remplacementAutorise: boolean;
@@ -171,6 +173,15 @@ function banqueIdLisible(instructions: unknown): string | null {
   return typeof identifiant === "string" && /^[a-z0-9-]{1,120}$/u.test(identifiant) ? identifiant : null;
 }
 
+function chapitreLisible(instructions: unknown): { nom: string | null; id: string | null } {
+  if (!instructions || typeof instructions !== "object") return { nom: null, id: null };
+  const donnees = instructions as { chapitre_nom?: unknown; chapitre_id?: unknown };
+  return {
+    nom: typeof donnees.chapitre_nom === "string" && donnees.chapitre_nom.length <= 140 ? donnees.chapitre_nom : null,
+    id: typeof donnees.chapitre_id === "string" && /^[0-9a-f-]{36}$/iu.test(donnees.chapitre_id) ? donnees.chapitre_id : null,
+  };
+}
+
 interface LigneDevoir {
   id: string;
   title: string;
@@ -217,6 +228,8 @@ function enDevoir(ligne: LigneDevoir): Devoir {
     titre: ligne.title,
     consigne: consigneLisible(ligne.instructions),
     banqueId: banqueIdLisible(ligne.instructions),
+    chapitreNom: chapitreLisible(ligne.instructions).nom,
+    chapitreId: chapitreLisible(ligne.instructions).id,
     echeance: ligne.due_at,
     mode: ligne.submission_mode,
     remplacementAutorise: ligne.allow_replacement,
@@ -765,6 +778,8 @@ export async function creerDevoir(options: {
   titre: string;
   consigne: string;
   banqueId?: string | null;
+  chapitreNom?: string | null;
+  chapitreId?: string | null;
   echeance: string | null;
   mode: ModeRemise;
   remplacementAutorise: boolean;
@@ -785,7 +800,7 @@ export async function creerDevoir(options: {
       teaching_space_id: options.cours,
       lesson_id: options.seance,
       title: options.titre,
-      instructions: { consigne: options.consigne, banque_id: options.banqueId ?? null },
+      instructions: { consigne: options.consigne, banque_id: options.banqueId ?? null, chapitre_nom: options.chapitreNom ?? null, chapitre_id: options.chapitreId ?? null },
       revision_notions: notions,
       due_at: options.echeance,
       submission_mode: options.mode,
@@ -825,6 +840,8 @@ export async function majDevoir(options: {
   titre: string;
   consigne: string;
   banqueId?: string | null;
+  chapitreNom?: string | null;
+  chapitreId?: string | null;
   echeance: string | null;
   mode: ModeRemise;
   remplacementAutorise: boolean;
@@ -849,7 +866,12 @@ export async function majDevoir(options: {
     .from("assignments")
     .update({
       title: options.titre,
-      instructions: { consigne: options.consigne, banque_id: options.banqueId === undefined ? banqueIdLisible(precedent?.instructions) : options.banqueId },
+      instructions: {
+        consigne: options.consigne,
+        banque_id: options.banqueId === undefined ? banqueIdLisible(precedent?.instructions) : options.banqueId,
+        chapitre_nom: options.chapitreNom === undefined ? chapitreLisible(precedent?.instructions).nom : options.chapitreNom,
+        chapitre_id: options.chapitreId === undefined ? chapitreLisible(precedent?.instructions).id : options.chapitreId,
+      },
       due_at: options.echeance,
       submission_mode: options.mode,
       allow_replacement: options.remplacementAutorise,
