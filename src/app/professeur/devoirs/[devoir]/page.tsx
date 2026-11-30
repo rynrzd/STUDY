@@ -16,6 +16,7 @@ import { coursDuProfesseur } from "@/lib/studio";
 import { clientUtilisateur } from "@/lib/supabase-serveur";
 import { NotionsDevoir } from "@/components/professeur/NotionsDevoir";
 import { notionsMentionneesDansDevoir } from "@/lib/revision/notions-de-devoir";
+import { chapitresDuCoursPourDevoir } from "@/lib/banque-devoir";
 
 export const metadata: Metadata = pagePrivee({
   titre: "Devoir",
@@ -66,6 +67,10 @@ export default async function PageDevoirProfesseur({
   ]);
 
   const libelle = cours.find((unCours) => unCours.id === leDevoir.cours)?.libelle ?? "Cours";
+  const banquesParCours = cours.flatMap((unCours) => chapitresDuCoursPourDevoir({
+    id: unCours.id, matiere: unCours.matiere, classe: unCours.classe ?? unCours.groupe,
+  }).map((ressource) => ({ cours: unCours.id, id: ressource.id, titre: ressource.titre })));
+  const banqueAssociee = banquesParCours.find((chapitre) => chapitre.cours === leDevoir.cours && chapitre.id === leDevoir.banqueId) ?? null;
   const client = clientUtilisateur(jeton);
   const [notions, choix] = await Promise.all([
     client.from("notions").select("id, label").eq("teaching_space_id", leDevoir.cours).is("archived_at", null).order("label"),
@@ -135,6 +140,10 @@ export default async function PageDevoirProfesseur({
         <p>Destinataires · {libelle}</p>
         <p>À rendre · {leDevoir.echeance ? instantLisible(leDevoir.echeance) : "Sans échéance"}</p>
         <p>Notions · {(notions.data ?? []).filter(n => selection.includes(n.id)).map(n => n.label).join(", ") || "Aucune notion sélectionnée"}</p>
+        {banqueAssociee ? <p className="mt-3 rounded-xl bg-[color:var(--color-rose-clair)] p-4 text-sm leading-6">
+          <strong className="block">Leçon et exercices disponibles pour les élèves</strong>
+          {banqueAssociee.titre}. <Link href={`/app/prof/banque/chapitres/${banqueAssociee.id}`} className="font-bold text-[color:var(--color-accent)] underline">Voir le parcours associé</Link>
+        </p> : null}
         {leDevoir.seance ? <p className="mt-3">
           <Link href={`/studio/${leDevoir.seance}/exercices?devoir=${leDevoir.id}`} className="bouton bouton-secondaire bouton-compact">
             Préparer des exercices à partir de la séance
@@ -168,8 +177,10 @@ export default async function PageDevoirProfesseur({
           Le devoir
         </h2>
         <FormulaireDevoir
-          cours={cours.map((unCours) => ({ id: unCours.id, libelle: unCours.libelle }))}
+          cours={cours.map((unCours) => ({ id: unCours.id, libelle: unCours.libelle, matiere: unCours.matiere, classe: unCours.classe ?? unCours.groupe }))}
           seances={[]}
+          coursInitial={leDevoir.cours}
+          banquesParCours={banquesParCours}
           valeurs={{
             id: leDevoir.id,
             titre: leDevoir.titre,
@@ -178,6 +189,7 @@ export default async function PageDevoirProfesseur({
             mode: leDevoir.mode,
             remplacement: leDevoir.remplacementAutorise,
             retard: leDevoir.politiqueRetard,
+            banqueId: leDevoir.banqueId,
           }}
         />
       </section>
