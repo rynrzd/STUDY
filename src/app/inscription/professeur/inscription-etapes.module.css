@@ -1,0 +1,141 @@
+.ancreEtapes { scroll-margin-top: 20px; }
+
+.etapes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  margin: 0 0 28px;
+  padding: 0;
+  list-style: none;
+}
+
+.etape {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  color: var(--color-encre-faible);
+  text-align: center;
+}
+
+.etape:not(:last-child)::after {
+  position: absolute;
+  top: 14px;
+  left: calc(50% + 17px);
+  width: calc(100% - 34px);
+  height: 1px;
+  background: var(--color-bordure-forte);
+  content: "";
+}
+
+.etape[data-complete="true"]::after { background: var(--color-accent); }
+
+.numero {
+  z-index: 1;
+  display: grid;
+  width: 29px;
+  height: 29px;
+  place-items: center;
+  border: 1px solid var(--color-bordure-forte);
+  border-radius: 50%;
+  background: var(--color-surface);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.etape[data-active="true"], .etape[data-complete="true"] {
+  color: var(--color-accent);
+  font-weight: 750;
+}
+
+.etape[data-active="true"] .numero, .etape[data-complete="true"] .numero {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.libelle { font-size: 12px; line-height: 1.25; }
+
+.titreEtape { margin-bottom: 23px; animation: apparition 180ms ease-out both; }
+.titreEtape h1 {
+  margin: 0;
+  color: var(--color-encre);
+  font-size: clamp(1.65rem, 3.4vw, 2rem);
+  font-weight: 850;
+  line-height: 1.15;
+  letter-spacing: -.035em;
+}
+.titreEtape p {
+  margin: 9px 0 0;
+  color: var(--color-encre-faible);
+  font-size: .9375rem;
+  line-height: 1.5;
+}
+
+.panneau { display: grid; min-width: 0; gap: 16px; animation: apparition 180ms ease-out both; }
+.panneau[hidden] { display: none !important; }
+.surtitre {
+  margin: 0;
+  color: var(--color-accent);
+  font-size: 12px;
+  font-weight: 780;
+  letter-spacing: .105em;
+  text-transform: uppercase;
+}
+.erreur { margin: 0; color: var(--color-erreur); font-size: .875rem; font-weight: 650; }
+
+.actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 7px; }
+.actions > :first-child { flex: 0 0 auto; }
+.actions > :last-child { flex: 1 1 190px; }
+
+.choixClasses { display: grid; gap: 9px; }
+.choix {
+  display: flex;
+  min-height: 49px;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 13px;
+  border: 1px solid var(--color-bordure);
+  border-radius: 12px;
+  background: var(--color-surface);
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.choix[data-selected="true"] {
+  border-color: var(--color-accent);
+  background: var(--color-rose-clair);
+  font-weight: 650;
+}
+.choix input { width: 18px; height: 18px; flex: 0 0 auto; accent-color: var(--color-accent); }
+
+.secours {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--color-bordure);
+  border-radius: 12px;
+  font-size: 14px;
+}
+.secours summary { cursor: pointer; font-weight: 650; }
+.secours summary::marker { color: var(--color-accent); }
+
+@keyframes apparition {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 480px) {
+  .etapes { margin-bottom: 22px; }
+  .libelle { font-size: 11px; }
+  .titreEtape { margin-bottom: 19px; }
+  .titreEtape h1 { font-size: 1.7rem; }
+  .panneau { gap: 13px; }
+  .actions > :first-child { flex: 1 1 85px; }
+  .actions > :last-child { flex: 2 1 180px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .titreEtape, .panneau { animation: none; }
+}
