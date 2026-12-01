@@ -8,6 +8,8 @@ test("FIC-01 — une cellule qui ressemble à une formule est désamorcée", () 
   assert.equal(cellule("=HYPERLINK(\"x\")"), `"'=HYPERLINK(""x"")"`);
   assert.equal(cellule("+33 6"), `"'+33 6"`);
   assert.equal(cellule("@moi"), `"'@moi"`);
+  assert.equal(cellule(" \t=1+1"), `"' \t=1+1"`);
+  assert.equal(cellule("\u0000=1+1"), `"'\u0000=1+1"`);
   assert.equal(cellule("Martin"), `"Martin"`);
 });
 

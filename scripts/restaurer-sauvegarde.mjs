@@ -19,7 +19,7 @@
 
 import path from "node:path";
 import pg from "pg";
-import { RACINE, chargerEnv, titre } from "./_commun.mjs";
+import { RACINE, chargerEnv, titre, connexionPostgresSecurisee } from "./_commun.mjs";
 import { existsSync, readFileSync } from "node:fs";
 import { creerStructureComptes, lireManifeste, restaurer } from "./sauvegarde-donnees.mjs";
 
@@ -62,14 +62,11 @@ if (c === null || refus.some(Boolean)) {
   console.error("Refus : la cible designe la base de production de l environnement courant.");
   process.exit(1);
 }
-const hoteCible = c.hote;
-
 const dossier = path.isAbsolute(nom) ? nom : path.join(RACINE, "sauvegardes", nom);
 const manifeste = lireManifeste(dossier);
 console.log(`Sauvegarde du ${manifeste.horodatage}, format ${manifeste.format ?? 1}, ${manifeste.totaux.lignes} ligne(s)` + (manifeste.comptes ? ", comptes inclus" : ", SANS comptes"));
 
-const local = hoteCible === "127.0.0.1" || hoteCible === "localhost";
-const sql = new pg.Client({ connectionString: cible, ssl: local ? false : { rejectUnauthorized: false }, application_name: "restauration-recette" });
+const sql = new pg.Client({ ...connexionPostgresSecurisee(cible), application_name: "restauration-recette" });
 await sql.connect();
 try {
   if (manifeste.migrations) console.log(`Niveau de migration de la sauvegarde : ${manifeste.migrations.at(-1)} — la base cible doit etre migree jusque-la.`);
