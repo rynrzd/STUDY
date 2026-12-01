@@ -9,6 +9,7 @@ import { ETAT_DEVOIR_INITIAL, type EtatDevoirAction } from "@/app/professeur/dev
 import { ApercuDevoirEleve } from "@/components/devoirs/ApercuDevoirEleve";
 import { dateDeRemiseRapide, selectionInitialeDevoir } from "@/lib/parcours-devoir";
 import styles from "./creation-devoir.module.css";
+import { echeanceDevoirVersIso } from "@/lib/echeances-devoirs";
 
 /**
  * Créer ou modifier un devoir — cahier V5, §2.1.
@@ -167,12 +168,17 @@ export function FormulaireDevoir({
     setSens(suivante < etape ? "arriere" : "avant");
     setEtape(suivante);
   }
+  const dateInvalide = date !== "" && echeanceDevoirVersIso(date, heure) === null;
 
   function avancer() {
     if (etape === 1 && !cours.some((unCours) => unCours.id === coursChoisi)) return;
     if (etape === 2) {
       champTitre.current?.setCustomValidity(titre.trim() ? "" : "Indique un titre pour le devoir.");
       if (!champTitre.current?.reportValidity()) return;
+      if (dateInvalide) {
+        document.getElementById(`${base}-date`)?.focus();
+        return;
+      }
     }
     allerA(etape === 1 ? 2 : 3);
   }
@@ -194,18 +200,30 @@ export function FormulaireDevoir({
     </div>;
   }
 
+  function soumettre(evenement: React.FormEvent<HTMLFormElement>) {
+    if (demonstration) {
+      evenement.preventDefault();
+      if (etape !== 3) avancer();
+      return;
+    }
+    if (!modification && etape !== 3) {
+      evenement.preventDefault();
+      avancer();
+      return;
+    }
+    if (dateInvalide) {
+      evenement.preventDefault();
+      if (!modification) allerA(2);
+      window.requestAnimationFrame(() => document.getElementById(`${base}-date`)?.focus());
+    }
+  }
+
   return (
     <form
       ref={formulaire}
       action={demonstration ? undefined : action}
       noValidate={!modification}
-      onSubmit={(evenement) => {
-        if (demonstration) { evenement.preventDefault(); if (etape !== 3) avancer(); return; }
-        if (!modification && etape !== 3) {
-          evenement.preventDefault();
-          avancer();
-        }
-      }}
+      onSubmit={soumettre}
       data-testid="devoir-formulaire"
       className={`carte w-full min-w-0 ${modification ? "max-w-3xl p-4 sm:p-6" : `max-w-[1250px] ${styles.atelierDevoir}`}`}
     >
@@ -378,6 +396,7 @@ export function FormulaireDevoir({
             </div>
           </div>
           <p className={styles.petitIndice}>Si tu ne choisis pas d’heure, la remise est fixée à 23 h 59.</p>
+          {dateInvalide ? <p role="alert" className="mt-3 text-sm font-semibold text-[color:var(--color-erreur)]">Cette date ou cette heure n&apos;existe pas dans le fuseau de Paris. Corrige-la avant de continuer.</p> : null}
         </div>
       ) : null}
       </section>
@@ -449,6 +468,11 @@ export function FormulaireDevoir({
         </div>
       </div>
 
+      {dateInvalide ? (
+        <p role="alert" className="m-0 mt-3 text-sm font-semibold text-[color:var(--color-erreur)]">
+          Cette date ou cette heure n&apos;existe pas dans le fuseau de Paris. Corrige l&apos;échéance avant d&apos;enregistrer.
+        </p>
+      ) : null}
       </details> : null}
       {attendUnFichier ? (
         <details className={modification ? "mt-6 rounded-xl border border-[color:var(--color-bordure)] p-4" : styles.optionsSouples}>

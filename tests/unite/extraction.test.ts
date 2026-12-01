@@ -156,6 +156,35 @@ test("les tracés d'une carte vectorielle sont recadrés et conservés comme fig
   assert.ok(cours.blocs.some((bloc) => "texte" in bloc && /échanges mondiaux/.test(bloc.texte)));
 });
 
+test("les illustrations d'un PDF sont placées près de leur passage, et non après tous les paragraphes", async () => {
+  const { default: PDFDocument } = await import("pdfkit");
+  const { default: sharp } = await import("sharp");
+  const { referenceImageStudio } = await import("../../src/lib/images-studio.ts");
+  const source = new PDFDocument({ size: "A4", autoFirstPage: true });
+  const morceaux: Buffer[] = [];
+  const termine = new Promise<Buffer>((resolve) => {
+    source.on("data", (morceau: Buffer) => morceaux.push(morceau));
+    source.on("end", () => resolve(Buffer.concat(morceaux)));
+  });
+  const image = await sharp({ create: { width: 500, height: 220, channels: 3, background: "#5a8aab" } }).png().toBuffer();
+  source.fontSize(18).text("Les transports mondiaux", 55, 60);
+  source.image(image, 65, 180, { width: 450 });
+  source.fontSize(12).text("Analyser la carte et expliquer le rôle des transports.", 55, 520);
+  source.end();
+
+  const id = "11111111-1111-4111-8111-111111111111";
+  const cours = await extraire(await termine, {
+    async conserverImage(octets, extension) {
+      return referenceImageStudio(id, id, octets, extension);
+    },
+  });
+  const imagePosition = cours.blocs.findIndex((bloc) => bloc.type === "image");
+  const texteDuBas = cours.blocs.findIndex((bloc) => "texte" in bloc && /Analyser la carte/.test(bloc.texte));
+  assert.ok(imagePosition >= 0, "la carte a été conservée");
+  assert.ok(texteDuBas > imagePosition, `la carte ne doit pas venir après les consignes : ${cours.blocs.map((bloc) => bloc.type).join(", ")}`);
+  assert.ok(cours.rapport.alertes.some((alerte) => /Emplacement des illustrations/.test(alerte.message)));
+});
+
 test("chaque bloc sait de quelle page il vient", async () => {
   const document = await extraire(pdf(["Chapitre 1", "Une phrase de cours."]));
   for (const bloc of document.blocs) {

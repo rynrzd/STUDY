@@ -26,6 +26,38 @@ function point(m: Matrice, x: number, y: number) {
   return { x: m[0] * x + m[2] * y + m[4], y: m[1] * x + m[3] * y + m[5] };
 }
 
+/**
+ * Position verticale des images peintes sur une page PDF (origine en haut).
+ * PDF.js donne les images dans l'ordre des opérations et non dans l'ordre de
+ * lecture : garder leur position évite de les empiler après tout le texte.
+ */
+export function positionsImagesPdf(
+  operations: { fnArray: readonly number[]; argsArray: readonly unknown[] },
+  codes: { save: number; restore: number; transform: number; paintImageXObject: number },
+  vue: { transform: readonly number[]; height: number },
+): number[] {
+  let matrice: Matrice = [1, 0, 0, 1, 0, 0];
+  const pile: Matrice[] = [];
+  const resultat: number[] = [];
+  const viewport = vue.transform as unknown as Matrice;
+  for (let i = 0; i < operations.fnArray.length; i++) {
+    const code = operations.fnArray[i];
+    const args = operations.argsArray[i];
+    if (code === codes.save) pile.push(matrice);
+    else if (code === codes.restore) matrice = pile.pop() ?? [1, 0, 0, 1, 0, 0];
+    else if (code === codes.transform && Array.isArray(args) && args.length === 6) {
+      matrice = composer(matrice, args as unknown as Matrice);
+    } else if (code === codes.paintImageXObject) {
+      const projection = composer(viewport, matrice);
+      const debut = point(projection, 0, 0);
+      const fin = point(projection, 1, 1);
+      const milieu = (debut.y + fin.y) / 2;
+      resultat.push(Number.isFinite(milieu) ? Math.max(0, Math.min(vue.height, milieu)) : vue.height);
+    }
+  }
+  return resultat;
+}
+
 /** Recadre une carte vectorielle au lieu de coller une deuxième page complète. */
 export function zoneFigureVectorielle(
   operations: { fnArray: readonly number[]; argsArray: readonly unknown[] },

@@ -168,6 +168,29 @@ export default async function PageClasses({
               {choisie.matieres.join(" · ")}
             </p>
           </div>
+          <section aria-label="Parcours de ta classe" className="mt-5 grid gap-3 rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-4 sm:grid-cols-3 sm:p-5" data-testid="classe-parcours">
+            <div className="flex min-w-0 flex-col gap-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-accent)]">01 · Les élèves</span>
+              <strong className="break-words text-sm">{eleves.length ? `${eleves.length} élève${eleves.length > 1 ? "s" : ""} inscrit${eleves.length > 1 ? "s" : ""}` : "Classe à compléter"}</strong>
+                <Link className="text-sm font-semibold underline underline-offset-4" href={`/professeur/classes/importer?classe=${choisie.id}`}>
+                {eleves.length ? "Gérer l’effectif" : "Ajouter les élèves"}
+              </Link>
+            </div>
+            <div className="flex min-w-0 flex-col gap-2 border-t border-[color:var(--color-bordure)] pt-3 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
+              <span className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-accent)]">02 · Le cours</span>
+              <strong className="break-words text-sm">Préparer ta séance</strong>
+              {choisie.enseignements[0] ? (
+                <Link className="text-sm font-semibold underline underline-offset-4" href={`/studio?cours=${choisie.enseignements[0].id}#creer-une-seance`}>Ouvrir le Studio</Link>
+              ) : <span className="text-xs text-[color:var(--color-encre-faible)]">Rejoins d&apos;abord ta matière.</span>}
+            </div>
+            <div className="flex min-w-0 flex-col gap-2 border-t border-[color:var(--color-bordure)] pt-3 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
+              <span className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-accent)]">03 · Le travail</span>
+              <strong className="break-words text-sm">Donner et suivre un devoir</strong>
+              {choisie.enseignements[0] ? (
+                <Link className="text-sm font-semibold underline underline-offset-4" href={`/professeur/devoirs?cours=${choisie.enseignements[0].id}#donner`}>Créer un devoir</Link>
+              ) : <span className="text-xs text-[color:var(--color-encre-faible)]">Choisis un enseignement.</span>}
+            </div>
+          </section>
           {eleves.length === 0 ? (
             <div className="mt-5 rounded-2xl border border-[#e7cad6] bg-[#fff3f7] p-5">
               <p className="m-0 text-xs font-bold uppercase tracking-[0.12em] text-[#874b62]">Ta prochaine étape</p>
