@@ -48,12 +48,13 @@ export function VueMembres({ classe, responsable, admin, demandes, codeValide, e
                       <span className="block font-semibold">
                         {d.prenom} {d.nom}
                       </span>
+                      <span className="mt-1 block text-sm font-medium text-[#7b425c]">{d.requested_role === "professeur" ? `Professeur · ${d.requested_subject ?? "Matière à vérifier"}` : d.requested_role === "eleve" ? "Élève" : "Rôle à vérifier"}</span>
                       <span className="meta">Demandée le {dateHeure(d.demandee_le)}</span>
                     </span>
                     <form action={deciderDemande} className="flex gap-1.5">
                       <input type="hidden" name="demande" value={d.id} />
                       <input type="hidden" name="classe" value={classe} />
-                      <button type="submit" name="accepter" value="oui" className="bouton bouton-primaire bouton-compact">
+                      <button type="submit" name="accepter" value="oui" disabled={d.requested_role === "a_verifier" || (d.requested_role === "professeur" && !d.requested_subject)} className="bouton bouton-primaire bouton-compact">
                         <Check size={16} strokeWidth={1.75} aria-hidden="true" /> Accepter
                       </button>
                       <button type="submit" name="accepter" value="non" className="bouton bouton-discret bouton-compact">
@@ -64,15 +65,16 @@ export function VueMembres({ classe, responsable, admin, demandes, codeValide, e
                 ))}
               </ul>
             )}
-            <p className="meta m-0 mt-3">Accepter inscrit l&apos;élève dans la classe ; cela ne lui donne aucun autre rôle. Chaque décision est journalisée.</p>
+            <p className="meta m-0 mt-3">Chaque demande est distincte : accepter un élève l&apos;inscrit, accepter un collègue lui attribue uniquement la matière indiquée. Chaque décision est journalisée.</p>
           </Panneau>
 
-          <Panneau id="code" titre="Code de classe" className="border-0 bg-[color:var(--color-rose-clair)]">
+          <Panneau id="code" titre="Inviter un autre professeur" className="border-0 bg-[color:var(--color-rose-clair)]">
             <p className="m-0 mb-3 text-[color:var(--color-encre-faible)]">
               {codeValide
-                ? `Un code est valable jusqu'au ${dateHeure(codeValide.expires_at)}. Il n'est plus affichable : créez-en un nouveau pour le communiquer à nouveau (l'ancien sera révoqué).`
-                : "Aucun code valable. Un code permet à un élève déjà doté d'un compte de demander à rejoindre la classe."}
+                ? `Un code est valable jusqu'au ${dateHeure(codeValide.expires_at)}. Pour le partager à nouveau, crée un autre code : le précédent sera révoqué.`
+                : "Crée un code à transmettre à ton collègue d'histoire, de maths ou d'une autre matière. Il rejoindra cette classe, sans la recréer."}
             </p>
+            <p className="mb-3 rounded-xl bg-white/70 p-3 text-sm leading-6">Le professeur saisit le code dans <strong>Rejoindre une classe</strong>, choisit sa matière déclarée, puis tu acceptes sa demande ici. Il ne voit aucun élève ni cours avant l&apos;accord.</p>
             <FormulaireCode classe={classe} />
             {codeValide ? (
               <form action={revoquerCodes} className="mt-2">

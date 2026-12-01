@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Clock3, Hourglass, RefreshCw } from "lucide-react";
+import { BookOpen, Clock3, Hourglass, RefreshCw } from "lucide-react";
 import { CarteAcces } from "@/components/study/CarteAcces";
 import { Confirmer } from "@/components/study/Dialogue";
 import { Etiquette, ICONE, dateLisible } from "@/components/study/ui";
@@ -33,13 +33,14 @@ export default async function PageAccesEnAttente({ searchParams }: { searchParam
   const aDesClasses = ((contextes.data ?? []) as unknown[]).length > 0;
   const enAttente = lignes.filter((d) => d.etat === "en_attente");
   const acceptee = lignes.find((d) => d.etat === "acceptee");
+  const professeur = personne.roles.includes("professeur");
 
   return (
     <CarteAcces
       titre={enAttente.length > 0 ? "Accès en attente" : aDesClasses ? "Votre accès est ouvert" : "Aucune classe pour l'instant"}
       sousTitre={
         enAttente.length > 0
-          ? "Votre demande a bien été reçue. Elle sera examinée par votre professeur principal ou la vie scolaire."
+          ? professeur ? "Ta demande est transmise au responsable. Tu peux déjà préparer tes supports privés en attendant sa validation." : "Votre demande a bien été reçue. Elle sera examinée par votre professeur principal ou la vie scolaire."
           : aDesClasses
             ? "Votre demande a été acceptée : votre classe vous attend."
             : "Votre compte n'est encore rattaché à aucune classe active."
@@ -59,10 +60,16 @@ export default async function PageAccesEnAttente({ searchParams }: { searchParam
           </span>
           <p className="m-0 text-[0.9375rem]">
             <span className="block font-bold">En attente de validation</span>
-            Tant que la demande n&apos;est pas validée, aucun cours ni membre de la classe n&apos;est visible. Actualise pour connaître la décision.
+            Tant que la demande n&apos;est pas validée, aucun cours ni membre de la classe n&apos;est visible. {professeur ? "Tes documents personnels restent privés et ne sont pas publiés aux élèves." : "Actualise pour connaître la décision."}
           </p>
         </div>
       ) : null}
+
+      {professeur && enAttente.length > 0 ? <section className="mb-5 rounded-2xl border border-[#e8d1dc] bg-[#fff9fb] p-5">
+        <h2 className="m-0 flex items-center gap-2 text-lg font-bold"><BookOpen size={19} className="text-[#87435f]" aria-hidden="true" /> Continue à préparer tes cours</h2>
+        <p className="mb-4 mt-2 text-sm leading-6 text-[#67535e]">Importe un PDF ou prépare son contenu dans ton studio personnel, consulte la banque pour ta matière et garde tes brouillons. Une fois la demande acceptée, tu pourras choisir la classe validée pour publier. En cas de refus, tes documents privés ne sont pas supprimés.</p>
+        <div className="flex flex-wrap gap-2"><Link className="bouton bouton-primaire" href="/professeur/studio">Mon studio privé</Link><Link className="bouton bouton-secondaire" href="/app/prof/banque">Explorer les chapitres</Link></div>
+      </section> : null}
 
       {lignes.length === 0 ? (
         <p className="m-0 text-[color:var(--color-encre-faible)]">

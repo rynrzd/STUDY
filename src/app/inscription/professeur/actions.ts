@@ -12,6 +12,7 @@ import { controlerMotDePasse, MESSAGES_MOT_DE_PASSE } from "@/lib/mot-de-passe";
 import { COOKIE_INTRO } from "@/lib/mouvement";
 import { matiereDeclaree, validerMatieresProfesseur } from "@/lib/matieres-professeur";
 import { dedoublonnerEnseignements, MAX_ENSEIGNEMENTS_SOUHAITES, schemaEtablissementInscription, schemaProjetProfesseur } from "@/lib/projet-professeur";
+import { validerAffectationsInscription } from "@/lib/annuaire-inscription-professeur";
 import { schemaConfirmationProfesseur } from "@/lib/confirmation-professeur";
 import { demanderCourrielAuth } from "@/lib/demande-courriel-auth";
 import { cookieSession, empreinteJeton, NOM_COOKIE_SESSION } from "@/lib/session";
@@ -42,24 +43,43 @@ export async function inscrireProfesseur(_precedent: EtatInscriptionProfesseur, 
   if (!controle.accepte && controle.motif) champs[controle.motif === "confirmation_differente" ? "confirmation" : "motDePasse"] = MESSAGES_MOT_DE_PASSE[controle.motif];
   const matieresDeclarees = validerMatieresProfesseur(donnees.getAll("matieresEnseignees"));
   if (!matieresDeclarees) champs.matieres = "Sélectionne au moins une matière parmi celles proposées.";
-  if (!schemaEtablissementInscription.safeParse(valeurs.etablissement).success) {
+  // Les nouveaux professeurs peuvent commencer librement ou demander à rejoindre
+  // une classe existante. Seul le second parcours nécessite l'annuaire.
+  const rejoindre = donnees.get("modeInscription") === "rejoindre";
+  const codeClasseBrut = rejoindre ? "" : String(donnees.get("codeClasse") ?? "").trim();
+  const codeClasseSaisi = codeClasseBrut.toUpperCase().replace(/[^A-Z0-9]/gu, "");
+  const codeClasse = /^[A-Z0-9]{10}$/u.test(codeClasseSaisi) ? codeClasseSaisi : null;
+  if (codeClasseBrut && !codeClasse) champs.codeClasse = "Le code de ton collègue doit contenir 10 lettres ou chiffres.";
+  if (!rejoindre && !schemaEtablissementInscription.safeParse(valeurs.etablissement).success) {
     champs.etablissement = "Indique ton lycée ou ton établissement (au moins 2 caractères).";
   }
-  const classes = donnees.getAll("classeSouhaitee");
+  if (!baseConfiguree()) return { etat: "refus", message: "Le service de création de compte est momentanément indisponible.", valeurs };
+  const classes = donnees.getAll(rejoindre ? "classeIdSouhaitee" : "classeSouhaitee");
   const matieres = donnees.getAll("matiereSouhaitee");
-  const incomplet = classes.some((classe, i) =>
+  const organisation = donnees.get("organisation");
+  const choix = classes.map((classe, i) => ({ classeId: String(classe), matiere: String(matieres[i] ?? "") }));
+  const verifie = rejoindre && matieresDeclarees && classes.length === matieres.length &&
+    classes.length <= MAX_ENSEIGNEMENTS_SOUHAITES
+    ? await validerAffectationsInscription(organisation, choix, matieresDeclarees) : null;
+  if (rejoindre && !verifie) {
+    champs.projet = "Choisis ton lycée et au moins une de ses classes existantes, avec une matière déclarée.";
+  }
+  const incomplet = !rejoindre && classes.some((classe, i) =>
     (String(classe).trim() === "") !== (String(matieres[i] ?? "").trim() === ""));
   const projet = schemaProjetProfesseur.safeParse({
-    etablissement: valeurs.etablissement,
-    enseignements: classes.map((classe, i) => ({ classe: String(classe), matiere: String(matieres[i] ?? "") }))
+    etablissement: rejoindre ? verifie?.ecole.nom ?? "" : valeurs.etablissement,
+    enseignements: rejoindre ? verifie?.affectations.map((affectation) => ({
+      classe: verifie.ecole.classes.find((classe) => classe.id === affectation.classeId)!.label,
+      matiere: affectation.matiere,
+    })) ?? [] : classes.map((classe, i) => ({ classe: String(classe), matiere: String(matieres[i] ?? "") }))
       .filter(({ classe, matiere }) => classe.trim() !== "" || matiere.trim() !== ""),
   });
   if (classes.length !== matieres.length || classes.length > MAX_ENSEIGNEMENTS_SOUHAITES || incomplet || !projet.success ||
       (matieresDeclarees && projet.success && projet.data.enseignements.some(({ matiere }) => !matiereDeclaree(matiere, matieresDeclarees)))) {
-    champs.projet = "Chaque classe doit utiliser l'une des matières que tu as sélectionnées, ou rester vide pour plus tard.";
+    champs.projet = rejoindre ? "Vérifie tes classes et leurs matières." : "Chaque classe doit utiliser l'une des matières que tu as sélectionnées, ou rester vide pour plus tard.";
   }
   if (!projet.success || !matieresDeclarees || Object.keys(champs).length > 0) return { etat: "refus", message: "Vérifie les champs indiqués.", champs, valeurs };
-  if (!baseConfiguree()) return { etat: "refus", message: "Le service de création de compte est momentanément indisponible.", valeurs };
+  if (verifie) valeurs.etablissement = verifie.ecole.nom;
 
   const email = valeurs.email.trim();
   const auth = clientAuthentification();
@@ -75,6 +95,11 @@ export async function inscrireProfesseur(_precedent: EtatInscriptionProfesseur, 
         matieres_enseignees_avecstudy: matieresDeclarees,
         // Souhaits uniquement : jamais utilisés comme preuve d'appartenance au lycée.
         enseignements_souhaites_avecstudy: dedoublonnerEnseignements(projet.data.enseignements),
+        ...(verifie ? {
+          organisation_enseignante_avecstudy: verifie.ecole.id,
+          affectations_enseignees_avecstudy: verifie.affectations,
+        } : {}),
+        ...(codeClasse ? { code_classe_avecstudy: codeClasse } : {}),
       },
     },
   }), () => auth.auth.signOut({ scope: "local" }));
@@ -148,7 +173,7 @@ export async function confirmerAdresse(jeton: string, _etat: EtatInscriptionProf
   const resultat = await preparerCompteProfesseur(auth, data.user, data.session);
   // Le parcours par lien conserve sa navigation directe ; le parcours par
   // code peut, lui, afficher une vraie animation après la validation serveur.
-  if (resultat.etat === "confirmee") redirect("/professeur?bienvenue=1");
+  if (resultat.etat === "confirmee") redirect(resultat.codeClasse ? `/rejoindre?code=${resultat.codeClasse}` : "/professeur?bienvenue=1");
   return resultat;
 }
 
@@ -171,12 +196,25 @@ async function preparerCompteProfesseur(
   // deviné à partir de métadonnées modifiables.
   const matieres = validerMatieresProfesseur(Array.isArray(utilisateur.user_metadata.matieres_enseignees_avecstudy)
     ? utilisateur.user_metadata.matieres_enseignees_avecstudy : []);
-  const { error: preparation } = await clientExploitation("administration_des_comptes").rpc("professeur_autonome_preparer", {
+  const organisation = utilisateur.user_metadata.organisation_enseignante_avecstudy;
+  const affectations = utilisateur.user_metadata.affectations_enseignees_avecstudy;
+  const choixValide = matieres && organisation
+    ? await validerAffectationsInscription(organisation, affectations, matieres)
+    : null;
+  if (organisation && !choixValide) {
+    await auth.signOut({ scope: "local" });
+    return { etat: "refus", message: "Le lycée ou les classes ont changé entre-temps. Contacte l'administration pour finaliser ton inscription." };
+  }
+  const { error: preparation } = await clientExploitation("administration_des_comptes").rpc(choixValide ? "professeur_ecole_preparer" : "professeur_autonome_preparer", {
     p_profile: utilisateur.id,
     p_prenom: valeurs.data.prenom,
     p_nom: valeurs.data.nom,
     p_email: valeurs.data.email,
     ...(matieres ? { p_matieres: matieres } : {}),
+    ...(choixValide ? {
+      p_organisation: choixValide.ecole.id,
+      p_affectations: choixValide.affectations.map((a) => ({ classe: a.classeId, matiere: a.matiere })),
+    } : {}),
   });
   if (preparation) {
     await auth.signOut({ scope: "local" });
@@ -233,7 +271,12 @@ async function preparerCompteProfesseur(
     // toujours : la connexion classique avec son mot de passe reste possible.
     redirect("/connexion?confirmation=1");
   }
-  return { etat: "confirmee", message: "Ton adresse e-mail a bien été confirmée." };
+  const codeClasse = String(utilisateur.user_metadata.code_classe_avecstudy ?? "");
+  return {
+    etat: "confirmee",
+    message: "Ton adresse e-mail a bien été confirmée.",
+    ...(/^[A-Z0-9]{10}$/u.test(codeClasse) ? { codeClasse } : {}),
+  };
 }
 
 export async function reinitialiserProfesseur(

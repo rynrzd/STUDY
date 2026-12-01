@@ -253,7 +253,7 @@ const ECRANS: Record<string, Ecran> = {
             classe={F.classe}
             responsable
             admin={false}
-            demandes={[{ id: "d1", profile_id: "m4", prenom: "Léa", nom: "Exemple", demandee_le: "2026-10-07T08:00:00Z" }]}
+            demandes={[{ id: "d1", profile_id: "m4", prenom: "Léa", nom: "Exemple", demandee_le: "2026-10-07T08:00:00Z", requested_role: "eleve", requested_subject: null }]}
             codeValide={{ id: "k1", expires_at: "2026-10-14T18:00:00Z", revoked_at: null, created_at: "2026-10-07T08:00:00Z" }}
             eleves={eleves}
             equipe={equipe}

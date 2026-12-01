@@ -7,6 +7,7 @@ import { matieresDeclareesDuProfesseur } from "@/lib/matieres-professeur-serveur
 import { projetDuProfesseur } from "@/lib/projet-professeur-serveur";
 import { clientUtilisateur } from "@/lib/supabase-serveur";
 import { contexteApp } from "@/lib/v6/contexte";
+import { affectationsAvecNiveaux } from "@/lib/niveaux-banque-serveur";
 
 export const metadata: Metadata = { title: "Chapitre pédagogique | Banque professeur" };
 export const dynamic = "force-dynamic";
@@ -25,7 +26,8 @@ export default async function ChapitreProfesseur({ params, searchParams }: {
   ]);
   const cours = ((coursLus.data ?? []) as { id: string; matiere: string; classe: string | null; enseigne: boolean }[])
     .filter((c) => c.enseigne);
-  const affectations = affectationsDeLaBanque(declarations, cours, projet.enseignements);
+  const affectations = await affectationsAvecNiveaux(ctx.jeton, ctx.personne.profileId,
+    affectationsDeLaBanque(declarations, cours, projet.enseignements));
   const selection = affectations.find((a) => a.cle === query.selection && ressourcesPour(a).some((r) => r.id === id))
     ?? affectations.find((a) => ressourcesPour(a).some((r) => r.id === id));
   const ressource = selection ? ressourcesPour(selection).find((r) => r.id === id) : null;

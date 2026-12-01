@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BookOpen, Dumbbell, LibraryBig, Search, Sparkles } from "lucide-react";
+import { ArrowUpRight, BookOpen, ChevronRight, Dumbbell, LibraryBig, Search, Sparkles } from "lucide-react";
 import { ComplementsDocumentaires } from "@/components/banque/ComplementsDocumentaires";
 import { AccesIndisponible, EnTetePage } from "@/components/study/ui";
 import {
@@ -13,6 +13,8 @@ import { projetDuProfesseur } from "@/lib/projet-professeur-serveur";
 import { seancesDuProfesseur } from "@/lib/espace-professeur";
 import { clientUtilisateur } from "@/lib/supabase-serveur";
 import { contexteApp } from "@/lib/v6/contexte";
+import { affectationsAvecNiveaux } from "@/lib/niveaux-banque-serveur";
+import { ChoixNiveau } from "./ChoixNiveau";
 
 export const metadata: Metadata = {
   title: "Banque d'informations",
@@ -21,7 +23,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 function niveauLisible(niveau: NiveauBanque) {
-  return niveau === "premiere" ? "Première" : niveau === "terminale" ? "Terminale" : niveau === "seconde" ? "Seconde" : "Niveau à préciser";
+  return niveau === "premiere" ? "Première" : niveau === "terminale" ? "Terminale" : niveau === "seconde" ? "Seconde" : "Première et Terminale possibles";
 }
 
 function titreAffectation(affectation: AffectationBanque) {
@@ -49,7 +51,8 @@ export default async function BanqueInformationsProfesseur({
   }[]).filter((c) => c.enseigne);
   // Les cours vérifiés sont prioritaires. Les souhaits de l'inscription ne
   // servent qu'à choisir un parcours public avant l'ouverture d'une classe.
-  const affectations = affectationsDeLaBanque(declarations, cours, projet.enseignements);
+  const affectations = await affectationsAvecNiveaux(ctx.jeton, ctx.personne.profileId,
+    affectationsDeLaBanque(declarations, cours, projet.enseignements));
   const params = await searchParams;
   const selection = affectations.find((a) => a.cle === params.selection) ?? affectations[0] ?? null;
   const recherche = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
@@ -64,9 +67,9 @@ export default async function BanqueInformationsProfesseur({
   return (
     <>
       <EnTetePage
-        sourcil="Ressources pédagogiques"
-        titre="Banque d'informations"
-        sousTitre="Explorez les chapitres de vos matières avec leurs leçons, exercices et corrections, puis préparez votre séance."
+        sourcil="L'atelier pédagogique"
+        titre="Ta bibliothèque de cours"
+        sousTitre="Des chapitres structurés, des méthodes pour apprendre et des exercices corrigés, adaptés à ta matière."
       />
 
       {coursLus.error ? <p role="alert" className="mb-5 text-sm text-[color:var(--color-erreur)]">Les affectations de classes sont temporairement indisponibles. Seules les matières déclarées et les classes souhaitées à l&apos;inscription peuvent apparaître.</p> : null}
@@ -80,7 +83,7 @@ export default async function BanqueInformationsProfesseur({
       ) : (
         <>
           <nav aria-label="Choisir un enseignement pour la banque" className="mb-6">
-            <p className="mb-2 text-sm font-bold text-[color:var(--color-encre)]">Vos banques par enseignement</p>
+            <p className="mb-2 text-sm font-bold text-[color:var(--color-encre)]">Choisis ta matière</p>
             <div className="flex flex-wrap gap-2">
               {affectations.map((a) => (
                 <Link
@@ -98,19 +101,19 @@ export default async function BanqueInformationsProfesseur({
           </nav>
 
           {selection ? (
-            <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_290px]">
+            <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_290px]">
               <div className="min-w-0">
-                <section className="mb-5 rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-5 sm:p-6">
+                <section className="mb-5 overflow-hidden rounded-[1.65rem] border border-[#ead7e0] bg-gradient-to-br from-[#fff] via-[#fdf6f9] to-[#f7e8ef] p-5 shadow-[0_12px_42px_-30px_#703b52] sm:p-7">
                   <div className="flex items-center gap-3">
-                    <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[color:var(--color-rose-clair)] text-[color:var(--color-accent)]"><LibraryBig aria-hidden="true" size={24} /></span>
+                    <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-[#eed3e0] text-[#803f5b]"><LibraryBig aria-hidden="true" size={27} /></span>
                     <div className="min-w-0">
-                      <p className="m-0 text-xs font-bold uppercase tracking-[.10em] text-[color:var(--color-accent)]">Votre banque sélectionnée</p>
-                      <h2 className="m-0 mt-1 text-xl font-extrabold">{selection.matiere}</h2>
-                      <p className="m-0 mt-1 text-sm text-[color:var(--color-encre-faible)]">{selection.classe ?? "Classe non précisée"} · {selection.serie ?? (selection.voie === "technologique" ? "Voie technologique" : selection.voie === "generale" ? "Voie générale" : "Voie à préciser")} · {niveauLisible(selection.niveau)}</p>
+                      <p className="m-0 text-xs font-bold uppercase tracking-[.13em] text-[#87445f]">Ta sélection · ressources associées</p>
+                      <h2 className="m-0 mt-1 text-2xl font-extrabold tracking-tight">{selection.matiere}</h2>
+                      <div className="mt-2 flex flex-wrap gap-2 text-xs font-semibold"><span className="rounded-full bg-white px-3 py-1.5">{selection.classe ?? "Sans classe"}</span><span className="rounded-full bg-white px-3 py-1.5">{selection.serie ?? (selection.voie === "technologique" ? "Technologique" : selection.voie === "generale" ? "Générale" : "Toutes voies")}</span><span className="rounded-full bg-white px-3 py-1.5">{niveauLisible(selection.niveau)}</span></div>
                     </div>
                   </div>
                   {selection.origine !== "cours" ? <p className="mb-0 mt-4 text-sm leading-6 text-[color:var(--color-encre-faible)]">{selection.origine === "inscription" ? "Cette classe vient de votre inscription. Créez ou rejoignez son cours pour y publier des documents." : "Vous avez déclaré cette matière, mais pas encore de classe. Précisez votre niveau pour accéder aux ressources correspondantes."}</p> : null}
-                  {selection.niveau === "inconnu" && selection.voie === "technologique" ? <p className="mb-0 mt-3 text-sm text-[color:var(--color-accent)]">Le niveau n&apos;est pas indiqué dans le nom de la classe : les ressources de première et terminale technologiques sont présentées ensemble, avec leur niveau précisé.</p> : null}
+                  {selection.niveauCommun ? <p className="mb-0 mt-4 rounded-xl border border-[#ead4df] bg-white/70 p-3 text-sm text-[#78435c]">Le niveau <strong>{niveauLisible(selection.niveau)}</strong> est fixé pour toute la classe par son responsable. <Link href="/professeur/classes" className="font-bold underline">Voir ma classe</Link></p> : <ChoixNiveau key={selection.cle} selection={selection.cle} actuel={selection.niveau} classe={selection.classe} />}
                 </section>
 
                 <form action="/app/prof/banque" method="get" role="search" className="mb-6 flex flex-col gap-2 sm:flex-row">
@@ -122,7 +125,7 @@ export default async function BanqueInformationsProfesseur({
                   </div>
                   <button type="submit" className="bouton bouton-primaire">Rechercher</button>
                 </form>
-                <p className="-mt-4 mb-6 text-xs leading-5 text-[color:var(--color-encre-faible)]">Si aucune fiche ne correspond, la recherche peut consulter Wikipédia avec les seuls mots saisis. Les séances, devoirs et données des élèves ne sont jamais transmis.</p>
+                <p className="-mt-4 mb-6 text-xs leading-5 text-[color:var(--color-encre-faible)]">Recherche dans les chapitres de ta matière. En l&apos;absence de résultat, seules les recherches publiques peuvent consulter des sources externes ; aucun cours privé ni donnée d&apos;élève n&apos;est envoyé.</p>
 
                 {coursPublies.length > 0 ? (
                   <section aria-labelledby="cours-publies-banque" className="mb-7">
@@ -141,7 +144,7 @@ export default async function BanqueInformationsProfesseur({
 
                 <section aria-labelledby="ressources-banque">
                   <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-                    <h3 id="ressources-banque" className="m-0 text-lg font-bold">Chapitres et fiches pédagogiques</h3>
+                    <h3 id="ressources-banque" className="m-0 text-xl font-extrabold tracking-tight">Explorer les chapitres</h3>
                     <span className="text-sm text-[color:var(--color-encre-faible)]">{ressources.filter((r) => parcoursPourRessource(r.id)).length} chapitres détaillés · {ressources.length} fiches</span>
                   </div>
                   {ressources.length === 0 ? (
@@ -149,19 +152,20 @@ export default async function BanqueInformationsProfesseur({
                       <p className="m-0 font-bold">Pas encore de fiche pour cette sélection.</p>
                       <p className="mb-0 mt-2 text-sm leading-6 text-[color:var(--color-encre-faible)]">{recherche ? documents.length ? "Des documents externes sont proposés ci-dessous, à vérifier avant de les utiliser en cours." : "Essayez un autre mot-clé ou effacez votre recherche." : "La bibliothèque est en cours de constitution. Nous n'affichons pas de fiches d'une autre matière pour remplir la page."}</p>
                     </div>
-                  ) : <div className="overflow-hidden rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)]">
+                  ) : <div className="grid gap-3 sm:grid-cols-2">
                     {fichesClassees.map((ressource) => (
-                      <article key={ressource.id} className="border-b border-[color:var(--color-bordure)] p-5 transition-colors last:border-b-0 hover:bg-[color:var(--color-surface-douce)] sm:p-6">
-                        <div className="mb-2 flex flex-wrap items-center gap-2 text-sm font-semibold text-[color:var(--color-accent)]">
+                      <article key={ressource.id} className="group flex min-w-0 flex-col rounded-[1.45rem] border border-[#e8dfe3] bg-white p-5 shadow-[0_5px_25px_-24px_#69324b] transition-all hover:-translate-y-0.5 hover:border-[#c89baa] hover:shadow-[0_15px_36px_-26px_#69324b] sm:p-6">
+                        <div className="mb-4 flex items-center justify-between"><span className="grid size-11 place-items-center rounded-[0.85rem] bg-[#f7e7ee] text-[#864a64]">{ressource.type === "mathematiques" || ressource.type === "physique" ? <Sparkles size={21} aria-hidden="true" /> : <BookOpen size={21} aria-hidden="true" />}</span><ArrowUpRight size={19} className="text-[#a58b96] transition-colors group-hover:text-[#80415d]" aria-hidden="true" /></div>
+                        <div className="mb-2 flex flex-wrap items-center gap-2 text-xs font-semibold text-[#864a64]">
                           <span>{ressource.matiere === "Histoire-géographie" ? ressource.type === "histoire" ? "Histoire" : "Géographie" : ressource.matiere}</span>
                           <span>{ressource.niveau === "tous" ? "Notion transversale" : `${niveauLisible(ressource.niveau)} ${ressource.voie === "technologique" ? "technologique" : ressource.voie === "generale" ? "générale" : ""}`}</span>
                         </div>
-                        <h4 className="m-0 text-lg font-bold leading-snug">{ressource.titre}</h4>
-                        <p className="mb-3 mt-2 text-sm leading-6 text-[color:var(--color-encre-faible)]">{ressource.resume}</p>
-                        <p className="my-3 text-xs font-semibold text-[color:var(--color-encre-faible)]">{parcoursPourRessource(ressource.id) ? `Chapitre détaillé · ${parcoursPourRessource(ressource.id)!.parties.length} parties de leçon · ${parcoursPourRessource(ressource.id)!.exercices.length} exercices corrigés` : "Fiche de révision · une question corrigée"}</p>
-                        <div className="flex flex-wrap gap-2 border-t border-[color:var(--color-bordure)] pt-4">
-                          <Link href={`/app/prof/banque/chapitres/${ressource.id}?selection=${encodeURIComponent(selection.cle)}`} className="bouton bouton-primaire text-sm"><BookOpen size={17} aria-hidden="true" /> Voir la leçon</Link>
-                          <Link href={`/app/prof/banque/chapitres/${ressource.id}?selection=${encodeURIComponent(selection.cle)}&onglet=exercices`} className="bouton bouton-secondaire text-sm"><Dumbbell size={17} aria-hidden="true" /> Exercices</Link>
+                        <h4 className="m-0 text-lg font-extrabold leading-snug tracking-tight">{ressource.titre}</h4>
+                        <p className="mb-3 mt-2 line-clamp-3 flex-1 text-sm leading-6 text-[#665b61]">{ressource.resume}</p>
+                        <p className="my-3 text-xs font-semibold text-[#827780]">{parcoursPourRessource(ressource.id) ? `${parcoursPourRessource(ressource.id)!.parties.length} parties · ${parcoursPourRessource(ressource.id)!.exercices.length} exercices corrigés` : "Fiche synthèse · question corrigée"}</p>
+                        <div className="grid grid-cols-2 gap-2 border-t border-[#eee2e8] pt-4">
+                          <Link href={`/app/prof/banque/chapitres/${ressource.id}?selection=${encodeURIComponent(selection.cle)}`} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-[#81445f] px-3 text-xs font-bold text-white no-underline hover:bg-[#6a334e]"><BookOpen size={16} aria-hidden="true" /> Leçon</Link>
+                          <Link href={`/app/prof/banque/chapitres/${ressource.id}?selection=${encodeURIComponent(selection.cle)}&onglet=exercices`} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-[#dec9d2] bg-white px-3 text-xs font-bold text-[#79415a] no-underline hover:bg-[#f9eaf1]"><Dumbbell size={16} aria-hidden="true" /> S&apos;exercer <ChevronRight size={14} aria-hidden="true" /></Link>
                         </div>
                       </article>
                     ))}

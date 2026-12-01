@@ -19,6 +19,7 @@ import {
 } from "@/lib/espace-professeur";
 import { FormulaireCreationClasse } from "./FormulaireCreation";
 import { EnseignementsSouhaites } from "./EnseignementsSouhaites";
+import { NiveauClasse } from "./NiveauClasse";
 
 export const metadata: Metadata = { title: "Mes classes" };
 
@@ -38,7 +39,7 @@ export const dynamic = "force-dynamic";
 export default async function PageClasses({
   searchParams,
 }: {
-  searchParams: Promise<{ classe?: string }>;
+  searchParams: Promise<{ classe?: string; niveau?: string }>;
 }) {
   const personne = await sessionCourante();
   if (personne === null) redirect("/connexion");
@@ -47,15 +48,18 @@ export default async function PageClasses({
   if (jeton === null) redirect("/connexion");
 
   const cours = await coursDuProfesseur(jeton);
-  const [classes, effectifs, projetInitial, organisation, matieresDeclarees] = await Promise.all([
+  const [classes, effectifs, projetInitial, organisation, matieresDeclarees, rattachement] = await Promise.all([
     classesDuProfesseur(jeton, cours),
     effectifsParClasse(jeton),
     projetDuProfesseur(jeton),
     personne.organizationId ? clientUtilisateur(jeton).from("organizations")
       .select("autonome").eq("id", personne.organizationId).maybeSingle() : Promise.resolve({ data: null }),
     matieresDeclareesDuProfesseur(jeton),
+    clientUtilisateur(jeton).from("teacher_school_choices").select("organization_id")
+      .eq("profile_id", personne.profileId).maybeSingle(),
   ]);
-  const creationAutonome = organisation.data?.autonome === true;
+  const ecoleEnAttente = organisation.data?.autonome === true && Boolean(rattachement.data);
+  const creationAutonome = organisation.data?.autonome === true && !ecoleEnAttente;
   const matieresAutorisees = creationAutonome ? matieresDeclarees : [...new Set(cours.map((c) => c.matiere))];
   const projet = { ...projetInitial, enseignements: projetInitial.enseignements.filter(
     (souhait) => matiereDeclaree(souhait.matiere, matieresAutorisees)) };
@@ -63,8 +67,9 @@ export default async function PageClasses({
   if (classes.length === 0) {
     return (
       <>
-        <TitreEspace titre={creationAutonome ? "On crée ta première classe ?" : "Tes classes et tes matières"} sousTitre={creationAutonome ? "Choisis parmi les classes indiquées à l'inscription, ou ajoutes-en une nouvelle." : "Les classes de ton établissement doivent être ouvertes par un responsable habilité."} />
-        <Link href="/rejoindre" className="bouton bouton-secondaire mt-4">Rejoindre la classe d’un collègue</Link>
+        <TitreEspace titre={ecoleEnAttente ? "Ton lycée examine ton inscription" : creationAutonome ? "On crée ta première classe ?" : "Tes classes et tes matières"} sousTitre={ecoleEnAttente ? "Tes classes existent déjà dans le lycée choisi. Un responsable doit valider ta demande avant d'ouvrir tes cours." : creationAutonome ? "Choisis parmi les classes indiquées à l'inscription, ou ajoutes-en une nouvelle." : "Les classes de ton établissement doivent être ouvertes par un responsable habilité."} />
+        {ecoleEnAttente ? <section className="mt-5 max-w-2xl rounded-2xl border border-[#eed3df] bg-[#fff8fb] p-5"><h2 className="m-0 text-lg font-bold">Tes cours peuvent commencer en privé</h2><p className="mt-2 text-sm leading-6 text-[#6b5660]">Pendant la validation, importe des leçons dans ton studio personnel et consulte la banque. Aucun élève n&apos;y a accès. Tu choisiras la classe partagée après l&apos;accord du responsable.</p><div className="mt-3 flex flex-wrap gap-2"><Link href="/professeur/studio" className="bouton bouton-primaire">Préparer un brouillon</Link><Link href="/acces-en-attente" className="bouton bouton-secondaire">Suivre mes demandes</Link></div></section> : null}
+        <Link href="/rejoindre" className="bouton bouton-secondaire mt-4">J&apos;ai un code donné par un collègue</Link>
         <div className="mt-7"><EnseignementsSouhaites projet={projet} classes={classes} creationAutonome={creationAutonome} matieresAutorisees={matieresAutorisees} /></div>
         {creationAutonome ? (
         <div className="mt-7 grid items-start gap-6 max-w-2xl">
@@ -79,7 +84,12 @@ export default async function PageClasses({
 
   const parametres = await searchParams;
   const choisie = classes.find((classe) => classe.id === parametres.classe) ?? classes[0]!;
-  const eleves = await elevesDeLaClasse(jeton, choisie.id);
+  const [eleves, niveauLu, classeLue] = await Promise.all([
+    elevesDeLaClasse(jeton, choisie.id),
+    clientUtilisateur(jeton).from("class_level_settings").select("level").eq("class_id", choisie.id).maybeSingle(),
+    clientUtilisateur(jeton).from("classes").select("professeur_principal").eq("id", choisie.id).maybeSingle(),
+  ]);
+  const responsableNiveau = classeLue.data?.professeur_principal === personne.profileId || personne.roles.includes("admin");
   const enseignementUnique = choisie.enseignements.length === 1 ? choisie.enseignements[0] : null;
 
   return (
@@ -104,7 +114,7 @@ export default async function PageClasses({
             { titre: "Créer un devoir", href: enseignementUnique ? `/professeur/devoirs/nouveau?cours=${enseignementUnique.id}` : "#enseignements-classe", Icone: ClipboardPen },
             { titre: "Nouvelle séance", href: enseignementUnique ? `/studio?cours=${enseignementUnique.id}#creer-une-seance` : "#enseignements-classe", Icone: BookOpenText },
             { titre: "Ajouter un élève", href: `/professeur/classes/importer?classe=${choisie.id}`, Icone: UserRoundPlus },
-            { titre: "Invitations", href: `/app/classes/${choisie.id}/membres`, Icone: Mail },
+            { titre: "Inviter un collègue", href: `/app/classes/${choisie.id}/membres#code`, Icone: Mail },
           ].map(({ titre, href, Icone }) => <Link key={titre} href={href} className="flex min-h-28 min-w-0 flex-col items-start justify-between rounded-2xl border border-[color:var(--color-bordure)] bg-white p-4 text-[color:var(--color-encre)] no-underline shadow-sm transition-colors hover:border-[color:var(--color-accent)] hover:bg-[color:var(--color-rose-clair)]">
             <Icone size={23} className="text-[color:var(--color-accent)]" aria-hidden="true" />
             <span className="text-sm font-bold leading-snug">{titre}</span>
@@ -120,7 +130,7 @@ export default async function PageClasses({
 
       <div className="flex flex-col">
       <section className="order-2 mt-8 border-t border-[color:var(--color-bordure)] pt-6 lg:order-1 lg:mt-0 lg:border-0 lg:pt-0" aria-label="Gestion des classes et des matières">
-      <Link href="/rejoindre" className="bouton bouton-secondaire">Rejoindre la classe d’un collègue</Link>
+      <Link href="/rejoindre" className="bouton bouton-secondaire">J&apos;ai un code donné par un collègue</Link>
       <div className="mt-6"><EnseignementsSouhaites projet={projet} classes={classes} creationAutonome={creationAutonome} matieresAutorisees={matieresAutorisees} /></div>
 
       {creationAutonome ? (
@@ -160,6 +170,8 @@ export default async function PageClasses({
         </nav>
 
         <section>
+          {parametres.niveau === "erreur" ? <p role="alert" className="mb-4 rounded-xl border border-[#e8bccf] bg-[#fff3f7] p-4 text-sm">La classe a bien été créée, mais l&apos;enregistrement de son niveau n&apos;a pas abouti. Réessaie ci-dessous : ne recrée pas la classe.</p> : null}
+          <NiveauClasse classe={choisie.id} libelle={choisie.label} actuel={niveauLu.data?.level ?? null} responsable={responsableNiveau} />
           <div className="hidden flex-wrap items-baseline justify-between gap-3 border-b border-[color:var(--color-bordure)] pb-2 lg:flex">
             <h2 className="text-[length:var(--text-h2-app)] leading-[var(--text-h2-app--line-height)]">
               {choisie.label}
@@ -205,7 +217,7 @@ export default async function PageClasses({
           <div className="mt-4 hidden flex-wrap gap-3 lg:flex">
             {creationAutonome && eleves.some((eleve) => peutPreparerInvitationEleve(eleve.etatCompte)) ? <Link className="bouton bouton-primaire" href="#inviter-eleves">Inviter mes élèves</Link> : null}
             <Link className="bouton bouton-secondaire" href={`/professeur/classes/importer?classe=${choisie.id}`}>Ajouter des élèves</Link>
-            <Link className="bouton bouton-secondaire" href={`/app/classes/${choisie.id}/membres`}>Gérer les invitations</Link>
+            <Link className="bouton bouton-secondaire" href={`/app/classes/${choisie.id}/membres#code`}>Inviter un autre professeur</Link>
           </div>
 
           <section id="enseignements-classe" aria-label="Enseignements de la classe" className="my-6 scroll-mt-24">

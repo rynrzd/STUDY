@@ -10,16 +10,17 @@ import styles from "./verification-courriel.module.css";
 
 const DESTINATION_PROFESSEUR = "/professeur?bienvenue=1";
 
-function AdresseConfirmee({ compact = false }: { compact?: boolean }) {
+function AdresseConfirmee({ compact = false, codeClasse }: { compact?: boolean; codeClasse?: string }) {
   const routeur = useRouter();
+  const destination = codeClasse ? `/rejoindre?code=${codeClasse}` : DESTINATION_PROFESSEUR;
   useEffect(() => {
     // On laisse le temps de voir le vrai succès renvoyé par Supabase. Le lien
     // reste utilisable si la navigation automatique est interrompue.
     const prefereReduit = window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
       document.querySelector('[data-effets="reduits"], [data-effets="desactives"]') !== null;
-    const minuterie = window.setTimeout(() => routeur.replace(DESTINATION_PROFESSEUR), prefereReduit ? 100 : 1150);
+    const minuterie = window.setTimeout(() => routeur.replace(destination), prefereReduit ? 100 : 1150);
     return () => window.clearTimeout(minuterie);
-  }, [routeur]);
+  }, [routeur, destination]);
 
   return (
     <section className={`${styles.carte} ${styles.carteReussie} ${compact ? styles.compact : ""}`} aria-labelledby="confirmation-reussie-titre">
@@ -32,8 +33,8 @@ function AdresseConfirmee({ compact = false }: { compact?: boolean }) {
       </div>
       <p className={styles.surtitre}><Sparkles size={15} aria-hidden="true" /> C&apos;est validé !</p>
       <h2 id="confirmation-reussie-titre" className={styles.titreReussi}>Ton adresse est confirmée !</h2>
-      <p className={styles.texteReussi} role="status">Bienvenue chez AvecStudy. Ton espace professeur s&apos;ouvre…</p>
-      <a className={`bouton bouton-primaire ${styles.accesDirect}`} href={DESTINATION_PROFESSEUR}>Entrer dans mon espace</a>
+      <p className={styles.texteReussi} role="status">{codeClasse ? "Ton code de classe est prêt. Choisis ta matière pour envoyer la demande au responsable." : "Bienvenue chez AvecStudy. Ton espace professeur s’ouvre…"}</p>
+      <a className={`bouton bouton-primaire ${styles.accesDirect}`} href={destination}>{codeClasse ? "Demander à rejoindre la classe" : "Entrer dans mon espace"}</a>
     </section>
   );
 }
@@ -65,7 +66,7 @@ export function RenvoyerCode({ adresse }: { adresse: string }) {
 
 export function UtiliserCode({ adresse, compact = false, dansInscription = false }: { adresse?: string; compact?: boolean; dansInscription?: boolean }) {
   const [etat, action, attente] = useActionState(confirmerCodeProfesseur, ETAT_INSCRIPTION_PROFESSEUR);
-  if (etat.etat === "confirmee") return <AdresseConfirmee compact={compact} />;
+  if (etat.etat === "confirmee") return <AdresseConfirmee compact={compact} codeClasse={etat.codeClasse} />;
 
   return (
     <section aria-label={dansInscription && !compact ? "Saisir le code de vérification" : undefined} aria-labelledby={dansInscription && !compact ? undefined : "confirmation-code-titre"} className={`${styles.carte} ${compact ? styles.compact : ""}`} data-attente={attente || undefined}>

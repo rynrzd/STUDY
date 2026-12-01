@@ -5,6 +5,7 @@ import { RESSOURCES_COMPLEMENTAIRES } from "./banque-contenus-etendus.ts";
 import { NOUVELLES_LANGUES } from "./banque-nouvelles-langues.ts";
 import { NOUVELLES_TECH } from "./banque-nouvelles-tech.ts";
 import { CHAPITRES_RENFORCES } from "./banque-chapitres-renforcement.ts";
+import { CHAPITRES_CIBLES } from "./banque-ajouts-cibles.ts";
 
 /**
  * Référentiel public : une matière ne se déduit jamais de la série STI2D.
@@ -27,6 +28,8 @@ export interface AffectationBanque extends ContextePedagogique {
   readonly classe: string | null;
   readonly coursId: string | null;
   readonly origine: "cours" | "inscription" | "declaration";
+  /** Niveau vérifié pour toute la classe, prioritaire sur les préférences privées. */
+  readonly niveauCommun?: boolean;
 }
 
 export interface RessourceInformation {
@@ -100,6 +103,16 @@ export function cleMatiereBanque(matiere: string): string {
 
 export function cleSelectionBanque(matiere: string, classe: string | null): string {
   return `${cleMatiereBanque(matiere)}|${nomNormalise(classe ?? "")}`;
+}
+
+/** Un niveau explicitement choisi prime sur un libellé ambigu (STI2D2).
+ * Il ne crée jamais une affectation ni un droit sur la classe. */
+export function niveauDeBanque(
+  affectation: AffectationBanque,
+  preferences: ReadonlyMap<string, NiveauBanque>,
+): AffectationBanque {
+  const niveau = preferences.get(affectation.cle);
+  return niveau && niveau !== "inconnu" ? { ...affectation, niveau } : affectation;
 }
 
 /**
@@ -573,4 +586,5 @@ export const RESSOURCES_BANQUE: readonly RessourceInformation[] = [
   ...NOUVELLES_LANGUES.map((entree) => entree.fiche),
   ...NOUVELLES_TECH.map((entree) => entree.fiche),
   ...CHAPITRES_RENFORCES.map((entree) => entree.fiche),
+  ...CHAPITRES_CIBLES.map((entree) => entree.fiche),
 ] as const;
