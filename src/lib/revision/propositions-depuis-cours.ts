@@ -8,6 +8,7 @@
  * des entraînements non notés, liés à la source. Les questions rédigées ne
  * sont jamais présentées comme auto-corrigées.
  */
+import { consignesCibleesPourPassage } from "./methode-personnalisee.ts";
 
 export interface PassagePourExercice {
   readonly texte: string;
@@ -240,8 +241,8 @@ function motsDeLaPhrase(phrase: string): { mot: string; debut: number }[] {
 }
 
 function phrasesDe(passage: PassagePourExercice): string[] {
-  return passage.texte.replace(/\s+/gu, " ").trim().split(/(?<=[.!?;])\s+/u).slice(0, 30)
-    .filter((phrase) => phrase.length >= 50 && phrase.length <= 340);
+  return passage.texte.replace(/\s+/gu, " ").trim().split(/(?<=[.!?;。！？])\s*/u).slice(0, 30)
+    .filter((phrase) => (phrase.length >= 50 || (/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(phrase) && phrase.length >= 28)) && phrase.length <= 340);
 }
 
 function lacunesDes(passages: readonly PassagePourExercice[]): LacuneSource[] {
@@ -362,7 +363,7 @@ type Groupe =
   | { readonly type: "definition"; readonly definition: Definition; readonly distracteurs: readonly Definition[]; readonly nombre: number }
   | { readonly type: "lacune"; readonly lacune: LacuneSource; readonly nombre: number }
   | { readonly type: "annee"; readonly annee: AnneeSource; readonly nombre: number }
-  | { readonly type: "redaction"; readonly passages: readonly PassagePourExercice[]; readonly nombre: number };
+  | { readonly type: "redaction"; readonly passages: readonly PassagePourExercice[]; readonly nombre: number; readonly matiere: string };
 
 /** Nombre d'éléments des premiers tours : sert à indexer sans créer 5 000 objets en mémoire. */
 function nombreAvantTour(groupes: readonly Groupe[], tour: number): number {
@@ -437,12 +438,15 @@ function construireProposition(groupe: Groupe, variante: number): PropositionExe
   const passageIndex = Math.floor(variante / CONSIGNES.length);
   const consigneIndex = variante % CONSIGNES.length;
   const passage = groupe.passages[passageIndex]!;
+  // Les premiers exercices sont adaptés à la discipline et aux indices
+  // réellement présents dans CE passage, puis viennent les tâches générales.
+  const consignes = [...consignesCibleesPourPassage(groupe.matiere, passage), ...CONSIGNES.slice(0, 20)];
   const extrait = passage.texte.trim().slice(0, 280);
   const extraitEnonce = passage.texte.trim().replace(/\s+/gu, " ").slice(0, 160);
   return {
     id: `redaction-${passageIndex}-${consigneIndex}-${sourceDe(passage)}`,
     kind: "texte",
-    enonce: `À partir de l'extrait « ${extraitEnonce}${passage.texte.trim().length > 160 ? "…" : ""} », ${CONSIGNES[consigneIndex]}`,
+    enonce: `À partir de l'extrait « ${extraitEnonce}${passage.texte.trim().length > 160 ? "…" : ""} », ${consignes[consigneIndex]}`,
     choix: [], bonne: "", tolerance: "0",
     indice: "Appuie chaque idée sur une information réellement présente dans l'extrait.",
     explication: `Passage de référence à relire et à valider par le professeur (« ${sourceDe(passage)} ») : ${extrait}`.slice(0, 4000),
@@ -497,7 +501,10 @@ export function proposerExercicesDepuisCours(
   const definitions = definitionsDes(passages);
   const lacunes = lacunesDes(passages);
   const annees = anneesDes(passages);
-  const redactions = passages.filter((p) => p.texte.trim().length >= 50);
+  // Les phrases chinoises et japonaises portent davantage d'informations par
+  // caractère. Un seuil latin de 50 les excluait à tort de la révision.
+  const redactions = passages.filter((p) => p.texte.trim().length >= 50
+    || (/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(p.texte) && p.texte.trim().length >= 28));
   const groupes: Groupe[] = [
     ...trouves.map((t) => ({ type: "calcul" as const, relation: t.relation, passages: t.passages, nombre: VARIANTES_PAR_RELATION })),
     ...(definitions.length >= 3 ? definitions.flatMap((definition) => {
@@ -506,13 +513,11 @@ export function proposerExercicesDepuisCours(
     }) : []),
     ...lacunes.map((lacune) => ({ type: "lacune" as const, lacune, nombre: 1 })),
     ...annees.map((annee) => ({ type: "annee" as const, annee, nombre: 1 })),
-    ...(redactions.length ? [{ type: "redaction" as const, passages: redactions, nombre: redactions.length * CONSIGNES.length }] : []),
+    ...(redactions.length ? [{ type: "redaction" as const, passages: redactions, nombre: redactions.length * CONSIGNES.length, matiere: options.matiere ?? "" }] : []),
   ];
   const capacite = groupes.reduce((total, groupe) => total + groupe.nombre, 0);
   const propositions: PropositionExercice[] = [];
-  // Le nom de la matière n'est jamais une liste blanche. Toutes les matières
-  // passent par la même validation des sources et des propositions.
-  void options.matiere;
+  // Aucune matière n'est exclue : le profil ne fait qu'orienter les consignes.
   for (let rang = lot * limite; rang < Math.min((lot + 1) * limite, capacite); rang++) {
     const { groupe, variante } = elementAuRang(groupes, rang);
     propositions.push(construireProposition(groupe, variante));
