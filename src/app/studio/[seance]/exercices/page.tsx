@@ -29,7 +29,7 @@ export default async function PageExercicesStudio({ params, searchParams }: { pa
   const s = await lireSeance(jeton, id);
   if (s === null) notFound();
   const client = clientUtilisateur(jeton);
-  const [exercices, notions, agregats, contenu, blocs, devoirCible] = await Promise.all([
+  const [exercices, notions, agregats, contenu, blocs, devoirCible, espace] = await Promise.all([
     client
       .from("exercices")
       .select("id, notion_id, archived_at, exercice_versions(id, version, kind, enonce, choix, published_at)")
@@ -44,6 +44,7 @@ export default async function PageExercicesStudio({ params, searchParams }: { pa
       ? client.from("assignments").select("id, title, instructions, lesson_id, teaching_space_id, revision_notions")
           .eq("id", devoirId!).eq("lesson_id", id).eq("teaching_space_id", s.teaching_space_id).maybeSingle()
       : Promise.resolve({ data: null }),
+    client.from("teaching_spaces").select("subjects(label)").eq("id", s.teaching_space_id).maybeSingle(),
   ]);
   const versionDocument = contenu.data?.content_version_id
     ? await revision(jeton, contenu.data.content_version_id)
@@ -70,7 +71,12 @@ export default async function PageExercicesStudio({ params, searchParams }: { pa
     })),
   ];
   const lot = /^\d{1,4}$/u.test(numeroLot ?? "") ? Math.min(9_999, Number(numeroLot)) : 0;
-  const propositions = proposerExercicesDepuisCours(passages, { lot, limite: 12 });
+  const matiereBrute: unknown = espace.data?.subjects;
+  const matiere = Array.isArray(matiereBrute)
+    ? typeof matiereBrute[0]?.label === "string" ? matiereBrute[0].label : ""
+    : matiereBrute && typeof matiereBrute === "object" && "label" in matiereBrute && typeof matiereBrute.label === "string"
+      ? matiereBrute.label : "";
+  const propositions = proposerExercicesDepuisCours(passages, { lot, limite: 12, matiere });
   const liste = (exercices.data ?? []) as {
     id: string;
     notion_id: string | null;
@@ -152,6 +158,7 @@ export default async function PageExercicesStudio({ params, searchParams }: { pa
               lot={lot}
               passagesLus={propositions.passagesLus}
               capacite={propositions.capacite}
+              relationsReconnues={propositions.relationsReconnues}
               devoir={devoirCible.data?.id ?? null}
               notionParDefaut={devoirCible.data?.revision_notions?.length === 1 ? devoirCible.data.revision_notions[0] : null}
               base={versionBase ? { exercice: versionBase.e.id, kind: versionBase.v.kind, enonce: versionBase.v.enonce, choix: versionBase.v.choix ?? [], notion: versionBase.e.notion_id } : undefined}

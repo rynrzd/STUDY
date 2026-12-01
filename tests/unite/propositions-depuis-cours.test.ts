@@ -98,6 +98,42 @@ test("les sujets non scientifiques ont des questions rédigées et des rappels d
   assert.ok(resultat.propositions.every((p) => p.explication.includes("révolution industrielle") || p.explication.includes("Passage de référence")));
 });
 
+test("les 24 consignes d'une leçon restent toujours définies et la première reprend la notion attestée", () => {
+  const passage = [{ titre: "Rotterdam et les échanges", texte: "Le port de Rotterdam relie des terminaux industriels aux réseaux ferroviaires européens et aux grandes routes maritimes. Les marchandises circulent vers l'arrière-pays grâce aux infrastructures logistiques." }];
+  const redactions = [0, 1].flatMap((lot) => proposerExercicesDepuisCours(passage,
+    { matiere: "Histoire-géographie", limite: 24, lot }).propositions).filter((p) => p.kind === "texte");
+  assert.equal(redactions.length, 24);
+  assert.match(redactions[0]!.enonce, /sur « Rotterdam/u);
+  for (const exercice of redactions) {
+    assert.ok(!exercice.enonce.includes("undefined"), exercice.enonce);
+    assert.ok(!exercice.enonce.includes("null"), exercice.enonce);
+    assert.equal(exercice.bonne, "", "Pas d'autocorrection inventée pour une rédaction");
+  }
+});
+
+test("les premières rédactions couvrent plusieurs passages au lieu de rester bloquées sur le premier", () => {
+  const sources = [
+    { titre: "Ports", origine: "paragraphe A", texte: "Rotterdam dispose de terminaux logistiques et de connexions fluviales utiles aux transports internationaux et à l'industrie." },
+    { titre: "Ports", origine: "paragraphe B", texte: "Hambourg est un port important qui organise des échanges de marchandises avec plusieurs espaces productifs européens." },
+    { titre: "Ports", origine: "paragraphe C", texte: "Anvers bénéficie d'un réseau de canaux et de voies ferroviaires reliant les quartiers portuaires aux territoires intérieurs." },
+  ];
+  const questions = proposerExercicesDepuisCours(sources, { matiere: "Géographie", limite: 12 }).propositions;
+  const redactions = questions.filter((p) => p.kind === "texte");
+  assert.ok(redactions.length >= 3);
+  assert.equal(new Set(redactions.slice(0, 3).map((p) => p.source)).size, 3);
+  assert.ok(redactions.some((p) => p.enonce.includes("Hambourg")));
+  assert.ok(redactions.some((p) => p.enonce.includes("Anvers")));
+});
+
+test("une leçon courte exploitable donne des questions sans inventer de correction", () => {
+  const sources = [{ titre: "SVT · Mitose", texte: "La mitose divise une cellule en deux cellules." }];
+  const resultat = proposerExercicesDepuisCours(sources, { matiere: "SVT", limite: 10 });
+  assert.equal(resultat.capacite, 2);
+  assert.equal(resultat.propositions.length, 2);
+  assert.ok(resultat.propositions.every((p) => p.kind === "texte" && p.bonne === ""));
+  assert.ok(resultat.propositions.some((p) => p.enonce.includes("mitose")));
+});
+
 test("deux blocs d'une même séance ont des rappels distincts et vérifiables", () => {
   const sources = [
     { titre: "Les ports européens", origine: "Séance publiée", texte: "Le port de Rotterdam concentre des terminaux spécialisés et des connexions ferroviaires vers plusieurs régions du continent européen." },
