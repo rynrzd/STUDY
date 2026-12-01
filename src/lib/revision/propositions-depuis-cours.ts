@@ -240,6 +240,28 @@ function motsDeLaPhrase(phrase: string): { mot: string; debut: number }[] {
     .filter(({ mot }) => !MOTS_NON_PEDAGOGIQUES.has(motNormalise(mot)));
 }
 
+/** Privilégie la notion réellement présente dans la leçon, pas un thème supposé. */
+function sujetAtteste(passage: PassagePourExercice): string | null {
+  const texte = motNormalise(passage.texte);
+  // Conserver un intitulé naturel (« loi d'Ohm ») quand le support le cite,
+  // plutôt que sélectionner isolément son dernier mot (« d'Ohm »).
+  const fragmentsTitre = passage.titre.split(/[·|—:]/u).map((s) => s.trim()).filter(Boolean);
+  const titreExact = [...fragmentsTitre].reverse().find((fragment) =>
+    fragment.length >= 4 && fragment.length <= 90 && texte.includes(motNormalise(fragment)));
+  if (titreExact) return titreExact;
+  const motsTitre = motsDeLaPhrase(passage.titre)
+    .filter(({ mot }) => texte.includes(motNormalise(mot)))
+    .map(({ mot }) => mot);
+  if (motsTitre.length > 0) return motsTitre.slice(0, 3).join(" ").slice(0, 90);
+
+  // Les noms propres explicitement cités sont souvent la notion centrale
+  // (Rotterdam, Aristote, Python...), même si le titre est générique.
+  const mots = motsDeLaPhrase(passage.texte.slice(0, 500));
+  const propre = mots.find(({ mot, debut }) => debut > 0 && mot[0] !== mot[0]?.toLocaleLowerCase("fr"));
+  if (propre) return propre.mot;
+  return mots.length >= 3 ? mots.slice(0, 2).map(({ mot }) => mot).join(" ") : null;
+}
+
 function phrasesDe(passage: PassagePourExercice): string[] {
   return passage.texte.replace(/\s+/gu, " ").trim().split(/(?<=[.!?;。！？])\s*/u).slice(0, 30)
     .filter((phrase) => (phrase.length >= 50 || (/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(phrase) && phrase.length >= 28)) && phrase.length <= 340);
@@ -435,18 +457,27 @@ function construireProposition(groupe: Groupe, variante: number): PropositionExe
     };
   }
 
-  const passageIndex = Math.floor(variante / CONSIGNES.length);
-  const consigneIndex = variante % CONSIGNES.length;
+  // Faire apparaître plusieurs passages dès le premier lot : auparavant les
+  // 24 premières rédactions concernaient uniquement le premier paragraphe.
+  const passageIndex = variante % groupe.passages.length;
+  const consigneIndex = Math.floor(variante / groupe.passages.length);
   const passage = groupe.passages[passageIndex]!;
-  // Les premiers exercices sont adaptés à la discipline et aux indices
-  // réellement présents dans CE passage, puis viennent les tâches générales.
-  const consignes = [...consignesCibleesPourPassage(groupe.matiere, passage), ...CONSIGNES.slice(0, 20)];
+  const ciblees = consignesCibleesPourPassage(groupe.matiere, passage);
+  const sujet = sujetAtteste(passage);
+  // Exactement 24 tâches par passage. Les quatre premières sont propres à la
+  // stratégie de la matière ; les vingt autres sont transversales. L'ancienne
+  // concaténation pouvait produire une consigne « undefined ».
+  const consigne = consigneIndex === 0 && sujet
+    ? `explique précisément ce que le cours affirme sur « ${sujet} » et justifie ta réponse avec un élément de ce passage.`
+    : consigneIndex === 1 && passage.texte.trim().length < 50
+      ? "reformule l'information principale avec tes propres mots, sans inventer un autre fait."
+    : consigneIndex < ciblees.length ? ciblees[consigneIndex]! : CONSIGNES[consigneIndex]!;
   const extrait = passage.texte.trim().slice(0, 280);
   const extraitEnonce = passage.texte.trim().replace(/\s+/gu, " ").slice(0, 160);
   return {
     id: `redaction-${passageIndex}-${consigneIndex}-${sourceDe(passage)}`,
     kind: "texte",
-    enonce: `À partir de l'extrait « ${extraitEnonce}${passage.texte.trim().length > 160 ? "…" : ""} », ${consignes[consigneIndex]}`,
+    enonce: `À partir de l'extrait « ${extraitEnonce}${passage.texte.trim().length > 160 ? "…" : ""} », ${consigne}`,
     choix: [], bonne: "", tolerance: "0",
     indice: "Appuie chaque idée sur une information réellement présente dans l'extrait.",
     explication: `Passage de référence à relire et à valider par le professeur (« ${sourceDe(passage)} ») : ${extrait}`.slice(0, 4000),
@@ -505,6 +536,10 @@ export function proposerExercicesDepuisCours(
   // caractère. Un seuil latin de 50 les excluait à tort de la révision.
   const redactions = passages.filter((p) => p.texte.trim().length >= 50
     || (/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(p.texte) && p.texte.trim().length >= 28));
+  // Une phrase de cours courte mais informative reste utilisable : deux
+  // tâches de lecture, pas 24 reformulations artificielles d'une seule ligne.
+  const redactionsCourtes = passages.filter((p) => p.texte.trim().length >= 35
+    && p.texte.trim().length < 50 && motsDeLaPhrase(p.texte).length >= 4);
   const groupes: Groupe[] = [
     ...trouves.map((t) => ({ type: "calcul" as const, relation: t.relation, passages: t.passages, nombre: VARIANTES_PAR_RELATION })),
     ...(definitions.length >= 3 ? definitions.flatMap((definition) => {
@@ -514,6 +549,7 @@ export function proposerExercicesDepuisCours(
     ...lacunes.map((lacune) => ({ type: "lacune" as const, lacune, nombre: 1 })),
     ...annees.map((annee) => ({ type: "annee" as const, annee, nombre: 1 })),
     ...(redactions.length ? [{ type: "redaction" as const, passages: redactions, nombre: redactions.length * CONSIGNES.length, matiere: options.matiere ?? "" }] : []),
+    ...(redactionsCourtes.length ? [{ type: "redaction" as const, passages: redactionsCourtes, nombre: redactionsCourtes.length * 2, matiere: options.matiere ?? "" }] : []),
   ];
   const capacite = groupes.reduce((total, groupe) => total + groupe.nombre, 0);
   const propositions: PropositionExercice[] = [];

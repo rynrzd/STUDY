@@ -8,6 +8,7 @@ import { creerExercice } from "./actions";
 import { lireExercice } from "@/lib/revision/validation-exercice";
 import { TestExercice, type ExerciceATester } from "./TestExercice";
 import type { PropositionExercice } from "@/lib/revision/propositions-depuis-cours";
+import { VARIANTES_PAR_RELATION } from "@/lib/revision/propositions-depuis-cours";
 
 export function FormulaireExercice({
   seance,
@@ -17,6 +18,7 @@ export function FormulaireExercice({
   lot = 0,
   passagesLus = 0,
   capacite = 0,
+  relationsReconnues = 0,
   devoir = null,
   notionParDefaut = null,
 }: {
@@ -26,6 +28,7 @@ export function FormulaireExercice({
   lot?: number;
   passagesLus?: number;
   capacite?: number;
+  relationsReconnues?: number;
   devoir?: string | null;
   notionParDefaut?: string | null;
   /** Pour créer la version suivante d'un exercice existant. */
@@ -40,6 +43,8 @@ export function FormulaireExercice({
   const formulaire = useRef<HTMLFormElement>(null);
   const [test, setTest] = useState<{ exercice: ExerciceATester; numero: number } | null>(null);
   const [selection, setSelection] = useState<string | null>(null);
+  const variantesCalcul = relationsReconnues * VARIANTES_PAR_RELATION;
+  const activitesSupport = Math.max(0, capacite - variantesCalcul);
 
   return (
     <form action={action} ref={formulaire} key={importe?.numero ?? 0} className="min-w-0">
@@ -50,9 +55,9 @@ export function FormulaireExercice({
           <p className="my-2 text-sm leading-6 text-[color:var(--color-encre-faible)]">
             {passagesLus === 0
               ? "Ajoute du texte lisible à cette séance ou importe un cours pour obtenir des propositions."
-              : `${passagesLus} passages lisibles · ${capacite.toLocaleString("fr-FR")} variantes indexées à partir de ces sources. Choisis une proposition, puis vérifie la question, la correction et la notion avant de publier.`}
+              : `${passagesLus} passages lisibles · ${activitesSupport.toLocaleString("fr-FR")} activités de compréhension fondées sur le texte${variantesCalcul ? ` · ${variantesCalcul.toLocaleString("fr-FR")} variantes numériques issues de ${relationsReconnues} formule${relationsReconnues > 1 ? "s" : ""}` : ""}. Choisis une proposition et vérifie son contenu avant de publier.`}
           </p>
-          {passagesLus > 0 && capacite < 5_000 ? <p className="mb-3 text-sm text-[color:var(--color-encre-faible)]">La matière accepte davantage d&apos;exercices : ajoute des passages précis au cours pour enrichir la banque sans fabriquer de faux doublons.</p> : null}
+          {passagesLus > 0 ? <p className="mb-3 text-sm text-[color:var(--color-encre-faible)]">Les variantes numériques reprennent une même méthode avec d&apos;autres valeurs : ce ne sont pas des milliers de corrections pédagogiques différentes. Pour une autre notion, ajoute un passage explicatif précis ; tu peux toujours créer ton exercice librement.</p> : null}
           {propositions.length > 0 ? <div className="grid max-h-[380px] gap-2 overflow-y-auto pr-1">
             {propositions.map((proposition) => <button
               key={proposition.id}

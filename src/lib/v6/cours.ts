@@ -178,7 +178,10 @@ export async function seanceDetail(jeton: string, id: string): Promise<SeanceDet
 export function paragraphesDeLaSeance(s: SeanceDetail): string[] {
   return [
     ...(s.document?.document.blocs.map((b) => texteDuBloc(b)) ?? []),
-    ...s.blocs.map((b) => String(b.contenu.texte ?? b.contenu.consigne ?? b.contenu.titre ?? "")),
+    // Une consigne de devoir ou d'exercice n'est pas une leçon : les parcours
+    // « à partir du cours » doivent s'appuyer sur du contenu explicatif.
+    ...s.blocs.filter((b) => b.kind === "texte" || b.kind === "document")
+      .map((b) => String(b.contenu.texte ?? b.contenu.titre ?? "")),
   ].filter((t) => t.trim().length > 0);
 }
 
