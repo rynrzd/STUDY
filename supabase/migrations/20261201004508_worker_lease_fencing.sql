@@ -1,4 +1,4 @@
--- Migration appliquée après le durcissement des permissions (20261201004501).
+-- Migration appliquée après le durcissement des permissions (20261201004507).
 -- Un bail expiré peut être repris pendant que le worker précédent travaille.
 -- Chaque prise reçoit un jeton différent : seul le détenteur du bail courant
 -- peut battre, terminer ou échouer le travail. La vérification du seul UUID

@@ -1,4 +1,4 @@
--- Migration appliquée après la déclaration des matières (version 20261129184233).
+-- Migration appliquée après les classes partagées (version 20261201004506).
 -- Le rôle générique éditeur n'est pas une capacité d'administration.
 -- Les fonctions service_role revérifient celle-ci à chaque mutation, sans
 -- supposer qu'un gabarit de page ou une Server Action l'a déjà fait.
