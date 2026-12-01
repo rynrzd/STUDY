@@ -18,6 +18,13 @@ import type { Etat } from "./demande-commerciale.ts";
  * oubliait ce contrôle, la base refuserait quand même.
  */
 
+/** Capacité fine, relue à chaque action même si la session porte « editeur ». */
+export async function capaciteAdministrationEditeur(acteur: string): Promise<boolean> {
+  const { data, error } = await clientExploitation("administration_des_comptes")
+    .rpc("admin_capacite", { p_acteur: acteur });
+  return error === null && data === true;
+}
+
 /* -------------------------------------------------------------------------- */
 /* Demandes commerciales                                                       */
 /* -------------------------------------------------------------------------- */

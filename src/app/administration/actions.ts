@@ -5,6 +5,7 @@ import { z } from "zod";
 import {
   changerEtatDemande,
   changerEtatEtablissement,
+  capaciteAdministrationEditeur,
   creerAdministrateur,
   creerEtablissement,
   suspendreCompte,
@@ -37,6 +38,10 @@ async function exigerExploitant(): Promise<string> {
   // volé permettrait de détourner.
   if (!(await assuranceSuffisante(personne))) {
     throw new Error(REFUS_ASSURANCE);
+  }
+
+  if (!(await capaciteAdministrationEditeur(personne.profileId))) {
+    throw new Error("Action refusée.");
   }
 
   return personne.profileId;
