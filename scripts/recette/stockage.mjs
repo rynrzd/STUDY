@@ -24,7 +24,7 @@
 
 import { createClient } from "@supabase/supabase-js";
 import pg from "pg";
-import { chargerEnv, titre, exiger } from "../_commun.mjs";
+import { chargerEnv, titre, exiger, connexionPostgresSecurisee } from "../_commun.mjs";
 import { clesImagesStudio } from "./images-studio.mjs";
 
 chargerEnv();
@@ -69,8 +69,7 @@ async function objets(stockage, prefixe = "", profondeur = 0) {
 titre("AvecStudy — stockage et base");
 
 const sql = new pg.Client({
-  connectionString: process.env.WORKER_DATABASE_URL,
-  ssl: { rejectUnauthorized: false },
+  ...connexionPostgresSecurisee(process.env.WORKER_DATABASE_URL),
   application_name: "verifier-stockage",
 });
 await sql.connect();

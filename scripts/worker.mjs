@@ -115,19 +115,24 @@ async function traiter(client, job) {
       .query(
         `update study_prive.jobs
             set heartbeat_at = now(), locked_until = now() + make_interval(secs => $2)
-          where id = $1`,
-        [job.id, BAIL_SECONDES],
+          where id = $1 and lease_token = $3 and state = 'en_cours'
+            and locked_until > now()`,
+        [job.id, BAIL_SECONDES, job.lease_token],
       )
       .catch(() => {});
   }, (BAIL_SECONDES / 3) * 1000);
 
   try {
     await gestionnaire(client, job);
-    await client.query(
-      "update study_prive.jobs set state = 'termine', finished_at = now() where id = $1",
-      [job.id],
+    const fin = await client.query(
+      `update study_prive.jobs
+          set state = 'termine', finished_at = now(), locked_until = null,
+              locked_by = null, lease_token = null
+        where id = $1 and lease_token = $2 and state = 'en_cours'
+          and locked_until > now()`,
+      [job.id, job.lease_token],
     );
-    console.log(`  [ok]     ${job.kind} ${job.id}`);
+    console.log(`  [${fin.rowCount === 1 ? "ok" : "bail perdu"}] ${job.kind} ${job.id}`);
   } catch (erreur) {
     await echouer(client, job, erreur.message);
   } finally {
@@ -153,9 +158,11 @@ async function echouer(client, job, motif) {
               when $2 = 'en_attente' then now() + make_interval(secs => least(300, power(2, attempts)::int * 10))
               else scheduled_at end,
             locked_until = null,
-            locked_by = null
-      where id = $1`,
-    [job.id, definitif ? "abandonne" : "en_attente", motif.slice(0, 500)],
+            locked_by = null,
+            lease_token = null
+      where id = $1 and lease_token = $4 and state = 'en_cours'
+        and locked_until > now()`,
+    [job.id, definitif ? "abandonne" : "en_attente", motif.slice(0, 500), job.lease_token],
   );
   console.log(`  [${definitif ? "abandon" : "echec"}] ${job.kind} ${job.id} — ${motif}`);
 }

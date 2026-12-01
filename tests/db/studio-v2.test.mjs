@@ -1033,6 +1033,26 @@ test("ST01 — un document du Studio n appartient qu a son auteur", async (t) =>
   assert.equal(cotExploitant.length, 0, "l exploitant AvecStudy non plus");
 });
 
+test("ST01b — une version privée ne peut pas être liée au document d'un collègue", async (t) => {
+  const db = await baseDeTest();
+  t.after(() => db.close());
+
+  const { document } = await documentPret(db, {
+    organisation: ACTEURS.lyceeA,
+    proprietaire: ACTEURS.profMartin,
+    titre: "Brouillon personnel",
+  });
+
+  const ecrire = (auteur) => enTantQue(db, auteur, () => db.query(
+    "insert into study.content_versions(organization_id, body, version_number, created_by, studio_document_id) " +
+      "values ($1, '{}'::jsonb, 99, $2, $3)",
+    [ACTEURS.lyceeA, auteur, document],
+  ));
+
+  await doitEchouer(() => ecrire(ACTEURS.profAutre));
+  await ecrire(ACTEURS.profMartin);
+});
+
 test("ST02 — publier cree une seance, et republier ne la duplique pas", async (t) => {
   const db = await baseDeTest();
   t.after(() => db.close());
@@ -1235,8 +1255,8 @@ test("W02 — un echec est reprogramme, puis abandonne au bout des essais", asyn
 
   await enTantQueServeur(db, async () => {
     // Premier essai : echoue, donc reprogramme pour plus tard.
-    await db.query("select * from study.travaux_prendre($1, 'w', 120)", [["import_cours"]]);
-    await db.query("select study.travaux_echouer($1, 'fichier illisible')", [job]);
+    const premierBail = await db.query("select lease_token from study.travaux_prendre($1, 'w', 120)", [["import_cours"]]);
+    await db.query("select study.travaux_echouer($1, $2, 'fichier illisible')", [job, premierBail.rows[0].lease_token]);
 
     let etat = await db.query("select state::text as e, last_error, scheduled_at > now() as plus_tard from study_prive.jobs where id = $1", [job]);
     // « en_attente » et non « echoue » : `prendre_job` ne reprend que les
@@ -1248,8 +1268,8 @@ test("W02 — un echec est reprogramme, puis abandonne au bout des essais", asyn
 
     // Second essai : le plafond est atteint, le travail est abandonne.
     await db.query("update study_prive.jobs set scheduled_at = now() where id = $1", [job]);
-    await db.query("select * from study.travaux_prendre($1, 'w', 120)", [["import_cours"]]);
-    await db.query("select study.travaux_echouer($1, 'encore illisible')", [job]);
+    const secondBail = await db.query("select lease_token from study.travaux_prendre($1, 'w', 120)", [["import_cours"]]);
+    await db.query("select study.travaux_echouer($1, $2, 'encore illisible')", [job, secondBail.rows[0].lease_token]);
 
     etat = await db.query("select state::text as e from study_prive.jobs where id = $1", [job]);
     assert.equal(etat.rows[0].e, "abandonne", "un travail ne se rejoue pas indefiniment");
@@ -1274,6 +1294,35 @@ test("W03 — la file de travaux reste fermee aux sessions navigateur", async (t
     await doitEchouer(() =>
       db.query("select * from study.travaux_prendre($1, 'pirate', 120)", [["import_cours"]]),
     );
+    await doitEchouer(() =>
+      db.query("select study.travaux_terminer($1, $2)", [randomUUID(), randomUUID()]),
+    );
     await doitEchouer(() => db.query("select study.travaux_resume()"));
+  });
+});
+
+test("W04 — un worker qui a perdu son bail ne peut ni terminer ni échouer le travail repris", async (t) => {
+  const db = await baseDeTest({ seed: false });
+  t.after(() => db.close());
+
+  await enTantQueServeur(db, async () => {
+    await db.query("insert into study_prive.jobs(kind, payload) values ('import_cours', '{}'::jsonb)");
+    const premier = (await db.query("select id, lease_token from study.travaux_prendre(array['import_cours'], 'premier', 120)")).rows[0];
+    await db.query("update study_prive.jobs set locked_until = now() - interval '1 second' where id = $1", [premier.id]);
+    const second = (await db.query("select id, lease_token from study.travaux_prendre(array['import_cours'], 'second', 120)")).rows[0];
+    assert.equal(second.id, premier.id);
+    assert.notEqual(second.lease_token, premier.lease_token);
+
+    const ancienneFin = await db.query("select study.travaux_terminer($1, $2) as ok", [premier.id, premier.lease_token]);
+    const ancienEchec = await db.query("select study.travaux_echouer($1, $2, 'erreur ancienne') as ok", [premier.id, premier.lease_token]);
+    const ancienBattement = await db.query("select study.travaux_battement($1, $2, 120) as ok", [premier.id, premier.lease_token]);
+    assert.equal(ancienneFin.rows[0].ok, false);
+    assert.equal(ancienEchec.rows[0].ok, false);
+    assert.equal(ancienBattement.rows[0].ok, false);
+
+    const etat = await db.query("select state::text as e from study_prive.jobs where id = $1", [premier.id]);
+    assert.equal(etat.rows[0].e, "en_cours");
+    const bonneFin = await db.query("select study.travaux_terminer($1, $2) as ok", [second.id, second.lease_token]);
+    assert.equal(bonneFin.rows[0].ok, true);
   });
 });

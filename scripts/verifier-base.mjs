@@ -25,7 +25,7 @@
 
 import { Resolver } from "node:dns/promises";
 import pg from "pg";
-import { chargerEnv, titre } from "./_commun.mjs";
+import { chargerEnv, titre, optionTlsPostgres } from "./_commun.mjs";
 
 const REGIONS = [
   "eu-west-1", "eu-west-2", "eu-west-3", "eu-central-1", "eu-central-2", "eu-north-1",
@@ -283,7 +283,7 @@ async function tenter({ hote, port, utilisateur, motDePasse, base }) {
     user: utilisateur,
     password: motDePasse,
     database: base.split("?")[0],
-    ssl: { rejectUnauthorized: false },
+    ssl: optionTlsPostgres(hote),
     connectionTimeoutMillis: 8000,
     application_name: "avecstudy-verification",
   });

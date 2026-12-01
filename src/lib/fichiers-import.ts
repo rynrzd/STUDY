@@ -11,8 +11,10 @@
  * `+`, `-` ou `@` serait exécutée comme formule à l'ouverture).
  */
 
+import { desamorcerFormuleCsv } from "./csv-securite.ts";
+
 export function cellule(valeur: string): string {
-  const desamorcee = /^[=+\-@\t\r]/.test(valeur) ? `'${valeur}` : valeur;
+  const desamorcee = desamorcerFormuleCsv(valeur);
   return `"${desamorcee.replaceAll('"', '""')}"`;
 }
 

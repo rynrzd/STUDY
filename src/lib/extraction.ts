@@ -3,6 +3,7 @@ import "server-only";
 
 import mammoth from "mammoth";
 import sharp from "sharp";
+import { inflateRawSync } from "node:zlib";
 import { definePDFJSModule, extractImages, extractText, getDocumentProxy, getResolvedPDFJS } from "unpdf";
 import { analyserImageStudio, imageDocxValide, MAX_IMAGES_DOCX, MAX_OCTETS_IMAGES } from "./images-studio.ts";
 import { MAX_PAGES_OCR, ouvrirOcrFrancais, ouvrirRasterPdf, positionsImagesPdf, recadrerFigureCouleur, zoneFigureVectorielle } from "./raster-pdf.ts";
@@ -47,9 +48,9 @@ function versionPdfCorrigee(): Promise<void> {
 const DECOMPRESSION_MAXIMALE = 120 * 1024 * 1024;
 
 /**
- * ZIP preflight: the compressed upload limit alone does not stop a ZIP bomb.
- * Read ONLY the central-directory metadata (no decompression or allocation).
- * Unsupported ZIP64/invalid directories fail closed with a useful message.
+ * ZIP preflight : les tailles de l'annuaire central sont contrôlables.
+ * Mesurer la décompression effective sous un budget AVANT de passer à Mammoth.
+ * Les ZIP64, archives chiffrées et méthodes inconnues sont refusées.
  */
 function verifierTailleDocx(octets: Buffer): void {
   let fin = -1;
@@ -71,14 +72,39 @@ function verifierTailleDocx(octets: Buffer): void {
   let total = 0;
   for (let i = 0; i < entrees; i++) {
     if (position + 46 > fin || octets.readUInt32LE(position) !== 0x02014b50) throw refus();
+    const drapeaux = octets.readUInt16LE(position + 8);
+    const methode = octets.readUInt16LE(position + 10);
+    const tailleCompressee = octets.readUInt32LE(position + 20);
     const taille = octets.readUInt32LE(position + 24);
-    if (taille === 0xffffffff) throw refus();
-    total += taille;
-    if (total > DECOMPRESSION_MAXIMALE) {
+    if (taille === 0xffffffff || tailleCompressee === 0xffffffff || (drapeaux & 1) !== 0 || ![0, 8].includes(methode)) throw refus();
+    const restant = DECOMPRESSION_MAXIMALE - total;
+    if (taille > restant) {
       throw new ImportRefuse("Ce document Word se décompresse en plus de 120 Mo : il est trop volumineux.");
     }
-    position += 46 + octets.readUInt16LE(position + 28) +
-      octets.readUInt16LE(position + 30) + octets.readUInt16LE(position + 32);
+    const longueurNom = octets.readUInt16LE(position + 28);
+    const longueurExtra = octets.readUInt16LE(position + 30);
+    const longueurCommentaire = octets.readUInt16LE(position + 32);
+    const debutLocal = octets.readUInt32LE(position + 42);
+    if (position + 46 + longueurNom + longueurExtra + longueurCommentaire > fin ||
+        debutLocal + 30 > debutAnnuaire || octets.readUInt32LE(debutLocal) !== 0x04034b50 ||
+        octets.readUInt16LE(debutLocal + 8) !== methode) throw refus();
+
+    const longueurNomLocal = octets.readUInt16LE(debutLocal + 26);
+    const longueurExtraLocal = octets.readUInt16LE(debutLocal + 28);
+    const debutDonnees = debutLocal + 30 + longueurNomLocal + longueurExtraLocal;
+    if (debutDonnees + tailleCompressee > debutAnnuaire) throw refus();
+    const donnees = octets.subarray(debutDonnees, debutDonnees + tailleCompressee);
+    let mesure: Buffer;
+    try {
+      mesure = methode === 0 ? donnees : inflateRawSync(donnees, { maxOutputLength: restant + 1 });
+    } catch {
+      throw new ImportRefuse("Le contenu Word dépasse les limites de décompression ou est endommagé.");
+    }
+    if (mesure.length !== taille || mesure.length > restant) {
+      throw new ImportRefuse("Le document Word déclare des tailles ZIP incohérentes.");
+    }
+    total += mesure.length;
+    position += 46 + longueurNom + longueurExtra + longueurCommentaire;
   }
   if (position !== debutAnnuaire + tailleAnnuaire) throw refus();
 }

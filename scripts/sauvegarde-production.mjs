@@ -54,7 +54,7 @@ import { writeFileSync, readFileSync, mkdirSync, readdirSync, existsSync } from 
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import pg from "pg";
-import { RACINE, chargerEnv, titre } from "./_commun.mjs";
+import { RACINE, chargerEnv, titre, connexionPostgresSecurisee } from "./_commun.mjs";
 import { capturerStructureComptes, capturerTable, empreinte, tablesACapturer } from "./sauvegarde-donnees.mjs";
 
 chargerEnv();
@@ -68,11 +68,8 @@ function connexion() {
     console.error("WORKER_DATABASE_URL absente de l environnement.");
     process.exit(1);
   }
-  // Base locale de répétition : pas de TLS sur 127.0.0.1.
-  const locale = ["127.0.0.1", "localhost"].includes(new URL(url).hostname);
   return new pg.Client({
-    connectionString: url,
-    ssl: locale ? false : { rejectUnauthorized: false },
+    ...connexionPostgresSecurisee(url),
     application_name: "sauvegarde-production",
     // Une table de plusieurs milliers de lignes ne doit pas expirer.
     statement_timeout: 120_000,

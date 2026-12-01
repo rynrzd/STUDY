@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { MARQUE } from "@/lib/identite-legale";
+import { capaciteAdministrationEditeur } from "@/lib/administration";
 import { etapeSecondFacteur } from "@/lib/second-facteur";
 import { estExploitant, sessionCourante } from "@/lib/session-serveur";
 
@@ -36,6 +37,7 @@ export default async function GabaritAdministration({
 }) {
   const personne = await sessionCourante();
   if (personne === null || !estExploitant(personne)) redirect("/connexion");
+  if (!(await capaciteAdministrationEditeur(personne.profileId))) redirect("/connexion");
 
   // Le gabarit emmène la personne là où elle peut agir. Ce qui refuse
   // réellement, c'est la garde posée au début de chaque action serveur :
