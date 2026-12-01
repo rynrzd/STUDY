@@ -51,7 +51,7 @@ export function strategiePourLecon(matiere: string, titre: string, texte: string
   const corps = normaliser(`${titre} ${texte}`);
   const mat = normaliser(matiere);
   if (/(?:loi d.ohm|trigonometr|pythagore|fonction affine|rendement energetique|puissance electrique|\b(?:u|p|e|v)\s*=|\bformule|\bequation|\bcalculer)/u.test(corps)
-    || /math[ée]matiques/u.test(mat)) return "calcul";
+    || (/(?:math|physique|chimie)/u.test(mat) && /(?:fonction|derivee|probabilite|statistique|geometrie|vecteur|integrale|polynome|suite numerique|nombre reel)/u.test(corps))) return "calcul";
   if (/(?:anglais|allemand|espagnol|italien|chinois|grec|latin|portugais|arabe|langue|etlv)/u.test(mat)) return "langue";
   if (/(?:protocole|procedure|etape|mesur|experience|brancher|assemblage|programmer|algorithme|reglage)/u.test(corps)) return "protocole";
   if (/(?:littoral|rotterdam|urbanisation|mondialisation|espace maritime|amenagement|cartograph|metropole|portuaire)/u.test(corps)

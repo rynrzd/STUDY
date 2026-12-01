@@ -81,6 +81,23 @@ test("chaque nouvelle leçon conserve son sujet et sa source, même dans une mê
   assert.ok(!b.passageSource?.includes("Rotterdam"));
 });
 
+test("une méthode de trigonométrie garde les gestes précis et les contrôles d'unités", () => {
+  const texte = "Dans un triangle rectangle, le sinus, le cosinus et la tangente permettent de relier la mesure d'un angle à une longueur. Le choix dépend des côtés connus.";
+  const methode = construireMethodePersonnalisee([{ titre: "Trigonométrie", texte }], { titre: "Trigonométrie", matiere: "Mathématiques" });
+  assert.match(methode.etapes[0]!.action, /hypoténuse/u);
+  assert.match(methode.etapes[1]!.action, /sinus, le cosinus ou la tangente/u);
+  assert.match(methode.etapes[2]!.action, /degrés/u);
+});
+
+test("le passage cité est celui qui parle vraiment du titre, pas celui d'une autre partie", () => {
+  const passages = [
+    { titre: "Les ports du monde", texte: "Le premier paragraphe évoque différentes activités humaines sans citer un territoire précis et sert uniquement à introduire les objectifs généraux du chapitre." },
+    { titre: "Les ports du monde", texte: "Rotterdam est un grand port européen et son hinterland le relie aux régions économiques du continent. Les flux maritimes alimentent les réseaux de transport." },
+  ];
+  const methode = construireMethodePersonnalisee(passages, { titre: "Rotterdam et son hinterland", matiere: "Histoire-géographie" });
+  assert.match(methode.passageSource ?? "", /Rotterdam est un grand port/u);
+});
+
 test("documents scannés ou trop courts : guide de lecture, ni prétendu savoir ni exercice corrigé", () => {
   const sources = [{ titre: "Document PDF", texte: "Image illisible." }];
   const methode = construireMethodePersonnalisee(sources, { titre: "Traités du XXe siècle", matiere: "Histoire" });
@@ -93,4 +110,5 @@ test("documents scannés ou trop courts : guide de lecture, ni prétendu savoir 
 test("la stratégie s'appuie sur le passage, pas sur un catalogue fermé de matières", () => {
   assert.equal(strategiePourLecon("Matière inédite", "Observation", "La comparaison des pratiques montre des différences entre plusieurs situations, tandis que leurs objectifs restent voisins."), "comparaison");
   assert.equal(strategiePourLecon("Matière inédite", "Mythes", "Cette légende raconte une aventure dans un univers fictif et décrit les relations entre ses personnages."), "analyse");
+  assert.equal(strategiePourLecon("Mathématiques", "La Révolution", "En 1789, la Révolution française entraîne des changements politiques dans la société."), "chronologie");
 });
