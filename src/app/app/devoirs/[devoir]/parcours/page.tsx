@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BookOpen, Dumbbell } from "lucide-react";
 import { notFound, redirect } from "next/navigation";
 import { EntrainementAdapte } from "@/components/eleve/EntrainementAdapte";
+import { MethodeDeRevision } from "@/components/eleve/MethodeDeRevision";
 import { chapitresDuCoursPourDevoir, trouverChapitreDeBanque } from "@/lib/banque-devoir";
 import { parcoursPourRessource } from "@/lib/banque-parcours";
 import { devoir as lireDevoir } from "@/lib/devoirs";
@@ -10,6 +11,7 @@ import { coursDeLEleve, seancesPubliees } from "@/lib/espace-eleve";
 import { pagePrivee } from "@/lib/metadonnees";
 import { choisirSeancesPourDevoir } from "@/lib/parcours-adaptatif";
 import { proposerExercicesDepuisCours } from "@/lib/revision/propositions-depuis-cours";
+import { construireMethodePersonnalisee } from "@/lib/revision/methode-personnalisee";
 import { jetonAccesDe, sessionCourante } from "@/lib/session-serveur";
 import { paragraphesDeLaSeance, seanceDetail, type SeanceDetail } from "@/lib/v6/cours";
 
@@ -48,6 +50,10 @@ export default async function ParcoursDuDevoir({ params }: { params: Promise<{ d
     origine: "Consigne publiée du devoir",
   }] : [];
   const entrainementDepuisConsigne = passages.length === 0;
+  const methode = construireMethodePersonnalisee(
+    entrainementDepuisConsigne ? passagesConsigne : passages,
+    { titre: leDevoir.titre, matiere: cours.matiere },
+  );
   const exercices = proposerExercicesDepuisCours(
     entrainementDepuisConsigne ? passagesConsigne : passages,
     { matiere: cours.matiere, limite: 8 },
@@ -75,6 +81,7 @@ export default async function ParcoursDuDevoir({ params }: { params: Promise<{ d
 
       <section aria-labelledby="comprendre-devoir" className="mb-8">
         <h2 id="comprendre-devoir" className="mb-4 flex items-center gap-2 text-xl font-bold"><BookOpen size={22} aria-hidden="true" /> Comprendre</h2>
+        <MethodeDeRevision methode={methode} />
         {details.length ? <div className="grid gap-4">
           {details.map((seance) => {
             const extraits = paragraphesDeLaSeance(seance).filter((texte) => texte.trim().length >= 20).slice(0, 3);
