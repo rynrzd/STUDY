@@ -73,12 +73,13 @@ const SERIES_TECHNOLOGIQUES = ["sti2d", "stmg", "stl", "st2s", "std2a", "sthr", 
 export function contexteDeClasse(classe: string | null): ContextePedagogique {
   const cle = nomNormalise(classe ?? "");
   const serie = SERIES_TECHNOLOGIQUES.find((s) => cle.includes(s))?.toUpperCase() ?? null;
+  const generaleCourte = /^(?:1g|tg)\d*$/u.test(cle);
   const voie: VoieBanque = serie || cle.includes("technologique") ? "technologique"
-    : cle.includes("generale") || cle.includes("general") ? "generale" : "inconnue";
+    : generaleCourte || cle.includes("generale") || cle.includes("general") ? "generale" : "inconnue";
   // Ne pas confondre « STI2D2 » (numéro de classe) avec « seconde ».
-  const niveau: NiveauBanque = /^(terminal|tale|tsti|tstmg|tstl)/u.test(cle) || cle.includes("terminale")
+  const niveau: NiveauBanque = /^(terminal|tale)/u.test(cle) || /^tg\d*$/u.test(cle) || Boolean(serie && cle.startsWith("t" + serie.toLowerCase())) || cle.includes("terminale")
     ? "terminale"
-    : /^(premiere|1ere|1re|1sti|1stmg|1stl)/u.test(cle)
+    : /^(premiere|1ere|1re)/u.test(cle) || /^1g\d*$/u.test(cle) || Boolean(serie && cle.startsWith("1" + serie.toLowerCase()))
       ? "premiere"
       : /^(seconde|2nde|2de)/u.test(cle)
         ? "seconde"
@@ -115,6 +116,7 @@ export function niveauDeBanque(
   affectation: AffectationBanque,
   preferences: ReadonlyMap<string, NiveauBanque>,
 ): AffectationBanque {
+  if (affectation.niveauCommun && affectation.niveau !== "inconnu") return affectation;
   const niveau = preferences.get(affectation.cle);
   return niveau && niveau !== "inconnu" ? { ...affectation, niveau } : affectation;
 }

@@ -231,3 +231,23 @@ test("le français en première générale ou technologique garde seulement les 
     assert.deepEqual(ressourcesPour(banque).map((r) => r.id), ["francais-1-argumenter", "francais-1-commentaire", "francais-1-poesie", "francais-1-figures-styles"]);
   }
 });
+
+test("les niveaux communs priment sur les préférences privées de la banque", () => {
+  const [initiale] = affectationsDeLaBanque(["Histoire-géographie"], [], [{ classe: "STI2D2", matiere: "Histoire-géographie" }]);
+  assert.ok(initiale);
+  const commun = { ...initiale, niveau: "premiere" as const, niveauCommun: true };
+  const retenu = niveauDeBanque(commun, new Map([[commun.cle, "terminale"]]));
+  assert.equal(retenu.niveau, "premiere");
+  assert.ok(ressourcesPour(retenu).some((r) => r.id === "geo-tech-1-rotterdam"));
+  assert.ok(ressourcesPour(retenu).every((r) => r.niveau !== "terminale"));
+});
+
+test("les classes abrégées générales et toutes les séries technologiques gardent leur niveau", () => {
+  assert.deepEqual(contexteDeClasse("1G2"), { niveau: "premiere", voie: "generale", serie: null });
+  assert.deepEqual(contexteDeClasse("TG1"), { niveau: "terminale", voie: "generale", serie: null });
+  for (const serie of ["STI2D", "STMG", "STL", "ST2S", "STD2A", "STHR", "S2TMD", "STAV"]) {
+    assert.equal(contexteDeClasse("1" + serie + "2").niveau, "premiere", serie);
+    assert.equal(contexteDeClasse("T" + serie + "2").niveau, "terminale", serie);
+    assert.equal(contexteDeClasse(serie + "2").niveau, "inconnu", serie);
+  }
+});

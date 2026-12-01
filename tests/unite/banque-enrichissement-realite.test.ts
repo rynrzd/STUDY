@@ -5,6 +5,7 @@ import { ENRICHISSEMENT_HUMANITES } from "../../src/lib/banque-enrichissement-hu
 import { ENRICHISSEMENT_TECHNOLOGIES } from "../../src/lib/banque-enrichissement-technologies.ts";
 import { ENRICHISSEMENT_TRANSVERSAUX } from "../../src/lib/banque-enrichissement-transversaux.ts";
 import { affectationsDeLaBanque, ressourcesPour, RESSOURCES_BANQUE } from "../../src/lib/banque-informations.ts";
+import { trouverChapitreDeBanque, chapitreValidePourDevoir } from "../../src/lib/banque-devoir.ts";
 import { idParcoursAssocie, parcoursPourRessource, PARCOURS_BANQUE } from "../../src/lib/banque-parcours.ts";
 
 const enrichis = [
@@ -79,6 +80,9 @@ test("24 recherches de professeurs conduisent au bon nouveau chapitre, dans la b
     const ids = ressourcesPour(affectation).map((r) => r.id);
     assert.ok(ids.includes(attendu), `inaccessible : ${matiere}, ${classe}, ${attendu}`);
     assert.equal(idParcoursAssocie(ids, titre, null), attendu, `${matiere} / ${titre}`);
+    const cours = { id: `espace-${attendu}`, matiere, classe };
+    assert.equal(trouverChapitreDeBanque(cours, { titre, chapitre: "", consigne: "" }), attendu, `création libre : ${matiere} / ${titre}`);
+    assert.equal(chapitreValidePourDevoir(cours, attendu), true);
   }
 });
 

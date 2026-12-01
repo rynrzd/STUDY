@@ -10,7 +10,7 @@ import { CHAPITRES_SCIENCES } from "./banque-chapitres-sciences.ts";
 import { CHAPITRES_HISTOIRE } from "./banque-chapitres-histoire.ts";
 import { CHAPITRES_LANGUES } from "./banque-chapitres-langues.ts";
 import { CHAPITRES_SOCIETE } from "./banque-chapitres-societe.ts";
-import { motsRechercheBanque } from "./banque-recherche.ts";
+import { contientRepereBanque, motsRechercheBanque, singulierPrudentBanque, SIGLES_PEDAGOGIQUES } from "./banque-recherche.ts";
 import { NOUVELLES_LANGUES } from "./banque-nouvelles-langues.ts";
 import { NOUVELLES_TECH } from "./banque-nouvelles-tech.ts";
 import { CHAPITRES_RENFORCES } from "./banque-chapitres-renforcement.ts";
@@ -496,13 +496,8 @@ export function idParcoursAssocie(
   // Une recherche naturelle contient souvent des pluriels (« panneaux
   // photovoltaïques ») quand l'index est au singulier. Rapprocher les formes
   // sans faire de correspondance partielle arbitraire entre mots différents.
-  const singulierPrudent = (mot: string) => mot.length > 5 && mot.endsWith("eaux")
-    ? mot.slice(0, -1)
-    : mot.length > 4 && mot.endsWith("s") && !mot.endsWith("ss") ? mot.slice(0, -1) : mot;
-  const formeComparable = (texte: string) => texte.split(/\s+/u).map(singulierPrudent).join(" ");
-  const contientMot = (cle: string) => indices.some((indice) =>
-    ` ${formeComparable(indice)} `.includes(` ${formeComparable(cle)} `)
-      || (/\p{Script=Han}/u.test(cle) && indice.includes(cle)));
+  const singulierPrudent = singulierPrudentBanque;
+  const contientMot = (cle: string) => indices.some((indice) => contientRepereBanque(indice, cle));
   // « Mondialisation » ne suffit pas à identifier Rotterdam, pas plus que
   // « moteur » à identifier une séquence sur le rendement : plusieurs
   // chapitres peuvent traiter ces grands thèmes. Le mot d'ancrage propre au
@@ -541,7 +536,7 @@ export function idParcoursAssocie(
       if (motsAmbigus.has(cle) && index !== 0) return total;
       return total + (index === 0 ? 6 : chinoisDistinctif ? 5
         : /\p{Script=Greek}/u.test(cle) && cle.length >= 4 ? 5
-          : cle.length >= 8 || /^(pwm|mli|zip)$/u.test(cle) ? 5 : cle.length >= 5 ? 3 : 2);
+          : cle.length >= 8 || SIGLES_PEDAGOGIQUES.has(cle) ? 5 : cle.length >= 5 ? 3 : 2);
     }, 0);
     return { id: p.ressourceId, score };
   }).sort((a, b) => b.score - a.score);
