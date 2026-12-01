@@ -10,6 +10,7 @@ export function termeRechercheBanque(texte: string): string {
 
 /** Même rapprochement lexical pour la recherche et les devoirs, sans effacer les alphabets non latins. */
 export function singulierPrudentBanque(mot: string): string {
+  if (SIGLES_PEDAGOGIQUES.has(mot) || !/^[a-z]+$/u.test(mot)) return mot;
   return mot.length > 5 && mot.endsWith("eaux") ? mot.slice(0, -1)
     : mot.length > 4 && mot.endsWith("s") && !mot.endsWith("ss") ? mot.slice(0, -1) : mot;
 }
