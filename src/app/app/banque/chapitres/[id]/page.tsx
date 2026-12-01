@@ -8,6 +8,7 @@ import { lienVueBanque } from "@/lib/banque-rubriques";
 import { parcoursPourRessource } from "@/lib/banque-parcours";
 import { mesCours } from "@/lib/v6/cours";
 import { contexteApp } from "@/lib/v6/contexte";
+import { affectationsAvecNiveaux } from "@/lib/niveaux-banque-serveur";
 
 export const metadata: Metadata = { title: "Leçon et exercices | Banque d'informations" };
 export const dynamic = "force-dynamic";
@@ -20,9 +21,9 @@ export default async function ChapitreEleve({ params, searchParams }: {
   const ctx = await contexteApp();
   const [{ id }, query, cours] = await Promise.all([params, searchParams, mesCours(ctx.jeton)]);
   if (!ctx.roles.eleve || cours === null) return <AccesIndisponible retour="/app/banque" />;
-  const affectations = affectationsDeLaBanque([], cours.filter((c) => !c.enseigne).map((c) => ({
+  const affectations = await affectationsAvecNiveaux(ctx.jeton, null, affectationsDeLaBanque([], cours.filter((c) => !c.enseigne).map((c) => ({
     id: c.id, matiere: c.matiere, classe: c.classe, enseigne: true,
-  })), []);
+  })), []));
   const autoriseesPourCetteFiche = affectations.filter((a) => ressourcesPour(a).some((r) => r.id === id));
   // Pour une URL moderne `?cours=`, l'absence de correspondance est un refus,
   // jamais un repli vers une autre classe de même matière.

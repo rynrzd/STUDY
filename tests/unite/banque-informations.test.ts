@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  affectationsDeLaBanque, banquesDesCoursSuivis, cleMatiereBanque, contexteDeClasse, ressourcesPour,
+  affectationsDeLaBanque, banquesDesCoursSuivis, cleMatiereBanque, contexteDeClasse, niveauDeBanque, ressourcesPour,
 } from "../../src/lib/banque-informations.ts";
 import { idParcoursAssocie, PARCOURS_BANQUE, parcoursPourRessource } from "../../src/lib/banque-parcours.ts";
 
@@ -121,6 +121,21 @@ test("une classe STI2D2 non datée n'est pas prise pour une classe de seconde", 
   assert.ok(ressources.every((r) => r.voie === "technologique"));
 });
 
+test("niveau choisi explicitement : STI2D2 devient première, sans ouvrir de matière étrangère", () => {
+  const [ambigu] = affectationsDeLaBanque(["Histoire-géographie"], [], [
+    { classe: "2sti2d", matiere: "Histoire-géographie" },
+  ]);
+  assert.ok(ambigu);
+  assert.equal(ambigu.niveau, "inconnu", "un numéro de groupe n'est pas une année");
+  const selection = niveauDeBanque(ambigu, new Map([[ambigu.cle, "premiere"]]));
+  const ressources = ressourcesPour(selection);
+  assert.equal(selection.niveau, "premiere");
+  assert.ok(ressources.some((r) => r.id === "geo-tech-1-rotterdam"));
+  assert.ok(ressources.every((r) => r.matiere === "Histoire-géographie" && (r.niveau === "premiere" || r.niveau === "tous")));
+  assert.equal(ambigu.niveau, "inconnu", "la préférence ne mute pas l'affectation de la classe");
+  assert.equal(niveauDeBanque(ambigu, new Map([["francais|2sti2d", "terminale"]])).niveau, "inconnu");
+});
+
 test("un prof multimatères n'obtient que ses banques déclarées, jamais une matière forgée", () => {
   const banques = affectationsDeLaBanque(["Mathématiques", "Anglais"], [
     { id: "cours-1", matiere: "Français", classe: "Première STI2D", enseigne: true },
@@ -213,6 +228,6 @@ test("le français en première générale ou technologique garde seulement les 
   for (const classe of ["Première générale", "Première STI2D"]) {
     const [banque] = affectationsDeLaBanque(["Français"], [], [{ classe, matiere: "Français" }]);
     assert.ok(banque);
-    assert.deepEqual(ressourcesPour(banque).map((r) => r.id), ["francais-1-argumenter", "francais-1-commentaire", "francais-1-poesie"]);
+    assert.deepEqual(ressourcesPour(banque).map((r) => r.id), ["francais-1-argumenter", "francais-1-commentaire", "francais-1-poesie", "francais-1-figures-styles"]);
   }
 });

@@ -54,6 +54,7 @@ export function FormulaireInscriptionEtapes({ etablissements }: { etablissements
   const [etablissement, setEtablissement] = useState("");
   const [classesPlusTard, setClassesPlusTard] = useState(false);
   const [organisation, setOrganisation] = useState("");
+  const [codeClasse, setCodeClasse] = useState("");
   const [matieres, setMatieres] = useState<string[]>([]);
   const [enseignements, setEnseignements] = useState<Enseignement[]>([{ id: 0, classe: "", matiere: "" }]);
   const ecole = etablissements.find((entree) => entree.id === organisation);
@@ -86,6 +87,9 @@ export function FormulaireInscriptionEtapes({ etablissements }: { etablissements
         setErreur("Tu as sélectionné deux fois le même cours. Une seule sélection suffit."); return false;
       }
       return true;
+    }
+    if (codeClasse.trim() && !/^[A-Z0-9]{10}$/u.test(codeClasse.toUpperCase().replace(/[^A-Z0-9]/gu, ""))) {
+      setErreur("Vérifie le code du collègue : 10 lettres ou chiffres."); return false;
     }
     if (!schemaEtablissementInscription.safeParse(etablissement).success) {
       setErreur("Indique le nom de ton lycée ou de ton établissement (au moins 2 caractères).");
@@ -197,6 +201,15 @@ export function FormulaireInscriptionEtapes({ etablissements }: { etablissements
               <label className={styles.plusTard}><input type="radio" name="choixParcours" value="autonome" checked={modeInscription === "autonome"} onChange={() => { setModeInscription("autonome"); setEnseignements([{ id: 0, classe: "", matiere: "" }]); }} /> Créer mon espace et mes cours librement</label>
               <label className={styles.plusTard}><input type="radio" name="choixParcours" value="rejoindre" checked={modeInscription === "rejoindre"} disabled={etablissements.length === 0} onChange={() => { setModeInscription("rejoindre"); setEnseignements([{ id: 0, classe: "", matiere: "" }]); }} /> Rejoindre les classes existantes de mon lycée</label>
             </fieldset>
+            {modeInscription === "autonome" ? <details className={styles.autresMatieres}>
+              <summary>J&apos;ai déjà un code de classe donné par un collègue</summary>
+              <div className="mt-3 grid gap-2">
+                <label className="etiquette" htmlFor="codeClasse">Code de la classe (facultatif)</label>
+                <input className={`champ champ-acces ${styles.champ} uppercase tracking-[.15em]`} id="codeClasse" name="codeClasse" type="text" inputMode="text" autoComplete="off" spellCheck={false} maxLength={14} placeholder="10 lettres ou chiffres" value={codeClasse} onChange={(e) => setCodeClasse(e.target.value.toUpperCase())} aria-invalid={Boolean(etat.champs?.codeClasse) || undefined} />
+                {etat.champs?.codeClasse ? <p role="alert" className={styles.erreurChamp}>{etat.champs.codeClasse}</p> : null}
+                <p className="m-0 text-sm leading-6">Après avoir confirmé ton e-mail, tu arriveras sur la demande d&apos;accès avec ce code déjà rempli. Tu choisiras ta matière et le responsable devra approuver. Tu peux préparer tes cours privés pendant l&apos;attente.</p>
+              </div>
+            </details> : null}
             {modeInscription === "rejoindre" ? <>
               <div className={styles.champGroupe}><label className="etiquette" htmlFor="organisation">Ton lycée</label>
                 <select className={`champ champ-acces ${styles.champ}`} id="organisation" name="organisation" value={organisation} onChange={(e) => { setOrganisation(e.target.value); setEnseignements([{ id: 0, classe: "", matiere: "" }]); }}>

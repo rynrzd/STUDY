@@ -13,6 +13,7 @@ import { devoirsDeLEleve } from "@/lib/devoirs";
 import { parcoursPourRessource } from "@/lib/banque-parcours";
 import { mesCours, seancesParChapitre } from "@/lib/v6/cours";
 import { contexteApp, idRequete } from "@/lib/v6/contexte";
+import { affectationsAvecNiveaux } from "@/lib/niveaux-banque-serveur";
 
 export const metadata: Metadata = {
   title: "Banque d'informations",
@@ -32,7 +33,7 @@ export default async function BanqueInformationsEleve({ searchParams }: {
     <EtatErreur requestId={idRequete()} action={<Link href="/app/banque" className="bouton bouton-secondaire">Réessayer</Link>} />
   </>;
 
-  const affectations = banquesDesCoursSuivis(cours);
+  const affectations = await affectationsAvecNiveaux(ctx.jeton, null, banquesDesCoursSuivis(cours));
   const params = await searchParams;
   const selection = choisirBanqueAutorisee(affectations, params);
   const recherche = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";

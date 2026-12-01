@@ -68,7 +68,19 @@ export async function droits(jeton: string, classeId: string): Promise<Droits> {
 export async function demandesATraiter(jeton: string, classeId: string) {
   const { data, error } = await clientUtilisateur(jeton).rpc("classe_demandes_a_traiter", { p_classe: classeId });
   if (error !== null) return [];
-  return (data ?? []) as { id: string; profile_id: string; prenom: string; nom: string; demandee_le: string }[];
+  const demandes = (data ?? []) as { id: string; profile_id: string; prenom: string; nom: string; demandee_le: string }[];
+  if (!demandes.length) return [];
+  // Le responsable peut relire le rôle et la matière demandés grâce à la RLS.
+  // Sans ces champs, il ne saurait pas s'il accepte un élève ou un collègue.
+  const details = await clientUtilisateur(jeton).from("membership_requests")
+    .select("id,requested_role,requested_subject")
+    .eq("class_id", classeId).in("id", demandes.map((d) => d.id));
+  const parId = new Map((details.data ?? []).map((d) => [d.id, d]));
+  return demandes.map((d) => ({
+    ...d,
+    requested_role: parId.get(d.id)?.requested_role ?? "a_verifier",
+    requested_subject: parId.get(d.id)?.requested_subject ?? null,
+  }));
 }
 
 export async function codesDeClasse(jeton: string, classeId: string) {

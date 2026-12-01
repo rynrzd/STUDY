@@ -46,6 +46,10 @@ export async function inscrireProfesseur(_precedent: EtatInscriptionProfesseur, 
   // Les nouveaux professeurs peuvent commencer librement ou demander à rejoindre
   // une classe existante. Seul le second parcours nécessite l'annuaire.
   const rejoindre = donnees.get("modeInscription") === "rejoindre";
+  const codeClasseBrut = rejoindre ? "" : String(donnees.get("codeClasse") ?? "").trim();
+  const codeClasseSaisi = codeClasseBrut.toUpperCase().replace(/[^A-Z0-9]/gu, "");
+  const codeClasse = /^[A-Z0-9]{10}$/u.test(codeClasseSaisi) ? codeClasseSaisi : null;
+  if (codeClasseBrut && !codeClasse) champs.codeClasse = "Le code de ton collègue doit contenir 10 lettres ou chiffres.";
   if (!rejoindre && !schemaEtablissementInscription.safeParse(valeurs.etablissement).success) {
     champs.etablissement = "Indique ton lycée ou ton établissement (au moins 2 caractères).";
   }
@@ -95,6 +99,7 @@ export async function inscrireProfesseur(_precedent: EtatInscriptionProfesseur, 
           organisation_enseignante_avecstudy: verifie.ecole.id,
           affectations_enseignees_avecstudy: verifie.affectations,
         } : {}),
+        ...(codeClasse ? { code_classe_avecstudy: codeClasse } : {}),
       },
     },
   }), () => auth.auth.signOut({ scope: "local" }));
@@ -168,7 +173,7 @@ export async function confirmerAdresse(jeton: string, _etat: EtatInscriptionProf
   const resultat = await preparerCompteProfesseur(auth, data.user, data.session);
   // Le parcours par lien conserve sa navigation directe ; le parcours par
   // code peut, lui, afficher une vraie animation après la validation serveur.
-  if (resultat.etat === "confirmee") redirect("/professeur?bienvenue=1");
+  if (resultat.etat === "confirmee") redirect(resultat.codeClasse ? `/rejoindre?code=${resultat.codeClasse}` : "/professeur?bienvenue=1");
   return resultat;
 }
 
@@ -266,7 +271,12 @@ async function preparerCompteProfesseur(
     // toujours : la connexion classique avec son mot de passe reste possible.
     redirect("/connexion?confirmation=1");
   }
-  return { etat: "confirmee", message: "Ton adresse e-mail a bien été confirmée." };
+  const codeClasse = String(utilisateur.user_metadata.code_classe_avecstudy ?? "");
+  return {
+    etat: "confirmee",
+    message: "Ton adresse e-mail a bien été confirmée.",
+    ...(/^[A-Z0-9]{10}$/u.test(codeClasse) ? { codeClasse } : {}),
+  };
 }
 
 export async function reinitialiserProfesseur(

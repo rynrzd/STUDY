@@ -33,13 +33,14 @@ function LienReglage({ href, titre, detail, action, Icone }: {
 }
 
 /** Vue réelle et maquettes de développement partagent les mêmes composants. */
-export function VueReglages({ onglet, ctx, p, initiales, role, mfaActive = false }: {
+export function VueReglages({ onglet, ctx, p, initiales, role, mfaActive = false, autonome = false }: {
   onglet: string;
   ctx: ContexteApp;
   p: { categories?: Record<string, boolean>; calme_debut?: string; calme_fin?: string; copies_locales?: boolean };
   initiales: string;
   role: string;
   mfaActive?: boolean;
+  autonome?: boolean;
 }) {
   const personnel = ctx.roles.professeur || ctx.roles.admin;
   return (
@@ -68,14 +69,14 @@ export function VueReglages({ onglet, ctx, p, initiales, role, mfaActive = false
                 <span className="min-w-0">
                   <span className="titre-bloc block font-bold">{ctx.personne.prenom} {ctx.personne.nom}</span>
                   <span className="meta block">{role}{ctx.classeActive ? ` · ${ctx.classeActive.libelle}` : ""}</span>
-                  <span className="meta block">Profil synchronisé avec ton établissement</span>
+                  <span className="meta block">{autonome ? "Compte professeur indépendant · Tes choix restent modifiables" : "Profil rattaché à ton établissement"}</span>
                 </span>
               </section>
               <section className="panneau flex items-center gap-4" aria-label="Établissement">
                 <span className="tuile tuile-grande shrink-0" aria-hidden="true"><Building2 size={22} strokeWidth={1.75} /></span>
                 <span className="min-w-0">
-                  <span className="block font-bold">{ctx.personne.organisation ?? "Établissement"}</span>
-                  <span className="meta block">Ton établissement gère les informations d’identité et les affectations.</span>
+                  <span className="block font-bold">{autonome ? "Mon espace de cours" : ctx.personne.organisation ?? "Établissement"}</span>
+                  <span className="meta block">{autonome ? "Tu peux créer tes classes, préparer tes cours et rejoindre une classe partagée grâce au code d'un collègue." : "Ton établissement gère tes affectations et les informations du profil scolaire."}</span>
                 </span>
               </section>
               <Panneau titre="Accès rapides">

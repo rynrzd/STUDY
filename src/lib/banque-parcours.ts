@@ -14,6 +14,7 @@ import { motsRechercheBanque } from "./banque-recherche.ts";
 import { NOUVELLES_LANGUES } from "./banque-nouvelles-langues.ts";
 import { NOUVELLES_TECH } from "./banque-nouvelles-tech.ts";
 import { CHAPITRES_RENFORCES } from "./banque-chapitres-renforcement.ts";
+import { CHAPITRES_CIBLES } from "./banque-ajouts-cibles.ts";
 export interface PartieLecon {
   readonly id: string;
   readonly titre: string;
@@ -456,6 +457,7 @@ export const PARCOURS_BANQUE: readonly ParcoursBanque[] = [
   ...NOUVELLES_LANGUES.map((entree) => entree.parcours),
   ...NOUVELLES_TECH.map((entree) => entree.parcours),
   ...CHAPITRES_RENFORCES.map((entree) => entree.parcours),
+  ...CHAPITRES_CIBLES.map((entree) => entree.parcours),
 ];
 
 export function parcoursPourRessource(id: string): ParcoursBanque | null {

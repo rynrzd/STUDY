@@ -13,6 +13,7 @@ import { QuestionsDeLaSeance } from "@/components/study/QuestionsDeLaSeance";
 import { AccesIndisponible, EnTetePage, Etiquette, EtatVide, ICONE, Panneau, dateLisible } from "@/components/study/ui";
 import { dejaSignales } from "@/lib/moderation";
 import { affectationsDeLaBanque, banquesDesCoursSuivis, ressourcesPour } from "@/lib/banque-informations";
+import { affectationsAvecNiveaux } from "@/lib/niveaux-banque-serveur";
 import { parametresBanque } from "@/lib/banque-navigation";
 import { idParcoursAssocie, parcoursPourRessource } from "@/lib/banque-parcours";
 import { filsDeLaSeance } from "@/lib/parcours-eleve";
@@ -75,10 +76,14 @@ export default async function PageSeance({
   // qui l'enseigne.
   const leCours = (cours ?? []).find((c) => c.id === seance.coursId) ?? null;
   const origine = [seance.matiere, leCours?.classe, seance.chapitre].filter(Boolean).join(" · ");
-  const affectationParCours = (cours ? banquesDesCoursSuivis(cours) : []).find((a) => a.coursId === seance.coursId);
-  const affectation = affectationParCours ?? (leCours ? affectationsDeLaBanque([], [{
+  const affectationParCours = (await affectationsAvecNiveaux(ctx.jeton, null,
+    cours ? banquesDesCoursSuivis(cours) : [])).find((a) => a.coursId === seance.coursId);
+  const affectationRepliee = leCours ? affectationsDeLaBanque([], [{
     id: leCours.id, matiere: leCours.matiere, classe: leCours.classe, enseigne: true,
-  }], [])[0] : null);
+  }], [])[0] : null;
+  const affectation = affectationParCours ?? (affectationRepliee
+    ? (await affectationsAvecNiveaux(ctx.jeton, ctx.roles.professeur ? ctx.personne.profileId : null, [affectationRepliee]))[0]
+    : null);
   const ressourcesAutorisees = affectation ? ressourcesPour(affectation) : [];
   const chapitreAssocie = idParcoursAssocie(
     ressourcesAutorisees.map((r) => r.id), seance.titre, seance.chapitre,

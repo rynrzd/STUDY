@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, BookOpen, CheckCircle2, Dumbbell, ExternalLink, Lightbulb, RotateCcw } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Compass, Dumbbell, ExternalLink, GraduationCap, Lightbulb, ListChecks, RotateCcw, Sparkles } from "lucide-react";
 import type { RessourceInformation } from "@/lib/banque-informations";
 import type { ExerciceBanque, ParcoursBanque } from "@/lib/banque-parcours";
 
@@ -22,6 +22,7 @@ export function ChapitreInteractif({ ressource, parcours, retour, modeInitial, c
   const [indices, setIndices] = useState<Record<string, boolean>>({});
   const [partieCible, setPartieCible] = useState<string | null>(null);
   const [partieARelire, setPartieARelire] = useState<string | null>(null);
+  const [objectifPersonnel, setObjectifPersonnel] = useState<"comprendre" | "appliquer" | "approfondir">("comprendre");
   const exercices: readonly ExerciceBanque[] = parcours?.exercices ?? [{
     id: `${ressource.id}-repere`, partieId: "reperes", rubrique: "Vérifier sa compréhension", niveau: "Découvrir", type: "redaction", enonce: ressource.question,
     indice: "Relis les repères de la leçon et relève les mots importants.", correction: ressource.reponse,
@@ -30,6 +31,11 @@ export function ChapitreInteractif({ ressource, parcours, retour, modeInitial, c
   const reponseSaisie = (exercice: ExerciceBanque) => (reponses[exercice.id] ?? "").trim();
   const exercicesTermines = exercices.filter((exercice) => corriges[exercice.id]).length;
   const exercicesAffiches = partieCible ? exercices.filter((exercice) => exercice.partieId === partieCible) : exercices;
+  const exerciceGuide = exercices.find((exercice) => exercice.niveau === (
+    objectifPersonnel === "comprendre" ? "Découvrir" : objectifPersonnel === "appliquer" ? "Appliquer" : "Approfondir"
+  )) ?? exercices[0];
+  const estHistoire = ressource.type === "histoire" || ressource.type === "geographie";
+  const categorie = ressource.type === "geographie" ? "Géographie" : ressource.type === "histoire" ? "Histoire" : ressource.matiere;
 
   useEffect(() => {
     if (mode !== "lecon" || !partieARelire) return;
@@ -43,16 +49,15 @@ export function ChapitreInteractif({ ressource, parcours, retour, modeInitial, c
   }, [mode, partieARelire]);
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="mx-auto max-w-6xl pb-28 sm:pb-12">
       <Link href={retour} className="mb-5 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[color:var(--color-accent)] no-underline hover:underline"><ArrowLeft size={18} aria-hidden="true" /> Retour à ma banque</Link>
-      <header className="mb-6 rounded-[1.4rem] border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-6 sm:p-8">
-        <p className="m-0 text-xs font-bold uppercase tracking-wider text-[color:var(--color-accent)]">{ressource.type === "geographie" ? "Géographie" : ressource.type === "histoire" ? "Histoire" : ressource.matiere} · {parcours ? "Chapitre avec exercices" : "Fiche de révision"}</p>
-        <h1 className="mb-3 mt-2 text-2xl font-extrabold leading-tight sm:text-4xl">{ressource.titre}</h1>
-        <p className="m-0 max-w-3xl leading-7 text-[color:var(--color-encre-faible)]">{ressource.resume}</p>
-        <div className="mt-5 flex flex-wrap gap-3 text-sm font-semibold text-[color:var(--color-encre-faible)]">
-          <span>{parcours?.parties.length ?? 1} partie{(parcours?.parties.length ?? 1) > 1 ? "s" : ""} à lire</span>
-          <span aria-hidden="true">·</span>
-          <span>{exercices.length} exercice{exercices.length > 1 ? "s" : ""} avec correction</span>
+      <header className="relative mb-6 overflow-hidden rounded-[1.8rem] bg-gradient-to-br from-[#67364e] via-[#844960] to-[#ad7589] p-6 text-white shadow-[0_20px_48px_-35px_#67364e] sm:p-9">
+        <div className="pointer-events-none absolute -right-14 -top-20 size-64 rounded-full border-[35px] border-white/[.06]" aria-hidden="true" />
+        <div className="relative max-w-[48rem]">
+          <p className="m-0 flex items-center gap-2 text-xs font-extrabold uppercase tracking-[.14em] text-[#fbe6ed]"><GraduationCap size={17} aria-hidden="true" /> {categorie} · {parcours ? "Parcours pédagogique" : "Fiche de révision"}</p>
+          <h1 className="mb-4 mt-4 text-[clamp(1.7rem,4.2vw,3rem)] font-extrabold leading-[1.14] tracking-[-.035em]">{ressource.titre}</h1>
+          <p className="m-0 max-w-2xl text-sm leading-7 text-[#f8e9ee] sm:text-base">{ressource.resume}</p>
+          <div className="mt-6 flex flex-wrap gap-2 text-xs font-bold"><span className="rounded-full border border-white/30 bg-white/10 px-3 py-2">{parcours?.parties.length ?? 1} étapes</span><span className="rounded-full border border-white/30 bg-white/10 px-3 py-2">{exercices.length} exercices corrigés</span><span className="rounded-full border border-white/30 bg-white/10 px-3 py-2">3 niveaux de pratique</span></div>
         </div>
       </header>
 
@@ -62,13 +67,19 @@ export function ChapitreInteractif({ ressource, parcours, retour, modeInitial, c
       </nav>
 
       {mode === "lecon" ? (
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_250px]">
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_280px]">
           <div className="grid min-w-0 content-start gap-4">
-            {parcours ? parcours.parties.map((partie) => (
-              <section key={partie.id} id={partie.id} className="rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-5 sm:p-7">
-                <h2 className="m-0 mb-4 text-xl font-extrabold">{partie.titre}</h2>
-                <div className="space-y-4 text-base leading-8">{partie.paragraphes.map((texte) => <p key={texte} className="m-0">{texte}</p>)}</div>
-                <button type="button" onClick={() => { setPartieCible(partie.id); setMode("exercices"); }} className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[color:var(--color-accent)] underline"><Dumbbell size={17} aria-hidden="true" /> S&apos;entraîner sur cette notion</button>
+            {parcours ? parcours.parties.map((partie, index) => (
+              <section key={partie.id} id={partie.id} className="scroll-mt-24 overflow-hidden rounded-[1.55rem] border border-[#e7dce1] bg-white shadow-[0_5px_25px_-25px_#69324b]">
+                <div className="border-b border-[#f2e7ec] bg-[#fcf8fa] px-5 py-5 sm:px-8 sm:py-6">
+                  <p className="m-0 mb-2 text-xs font-extrabold uppercase tracking-[.12em] text-[#9b5772]">Étape {String(index + 1).padStart(2, "0")} / {String(parcours.parties.length).padStart(2, "0")}</p>
+                  <h2 className="m-0 text-xl font-extrabold leading-snug tracking-tight text-[#32262c] sm:text-2xl">{partie.titre}</h2>
+                </div>
+                <div className="px-5 py-6 sm:px-8 sm:py-7">
+                  {partie.paragraphes.length > 0 ? <div className="mb-5 flex gap-3 rounded-xl border-l-4 border-[#ba849c] bg-[#faf0f5] p-4"><Lightbulb size={20} className="mt-1 shrink-0 text-[#81445f]" aria-hidden="true" /><div><p className="m-0 mb-1 text-xs font-extrabold uppercase tracking-wide text-[#844a62]">L&apos;essentiel</p><p className="m-0 text-sm leading-6 text-[#47363f]">{index === 0 ? ressource.resume : parcours.objectifs[index] ?? parcours.objectifs[0] ?? partie.titre}</p></div></div> : null}
+                  <div className="space-y-5 text-[.975rem] leading-[1.9] text-[#3e353a] sm:text-[1.04rem]">{partie.paragraphes.map((texte, i) => <p key={`${partie.id}-${i}`} className="m-0 max-w-[70ch]">{texte}</p>)}</div>
+                  <button type="button" onClick={() => { setPartieCible(partie.id); setMode("exercices"); }} className="mt-7 inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#dbc0cd] bg-[#fff9fb] px-4 text-sm font-bold text-[#79415a] transition-colors hover:bg-[#f5e5ed]"><Dumbbell size={17} aria-hidden="true" /> Exercices liés à cette étape <ArrowRight size={16} aria-hidden="true" /></button>
+                </div>
               </section>
             )) : (
               <section className="rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-5 sm:p-7">
@@ -76,21 +87,36 @@ export function ChapitreInteractif({ ressource, parcours, retour, modeInitial, c
                 <ul className="m-0 grid list-disc gap-3 pl-5 leading-7">{ressource.points.map((point) => <li key={point}>{point}</li>)}</ul>
               </section>
             )}
-            <section className="rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-5 sm:p-7">
-              <h2 className="m-0 mb-3 text-xl font-extrabold">Vérifie ce que tu as compris</h2>
+            <section className="rounded-[1.5rem] border border-[#e6d3dc] bg-gradient-to-br from-[#fff] to-[#faedf3] p-6 sm:p-8">
+              <span className="grid size-12 place-items-center rounded-xl bg-[#efd6e2] text-[#79415a]"><ListChecks size={23} aria-hidden="true" /></span>
+              <h2 className="m-0 mb-3 mt-4 text-xl font-extrabold">Vérifie ce que tu as compris</h2>
               <p className="mt-0 text-sm leading-6 text-[color:var(--color-encre-faible)]">{parcours ? "Chaque exercice renvoie à un passage précis de cette leçon, avec indice et correction détaillée." : "Cette fiche propose une question corrigée. Le chapitre complet est encore en préparation."}</p>
               <button type="button" onClick={() => { setPartieCible(null); setMode("exercices"); }} className="bouton bouton-primaire">Commencer les exercices</button>
             </section>
           </div>
-          <aside className="grid content-start gap-4">
-            {parcours ? <section className="rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-5">
-              <h2 className="m-0 mb-3 text-base font-extrabold">À retenir</h2>
+          <aside className="grid content-start gap-4 lg:sticky lg:top-24">
+            {parcours ? <section className="rounded-[1.4rem] border border-[#e7dce1] bg-white p-5 shadow-sm">
+              <h2 className="m-0 mb-4 flex items-center gap-2 text-base font-extrabold"><Compass size={18} className="text-[#874f65]" aria-hidden="true" /> Ma méthode pour réussir</h2>
+              <p className="mb-3 mt-0 text-xs leading-5 text-[#75636b]">Choisis ton objectif : le chemin et l&apos;exercice conseillé s&apos;adaptent.</p>
+              <div role="group" aria-label="Objectif d'apprentissage" className="grid grid-cols-3 gap-1 rounded-xl bg-[#f7ecf1] p-1">
+                {([{ id: "comprendre", titre: "Découvrir" }, { id: "appliquer", titre: "Pratiquer" }, { id: "approfondir", titre: "Aller + loin" }] as const).map(({ id, titre }) => <button key={id} type="button" onClick={() => setObjectifPersonnel(id)} aria-pressed={objectifPersonnel === id} className={`min-h-10 rounded-lg px-1 text-[.68rem] font-bold ${objectifPersonnel === id ? "bg-white text-[#773c55] shadow-sm" : "text-[#69515c]"}`}>{titre}</button>)}
+              </div>
+              <ol className="mb-4 mt-5 grid gap-3 pl-5 text-sm leading-6 text-[#584a51]">
+                <li>{objectifPersonnel === "comprendre" ? "Lis d'abord la première étape et définis les mots-clés." : objectifPersonnel === "appliquer" ? "Résume chaque étape en une phrase ou un calcul." : "Repère les limites, exceptions ou points à argumenter."}</li>
+                <li>{objectifPersonnel === "comprendre" ? "Appuie-toi sur les exemples avant de répondre." : objectifPersonnel === "appliquer" ? "Refais une méthode sans regarder la correction." : "Relie plusieurs notions dans ta réponse."}</li>
+                <li>Compare ton raisonnement à la correction, puis relis la section liée.</li>
+              </ol>
+              {exerciceGuide ? <button type="button" onClick={() => { setPartieCible(exerciceGuide.partieId); setMode("exercices"); }} className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl bg-[#81445f] px-4 text-left text-xs font-bold text-white">Exercice conseillé · {exerciceGuide.niveau}<ArrowRight size={17} aria-hidden="true" /></button> : null}
+            </section> : null}
+            {parcours ? <section className="rounded-[1.4rem] border border-[#e7dce1] bg-white p-5">
+              <h2 className="m-0 mb-3 flex items-center gap-2 text-base font-extrabold"><Sparkles size={18} className="text-[#874f65]" aria-hidden="true" /> À retenir</h2>
               <ul className="m-0 grid list-disc gap-2 pl-4 text-sm leading-6">{parcours.objectifs.map((objectif) => <li key={objectif}>{objectif}</li>)}</ul>
             </section> : null}
-            {parcours?.vocabulaire.length ? <section className="rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-5">
+            {parcours?.vocabulaire.length ? <section className="rounded-[1.4rem] border border-[#e7dce1] bg-white p-5">
               <h2 className="m-0 mb-4 text-base font-extrabold">Les mots du chapitre</h2>
-              <dl className="m-0 grid gap-3 text-sm leading-6">{parcours.vocabulaire.map(({ terme, definition }) => <div key={terme}><dt className="font-bold">{terme}</dt><dd className="m-0 text-[color:var(--color-encre-faible)]">{definition}</dd></div>)}</dl>
+              <dl className="m-0 grid gap-3 text-sm leading-6">{parcours.vocabulaire.map(({ terme, definition }) => <div key={terme} className="border-t border-[#f1e5eb] pt-3 first:border-t-0 first:pt-0"><dt className="font-bold text-[#81445f]">{terme}</dt><dd className="m-0 text-[color:var(--color-encre-faible)]">{definition}</dd></div>)}</dl>
             </section> : null}
+            {estHistoire ? <p className="m-0 rounded-xl bg-[#faf2f5] p-4 text-xs leading-5 text-[#68535d]">En histoire-géographie, une bonne réponse situe les faits, distingue les acteurs et s&apos;appuie sur des repères ou documents vérifiables.</p> : null}
           </aside>
         </div>
       ) : (
