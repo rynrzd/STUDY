@@ -38,6 +38,19 @@ Le fichier `tests/db/banque-comptes-fictifs.test.mjs` charge les profils d'un pr
 
 Ces profils sont des **identités de simulation SQL**, pas des comptes email/mot de passe exploitables sur un serveur public. Pour une recette de connexion réelle (inscription, code envoyé, Auth Supabase), il faut un projet Supabase de recette distinct et configuré ; **ne pas créer ces comptes dans le projet de production**.
 
+### Résultats exécutés localement
+
+| Contrôle | Résultat |
+|---|---|
+| Tests unitaires | **12 270 / 12 270 réussis** |
+| Tests PostgreSQL/RLS (concurrence limitée à 4) | **422 / 422 réussis** |
+| Test intégral professeur → élève avec profils fictifs | **Réussi** |
+| TypeScript (`npm run typecheck`) | **Réussi** |
+| ESLint (`npm run lint`) | **Réussi** |
+| Compilation optimisée (`npm run build`) | **Réussie en local, non publiée** |
+
+Une première exécution RLS fortement parallèle avait perdu un fichier de test sous charge ; ses neuf scénarios ont réussi isolément et le **nouveau passage intégral à concurrence limitée** est entièrement vert. Ces chiffres n'établissent pas la réussite des parcours de connexion sur Supabase hébergé ni une validation par des professeurs.
+
 ### Commandes locales, sans accès à la production
 
 ```sh
@@ -46,7 +59,7 @@ node --no-warnings --conditions=react-server --test tests/db/banque-comptes-fict
 npm run typecheck
 npm run lint
 npm run test:unite
-npm run test:rls
+node --test --test-concurrency=4 "tests/db/*.test.mjs"
 npm run build
 ```
 
