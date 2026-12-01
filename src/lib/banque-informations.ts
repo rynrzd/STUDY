@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 13306)
-Total output lines: 598
-
 import { nomNormalise, type EnseignementSouhaite } from "./projet-professeur.ts";
 import { texteRechercheParcours } from "./banque-parcours.ts";
 import { termeRechercheBanque } from "./banque-recherche.ts";
@@ -313,7 +310,39 @@ export const RESSOURCES_BANQUE: readonly RessourceInformation[] = [
     id: "histoire-tech-t-guerre", matiere: "Histoire-géographie", niveau: "terminale", voie: "technologique", type: "histoire",
     titre: "Totalitarismes et Seconde Guerre mondiale",
     resume: "Les régimes totalitaires et la guerre de 1939-1945 bouleversent l'Europe et le monde, avec des violences de masse contre civils et militaires.",
-    points: ["Les régimes totalitaires cherchent à encadrer la société et à supprimer l'opposition.", "La Seconde Guerre mondiale est un conflit mondial et une guerre d'anéantissement.", "Après 1945, la justice internationa…806 tokens truncated… / puissance reçue.", "Le résultat s'exprime souvent en pourcentage.", "Les pertes expliquent qu'un rendement réel soit généralement inférieur à 100 %."],
+    points: ["Les régimes totalitaires cherchent à encadrer la société et à supprimer l'opposition.", "La Seconde Guerre mondiale est un conflit mondial et une guerre d'anéantissement.", "Après 1945, la justice internationale et la mémoire des crimes deviennent des enjeux majeurs."],
+    question: "Quelle différence entre une guerre limitée et une guerre d'anéantissement ?",
+    reponse: "La guerre d'anéantissement vise aussi la destruction de l'adversaire et peut impliquer des violences systématiques contre les populations civiles.", source: SOURCE_HISTOIRE, sourceTitre: "Éduscol · Terminale technologique",
+  },
+  {
+    id: "geo-tech-t-mondialisation", matiere: "Histoire-géographie", niveau: "terminale", voie: "technologique", type: "geographie",
+    titre: "Des territoires inégalement intégrés dans la mondialisation",
+    resume: "Les échanges mondiaux relient les territoires de façon inégale, selon leurs activités, leurs infrastructures et leurs décisions publiques.",
+    points: ["Les grands ports, métropoles et corridors concentrent une part importante des flux.", "Les entreprises et les États orientent les investissements.", "Des territoires restent en marge ou dépendent fortement de certaines activités."],
+    question: "Donne deux facteurs expliquant pourquoi un territoire attire des entreprises.",
+    reponse: "Par exemple des infrastructures de transport efficaces et une main-d'œuvre qualifiée.", source: SOURCE_HISTOIRE, sourceTitre: "Éduscol · Terminale technologique",
+  },
+  {
+    id: "sti2d-chaine-energie", matiere: "STI2D", niveau: "tous", voie: "technologique", serie: "STI2D", type: "technologie",
+    titre: "Identifier une chaîne d'énergie",
+    resume: "Étudier comment un système reçoit, distribue, convertit et transmet l'énergie permet d'expliquer son fonctionnement.",
+    points: ["Identifier la source d'énergie et la fonction alimenter.", "Repérer la distribution et les convertisseurs (par exemple un moteur électrique).", "Relier la transmission à l'action finale du système."],
+    question: "Dans un ventilateur, quel élément convertit l'énergie électrique en mouvement ?",
+    reponse: "Le moteur électrique.", source: SOURCE_STI2D, sourceTitre: "Éduscol · Série STI2D",
+  },
+  {
+    id: "sti2d-pwm", matiere: "STI2D", niveau: "tous", voie: "technologique", serie: "STI2D", type: "technologie",
+    titre: "Comprendre un signal PWM et son rapport cyclique",
+    resume: "La modulation de largeur d'impulsion commande la proportion de temps pendant laquelle un signal est à l'état haut.",
+    points: ["Le rapport cyclique vaut durée à l'état haut divisée par période totale.", "À période fixe, modifier le rapport cyclique modifie la valeur moyenne du signal.", "Pour une commande de moteur, on observe ensuite l'effet sur la vitesse en tenant compte du montage."],
+    question: "Si le signal est haut 5 ms sur une période de 20 ms, quel est le rapport cyclique ?",
+    reponse: "5 ÷ 20 = 0,25, soit 25 %.", source: SOURCE_STI2D, sourceTitre: "Éduscol · Série STI2D",
+  },
+  {
+    id: "sti2d-rendement", matiere: "STI2D", niveau: "tous", voie: "technologique", serie: "STI2D", type: "technologie",
+    titre: "Évaluer un rendement énergétique",
+    resume: "Le rendement compare une énergie ou une puissance utile à celle qui est reçue par un système.",
+    points: ["Pour des puissances comparables, η = puissance utile / puissance reçue.", "Le résultat s'exprime souvent en pourcentage.", "Les pertes expliquent qu'un rendement réel soit généralement inférieur à 100 %."],
     question: "Un moteur reçoit 100 W et fournit 80 W utiles. Quel est son rendement ?",
     reponse: "80 / 100 = 0,80, soit 80 %.", source: SOURCE_STI2D, sourceTitre: "Éduscol · Série STI2D",
   },
