@@ -1,7 +1,7 @@
 import "server-only";
 
 import { clientUtilisateur } from "@/lib/supabase-serveur";
-import { type AffectationBanque, type NiveauBanque, niveauDeBanque } from "./banque-informations";
+import { type AffectationBanque, type NiveauBanque, niveauDeBanque, affectationsDeLaBanque } from "./banque-informations";
 
 /** Le choix est privé au professeur : l'établissement n'a pas encore fixé le niveau. */
 export async function affectationsAvecNiveaux(
@@ -44,4 +44,16 @@ export async function affectationsAvecNiveaux(
   return affectations.map((a) => ({
     ...niveauDeBanque(a, preferences), niveauCommun: niveauxCommuns.has(a.cle),
   }));
+}
+
+/** Les parcours communs de devoir utilisent le niveau de classe, pas une préférence privée.
+ * Les cours fournis doivent déjà provenir d'une lecture authentifiée. Aucun droit n'est créé ici.
+ */
+export async function coursAvecNiveauxDeBanque<T extends { id: string; matiere: string; classe: string | null }>(
+  jeton: string, cours: readonly T[],
+): Promise<(T & { niveau: NiveauBanque })[]> {
+  const affectations = affectationsDeLaBanque([], cours.map((c) => ({ ...c, enseigne: true })), []);
+  const niveaux = await affectationsAvecNiveaux(jeton, null, affectations);
+  const parCours = new Map(niveaux.map((a) => [a.coursId, a.niveau]));
+  return cours.map((c) => ({ ...c, niveau: parCours.get(c.id) ?? "inconnu" }));
 }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { chapitreValidePourDevoir, chapitresDuCoursPourDevoir, trouverChapitreDeBanque } from "../../src/lib/banque-devoir.ts";
+import { chapitreDuDevoirActualise, chapitreValidePourDevoir, chapitresDuCoursPourDevoir, trouverChapitreDeBanque } from "../../src/lib/banque-devoir.ts";
 import { parcoursPourRessource } from "../../src/lib/banque-parcours.ts";
 
 const histoirePremiere = { id: "cours-histoire", matiere: "Histoire-géographie", classe: "1STI2D2" };
@@ -77,4 +77,12 @@ test("les devoirs en caractères chinois et grecs retrouvent automatiquement la 
   assert.equal(trouverChapitreDeBanque(grec, {
     titre: "Un portrait littéraire", chapitre: "", consigne: "Décris le personnage principal du texte étudié.",
   }), null);
+});
+
+test("le niveau commun filtre aussi les devoirs, même si le libellé historique est ambigu", () => {
+  const cours = {id:"cours-commun", matiere:"Histoire-géographie", classe:"STI2D2", niveau:"premiere" as const};
+  assert.equal(chapitreValidePourDevoir(cours, "geo-tech-1-rotterdam"), true);
+  assert.equal(chapitreValidePourDevoir(cours, "histoire-tech-t-guerre"), false);
+  assert.equal(chapitreDuDevoirActualise(cours, "histoire-tech-t-guerre", {titre:"Le port de Rotterdam", chapitre:"", consigne:""}), "geo-tech-1-rotterdam");
+  assert.equal(chapitreDuDevoirActualise(cours, "histoire-tech-t-guerre", {titre:"Le sujet absent", chapitre:"", consigne:""}), null);
 });

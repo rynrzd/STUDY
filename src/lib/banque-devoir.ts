@@ -1,4 +1,4 @@
-import { affectationsDeLaBanque, ressourcesPour, type RessourceInformation } from "./banque-informations.ts";
+import { affectationsDeLaBanque, ressourcesPour, type RessourceInformation, type NiveauBanque } from "./banque-informations.ts";
 import { parcoursPourRessource } from "./banque-parcours.ts";
 import { idParcoursAssocie } from "./banque-parcours.ts";
 import { contientRepereBanque, formeComparableBanque, motsRechercheBanque, SIGLES_PEDAGOGIQUES } from "./banque-recherche.ts";
@@ -7,13 +7,16 @@ export interface CoursDeBanque {
   readonly id: string;
   readonly matiere: string;
   readonly classe: string | null;
+  /** Niveau commun lu côté serveur, prioritaire sur le nom historique. */
+  readonly niveau?: NiveauBanque;
 }
 
 /** Chaque proposition provient d'un cours réellement attribué, jamais d'un paramètre URL. */
 export function chapitresDuCoursPourDevoir(cours: CoursDeBanque): RessourceInformation[] {
   const [affectation] = affectationsDeLaBanque([], [{ ...cours, enseigne: true }], []);
   if (!affectation) return [];
-  return ressourcesPour(affectation).filter((ressource) => parcoursPourRessource(ressource.id) !== null);
+  const contexte = cours.niveau && cours.niveau !== "inconnu" ? { ...affectation, niveau: cours.niveau } : affectation;
+  return ressourcesPour(contexte).filter((ressource) => parcoursPourRessource(ressource.id) !== null);
 }
 
 export function chapitreValidePourDevoir(cours: CoursDeBanque, chapitreId: string | null): boolean {
@@ -64,8 +67,25 @@ export function trouverChapitreDeBanque(
   cours: CoursDeBanque,
   saisie: { titre: string; consigne: string; chapitre: string },
 ): string | null {
-  const autorisees = chapitresDuCoursPourDevoir(cours).map((r) => r.id);
+  return trouverChapitreParmi(chapitresDuCoursPourDevoir(cours).map((r) => r.id), saisie);
+}
+
+/** Même seuil de précision pour les leçons et les devoirs. */
+export function trouverChapitreParmi(
+  autorisees: readonly string[],
+  saisie: { titre: string; consigne: string; chapitre: string },
+): string | null {
   const id = idParcoursAssocie(autorisees, saisie.titre, saisie.chapitre, [saisie.consigne]);
   return id && mentionneUnReperePrecis(id, saisie) ? id : null;
+}
+
+/** Un ancien choix peut devenir invalide après la correction du niveau de classe. */
+export function chapitreDuDevoirActualise(
+  cours: CoursDeBanque,
+  chapitreEnregistre: string | null,
+  saisie: { titre: string; consigne: string; chapitre: string },
+): string | null {
+  return chapitreEnregistre && chapitreValidePourDevoir(cours, chapitreEnregistre)
+    ? chapitreEnregistre : trouverChapitreDeBanque(cours, saisie);
 }
 

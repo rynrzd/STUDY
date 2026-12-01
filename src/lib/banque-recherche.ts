@@ -27,4 +27,4 @@ export function contientRepereBanque(texte: string, repere: string): boolean {
 }
 
 /** Sigles disciplinaires précis, jamais des fragments de mots. */
-export const SIGLES_PEDAGOGIQUES = new Set(["pwm", "mli", "zip", "sql", "json", "https", "http", "tls", "swot", "acv", "adn", "arn", "1848", "1905", "1914", "1918", "1939", "1945"]);
+export const SIGLES_PEDAGOGIQUES = new Set(["pwm", "mli", "zip", "sql", "bfs", "dfs", "json", "https", "http", "tls", "swot", "acv", "adn", "arn", "1848", "1905", "1914", "1918", "1939", "1945"]);

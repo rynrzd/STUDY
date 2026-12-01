@@ -15,7 +15,8 @@ import { dejaSignales } from "@/lib/moderation";
 import { affectationsDeLaBanque, banquesDesCoursSuivis, ressourcesPour } from "@/lib/banque-informations";
 import { affectationsAvecNiveaux } from "@/lib/niveaux-banque-serveur";
 import { parametresBanque } from "@/lib/banque-navigation";
-import { idParcoursAssocie, parcoursPourRessource } from "@/lib/banque-parcours";
+import { parcoursPourRessource } from "@/lib/banque-parcours";
+import { trouverChapitreParmi } from "@/lib/banque-devoir";
 import { filsDeLaSeance } from "@/lib/parcours-eleve";
 import { proposerExercicesDepuisCours } from "@/lib/revision/propositions-depuis-cours";
 import { construireMethodePersonnalisee } from "@/lib/revision/methode-personnalisee";
@@ -85,10 +86,10 @@ export default async function PageSeance({
     ? (await affectationsAvecNiveaux(ctx.jeton, ctx.roles.professeur ? ctx.personne.profileId : null, [affectationRepliee]))[0]
     : null);
   const ressourcesAutorisees = affectation ? ressourcesPour(affectation) : [];
-  const chapitreAssocie = idParcoursAssocie(
-    ressourcesAutorisees.map((r) => r.id), seance.titre, seance.chapitre,
-    exercices.map((e) => e.notion).filter((n): n is string => Boolean(n)),
-  );
+  const chapitreAssocie = trouverChapitreParmi(ressourcesAutorisees.map((r) => r.id), {
+    titre: seance.titre, chapitre: seance.chapitre ?? "",
+    consigne: exercices.map((e) => e.notion).filter((n): n is string => Boolean(n)).join(" "),
+  });
   const ressourceAssociee = ressourcesAutorisees.find((r) => r.id === chapitreAssocie) ?? null;
   // Un compte cumulant les deux rôles reste dans la banque professeur quand
   // il lit sa propre séance, et dans la banque élève pour un cours suivi.
