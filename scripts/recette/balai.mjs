@@ -25,7 +25,7 @@
 
 import pg from "pg";
 import { createClient } from "@supabase/supabase-js";
-import { chargerEnv, titre } from "../_commun.mjs";
+import { chargerEnv, titre, connexionPostgresSecurisee } from "../_commun.mjs";
 import {
   demonterComptesOrphelins,
   demonterDemandes,
@@ -42,8 +42,7 @@ titre("AvecStudy — balai de recette");
 console.log(APPLIQUER ? "mode : SUPPRESSION" : "mode : inventaire (ajouter --appliquer pour agir)");
 
 const sql = new pg.Client({
-  connectionString: process.env.WORKER_DATABASE_URL,
-  ssl: { rejectUnauthorized: false },
+  ...connexionPostgresSecurisee(process.env.WORKER_DATABASE_URL),
   application_name: "avecstudy-balai",
 });
 

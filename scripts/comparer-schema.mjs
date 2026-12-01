@@ -18,7 +18,7 @@ import { PGlite } from "@electric-sql/pglite";
 import pg from "pg";
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
-import { chargerEnv, RACINE } from "./_commun.mjs";
+import { chargerEnv, RACINE, connexionPostgresSecurisee } from "./_commun.mjs";
 
 chargerEnv();
 
@@ -38,8 +38,7 @@ for (const fichier of retenus) {
 /* --- Base réelle ----------------------------------------------------------- */
 
 const reelle = new pg.Client({
-  connectionString: process.env.WORKER_DATABASE_URL,
-  ssl: { rejectUnauthorized: false },
+  ...connexionPostgresSecurisee(process.env.WORKER_DATABASE_URL),
   connectionTimeoutMillis: 15_000,
   application_name: "avecstudy-comparaison",
 });
