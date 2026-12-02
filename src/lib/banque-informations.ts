@@ -14,6 +14,9 @@ import { ENRICHISSEMENT_CYCLE_TERMINAL } from "./banque-enrichissement-cycle-ter
 import { ENRICHISSEMENT_DISCIPLINES } from "./banque-enrichissement-disciplines.ts";
 import { ENRICHISSEMENT_PROGRAMMES } from "./banque-enrichissement-programmes.ts";
 import { ENRICHISSEMENT_NIVEAUX } from "./banque-enrichissement-niveaux.ts";
+import { DIX_ECO } from "./banque-dix-eco.ts";
+import { DIX_MANAGEMENT } from "./banque-dix-management.ts";
+import { DIX_TECH } from "./banque-dix-tech.ts";
 import { DIX_EPS } from "./banque-dix-eps.ts";
 import { DIX_ETLV } from "./banque-dix-etlv.ts";
 import { DIX_HGGSP } from "./banque-dix-hggsp.ts";
@@ -634,6 +637,9 @@ export const RESSOURCES_BANQUE: readonly RessourceInformation[] = [
   ...ENRICHISSEMENT_DISCIPLINES.map((entree) => entree.fiche),
   ...ENRICHISSEMENT_PROGRAMMES.map((entree) => entree.fiche),
   ...ENRICHISSEMENT_NIVEAUX.map((entree) => entree.fiche),
+  ...DIX_ECO.map((entree) => entree.fiche),
+  ...DIX_MANAGEMENT.map((entree) => entree.fiche),
+  ...DIX_TECH.map((entree) => entree.fiche),
   ...DIX_EPS.map((entree) => entree.fiche),
   ...DIX_ETLV.map((entree) => entree.fiche),
   ...DIX_HGGSP.map((entree) => entree.fiche),
