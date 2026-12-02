@@ -22,6 +22,7 @@ import { ENRICHISSEMENT_TRANSVERSAUX } from "./banque-enrichissement-transversau
 import { ENRICHISSEMENT_CYCLE_TERMINAL } from "./banque-enrichissement-cycle-terminal.ts";
 import { ENRICHISSEMENT_DISCIPLINES } from "./banque-enrichissement-disciplines.ts";
 import { ENRICHISSEMENT_PROGRAMMES } from "./banque-enrichissement-programmes.ts";
+import { ENRICHISSEMENT_NIVEAUX } from "./banque-enrichissement-niveaux.ts";
 export interface PartieLecon {
   readonly id: string;
   readonly titre: string;
@@ -472,6 +473,7 @@ export const PARCOURS_BANQUE: readonly ParcoursBanque[] = [
   ...ENRICHISSEMENT_CYCLE_TERMINAL.map((entree) => entree.parcours),
   ...ENRICHISSEMENT_DISCIPLINES.map((entree) => entree.parcours),
   ...ENRICHISSEMENT_PROGRAMMES.map((entree) => entree.parcours),
+  ...ENRICHISSEMENT_NIVEAUX.map((entree) => entree.parcours),
 ];
 
 export function parcoursPourRessource(id: string): ParcoursBanque | null {
