@@ -51,7 +51,7 @@ export const ENRICHISSEMENT_TECHNOLOGIES = chapitresEditoriaux([
     precisionSource: "Exemples chiffrés originaux de calcul commercial, adaptés à une introduction en gestion STMG ; les résultats sont contrôlés et les montants sont hors taxes.",
   },
   {
-    fiche: { id: "ac-sti2d-efforts-structures", matiere: "Architecture et construction", niveau: "premiere", voie: "technologique", serie: "STI2D", type: "technologie", titre: "Flexion d'une poutre : charges, appuis et déformation", resume: "Comprendre la flexion d'une poutre chargée permet d'expliquer pourquoi une pièce doit être dimensionnée et assemblée pour résister aux efforts.", source: STI2D, sourceTitre: "Éduscol · Série STI2D, architecture et construction" },
+    fiche: { id: "ac-sti2d-efforts-structures", matiere: "Architecture et construction", niveau: "terminale", voie: "technologique", serie: "STI2D", type: "technologie", titre: "Flexion d'une poutre : charges, appuis et déformation", resume: "Comprendre la flexion d'une poutre chargée permet d'expliquer pourquoi une pièce doit être dimensionnée et assemblée pour résister aux efforts.", source: STI2D, sourceTitre: "Éduscol · Série STI2D, architecture et construction" },
     motsCles: ["flexion d'une poutre", "charge transversale", "appui", "déformation", "dimensionnement"],
     objectifs: ["Distinguer étirement, écrasement et courbure", "Associer une sollicitation au rôle d'une pièce", "Justifier la nécessité d'un dimensionnement sans calcul de résistance non fourni"],
     parties: [
@@ -73,7 +73,7 @@ export const ENRICHISSEMENT_TECHNOLOGIES = chapitresEditoriaux([
     precisionSource: "Parcours original d'identification des sollicitations de structures pour la série STI2D ; il ne remplace pas un dimensionnement réglementaire en génie civil.",
   },
   {
-    fiche: { id: "ee-sti2d-solaire-energie", matiere: "Énergies et environnement", niveau: "premiere", voie: "technologique", serie: "STI2D", type: "technologie", titre: "Photovoltaïque : puissance, durée et énergie produite", resume: "Une installation solaire ne produit pas une énergie constante : distinguer puissance nominale, durée d'ensoleillement et pertes évite les bilans trompeurs.", source: STI2D, sourceTitre: "Éduscol · Série STI2D, énergies et environnement" },
+    fiche: { id: "ee-sti2d-solaire-energie", matiere: "Énergies et environnement", niveau: "terminale", voie: "technologique", serie: "STI2D", type: "technologie", titre: "Photovoltaïque : puissance, durée et énergie produite", resume: "Une installation solaire ne produit pas une énergie constante : distinguer puissance nominale, durée d'ensoleillement et pertes évite les bilans trompeurs.", source: STI2D, sourceTitre: "Éduscol · Série STI2D, énergies et environnement" },
     motsCles: ["photovoltaïque", "panneau solaire", "watt", "kilowattheure", "énergie", "durée", "puissance"],
     objectifs: ["Distinguer une puissance instantanée d'une énergie", "Calculer E = P × t en Wh pour une situation simplifiée", "Identifier les écarts possibles entre calcul idéal et production réelle"],
     parties: [
@@ -117,7 +117,7 @@ export const ENRICHISSEMENT_TECHNOLOGIES = chapitresEditoriaux([
     precisionSource: "Parcours original sur la transmission de mesures de systèmes connectés STI2D, avec exemples fictifs et distinction explicite entre sécurité du transport et vérité des données.",
   },
   {
-    fiche: { id: "itec-sti2d-cycle-vie", matiere: "Innovation technologique et éco-conception", niveau: "premiere", voie: "technologique", serie: "STI2D", type: "technologie", titre: "Analyse du cycle de vie : comparer des choix de conception", resume: "Un produit a des impacts pendant l'extraction des matières, la fabrication, le transport, l'usage et la fin de vie ; une seule étape ne suffit pas à trancher.", source: STI2D, sourceTitre: "Éduscol · Série STI2D, innovation technologique et éco-conception" },
+    fiche: { id: "itec-sti2d-cycle-vie", matiere: "Innovation technologique et éco-conception", niveau: "terminale", voie: "technologique", serie: "STI2D", type: "technologie", titre: "Analyse du cycle de vie : comparer des choix de conception", resume: "Un produit a des impacts pendant l'extraction des matières, la fabrication, le transport, l'usage et la fin de vie ; une seule étape ne suffit pas à trancher.", source: STI2D, sourceTitre: "Éduscol · Série STI2D, innovation technologique et éco-conception" },
     motsCles: ["analyse du cycle de vie", "ACV", "cycle de vie", "écoconception", "recyclage", "usage", "fin de vie"],
     objectifs: ["Identifier les étapes du cycle de vie d'un produit", "Comprendre la nécessité d'une unité fonctionnelle commune", "Nuancer un jugement environnemental fondé sur un seul indicateur"],
     parties: [

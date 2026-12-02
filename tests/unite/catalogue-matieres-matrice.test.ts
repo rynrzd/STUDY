@@ -85,6 +85,17 @@ test("les références SNT pointent vers la page institutionnelle du programme d
   }
 });
 
+test("les enseignements spécifiques de STI2D restent rattachés à la terminale", () => {
+  for (const matiere of ["Architecture et construction", "Énergies et environnement", "Innovation technologique et éco-conception", "Systèmes d'information et numérique"]) {
+    const fiches = RESSOURCES_BANQUE.filter((r) => cleMatiereBanque(r.matiere) === cleMatiereBanque(matiere));
+    assert.ok(fiches.length >= 10);
+    assert.ok(fiches.every((r) => r.niveau === "terminale" && r.serie === "STI2D"), matiere);
+    const [premiere] = affectationsDeLaBanque([matiere], [], [{ matiere, classe: "Première STI2D" }]);
+    assert.ok(premiere);
+    assert.deepEqual(ressourcesPour(premiere), [], matiere);
+  }
+});
+
 test("les huit nouvelles leçons complètes possèdent des exercices reliés à leurs parties", () => {
   const nouveaux = [
     "maths-trigonometrie", "nsi-algorithmique", "svt-biodiversite", "ses-marche",

@@ -71,8 +71,8 @@ test("le programme STMG ne se mélange pas avec le programme STI2D dans les fich
   assert.equal(ressourcesPour(sti2d).some((r) => r.id === "management-stmg-1-organisation"), false);
 });
 
-test("les chapitres STI2D respectent leur niveau : des ressources de première sans exposer celles de terminale", () => {
-  for (const [matiere, chapitrePremiere] of [
+test("les enseignements spécifiques STI2D et leurs chapitres restent en terminale", () => {
+  for (const [matiere, chapitreTerminale] of [
     ["Architecture et construction", "ac-sti2d-efforts-structures"],
     ["Énergies et environnement", "ee-sti2d-solaire-energie"],
     ["Innovation technologique et éco-conception", "itec-sti2d-cycle-vie"],
@@ -83,8 +83,8 @@ test("les chapitres STI2D respectent leur niveau : des ressources de première s
     const [terminale] = affectationsDeLaBanque([matiere], [], [{ matiere, classe: "Terminale STI2D" }]);
     assert.ok(premiere && stmg && terminale);
     const idsPremiere = ressourcesPour(premiere).map((r) => r.id);
-    if (chapitrePremiere) assert.ok(idsPremiere.includes(chapitrePremiere), matiere);
-    assert.ok(idsPremiere.every((id) => RESSOURCES_BANQUE.find((r) => r.id === id)?.niveau !== "terminale"), matiere);
+    assert.deepEqual(idsPremiere, [], matiere);
+    if (chapitreTerminale) assert.ok(ressourcesPour(terminale).some((r) => r.id === chapitreTerminale), matiere);
     assert.equal(ressourcesPour(stmg).length, 0, matiere);
     assert.ok(ressourcesPour(terminale).length > 0, matiere);
   }
