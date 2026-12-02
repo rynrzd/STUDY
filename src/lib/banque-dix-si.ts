@@ -29,7 +29,7 @@ export const DIX_SI = lotEditorial({"matiere":"Sciences de l'ingénieur","voie":
       [
         "Moments et leviers",
         "Le moment d'une force autour d'un axe dépend de la force et de la distance perpendiculaire entre l'axe et sa ligne d'action. Le signe dépend de la convention de rotation.",
-        "Un effort perpendiculaire de 20 N à 0,3 m d'un pivot produit un moment de norme 6 N·m."
+        "Un effort perpendiculaire de 20 N à 0,3 m d'un pivot produit un moment de norme 6 N·m ; si la ligne d'action passe par le pivot, son moment est nul."
       ]
     ],
     [
@@ -56,7 +56,7 @@ export const DIX_SI = lotEditorial({"matiere":"Sciences de l'ingénieur","voie":
       [
         "Une force perpendiculaire de 40 N agit à 0,25 m du pivot. Calcule son moment.",
         "Multiplie la force par le bras de levier.",
-        "M = 40 × 0,25 = 10 N·m.",
+        "M = 40 × 0,25 = 10 N·m. La distance est bien le bras de levier perpendiculaire.",
         "calcul"
       ],
       [
@@ -117,13 +117,13 @@ export const DIX_SI = lotEditorial({"matiere":"Sciences de l'ingénieur","voie":
       [
         "Un chariot de 4 kg reçoit une résultante de 12 N. Calcule son accélération.",
         "Isole a dans ΣF = ma.",
-        "a = 12/4 = 3 m/s².",
+        "a = 12/4 = 3 m/s². L'accélération est orientée dans le sens de la résultante horizontale.",
         "calcul"
       ],
       [
         "Un mobile de 10 kg subit une traction de 60 N et un frottement opposé de 20 N. Calcule son accélération.",
         "Calcule la résultante algébrique.",
-        "ΣF = 60−20 = 40 N ; a = 40/10 = 4 m/s².",
+        "ΣF = 60−20 = 40 N ; a = 40/10 = 4 m/s² dans le sens de la traction, pour la masse constante donnée.",
         "calcul"
       ],
       [
@@ -253,7 +253,7 @@ export const DIX_SI = lotEditorial({"matiere":"Sciences de l'ingénieur","voie":
       [
         "Avec une consommation attendue de 200 W et une mesure de 230 W, calcule l'écart relatif à l'attendu.",
         "Divise la différence par 200.",
-        "(230−200)/200 × 100 = +15 %.",
+        "(230−200)/200 × 100 = +15 %. La consommation mesurée dépasse donc de 15 % la référence attendue.",
         "calcul"
       ],
       [
@@ -282,12 +282,12 @@ export const DIX_SI = lotEditorial({"matiere":"Sciences de l'ingénieur","voie":
       [
         "Comparer consigne et mesure",
         "Un asservissement utilise une mesure de la sortie pour ajuster la commande. L'erreur e = r − y compare la consigne r et la sortie mesurée y, exprimées dans des unités cohérentes.",
-        "Pour une consigne de position de 100 mm et une mesure de 92 mm, l'erreur vaut +8 mm."
+        "Pour une consigne de position de 100 mm et une mesure de 92 mm, l'erreur vaut +8 mm ; un dépassement de consigne produirait une erreur négative."
       ],
       [
         "Correction proportionnelle",
         "Un correcteur proportionnel délivre une commande u = K_p e dans le modèle étudié. Le gain détermine l'amplitude de la réaction à une erreur donnée ; ses unités dépendent des signaux.",
-        "Si K_p = 0,5 V/mm et e = 8 mm, la commande calculée vaut 4 V."
+        "Si K_p = 0,5 V/mm et e = 8 mm, la commande calculée vaut 4 V. L'unité du gain assure une commande en volts."
       ],
       [
         "Limites et comportement dynamique",
@@ -313,13 +313,13 @@ export const DIX_SI = lotEditorial({"matiere":"Sciences de l'ingénieur","voie":
       [
         "La consigne de vitesse vaut 120 tr/min et la mesure 105 tr/min. Calcule l'erreur.",
         "Utilise consigne moins mesure.",
-        "e = 120−105 = +15 tr/min.",
+        "e = 120−105 = +15 tr/min. Le signe positif signifie que la vitesse mesurée est inférieure à la consigne.",
         "calcul"
       ],
       [
         "Une erreur de 6 mm et un gain de 0,8 V/mm donnent quelle commande ?",
         "Multiplie l'erreur par le gain.",
-        "u = 0,8 × 6 = 4,8 V.",
+        "u = 0,8 × 6 = 4,8 V. On obtient la tension de commande théorique avant application des limites.",
         "calcul"
       ],
       [

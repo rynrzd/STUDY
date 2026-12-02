@@ -85,12 +85,12 @@ export const DIX_STI2D = lotEditorial({"matiere":"STI2D","voie":"technologique",
       [
         "Travail d'une force",
         "Le travail d'une force constante sur un déplacement rectiligne est W = F d cos θ, où θ est l'angle entre force et déplacement. Il s'exprime en joules.",
-        "Une force de 20 N dans le sens d'un déplacement de 3 m fournit un travail de 60 J."
+        "Une force de 20 N dans le sens d'un déplacement de 3 m fournit un travail de 60 J : le cosinus de zéro vaut 1."
       ],
       [
         "Puissance moyenne",
         "La puissance moyenne est le travail divisé par la durée : P = W/Δt. Une même énergie transférée plus rapidement correspond à une puissance plus élevée.",
-        "Un moteur fournissant 60 J en 2 s développe en moyenne 30 W pendant cette phase."
+        "Un moteur fournissant 60 J en 2 s développe en moyenne 30 W pendant cette phase ; sur 4 s, la même énergie donnerait 15 W."
       ],
       [
         "Interpréter les signes et les pertes",
@@ -116,13 +116,13 @@ export const DIX_STI2D = lotEditorial({"matiere":"STI2D","voie":"technologique",
       [
         "Une force de 35 N agit dans le sens d'un déplacement de 4 m. Calcule son travail.",
         "L'angle entre force et déplacement vaut zéro.",
-        "W = 35 × 4 = 140 J.",
+        "W = 35 × 4 = 140 J. La force est parallèle au déplacement, donc le facteur cosinus vaut 1.",
         "calcul"
       ],
       [
         "Un treuil effectue 900 J de travail en 6 s. Calcule la puissance moyenne.",
         "Divise le travail par la durée.",
-        "P = 900/6 = 150 W.",
+        "P = 900/6 = 150 W. La puissance moyenne décrit le débit de transfert de cette énergie.",
         "calcul"
       ],
       [
@@ -247,13 +247,13 @@ export const DIX_STI2D = lotEditorial({"matiere":"STI2D","voie":"technologique",
       [
         "Un capteur donne 1 V à 10 °C et 2 V à 30 °C. Calcule sa sensibilité moyenne.",
         "Divise la variation de tension par celle de température.",
-        "a = (2−1)/(30−10) = 0,05 V/°C.",
+        "a = (2−1)/(30−10) = 0,05 V/°C : une hausse de 1 °C augmente le signal de 0,05 V dans ce modèle.",
         "calcul"
       ],
       [
         "Avec S = 0,05T + 0,5, détermine T si S = 2 V.",
         "Isole T avant de calculer.",
-        "T = (2−0,5)/0,05 = 30 °C.",
+        "T = (2−0,5)/0,05 = 30 °C. On soustrait d'abord le signal à température nulle, puis on divise par la sensibilité.",
         "calcul"
       ],
       [

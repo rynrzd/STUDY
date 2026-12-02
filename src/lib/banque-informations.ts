@@ -192,6 +192,8 @@ export function ressourcesPour(affectation: AffectationBanque, recherche = ""): 
   return RESSOURCES_BANQUE.filter((ressource) => {
     if (cleMatiereBanque(ressource.matiere) !== cleMatiereBanque(affectation.matiere)) return false;
     if (ressource.niveau !== "tous" && affectation.niveau !== "inconnu" && ressource.niveau !== affectation.niveau) return false;
+    // Une série technologique identifiée commence en première, même si le niveau est encore inconnu.
+    if (affectation.serie && affectation.niveau === "inconnu" && ressource.niveau === "seconde") return false;
     if (ressource.voie !== "toutes" && affectation.voie !== "inconnue" && ressource.voie !== affectation.voie) return false;
     if (ressource.serie && affectation.serie && ressource.serie !== affectation.serie) return false;
     const texte = termeRechercheBanque([ressource.titre, ressource.resume, ...ressource.points, texteRechercheParcours(ressource.id)].join(" "));

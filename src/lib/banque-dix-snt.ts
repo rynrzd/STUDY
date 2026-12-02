@@ -89,7 +89,7 @@ export const DIX_SNT = lotEditorial({"matiere":"SNT","voie":"toutes","type":"tec
       [
         "Couleur et taille des données",
         "Dans un modèle RGB à 8 bits par composante, un pixel utilise 24 bits, soit trois octets hors autres données. La taille brute est le produit du nombre de pixels par les octets par pixel.",
-        "Une image RGB de 100 × 100 pixels occupe 30 000 octets de données brutes dans ce modèle."
+        "Une image RGB de 100 × 100 pixels occupe 30 000 octets de données brutes dans ce modèle, car chaque pixel demande trois octets."
       ],
       [
         "Compression et métadonnées",
@@ -115,7 +115,7 @@ export const DIX_SNT = lotEditorial({"matiere":"SNT","voie":"toutes","type":"tec
       [
         "Calcule le nombre de pixels d'une image de 800 × 600.",
         "Multiplie largeur et hauteur.",
-        "800 × 600 = 480 000 pixels.",
+        "800 × 600 = 480 000 pixels. Ce décompte concerne les positions de la grille, pas encore les octets.",
         "calcul"
       ],
       [
