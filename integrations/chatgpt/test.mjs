@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { test } from 'node:test';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
+import catalogue from './catalogue.json' with { type: 'json' };
+import { creerServeur } from './server.mjs';
+
+test('catalogue : exercices publics identifiables et énoncés autonomes', () => {
+  assert.equal(new Set(catalogue.map(x => x.id)).size, catalogue.length);
+  assert.ok(catalogue.find(x => x.contexte?.includes('10 Ω')));
+  assert.ok(catalogue.find(x => x.contexte?.includes('100 J')));
+});
+test('protocole MCP de bout en bout', async (t) => {
+  const serveur = creerServeur().listen(0,'127.0.0.1');
+  await once(serveur,'listening');
+  const url = new URL('http://127.0.0.1:'+serveur.address().port+'/mcp');
+  const client = new Client({name:'avecstudy-test',version:'1.0.0'});
+  t.after(async () => { await client.close(); await new Promise((resolve) => serveur.close(resolve)); });
+  await client.connect(new StreamableHTTPClientTransport(url));
+  const appeler = (name, args) => client.callTool({name,arguments:args});
+  const outils = (await client.listTools()).tools;
+  assert.deepEqual(outils.map(x => x.name).sort(), ['aider_exercice','chercher_exercices']);
+  assert.ok(outils.every(x => x.annotations.readOnlyHint && !x.annotations.destructiveHint));
+  const trigo = await appeler('chercher_exercices',{requete:'Trigonométrie en maths'});
+  assert.equal(trigo.structuredContent.resultats.length,1);
+  const exercice = trigo.structuredContent.resultats[0];
+  assert.equal(exercice.titre,'Trigonométrie');
+  assert.equal(exercice.reponse,undefined);
+  assert.equal(exercice.explication,undefined);
+  assert.equal(exercice.indice,undefined);
+  assert.equal(exercice.source,'https://avecstudy.fr/');
+  const indice = await appeler('aider_exercice',{exercice_id:exercice.id,aide:'indice'});
+  assert.ok(indice.structuredContent.indice);
+  assert.equal(indice.structuredContent.reponse,undefined);
+  const corrige = await appeler('aider_exercice',{exercice_id:exercice.id,aide:'corrige'});
+  assert.equal(corrige.structuredContent.reponse,'Cosinus');
+  for (const requete of ['rotterdam','!!!','classe privée fictive']) {
+    const r = await appeler('chercher_exercices',{requete});
+    assert.deepEqual(r.structuredContent.resultats, []);
+  }
+  const sti2d = await appeler('chercher_exercices',{requete:'STI2D',limite:1});
+  assert.equal(sti2d.structuredContent.resultats.length,1);
+  assert.equal(sti2d.structuredContent.resultats[0].matiere,'STI2D');
+  const erreur = await appeler('aider_exercice',{exercice_id:'inconnu',aide:'corrige'});
+  assert.ok(erreur.isError);
+  const requeteMalFormee = await appeler('chercher_exercices',{requete:'maths',limite:100});
+  assert.ok(requeteMalFormee.isError);
+  assert.equal((await fetch(url)).status,405);
+  assert.equal((await fetch(url,{method:'POST',headers:{Origin:'https://example.com'}})).status,403);
+});

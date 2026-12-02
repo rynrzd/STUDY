@@ -1,0 +1,10 @@
+import { createServer } from 'node:http';
+import handler from './api/mcp.mjs';
+export const creerServeur = () => createServer((req,res) => {
+  if (req.url !== '/mcp') return res.writeHead(404).end();
+  void handler(req,res);
+});
+if (process.argv[1] && import.meta.url === new URL(process.argv[1], 'file:').href) {
+  const port = Number(process.env.PORT ?? 3101);
+  creerServeur().listen(port, '127.0.0.1', () => console.log('MCP : http://127.0.0.1:'+port+'/mcp'));
+}
