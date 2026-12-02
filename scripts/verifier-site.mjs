@@ -409,20 +409,46 @@ async function verifierSecurite() {
 
   verifier(reponse.headers.get("x-powered-by") === null, "aucune signature de serveur");
 
-  // robots.txt ne doit pas indexer l entree privee.
+  // La connexion reste explorable afin que Google puisse lire son noindex.
+  // Les espaces authentifiés, API et liens à jeton restent exclus du crawl.
   const robots = await (await demander("/robots.txt")).text();
-  verifier(robots.includes("/connexion"), "robots.txt ecarte l entree privee");
+  const interdits = [...robots.matchAll(/^Disallow:\s*(\S+)\s*$/gim)].map((m) => m[1]);
+  verifier(!interdits.some((p) => p === "/connexion" || p === "/"), "robots.txt permet de lire le noindex de la connexion");
+  verifier(["/app/", "/api/", "/invitation/", "/documents/"].every((p) => interdits.includes(p)), "robots.txt écarte les espaces sensibles");
+  verifier(/^Sitemap:\s*https:\/\/avecstudy\.fr\/sitemap\.xml\s*$/im.test(robots), "robots.txt annonce le sitemap canonique");
 
-  // Le plan du site ne doit lister que des pages qui repondent 200.
+  // Liste fermée : aucun compte, espace privé, URL de preview ou paramètre.
   const sitemap = await (await demander("/sitemap.xml")).text();
   const adresses = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  verifier(adresses.length >= 10, `le plan du site liste ${adresses.length} pages`);
+  const attendues = [...PUBLIQUES, "/exemple-pdf"].map((p) => "https://avecstudy.fr" + p);
+  verifier(adresses.length === attendues.length && new Set(adresses).size === attendues.length &&
+    attendues.every((a) => adresses.includes(a)), "sitemap : exactement les pages publiques canoniques");
+  verifier(!sitemap.includes("<lastmod>"), "sitemap : aucune date artificielle");
 
   for (const adresse of adresses) {
     const chemin = new URL(adresse).pathname;
     const reponsePage = await demander(chemin, { redirect: "manual" });
-    verifier(reponsePage.status === 200, `plan du site : ${chemin} repond 200`, `HTTP ${reponsePage.status}`);
+    verifier(reponsePage.status === 200, "plan du site : " + chemin + " repond 200", "HTTP " + reponsePage.status);
+    const html = await reponsePage.text();
+    const metaRobots = html.match(/<meta[^>]+name="robots"[^>]*>/i)?.[0] ?? "";
+    verifier(metaRobots.includes("index") && !metaRobots.includes("noindex"), "plan du site : " + chemin + " autorise l'indexation");
+    const canonique = html.match(/<link[^>]+rel="canonical"[^>]+href="([^"]+)"/i)?.[1];
+    verifier(canonique === adresse, "plan du site : " + chemin + " canonique exacte", canonique ?? "(absente)");
   }
+
+  const accueil = await (await demander("/")).text();
+  verifier(/<title>AvecStudy[^<]*lycée<\/title>/.test(accueil), "accueil : titre SEO de marque");
+  const schemas = [...accueil.matchAll(/<script[^>]+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)];
+  const siteDeclare = schemas.some((m) => {
+    try {
+      const objet = JSON.parse(m[1]);
+      return objet["@type"] === "WebSite" && objet.name === "AvecStudy" && objet.url === "https://avecstudy.fr/";
+    } catch { return false; }
+  });
+  verifier(siteDeclare, "accueil : données structurées WebSite");
+  const icone = await demander("/icon");
+  verifier(icone.ok && icone.headers.get("content-type")?.includes("image/png"), "favicon servi en PNG");
+
 }
 
 async function trouverFeuilleDeStyle() {

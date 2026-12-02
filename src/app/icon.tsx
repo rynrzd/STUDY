@@ -8,7 +8,7 @@ import { ImageResponse } from "next/og";
  * héritée de la première version du produit.
  */
 
-export const size = { width: 32, height: 32 };
+export const size = { width: 96, height: 96 };
 export const contentType = "image/png";
 
 export default function Icone() {
@@ -23,10 +23,10 @@ export default function Icone() {
           justifyContent: "center",
           background: "#0e1a33",
           color: "#ffffff",
-          fontSize: 21,
+          fontSize: 63,
           fontWeight: 700,
           letterSpacing: "-0.04em",
-          borderRadius: 7,
+          borderRadius: 21,
         }}
       >
         A

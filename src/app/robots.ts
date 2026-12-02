@@ -2,12 +2,10 @@ import type { MetadataRoute } from "next";
 import { DOMAINE } from "@/lib/identite-legale";
 
 /**
- * robots.txt.
- *
- * Ce fichier est une indication donnée aux moteurs, jamais une protection :
- * les espaces privés sont fermés par la session et par RLS, pas par cette
- * liste. On y interdit simplement l'indexation de ce qui n'a aucun sens dans
- * un résultat de recherche.
+ * Les robots peuvent lire les pages publiques et les écrans de connexion
+ * sans données personnelles afin de voir leurs directives noindex.
+ * On évite l'exploration des espaces authentifiés, API et liens à jeton.
+ * Ni robots.txt ni noindex ne constituent un contrôle d'accès.
  */
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -15,32 +13,27 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        // Tous les espaces fermés, pas seulement trois. La liste précédente
-        // oubliait /admin/, /eleve/, /professeur/, /studio/, /parametres et
-        // /documents/ : rien de grave — ces routes redirigent vers la
-        // connexion — mais un moteur y passait pour rien, et une adresse de
-        // document signé n'a aucune raison d'être visitée par un robot.
         disallow: [
-          "/activation",
-          "/admin/",
-          "/administration/",
-          "/api/",
-          "/app/",
-          "/connexion",
-          "/documents/",
-          "/eleve/",
-          "/app/",
-          "/acces-oublie",
-          "/rejoindre",
           "/acces-en-attente",
+          "/acces-oublie",
+          "/activation",
+          "/admin",
+          "/administration",
+          "/api/",
+          "/app$",
+          "/app/",
+          "/app?",
+          "/documents/",
+          "/eleve",
+          "/images-studio/",
           "/invitation/",
           "/parametres",
-          "/professeur/",
-          "/studio/",
+          "/rejoindre",
+          "/professeur",
+          "/studio",
         ],
       },
     ],
     sitemap: `${DOMAINE}/sitemap.xml`,
-    host: DOMAINE,
   };
 }
