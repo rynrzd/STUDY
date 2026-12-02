@@ -112,7 +112,7 @@ export const DIX_DE = lotEditorial({"matiere":"Allemand","voie":"toutes","type":
     ],
     [
       [
-        "Traduis : Je peux nager.",
+        "Traduis en allemand : Je peux nager.",
         "Conjugue können avec ich puis place l'infinitif.",
         "Ich kann schwimmen. Kann est conjugué et schwimmen reste à l'infinitif."
       ],

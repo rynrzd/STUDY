@@ -221,7 +221,7 @@ export const DIX_ES = lotEditorial({"matiere":"Espagnol","voie":"toutes","type":
       [
         "Combiner deux pronoms",
         "Lorsque le ou les précède lo, la, los ou las, il devient se dans la combinaison standard. La forme se ne permet pas à elle seule de connaître le genre ou le nombre du destinataire.",
-        "Doy el libro a Ana devient Se lo doy. Lo reprend el libro et se reprend la destinataire Ana."
+        "Doy el libro a Ana devient Se lo doy. Lo reprend el libro et se reprend la destinataire Ana, sans marquer son genre."
       ]
     ],
     [
