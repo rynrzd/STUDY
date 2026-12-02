@@ -32,16 +32,15 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image" },
   icons: {
-    icon: [{ url: "/icon", type: "image/svg+xml" }],
+    icon: [{ url: "/icon", type: "image/png", sizes: "96x96" }],
     apple: [{ url: "/apple-icon" }],
   },
   manifest: "/manifest.webmanifest",
   robots: {
-    // Le site public est indexable ; les espaces privés ne le sont pas (ch. 05).
-    // Chaque route privée redéfinit cette valeur, et robots.txt n'est jamais
-    // considéré comme une protection d'accès.
-    index: true,
-    follow: true,
+    // Refus par défaut : seules les pages déclarées via pagePublique sont
+    // indexables. Une nouvelle route ne doit jamais être indexée par oubli.
+    index: false,
+    follow: false,
   },
 };
 
