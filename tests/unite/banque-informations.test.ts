@@ -229,7 +229,11 @@ test("le français en première générale ou technologique garde seulement les 
   for (const classe of ["Première générale", "Première STI2D"]) {
     const [banque] = affectationsDeLaBanque(["Français"], [], [{ classe, matiere: "Français" }]);
     assert.ok(banque);
-    assert.deepEqual(ressourcesPour(banque).map((r) => r.id), ["francais-1-argumenter", "francais-1-commentaire", "francais-1-poesie", "francais-1-figures-styles"]);
+    const fiches = ressourcesPour(banque);
+    assert.ok(fiches.every(r => r.matiere === "Français" && (r.niveau === "premiere" || r.niveau === "tous")));
+    for (const id of ["francais-1-argumenter", "francais-1-commentaire", "francais-1-poesie", "francais-1-figures-styles", "fr-1-dissertation", "fr-1-oral-explication", "fr-1-grammaire-subordination"]) {
+      assert.ok(fiches.some(r => r.id === id), id);
+    }
   }
 });
 
