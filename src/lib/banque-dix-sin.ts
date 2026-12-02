@@ -219,15 +219,9 @@ export const DIX_SIN = lotEditorial({"matiere":"Systèmes d'information et numé
     ],
     [
       [
-        "Calcule la moyenne glissante de 8, 10 et 12."
-      ],
-      [
-        "Additionne les valeurs et divise par trois."
-      ],
-      [
-        "(8+10+12)/3=10, valeur filtrée obtenue pour cette fenêtre."
-      ],
-      [
+        "Calcule la moyenne glissante de 8, 10 et 12.",
+        "Additionne les valeurs et divise par trois.",
+        "(8+10+12)/3=10, valeur filtrée obtenue pour cette fenêtre.",
         "calcul"
       ],
       [
