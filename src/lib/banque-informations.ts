@@ -14,6 +14,9 @@ import { ENRICHISSEMENT_CYCLE_TERMINAL } from "./banque-enrichissement-cycle-ter
 import { ENRICHISSEMENT_DISCIPLINES } from "./banque-enrichissement-disciplines.ts";
 import { ENRICHISSEMENT_PROGRAMMES } from "./banque-enrichissement-programmes.ts";
 import { ENRICHISSEMENT_NIVEAUX } from "./banque-enrichissement-niveaux.ts";
+import { DIX_SNT } from "./banque-dix-snt.ts";
+import { DIX_SI } from "./banque-dix-si.ts";
+import { DIX_STI2D } from "./banque-dix-sti2d.ts";
 
 /**
  * Référentiel public : une matière ne se déduit jamais de la série STI2D.
@@ -605,4 +608,7 @@ export const RESSOURCES_BANQUE: readonly RessourceInformation[] = [
   ...ENRICHISSEMENT_DISCIPLINES.map((entree) => entree.fiche),
   ...ENRICHISSEMENT_PROGRAMMES.map((entree) => entree.fiche),
   ...ENRICHISSEMENT_NIVEAUX.map((entree) => entree.fiche),
+  ...DIX_SNT.map((entree) => entree.fiche),
+  ...DIX_SI.map((entree) => entree.fiche),
+  ...DIX_STI2D.map((entree) => entree.fiche),
 ] as const;
