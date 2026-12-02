@@ -50,7 +50,7 @@ export const DIX_PC = lotEditorial({"matiere":"Physique-chimie","voie":"generale
       [
         "Calcule le retard entre deux points distants de 6,8 m pour v=340 m/s.",
         "Divise la distance parcourue par la célérité.",
-        "Δt=6,8/340=0,020 s, soit 20 ms de retard.",
+        "Δt=6,8/340=0,020 s, soit 20 ms de retard entre les deux points.",
         "calcul"
       ],
       [

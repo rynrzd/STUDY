@@ -217,12 +217,8 @@ export const DIX_SVT = lotEditorial({"matiere":"SVT","voie":"generale","type":"m
     ],
     [
       [
-        "Une population compte 5 AA, 10 Aa et 5 aa. Calcule la fréquence de A."
-      ],
-      [
-        "Compte les copies A puis toutes les copies."
-      ],
-      [
+        "Une population compte 5 AA, 10 Aa et 5 aa. Calcule la fréquence de A.",
+        "Compte les copies A puis toutes les copies.",
         "A=2×5+10=20 ; total=40 ; fréquence de A=20/40=0,5.",
         "calcul"
       ],
