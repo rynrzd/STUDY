@@ -278,12 +278,8 @@ export const DIX_ITEC = lotEditorial({"matiere":"Innovation technologique et éc
     ],
     [
       [
-        "Reformule « ajouter un bouton plus gros » en besoin utilisateur."
-      ],
-      [
-        "Décris la difficulté sans imposer une solution."
-      ],
-      [
+        "Reformule « ajouter un bouton plus gros » en besoin utilisateur.",
+        "Décris la difficulté sans imposer une solution.",
         "Permettre à l'utilisateur d'identifier et d'activer facilement la commande dans les conditions d'usage prévues."
       ],
       [
