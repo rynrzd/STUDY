@@ -12,6 +12,7 @@ import { ENRICHISSEMENT_TECHNOLOGIES } from "./banque-enrichissement-technologie
 import { ENRICHISSEMENT_TRANSVERSAUX } from "./banque-enrichissement-transversaux.ts";
 import { ENRICHISSEMENT_CYCLE_TERMINAL } from "./banque-enrichissement-cycle-terminal.ts";
 import { ENRICHISSEMENT_DISCIPLINES } from "./banque-enrichissement-disciplines.ts";
+import { ENRICHISSEMENT_PROGRAMMES } from "./banque-enrichissement-programmes.ts";
 
 /**
  * Référentiel public : une matière ne se déduit jamais de la série STI2D.
@@ -601,4 +602,5 @@ export const RESSOURCES_BANQUE: readonly RessourceInformation[] = [
   ...ENRICHISSEMENT_TRANSVERSAUX.map((entree) => entree.fiche),
   ...ENRICHISSEMENT_CYCLE_TERMINAL.map((entree) => entree.fiche),
   ...ENRICHISSEMENT_DISCIPLINES.map((entree) => entree.fiche),
+  ...ENRICHISSEMENT_PROGRAMMES.map((entree) => entree.fiche),
 ] as const;
