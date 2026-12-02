@@ -14,6 +14,10 @@ import { ENRICHISSEMENT_CYCLE_TERMINAL } from "./banque-enrichissement-cycle-ter
 import { ENRICHISSEMENT_DISCIPLINES } from "./banque-enrichissement-disciplines.ts";
 import { ENRICHISSEMENT_PROGRAMMES } from "./banque-enrichissement-programmes.ts";
 import { ENRICHISSEMENT_NIVEAUX } from "./banque-enrichissement-niveaux.ts";
+import { DIX_GR } from "./banque-dix-gr.ts";
+import { DIX_LA } from "./banque-dix-la.ts";
+import { DIX_ZH } from "./banque-dix-zh.ts";
+import { DIX_IT } from "./banque-dix-it.ts";
 import { DIX_DE } from "./banque-dix-de.ts";
 import { DIX_ES } from "./banque-dix-es.ts";
 import { DIX_EN } from "./banque-dix-en.ts";
@@ -613,6 +617,10 @@ export const RESSOURCES_BANQUE: readonly RessourceInformation[] = [
   ...ENRICHISSEMENT_DISCIPLINES.map((entree) => entree.fiche),
   ...ENRICHISSEMENT_PROGRAMMES.map((entree) => entree.fiche),
   ...ENRICHISSEMENT_NIVEAUX.map((entree) => entree.fiche),
+  ...DIX_GR.map((entree) => entree.fiche),
+  ...DIX_LA.map((entree) => entree.fiche),
+  ...DIX_ZH.map((entree) => entree.fiche),
+  ...DIX_IT.map((entree) => entree.fiche),
   ...DIX_DE.map((entree) => entree.fiche),
   ...DIX_ES.map((entree) => entree.fiche),
   ...DIX_EN.map((entree) => entree.fiche),
