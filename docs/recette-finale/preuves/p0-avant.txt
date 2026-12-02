@@ -1,0 +1,31 @@
+✖ le catalogue couvre plusieurs familles disciplinaires avec une source publique par fiche (44.431ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1822.9981
+
+✖ failing tests:
+
+test at tests\unite\catalogue-matieres-matrice.test.ts:66:1
+✖ le catalogue couvre plusieurs familles disciplinaires avec une source publique par fiche (44.431ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(fiche.points.every((p) => p.length >= 20))
+  
+      at TestContext.<anonymous> (file:///C:/Users/RAYAN/Documents/Codex/2026-12-02/reprends-int-gralement-la-mission-github/STUDY/tests/unite/catalogue-matieres-matrice.test.ts:74:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.start (node:internal/test_runner/test:1096:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

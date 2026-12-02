@@ -1,0 +1,28 @@
+✖ l'introduction à la dérivation est disponible en première générale comme technologique (29.0445ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2055.4233
+
+✖ failing tests:
+
+test at tests\unite\banque-recherche-recette.test.ts:35:1
+✖ l'introduction à la dérivation est disponible en première générale comme technologique (29.0445ms)
+  AssertionError [ERR_ASSERTION]: Première générale
+      at TestContext.<anonymous> (file:///C:/Users/RAYAN/Documents/Codex/2026-12-02/reprends-int-gralement-la-mission-github/STUDY/tests/unite/banque-recherche-recette.test.ts:37:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.start (node:internal/test_runner/test:1096:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

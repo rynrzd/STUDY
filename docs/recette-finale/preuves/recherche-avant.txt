@@ -1,0 +1,107 @@
+✖ une faute unique dans un mot long retrouve le chapitre sans changer de matière ni de niveau (46.9586ms)
+✖ la notion du titre prime sur une simple mention dans un exemple (9.2846ms)
+✖ les mots de liaison d'une question ne masquent pas la notion recherchée (11.1795ms)
+✖ un sigle ne correspond pas à un autre sigle plus long (41.1719ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4212.0389
+
+✖ failing tests:
+
+test at tests\unite\banque-recherche-recette.test.ts:11:1
+✖ une faute unique dans un mot long retrouve le chapitre sans changer de matière ni de niveau (46.9586ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'geo-tech-1-rotterdam'
+  
+      at TestContext.<anonymous> (file:///C:/Users/RAYAN/Documents/Codex/2026-12-02/reprends-int-gralement-la-mission-github/STUDY/tests/unite/banque-recherche-recette.test.ts:12:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.start (node:internal/test_runner/test:1096:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'geo-tech-1-rotterdam',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unite\banque-recherche-recette.test.ts:17:1
+✖ la notion du titre prime sur une simple mention dans un exemple (9.2846ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'sti2d-boucle-regulation'
+  - 'sti2d-pwm'
+           ^
+  
+      at TestContext.<anonymous> (file:///C:/Users/RAYAN/Documents/Codex/2026-12-02/reprends-int-gralement-la-mission-github/STUDY/tests/unite/banque-recherche-recette.test.ts:18:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'sti2d-boucle-regulation',
+    expected: 'sti2d-pwm',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unite\banque-recherche-recette.test.ts:22:1
+✖ les mots de liaison d'une question ne masquent pas la notion recherchée (11.1795ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'geo-tech-1-rotterdam'
+  
+      at TestContext.<anonymous> (file:///C:/Users/RAYAN/Documents/Codex/2026-12-02/reprends-int-gralement-la-mission-github/STUDY/tests/unite/banque-recherche-recette.test.ts:23:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'geo-tech-1-rotterdam',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unite\banque-recherche-recette.test.ts:26:1
+✖ un sigle ne correspond pas à un autre sigle plus long (41.1719ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(!chercher("SNT", "Seconde générale", "HTTP").includes("snt-2-cookies-sessions"))
+  
+      at TestContext.<anonymous> (file:///C:/Users/RAYAN/Documents/Codex/2026-12-02/reprends-int-gralement-la-mission-github/STUDY/tests/unite/banque-recherche-recette.test.ts:27:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

@@ -1,0 +1,162 @@
+{
+  "date": "2026-12-02T19:52:33.597Z",
+  "limite": "Corpus synthétique, conversion locale ; aucune publication ni vérification Storage.",
+  "resultats": [
+    {
+      "origine": "pdf",
+      "modele": "classique",
+      "pages": 1,
+      "imagesRecuperees": 1,
+      "largeur": 595.28,
+      "hauteur": 841.89,
+      "faitsConserves": 6,
+      "alertes": [
+        {
+          "gravite": "information",
+          "page": 2,
+          "message": "Emplacement des illustrations de la page 2 estimé depuis le PDF : comparez avec l'original avant publication."
+        }
+      ]
+    },
+    {
+      "origine": "pdf",
+      "modele": "fiche",
+      "pages": 1,
+      "imagesRecuperees": 1,
+      "largeur": 595.28,
+      "hauteur": 841.89,
+      "faitsConserves": 6,
+      "alertes": [
+        {
+          "gravite": "information",
+          "page": 2,
+          "message": "Emplacement des illustrations de la page 2 estimé depuis le PDF : comparez avec l'original avant publication."
+        }
+      ]
+    },
+    {
+      "origine": "pdf",
+      "modele": "aere",
+      "pages": 1,
+      "imagesRecuperees": 1,
+      "largeur": 595.28,
+      "hauteur": 841.89,
+      "faitsConserves": 6,
+      "alertes": [
+        {
+          "gravite": "information",
+          "page": 2,
+          "message": "Emplacement des illustrations de la page 2 estimé depuis le PDF : comparez avec l'original avant publication."
+        }
+      ]
+    },
+    {
+      "origine": "pdf",
+      "modele": "synthese",
+      "pages": 1,
+      "imagesRecuperees": 1,
+      "largeur": 595.28,
+      "hauteur": 841.89,
+      "faitsConserves": 6,
+      "alertes": [
+        {
+          "gravite": "information",
+          "page": 2,
+          "message": "Emplacement des illustrations de la page 2 estimé depuis le PDF : comparez avec l'original avant publication."
+        }
+      ]
+    },
+    {
+      "origine": "pdf",
+      "modele": "projection",
+      "pages": 3,
+      "imagesRecuperees": 1,
+      "largeur": 841.89,
+      "hauteur": 595.28,
+      "faitsConserves": 6,
+      "alertes": [
+        {
+          "gravite": "information",
+          "page": 2,
+          "message": "Emplacement des illustrations de la page 2 estimé depuis le PDF : comparez avec l'original avant publication."
+        }
+      ]
+    },
+    {
+      "origine": "pdf",
+      "modele": "manuel",
+      "pages": 1,
+      "imagesRecuperees": 1,
+      "largeur": 595.28,
+      "hauteur": 841.89,
+      "faitsConserves": 6,
+      "alertes": [
+        {
+          "gravite": "information",
+          "page": 2,
+          "message": "Emplacement des illustrations de la page 2 estimé depuis le PDF : comparez avec l'original avant publication."
+        }
+      ]
+    },
+    {
+      "origine": "docx",
+      "modele": "classique",
+      "pages": 1,
+      "imagesRecuperees": 1,
+      "largeur": 595.28,
+      "hauteur": 841.89,
+      "faitsConserves": 6,
+      "alertes": []
+    },
+    {
+      "origine": "docx",
+      "modele": "fiche",
+      "pages": 1,
+      "imagesRecuperees": 1,
+      "largeur": 595.28,
+      "hauteur": 841.89,
+      "faitsConserves": 6,
+      "alertes": []
+    },
+    {
+      "origine": "docx",
+      "modele": "aere",
+      "pages": 1,
+      "imagesRecuperees": 1,
+      "largeur": 595.28,
+      "hauteur": 841.89,
+      "faitsConserves": 6,
+      "alertes": []
+    },
+    {
+      "origine": "docx",
+      "modele": "synthese",
+      "pages": 1,
+      "imagesRecuperees": 1,
+      "largeur": 595.28,
+      "hauteur": 841.89,
+      "faitsConserves": 6,
+      "alertes": []
+    },
+    {
+      "origine": "docx",
+      "modele": "projection",
+      "pages": 2,
+      "imagesRecuperees": 1,
+      "largeur": 841.89,
+      "hauteur": 595.28,
+      "faitsConserves": 6,
+      "alertes": []
+    },
+    {
+      "origine": "docx",
+      "modele": "manuel",
+      "pages": 1,
+      "imagesRecuperees": 1,
+      "largeur": 595.28,
+      "hauteur": 841.89,
+      "faitsConserves": 6,
+      "alertes": []
+    }
+  ]
+}

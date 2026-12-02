@@ -1,0 +1,865 @@
+{
+  "date": "2026-12-02T19:53:59.851Z",
+  "chapitres": 327,
+  "exercices": 1028,
+  "idsChapitresUniques": 327,
+  "idsExercicesUniques": 1028,
+  "objectifsCourts": [],
+  "matrice": [
+    {
+      "matiere": "Mathématiques",
+      "chapitres": 10,
+      "seconde": 0,
+      "premiere": 4,
+      "terminale": 2,
+      "transversaux": 4,
+      "voies": [
+        "toutes",
+        "generale",
+        "technologique"
+      ],
+      "sources": [
+        "https://eduscol.education.gouv.fr/5817/programmes-et-ressources-en-mathematiques-voie-gt"
+      ]
+    },
+    {
+      "matiere": "Français",
+      "chapitres": 10,
+      "seconde": 3,
+      "premiere": 7,
+      "terminale": 0,
+      "transversaux": 0,
+      "voies": [
+        "toutes"
+      ],
+      "sources": [
+        "https://eduscol.education.gouv.fr/5793/programmes-et-ressources-en-francais-voie-gt"
+      ]
+    },
+    {
+      "matiere": "Anglais",
+      "chapitres": 10,
+      "seconde": 0,
+      "premiere": 4,
+      "terminale": 3,
+      "transversaux": 3,
+      "voies": [
+        "toutes",
+        "technologique"
+      ],
+      "sources": [
+        "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt"
+      ]
+    },
+    {
+      "matiere": "Physique-chimie",
+      "chapitres": 10,
+      "seconde": 0,
+      "premiere": 5,
+      "terminale": 2,
+      "transversaux": 3,
+      "voies": [
+        "toutes",
+        "generale",
+        "technologique"
+      ],
+      "sources": [
+        "https://eduscol.education.gouv.fr/5829/programmes-et-ressources-en-physique-chimie-voie-gt",
+        "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d"
+      ]
+    },
+    {
+      "matiere": "SVT",
+      "chapitres": 10,
+      "seconde": 3,
+      "premiere": 4,
+      "terminale": 3,
+      "transversaux": 0,
+      "voies": [
+        "toutes",
+        "generale"
+      ],
+      "sources": [
+        "https://eduscol.education.gouv.fr/5835/programmes-et-ressources-en-sciences-de-la-vie-et-de-la-terre-voie-gt"
+      ]
+    },
+    {
+      "matiere": "Histoire-géographie",
+      "chapitres": 17,
+      "seconde": 1,
+      "premiere": 11,
+      "terminale": 5,
+      "transversaux": 0,
+      "voies": [
+        "generale",
+        "technologique",
+        "toutes"
+      ],
+      "sources": [
+        "https://eduscol.education.gouv.fr/5799/programmes-et-ressources-en-histoire-geographie-voie-gt"
+      ]
+    },
+    {
+      "matiere": "Espagnol",
+      "chapitres": 10,
+      "seconde": 0,
+      "premiere": 3,
+      "terminale": 4,
+      "transversaux": 3,
+      "voies": [
+        "toutes"
+      ],
+      "sources": [
+        "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt"
+      ]
+    },
+    {
+      "matiere": "Allemand",
+      "chapitres": 10,
+      "seconde": 0,
+      "premiere": 4,
+      "terminale": 3,
+      "transversaux": 3,
+      "voies": [
+        "toutes"
+      ],
+      "sources": [
+        "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt"
+      ]
+    },
+    {
+      "matiere": "Philosophie",
+      "chapitres": 10,
+      "seconde": 0,
+      "premiere": 0,
+      "terminale": 10,
+      "transversaux": 0,
+      "voies": [
+        "toutes"
+      ],
+      "sources": [
+        "https://eduscol.education.gouv.fr/5826/programmes-et-ressources-en-philosophie-voie-gt"
+      ]
+    },
+    {
+      "matiere": "SES",
+      "chapitres": 10,
+      "seconde": 0,
+      "premiere": 6,
+      "terminale": 4,
+      "transversaux": 0,
+      "voies": [
+        "generale"
+      ],
+      "sources": [
+        "https://eduscol.education.gouv.fr/5838/programmes-et-ressources-en-sciences-economiques-et-sociales-voie-gt"
+      ]
+    },
+    {
+      "matiere": "NSI",
+      "chapitres": 10,
+      "seconde": 0,
+      "premiere": 5,
+      "terminale": 5,
+      "transversaux": 0,
+      "voies": [
+        "generale"
+      ],
+      "sources": [
+        "https://eduscol.education.gouv.fr/5823/programmes-et-ressources-en-numerique-et-sciences-informatiques-voie-g"
+      ]
+    },
+    {
+      "matiere": "Sciences de l'ingénieur",
+      "chapitres": 10,
+      "seconde": 0,
+      "premiere": 5,
+      "terminale": 5,
+      "transversaux": 0,
+      "voies": [
+        "generale"
+      ],
+      "sources": [
+        "https://eduscol.education.gouv.fr/5832/programmes-et-ressources-en-sciences-de-l-ingenieur-voie-gt"
+      ]
+    },
+    {
+      "matiere": "STI2D",
+      "chapitres": 10,
+      "seconde": 0,
+      "premiere": 5,
+      "terminale": 1,
+      "transversaux": 4,
+      "voies": [
+        "STI2D"
+      ],
+      "sources": [
+        "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d"
+      ]
+    },
+    {
+      "matiere": "ETLV",
+      "chapitres": 10,
+      "seconde": 0,
+      "premiere": 4,
+      "terminale": 4,
+      "transversaux": 2,
+      "voies": [
+        "technologique",
+        "STI2D"
+      ],
+      "sources": [
+        "https://eduscol.education.gouv.fr/5868/ressources-en-enseignement-technologique-en-langue-vivante-etlv-au-cycle-terminal-de-la-voie-technologique"
+      ]
+    },
+    {
+      "matiere": "EPS",
+      "chapitres": 10,
+      "seconde": 0,
+      "premiere": 0,
+      "terminale": 0,
+      "transversaux": 10,
+      "voies": [
+        "toutes"
+      ],
+      "sources": [
+        "https://eduscol.education.gouv.fr/5784/programmes-et-ressources-en-education-physique-et-sportive-eps-voie-gt"
+      ]
+    },
+    {
+      "matiere": "Enseignement scientifique",
+      "chapitres": 10,
+      "seconde": 0,
+      "premiere": 6,
+      "terminale": 4,
+      "transversaux": 0,
+      "voies": [
+        "generale"
+      ],
+      "sources": [
+        "https://eduscol.education.gouv.fr/5790/programmes-et-ressources-en-enseignement-scientifique-voie-g"
+      ]
+    },
+    {
+      "matiere": "SNT",
+      "chapitres": 10,
+      "seconde": 10,
+      "premiere": 0,
+      "terminale": 0,
+      "transversaux": 0,
+      "voies": [
+        "toutes"
+      ],
+      "sources": [
+        "https://eduscol.education.gouv.fr/5841/programmes-et-ressources-en-sciences-numeriques-et-technologie-voie-gt"
+      ]
+    },
+    {
+      "matiere": "HGGSP",
+      "chapitres": 10,
+      "seconde": 0,
+      "premiere": 4,
+      "terminale": 6,
+      "transversaux": 0,
+      "voies": [
+        "generale"
+      ],
+      "sources": [
+        "https://eduscol.education.gouv.fr/5802/programmes-et-ressources-en-histoire-geographie-geopolitique-et-sciences-politiques-voie-g"
+      ]
+    },
+    {
+      "matiere": "HLP",
+      "chapitres": 10,
+      "seconde": 0,
+      "premiere": 4,
+      "terminale": 6,
+      "transversaux": 0,
+      "voies": [
+        "generale"
+      ],
+      "sources": [
+        "https://eduscol.education.gouv.fr/5805/programmes-et-ressources-en-humanites-litterature-et-philosophie-voie-g"
+      ]
+    },
+    {
+      "matiere": "LLCER",
+      "chapitres": 10,
+      "seconde": 0,
+      "premiere": 5,
+      "terminale": 5,
+      "transversaux": 0,
+      "voies": [
+        "generale"
+      ],
+      "sources": [
+        "https://eduscol.education.gouv.fr/5814/programmes-et-ressources-en-langues-litteratures-et-cultures-etrangeres-et-regionales-voie-g"
+      ]
+    },
+    {
+      "matiere": "Italien",
+      "chapitres": 10,
+      "seconde": 0,
+      "premiere": 5,
+      "terminale": 3,
+      "transversaux": 2,
+      "voies": [
+        "toutes"
+      ],
+      "sources": [
+        "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt"
+      ]
+    },
+    {
+      "matiere": "Chinois",
+      "chapitres": 10,
+      "seconde": 0,
+      "premiere": 5,
+      "terminale": 3,
+      "transversaux": 2,
+      "voies": [
+        "toutes"
+      ],
+      "sources": [
+        "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt"
+      ]
+    },
+    {
+      "matiere": "Latin",
+      "chapitres": 10,
+      "seconde": 0,
+      "premiere": 4,
+      "terminale": 4,
+      "transversaux": 2,
+      "voies": [
+        "toutes",
+        "generale"
+      ],
+      "sources": [
+        "https://eduscol.education.gouv.fr/5808/programmes-et-ressources-en-langues-et-cultures-de-l-antiquite-voie-gt"
+      ]
+    },
+    {
+      "matiere": "Grec ancien",
+      "chapitres": 10,
+      "seconde": 0,
+      "premiere": 4,
+      "terminale": 4,
+      "transversaux": 2,
+      "voies": [
+        "toutes",
+        "generale"
+      ],
+      "sources": [
+        "https://eduscol.education.gouv.fr/5808/programmes-et-ressources-en-langues-et-cultures-de-l-antiquite-voie-gt"
+      ]
+    },
+    {
+      "matiere": "Arts",
+      "chapitres": 10,
+      "seconde": 0,
+      "premiere": 4,
+      "terminale": 3,
+      "transversaux": 3,
+      "voies": [
+        "generale",
+        "toutes"
+      ],
+      "sources": [
+        "https://eduscol.education.gouv.fr/5772/programmes-et-ressources-en-arts-plastiques-voie-gt"
+      ]
+    },
+    {
+      "matiere": "Technologie",
+      "chapitres": 10,
+      "seconde": 0,
+      "premiere": 0,
+      "terminale": 0,
+      "transversaux": 10,
+      "voies": [
+        "toutes"
+      ],
+      "sources": [
+        "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d"
+      ]
+    },
+    {
+      "matiere": "Économie-gestion",
+      "chapitres": 10,
+      "seconde": 0,
+      "premiere": 5,
+      "terminale": 5,
+      "transversaux": 0,
+      "voies": [
+        "STMG"
+      ],
+      "sources": [
+        "https://eduscol.education.gouv.fr/5862/programmes-et-ressources-en-serie-stmg"
+      ]
+    },
+    {
+      "matiere": "Management",
+      "chapitres": 10,
+      "seconde": 0,
+      "premiere": 4,
+      "terminale": 6,
+      "transversaux": 0,
+      "voies": [
+        "STMG"
+      ],
+      "sources": [
+        "https://eduscol.education.gouv.fr/5862/programmes-et-ressources-en-serie-stmg"
+      ]
+    },
+    {
+      "matiere": "Architecture et construction",
+      "chapitres": 10,
+      "seconde": 0,
+      "premiere": 0,
+      "terminale": 10,
+      "transversaux": 0,
+      "voies": [
+        "STI2D"
+      ],
+      "sources": [
+        "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d"
+      ]
+    },
+    {
+      "matiere": "Énergies et environnement",
+      "chapitres": 10,
+      "seconde": 0,
+      "premiere": 0,
+      "terminale": 10,
+      "transversaux": 0,
+      "voies": [
+        "STI2D"
+      ],
+      "sources": [
+        "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d"
+      ]
+    },
+    {
+      "matiere": "Innovation technologique et éco-conception",
+      "chapitres": 10,
+      "seconde": 0,
+      "premiere": 0,
+      "terminale": 10,
+      "transversaux": 0,
+      "voies": [
+        "STI2D"
+      ],
+      "sources": [
+        "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d"
+      ]
+    },
+    {
+      "matiere": "Systèmes d'information et numérique",
+      "chapitres": 10,
+      "seconde": 0,
+      "premiere": 0,
+      "terminale": 10,
+      "transversaux": 0,
+      "voies": [
+        "STI2D"
+      ],
+      "sources": [
+        "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d"
+      ]
+    }
+  ],
+  "recherche": {
+    "positifs": 20,
+    "top1": 20,
+    "top3": 20,
+    "negatifs": 10,
+    "refusCorrects": 10,
+    "resultats": [
+      {
+        "matiere": "Mathématiques",
+        "classe": "Première STI2D",
+        "requete": "pente de la tangente",
+        "attendus": [
+          "maths-tech-1-derivation-taux"
+        ],
+        "trouves": [
+          "maths-tech-1-derivation-taux"
+        ],
+        "ms": 16.29340000000002,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "matiere": "Mathématiques",
+        "classe": "Première générale",
+        "requete": "arbre pondéré",
+        "attendus": [
+          "maths-1-probas-conditionnelles"
+        ],
+        "trouves": [
+          "maths-1-probas-conditionnelles"
+        ],
+        "ms": 3.595100000000002,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "matiere": "Mathématiques",
+        "classe": "Terminale générale",
+        "requete": "exp(x)",
+        "attendus": [
+          "maths-t-exponentielle"
+        ],
+        "trouves": [
+          "maths-t-exponentielle"
+        ],
+        "ms": 5.4728999999999814,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "matiere": "Mathématiques",
+        "classe": "Seconde générale",
+        "requete": "lire une fonction affine",
+        "attendus": [
+          "maths-fonctions-affines"
+        ],
+        "trouves": [
+          "maths-fonctions-affines"
+        ],
+        "ms": 2.4086999999999534,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "matiere": "Mathématiques",
+        "classe": "Terminale générale",
+        "requete": "suite géométrique",
+        "attendus": [
+          "maths-suites"
+        ],
+        "trouves": [
+          "maths-suites"
+        ],
+        "ms": 2.692800000000034,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "matiere": "Physique-chimie",
+        "classe": "Première STI2D",
+        "requete": "résistance intensité tension",
+        "attendus": [
+          "pc-ohm"
+        ],
+        "trouves": [
+          "pc-ohm",
+          "pc-puissance"
+        ],
+        "ms": 7.676300000000083,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "matiere": "SVT",
+        "classe": "Seconde générale",
+        "requete": "unité du vivant",
+        "attendus": [
+          "svt-cellules"
+        ],
+        "trouves": [
+          "svt-cellules"
+        ],
+        "ms": 4.245200000000068,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "matiere": "NSI",
+        "classe": "Terminale générale",
+        "requete": "requête relationnelle",
+        "attendus": [
+          "nsi-t-sql-relations"
+        ],
+        "trouves": [
+          "nsi-t-sql-relations"
+        ],
+        "ms": 7.281299999999874,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "matiere": "NSI",
+        "classe": "Terminale générale",
+        "requete": "parcours en largeur",
+        "attendus": [
+          "nsi-t-graphes-parcours"
+        ],
+        "trouves": [
+          "nsi-t-graphes-parcours"
+        ],
+        "ms": 1.3850999999999658,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "matiere": "NSI",
+        "classe": "Terminale générale",
+        "requete": "appel récursif",
+        "attendus": [
+          "nsi-t-recursivite"
+        ],
+        "trouves": [
+          "nsi-t-recursivite",
+          "nsi-t-graphes-parcours"
+        ],
+        "ms": 1.0598999999999705,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "matiere": "Espagnol",
+        "classe": "Terminale générale",
+        "requete": "exprimer un souhait",
+        "attendus": [
+          "espagnol-t-subjonctif-souhait"
+        ],
+        "trouves": [
+          "espagnol-t-subjonctif-souhait"
+        ],
+        "ms": 8.234299999999848,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "matiere": "Espagnol",
+        "classe": "Première générale",
+        "requete": "hablaré",
+        "attendus": [
+          "es-1-futuro-simple"
+        ],
+        "trouves": [
+          "es-1-futuro-simple"
+        ],
+        "ms": 6.684799999999996,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "matiere": "Allemand",
+        "classe": "Première générale",
+        "requete": "weil dass",
+        "attendus": [
+          "allemand-1-weil-dass",
+          "allemand-argumenter"
+        ],
+        "trouves": [
+          "allemand-1-weil-dass",
+          "allemand-argumenter"
+        ],
+        "ms": 8.01649999999995,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "matiere": "Latin",
+        "classe": "Première générale",
+        "requete": "complément ablatif",
+        "attendus": [
+          "latin-1-ablatif"
+        ],
+        "trouves": [
+          "latin-1-ablatif"
+        ],
+        "ms": 9.446800000000167,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "matiere": "Grec ancien",
+        "classe": "Première générale",
+        "requete": "ὁ φίλος γράφει",
+        "attendus": [
+          "grec-ancien-cas"
+        ],
+        "trouves": [
+          "grec-ancien-cas"
+        ],
+        "ms": 6.658900000000131,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "matiere": "Chinois",
+        "classe": "Première générale",
+        "requete": "三月五日",
+        "attendus": [
+          "chinois-nombres-dates"
+        ],
+        "trouves": [
+          "chinois-nombres-dates"
+        ],
+        "ms": 8.553499999999985,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "matiere": "HGGSP",
+        "classe": "Première générale",
+        "requete": "fiabilité des sources",
+        "attendus": [
+          "hggsp-information"
+        ],
+        "trouves": [
+          "hggsp-information"
+        ],
+        "ms": 5.611999999999853,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "matiere": "Philosophie",
+        "classe": "Terminale générale",
+        "requete": "choix contrainte responsabilité",
+        "attendus": [
+          "philo-liberte"
+        ],
+        "trouves": [
+          "philo-liberte"
+        ],
+        "ms": 11.580199999999877,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "matiere": "EPS",
+        "classe": "Seconde générale",
+        "requete": "échauffement récupération",
+        "attendus": [
+          "eps-effort"
+        ],
+        "trouves": [
+          "eps-effort",
+          "eps-echauffement"
+        ],
+        "ms": 14.101700000000164,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "matiere": "SNT",
+        "classe": "Seconde générale",
+        "requete": "cookie de connexion",
+        "attendus": [
+          "snt-2-cookies-sessions"
+        ],
+        "trouves": [
+          "snt-2-cookies-sessions"
+        ],
+        "ms": 11.689599999999928,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "matiere": "Mathématiques",
+        "classe": "Première STI2D",
+        "requete": "subjonctif",
+        "attendus": [],
+        "trouves": [],
+        "ms": 2.8514000000000124,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "matiere": "Espagnol",
+        "classe": "Terminale générale",
+        "requete": "requête SQL",
+        "attendus": [],
+        "trouves": [],
+        "ms": 1.287900000000036,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "matiere": "Philosophie",
+        "classe": "Seconde générale",
+        "requete": "liberté",
+        "attendus": [],
+        "trouves": [],
+        "ms": 0.917699999999968,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "matiere": "HGGSP",
+        "classe": "Première STI2D",
+        "requete": "géopolitique",
+        "attendus": [],
+        "trouves": [],
+        "ms": 0.8897999999999229,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "matiere": "NSI",
+        "classe": "Seconde générale",
+        "requete": "SQL",
+        "attendus": [],
+        "trouves": [],
+        "ms": 0.8635000000001583,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "matiere": "STI2D",
+        "classe": "Première générale",
+        "requete": "rapport cyclique",
+        "attendus": [],
+        "trouves": [],
+        "ms": 1.0253000000000156,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "matiere": "Histoire-géographie",
+        "classe": "Terminale STI2D",
+        "requete": "Rotterdam",
+        "attendus": [],
+        "trouves": [],
+        "ms": 5.947400000000016,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "matiere": "Mathématiques",
+        "classe": "Première générale",
+        "requete": "dragon intergalactique",
+        "attendus": [],
+        "trouves": [],
+        "ms": 2.680599999999913,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "matiere": "Latin",
+        "classe": "Première générale",
+        "requete": "平方根",
+        "attendus": [],
+        "trouves": [],
+        "ms": 1.0507000000000062,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "matiere": "SNT",
+        "classe": "Seconde générale",
+        "requete": "SQM",
+        "attendus": [],
+        "trouves": [],
+        "ms": 1.7871999999999844,
+        "top1": true,
+        "top3": true
+      }
+    ]
+  }
+}

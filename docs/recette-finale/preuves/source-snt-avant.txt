@@ -1,0 +1,58 @@
+✖ les références SNT pointent vers la page institutionnelle du programme de seconde (214.945ms)
+✖ les références SNT pointent vers la page institutionnelle du programme de seconde (6.481ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8164.0466
+
+✖ failing tests:
+
+test at tests\unite\catalogue-matieres-matrice.test.ts:82:1
+✖ les références SNT pointent vers la page institutionnelle du programme de seconde (214.945ms)
+  AssertionError [ERR_ASSERTION]: snt-2-gps-cartographie
+  + actual - expected
+  
+  + 'https://eduscol.education.gouv.fr/5820/programmes-et-ressources-en-sciences-numeriques-et-technologie-voie-gt'
+  - 'https://eduscol.education.gouv.fr/5841/programmes-et-ressources-en-sciences-numeriques-et-technologie-voie-gt'
+  
+      at TestContext.<anonymous> (file:///C:/Users/RAYAN/Documents/Codex/2026-12-02/reprends-int-gralement-la-mission-github/STUDY/tests/unite/catalogue-matieres-matrice.test.ts:84:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.start (node:internal/test_runner/test:1096:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'https://eduscol.education.gouv.fr/5820/programmes-et-ressources-en-sciences-numeriques-et-technologie-voie-gt',
+    expected: 'https://eduscol.education.gouv.fr/5841/programmes-et-ressources-en-sciences-numeriques-et-technologie-voie-gt',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unite\catalogue-matieres-matrice.test.ts:88:1
+✖ les références SNT pointent vers la page institutionnelle du programme de seconde (6.481ms)
+  AssertionError [ERR_ASSERTION]: snt-2-gps-cartographie
+  + actual - expected
+  
+  + 'https://eduscol.education.gouv.fr/5820/programmes-et-ressources-en-sciences-numeriques-et-technologie-voie-gt'
+  - 'https://eduscol.education.gouv.fr/5841/programmes-et-ressources-en-sciences-numeriques-et-technologie-voie-gt'
+  
+      at TestContext.<anonymous> (file:///C:/Users/RAYAN/Documents/Codex/2026-12-02/reprends-int-gralement-la-mission-github/STUDY/tests/unite/catalogue-matieres-matrice.test.ts:90:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'https://eduscol.education.gouv.fr/5820/programmes-et-ressources-en-sciences-numeriques-et-technologie-voie-gt',
+    expected: 'https://eduscol.education.gouv.fr/5841/programmes-et-ressources-en-sciences-numeriques-et-technologie-voie-gt',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
