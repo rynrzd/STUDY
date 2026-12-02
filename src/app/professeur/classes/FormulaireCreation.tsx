@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import Link from "next/link";
 import { creerClasse, type EtatCreationClasse } from "./actions";
 import { nomNormalise, type EnseignementSouhaite } from "@/lib/projet-professeur";
-import { contexteDeClasse } from "@/lib/banque-informations";
+import { contexteDeClasse } from "@/lib/contexte-classe";
 
 export function FormulaireCreationClasse({ retour, proposition, classesExistantes = [], matieresAutorisees }: {
   retour?: { document: string; revision: string };

@@ -4,7 +4,7 @@ import { useActionState, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowLeft, Check, Eye, EyeOff, Plus, X } from "lucide-react";
 import { MATIERES_PROFESSEUR, MAX_MATIERES_PROFESSEUR } from "@/lib/matieres-professeur";
-import { contexteDeClasse } from "@/lib/banque-informations";
+import { contexteDeClasse } from "@/lib/contexte-classe";
 import { MAX_ENSEIGNEMENTS_SOUHAITES, schemaEtablissementInscription } from "@/lib/projet-professeur";
 import type { EtablissementInscription } from "@/lib/annuaire-inscription-professeur";
 import { RenvoyerCode, UtiliserCode } from "./AccesCourriel";

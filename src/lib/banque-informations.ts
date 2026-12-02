@@ -1,6 +1,8 @@
 import { nomNormalise, type EnseignementSouhaite } from "./projet-professeur.ts";
-import { texteRechercheParcours } from "./banque-parcours.ts";
-import { termeRechercheBanque } from "./banque-recherche.ts";
+import { contexteDeClasse, type ContextePedagogique, type NiveauBanque, type VoieBanque } from "./contexte-classe.ts";
+export { contexteDeClasse, type ContextePedagogique, type NiveauBanque, type VoieBanque } from "./contexte-classe.ts";
+import { parcoursPourRessource, texteRechercheParcours } from "./banque-parcours.ts";
+import { indexerRechercheBanque, scoreRechercheBanque, termesRechercheBanque, type IndexRechercheBanque } from "./banque-recherche.ts";
 import { RESSOURCES_COMPLEMENTAIRES } from "./banque-contenus-etendus.ts";
 import { NOUVELLES_LANGUES } from "./banque-nouvelles-langues.ts";
 import { NOUVELLES_TECH } from "./banque-nouvelles-tech.ts";
@@ -51,15 +53,6 @@ import { DIX_STI2D } from "./banque-dix-sti2d.ts";
  * Les souhaits d'inscription personnalisent l'écran, mais ne confèrent AUCUN
  * droit sur des cours, élèves ou documents privés.
  */
-export type NiveauBanque = "seconde" | "premiere" | "terminale" | "inconnu";
-export type VoieBanque = "generale" | "technologique" | "inconnue";
-
-export interface ContextePedagogique {
-  readonly niveau: NiveauBanque;
-  readonly voie: VoieBanque;
-  readonly serie: string | null;
-}
-
 export interface AffectationBanque extends ContextePedagogique {
   readonly cle: string;
   readonly matiere: string;
@@ -101,25 +94,6 @@ export const SOURCE_EPS = "https://eduscol.education.gouv.fr/5784/programmes-et-
 export const SOURCE_ARTS = "https://eduscol.education.gouv.fr/5772/programmes-et-ressources-en-arts-plastiques-voie-gt";
 export const SOURCE_ETLV = "https://eduscol.education.gouv.fr/5868/ressources-en-enseignement-technologique-en-langue-vivante-etlv-au-cycle-terminal-de-la-voie-technologique";
 export const SOURCE_HGGSP = "https://eduscol.education.gouv.fr/5802/programmes-et-ressources-en-histoire-geographie-geopolitique-et-sciences-politiques-voie-g";
-
-const SERIES_TECHNOLOGIQUES = ["sti2d", "stmg", "stl", "st2s", "std2a", "sthr", "s2tmd", "stav"];
-
-export function contexteDeClasse(classe: string | null): ContextePedagogique {
-  const cle = nomNormalise(classe ?? "");
-  const serie = SERIES_TECHNOLOGIQUES.find((s) => cle.includes(s))?.toUpperCase() ?? null;
-  const generaleCourte = /^(?:1g|tg)\d*$/u.test(cle);
-  const voie: VoieBanque = serie || cle.includes("technologique") ? "technologique"
-    : generaleCourte || cle.includes("generale") || cle.includes("general") ? "generale" : "inconnue";
-  // Ne pas confondre « STI2D2 » (numéro de classe) avec « seconde ».
-  const niveau: NiveauBanque = /^(terminal|tale)/u.test(cle) || /^tg\d*$/u.test(cle) || Boolean(serie && cle.startsWith("t" + serie.toLowerCase())) || cle.includes("terminale")
-    ? "terminale"
-    : /^(premiere|1ere|1re)/u.test(cle) || /^1g\d*$/u.test(cle) || Boolean(serie && cle.startsWith("1" + serie.toLowerCase()))
-      ? "premiere"
-      : /^(seconde|2nde|2de)/u.test(cle)
-        ? "seconde"
-        : "inconnu";
-  return { niveau, voie, serie };
-}
 
 /** Associe « Histoire » et « Histoire-géographie » sans assimiler Français. */
 export function cleMatiereBanque(matiere: string): string {
@@ -213,9 +187,14 @@ export function banquesDesCoursSuivis(
   })), []);
 }
 
+// Catalogue éditorial immuable : une normalisation par fiche, pas une par frappe et par classe.
+const indexRecherche = new Map<string, IndexRechercheBanque>();
+
 /** Première sélection ciblée sans confondre les anciennes séries ni les voies. */
 export function ressourcesPour(affectation: AffectationBanque, recherche = ""): RessourceInformation[] {
-  const mots = recherche.trim().split(/\s+/u).map(termeRechercheBanque).filter(Boolean);
+  const mots = termesRechercheBanque(recherche);
+  const scores = new Map<string, number>();
+  if (recherche.trim() && mots.length === 0) return [];
   return RESSOURCES_BANQUE.filter((ressource) => {
     if (cleMatiereBanque(ressource.matiere) !== cleMatiereBanque(affectation.matiere)) return false;
     if (ressource.niveau !== "tous" && affectation.niveau !== "inconnu" && ressource.niveau !== affectation.niveau) return false;
@@ -223,14 +202,20 @@ export function ressourcesPour(affectation: AffectationBanque, recherche = ""): 
     if (affectation.serie && affectation.niveau === "inconnu" && ressource.niveau === "seconde") return false;
     if (ressource.voie !== "toutes" && affectation.voie !== "inconnue" && ressource.voie !== affectation.voie) return false;
     if (ressource.serie && affectation.serie && ressource.serie !== affectation.serie) return false;
-    const texte = termeRechercheBanque([ressource.titre, ressource.resume, ...ressource.points, texteRechercheParcours(ressource.id)].join(" "));
-    return mots.every((mot) => texte.includes(mot));
+    if (!mots.length) return true;
+    let index = indexRecherche.get(ressource.id);
+    if (!index) {
+      index = indexerRechercheBanque(ressource.titre, ressource.resume,
+        parcoursPourRessource(ressource.id)?.motsCles ?? [],
+        [...ressource.points, texteRechercheParcours(ressource.id)].join(" "));
+      indexRecherche.set(ressource.id, index);
+    }
+    const score = scoreRechercheBanque(index, mots);
+    if (score === null) return false;
+    scores.set(ressource.id, score);
+    return true;
   }).sort((a, b) => {
-    if (!mots.length) return 0;
-    const poids = (ressource: RessourceInformation) => mots.reduce((score, mot) =>
-      score + (termeRechercheBanque(ressource.titre).includes(mot) ? 5 : 0)
-      + (termeRechercheBanque(ressource.resume).includes(mot) ? 2 : 0), 0);
-    return poids(b) - poids(a);
+    return (scores.get(b.id) ?? 0) - (scores.get(a.id) ?? 0);
   });
 }
 
