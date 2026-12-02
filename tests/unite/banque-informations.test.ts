@@ -17,7 +17,8 @@ test("inscription : histoire-géographie + première STI2D ouvre l'histoire tech
   const ressources = ressourcesPour(banque);
   assert.ok(ressources.length >= 3);
   assert.ok(ressources.every((r) => r.matiere === "Histoire-géographie"));
-  assert.ok(ressources.every((r) => r.voie === "technologique"));
+  assert.ok(ressources.every((r) => r.voie === "technologique" || r.voie === "toutes"));
+  assert.ok(ressources.some((r) => r.niveau === "seconde" && r.voie === "toutes"), "un niveau non renseigné ne masque pas les ressources communes");
   assert.ok(ressources.every((r) => r.niveau === "premiere"));
   assert.equal(ressources.some((r) => r.titre.includes("Révolution")), true);
 });
