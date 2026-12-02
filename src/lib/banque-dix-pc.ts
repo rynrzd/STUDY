@@ -12,7 +12,7 @@ export const DIX_PC = lotEditorial({"matiere":"Physique-chimie","voie":"generale
     [
       "Distinguer propagation et transport de matière",
       "Relier fréquence et longueur d'onde",
-      "Calculer un retard"
+      "Calculer le retard de propagation d'une onde à partir de la distance et de la célérité"
     ],
     [
       [

@@ -204,7 +204,7 @@ export const DIX_DE = lotEditorial({"matiere":"Allemand","voie":"toutes","type":
     ],
     [
       "Former un comparatif régulier",
-      "Employer als et wie",
+      "Employer als après un comparatif et wie dans une comparaison d'égalité",
       "Reconnaître des formes irrégulières"
     ],
     [

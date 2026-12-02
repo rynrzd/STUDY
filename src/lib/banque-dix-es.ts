@@ -76,7 +76,7 @@ export const DIX_ES = lotEditorial({"matiere":"Espagnol","voie":"toutes","type":
     ],
     [
       "Former le conditionnel",
-      "Exprimer un conseil",
+      "Exprimer un conseil au conditionnel avec une formulation adaptée à l'interlocuteur",
       "Formuler une demande polie"
     ],
     [

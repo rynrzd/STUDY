@@ -71,7 +71,7 @@ export const DIX_ITEC = lotEditorial({"matiere":"Innovation technologique et éc
     ],
     [
       "Formuler une hypothèse",
-      "Isoler un paramètre",
+      "Faire varier un seul paramètre du prototype en maintenant les autres conditions d'essai",
       "Décider par les mesures"
     ],
     [
@@ -186,7 +186,7 @@ export const DIX_ITEC = lotEditorial({"matiere":"Innovation technologique et éc
       "rendement matière"
     ],
     [
-      "Décrire un procédé",
+      "Décrire l'enlèvement de matière et les mouvements de l'outil dans un procédé d'usinage",
       "Calculer un rendement matière",
       "Comparer les contraintes"
     ],
@@ -247,7 +247,7 @@ export const DIX_ITEC = lotEditorial({"matiere":"Innovation technologique et éc
     ],
     [
       "Identifier un besoin observé",
-      "Définir un critère",
+      "Définir un critère ergonomique mesurable en précisant l'utilisateur et la situation d'usage",
       "Valider avec des utilisateurs"
     ],
     [

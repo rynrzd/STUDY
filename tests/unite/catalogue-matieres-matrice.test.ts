@@ -71,7 +71,8 @@ test("le catalogue couvre plusieurs familles disciplinaires avec une source publ
     assert.ok(!ids.has(fiche.id), `identifiant dupliqué : ${fiche.id}`);
     ids.add(fiche.id);
     assert.ok(fiche.resume.length >= 35 && fiche.points.length >= 3);
-    assert.ok(fiche.points.every((p) => p.length >= 20));
+    assert.ok(fiche.points.every((p) => p.length >= 20),
+      `${fiche.id} : objectifs insuffisants ${JSON.stringify(fiche.points.filter((p) => p.length < 20))}`);
     assert.ok(fiche.question.length >= 15 && fiche.reponse.length >= 3, `question ou réponse insuffisante : ${fiche.id}`);
     assert.ok(new URL(fiche.source).hostname.endsWith("eduscol.education.gouv.fr"));
     assert.ok(fiche.sourceTitre.startsWith("Éduscol"));

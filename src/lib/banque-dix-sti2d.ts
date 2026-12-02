@@ -210,7 +210,7 @@ export const DIX_STI2D = lotEditorial({"matiere":"STI2D","voie":"technologique",
     [
       "Lire une courbe d'étalonnage",
       "Calculer une sensibilité",
-      "Évaluer une erreur"
+      "Évaluer l'écart entre la mesure d'un capteur étalonné et une valeur de référence"
     ],
     [
       [

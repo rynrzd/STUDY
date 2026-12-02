@@ -187,7 +187,7 @@ export const DIX_LA = lotEditorial({"matiere":"Latin","voie":"generale","type":"
     ],
     [
       "Identifier une forme participiale",
-      "Analyser son accord",
+      "Analyser l’accord du participe présent avec son nom en cas, genre et nombre",
       "Traduire une action simultanée"
     ],
     [

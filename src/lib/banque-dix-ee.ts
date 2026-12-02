@@ -70,8 +70,8 @@ export const DIX_EE = lotEditorial({"matiere":"Énergies et environnement","voie
       "COP chauffage"
     ],
     [
-      "Identifier les flux",
-      "Calculer un COP",
+      "Distinguer la chaleur prélevée à la source, le travail reçu et la chaleur utile fournie",
+      "Calculer le COP de chauffage en rapportant la chaleur utile à l'énergie consommée",
       "Interpréter les conditions"
     ],
     [
@@ -190,7 +190,7 @@ export const DIX_EE = lotEditorial({"matiere":"Énergies et environnement","voie
       "élévation tension"
     ],
     [
-      "Calculer des pertes",
+      "Calculer les pertes par effet Joule à partir de la résistance et de l'intensité",
       "Relier puissance et courant",
       "Justifier le choix de tension"
     ],
@@ -250,7 +250,7 @@ export const DIX_EE = lotEditorial({"matiere":"Énergies et environnement","voie
       "facteur de puissance"
     ],
     [
-      "Distinguer W et VA",
+      "Distinguer la puissance active en watts de la puissance apparente en voltampères",
       "Calculer la puissance active",
       "Comparer les courants"
     ],

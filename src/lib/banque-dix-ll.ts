@@ -11,7 +11,7 @@ export const DIX_LL = lotEditorial({"matiere":"LLCER","voie":"generale","type":"
     ],
     [
       "Identify the speaking voice",
-      "Analyse an image",
+      "Analyse a poetic image by connecting its words, associations and effect on the reader",
       "Connect form to meaning"
     ],
     [

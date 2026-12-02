@@ -10,7 +10,7 @@ export const DIX_AC = lotEditorial({"matiere":"Architecture et construction","vo
       "pression de contact"
     ],
     [
-      "Suivre les charges",
+      "Retracer le chemin des charges de la structure jusqu'au sol par les fondations",
       "Calculer une pression",
       "Justifier une étude du terrain"
     ],
@@ -71,7 +71,7 @@ export const DIX_AC = lotEditorial({"matiere":"Architecture et construction","vo
     ],
     [
       "Identifier la triangulation",
-      "Suivre les efforts",
+      "Identifier les barres tendues et comprimées à partir des efforts aux nœuds du treillis",
       "Distinguer traction et compression"
     ],
     [

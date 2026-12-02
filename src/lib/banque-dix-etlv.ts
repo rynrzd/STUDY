@@ -68,7 +68,7 @@ export const DIX_ETLV = lotEditorial({"matiere":"ETLV","voie":"technologique","t
       "technical sequence English"
     ],
     [
-      "Describe a decision",
+      "Describe a decision in a flowchart using a condition and its two possible branches",
       "Explain a repeated measurement",
       "Distinguish a condition from an action"
     ],
@@ -186,7 +186,7 @@ export const DIX_ETLV = lotEditorial({"matiere":"ETLV","voie":"technologique","t
     [
       "Describe an environmental indicator",
       "Compare two options at equal service",
-      "Qualify a claim"
+      "Qualify an environmental claim by stating its evidence, scope and limitations"
     ],
     [
       [

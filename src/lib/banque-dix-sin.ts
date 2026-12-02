@@ -71,7 +71,7 @@ export const DIX_SIN = lotEditorial({"matiere":"Systèmes d'information et numé
     ],
     [
       "Identifier une trame",
-      "Calculer une durée",
+      "Calculer la durée d'une transmission UART en comptant les bits de données et de trame",
       "Vérifier la compatibilité"
     ],
     [
@@ -129,7 +129,7 @@ export const DIX_SIN = lotEditorial({"matiere":"Systèmes d'information et numé
       "transition événement"
     ],
     [
-      "Définir les états",
+      "Définir les états d'un automate et les conditions qui déclenchent chaque transition",
       "Écrire les transitions",
       "Tester les événements inattendus"
     ],

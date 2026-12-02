@@ -126,7 +126,7 @@ export const DIX_FR = lotEditorial({"matiere":"Français","voie":"toutes","type"
       "article de presse"
     ],
     [
-      "Identifier la thèse",
+      "Identifier la thèse défendue dans un article et la distinguer des arguments qui l'appuient",
       "Distinguer arguments et illustrations",
       "Évaluer la portée d'un exemple"
     ],
