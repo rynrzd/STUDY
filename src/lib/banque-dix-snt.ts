@@ -1,5 +1,5 @@
 import { lotEditorial } from "./banque-lots-editoriaux.ts";
-export const DIX_SNT = lotEditorial({"matiere":"SNT","voie":"toutes","type":"technologie","source":"https://eduscol.education.gouv.fr/5820/programmes-et-ressources-en-sciences-numeriques-et-technologie-voie-gt","sourceTitre":"Éduscol · SNT"}, [
+export const DIX_SNT = lotEditorial({"matiere":"SNT","voie":"toutes","type":"technologie","source":"https://eduscol.education.gouv.fr/5841/programmes-et-ressources-en-sciences-numeriques-et-technologie-voie-gt","sourceTitre":"Éduscol · SNT"}, [
   [
     "snt-2-internet-routage",
     "seconde",

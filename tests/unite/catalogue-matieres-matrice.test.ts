@@ -79,6 +79,12 @@ test("le catalogue couvre plusieurs familles disciplinaires avec une source publ
   }
 });
 
+test("les références SNT pointent vers la page institutionnelle du programme de seconde", () => {
+  for (const fiche of RESSOURCES_BANQUE.filter((r) => cleMatiereBanque(r.matiere) === "snt")) {
+    assert.equal(fiche.source, "https://eduscol.education.gouv.fr/5841/programmes-et-ressources-en-sciences-numeriques-et-technologie-voie-gt", fiche.id);
+  }
+});
+
 test("les huit nouvelles leçons complètes possèdent des exercices reliés à leurs parties", () => {
   const nouveaux = [
     "maths-trigonometrie", "nsi-algorithmique", "svt-biodiversite", "ses-marche",

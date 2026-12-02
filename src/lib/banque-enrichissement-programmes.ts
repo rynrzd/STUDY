@@ -11,7 +11,7 @@ export const ENRICHISSEMENT_PROGRAMMES = chapitresEditoriaux([
       "type": "technologie",
       "titre": "Localisation et cartographie numérique : coordonnées, GPS et itinéraires",
       "resume": "La latitude situe une position au nord ou au sud de l'équateur, tandis que la longitude la situe à l'est ou à l'ouest du méridien de Greenwich. Des coordonnées en degrés décimaux doivent préciser leur ordre et leur signe.",
-      "source": "https://eduscol.education.gouv.fr/5820/programmes-et-ressources-en-sciences-numeriques-et-technologie-voie-gt",
+      "source": "https://eduscol.education.gouv.fr/5841/programmes-et-ressources-en-sciences-numeriques-et-technologie-voie-gt",
       "sourceTitre": "Éduscol · SNT au lycée"
     },
     "motsCles": [
