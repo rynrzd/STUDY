@@ -23,6 +23,11 @@ import { ENRICHISSEMENT_CYCLE_TERMINAL } from "./banque-enrichissement-cycle-ter
 import { ENRICHISSEMENT_DISCIPLINES } from "./banque-enrichissement-disciplines.ts";
 import { ENRICHISSEMENT_PROGRAMMES } from "./banque-enrichissement-programmes.ts";
 import { ENRICHISSEMENT_NIVEAUX } from "./banque-enrichissement-niveaux.ts";
+import { DIX_SC } from "./banque-dix-sc.ts";
+import { DIX_SES } from "./banque-dix-ses.ts";
+import { DIX_NSI } from "./banque-dix-nsi.ts";
+import { DIX_SVT } from "./banque-dix-svt.ts";
+import { DIX_PC } from "./banque-dix-pc.ts";
 import { DIX_SIN } from "./banque-dix-sin.ts";
 import { DIX_ITEC } from "./banque-dix-itec.ts";
 import { DIX_EE } from "./banque-dix-ee.ts";
@@ -488,6 +493,11 @@ export const PARCOURS_BANQUE: readonly ParcoursBanque[] = [
   ...ENRICHISSEMENT_DISCIPLINES.map((entree) => entree.parcours),
   ...ENRICHISSEMENT_PROGRAMMES.map((entree) => entree.parcours),
   ...ENRICHISSEMENT_NIVEAUX.map((entree) => entree.parcours),
+  ...DIX_SC.map((entree) => entree.parcours),
+  ...DIX_SES.map((entree) => entree.parcours),
+  ...DIX_NSI.map((entree) => entree.parcours),
+  ...DIX_SVT.map((entree) => entree.parcours),
+  ...DIX_PC.map((entree) => entree.parcours),
   ...DIX_SIN.map((entree) => entree.parcours),
   ...DIX_ITEC.map((entree) => entree.parcours),
   ...DIX_EE.map((entree) => entree.parcours),
