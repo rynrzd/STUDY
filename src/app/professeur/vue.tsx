@@ -49,7 +49,7 @@ export function VueAccueilProfesseur({ prenom, organisation, cours = [], tableau
               {cours.libelle}
             </Link>
           ))}
-          <Link href="/professeur/classes" className="ml-1 text-sm font-bold text-[color:var(--color-accent)]">Gérer mes classes</Link>
+          <Link href="/professeur/classes" className="ml-1 inline-flex min-h-6 items-center text-sm font-bold text-[color:var(--color-accent)]">Gérer mes classes</Link>
         </section>
       ) : null}
 

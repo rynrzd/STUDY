@@ -240,7 +240,7 @@ export function VueProfesseurs({
                       </span>
                       <div className="min-w-0 flex-1">
                         <p className="m-0 font-bold">
-                          <Link href={`/admin/professeurs/${membre.profile_id}`} className="text-[color:var(--color-encre)] hover:text-[color:var(--color-accent)]">
+                          <Link href={`/admin/professeurs/${membre.profile_id}`} className="inline-flex min-h-6 items-center text-[color:var(--color-encre)] hover:text-[color:var(--color-accent)]">
                             {membre.prenom} {membre.nom}
                           </Link>
                         </p>
