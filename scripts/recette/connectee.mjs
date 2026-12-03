@@ -168,8 +168,8 @@ try {
   const commun = { navigateur, base: BASE, terrain, sql, verifier };
 
   for (const [nom, scenario, arguments_] of [
-    ["#106 exploitation, MFA et sonde", scenarioExploitation, commun],
     ["§1 Studio", scenarioStudio, { ...commun, service: service() }],
+    ["#106 exploitation, MFA et sonde", scenarioExploitation, commun],
     ["§2-§4 devoirs, entraide, case « fait »", scenarioClasse, commun],
     ["§5 imports .xlsx", scenarioImport, commun],
     ["§6 fichiers et stockage", scenarioFichiers, commun],
