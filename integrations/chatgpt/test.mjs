@@ -35,10 +35,16 @@ test('protocole MCP de bout en bout', async (t) => {
   assert.equal(indice.structuredContent.reponse,undefined);
   const corrige = await appeler('aider_exercice',{exercice_id:exercice.id,aide:'corrige'});
   assert.equal(corrige.structuredContent.reponse,'Cosinus');
-  for (const requete of ['rotterdam','!!!','classe privée fictive']) {
+  for (const requete of ['rotterdam','!!!','classe privée fictive','français grammaire Première propositions subordonnées négation interrogation','maths dérivation','maths électricité']) {
     const r = await appeler('chercher_exercices',{requete});
     assert.deepEqual(r.structuredContent.resultats, []);
   }
+  const maths = await appeler('chercher_exercices',{requete:'mathématiques Première STI2D probabilités'});
+  assert.equal(maths.structuredContent.resultats[0].id,'mathematiques--probabilites');
+  assert.equal(maths.structuredContent.niveau_verifie,false);
+  assert.equal(maths.structuredContent.catalogue,'demonstration');
+  const physique = await appeler('chercher_exercices',{requete:'Physique chimie Première STI2D électricité énergie'});
+  assert.equal(physique.structuredContent.resultats[0].id,'physique-chimie--electricite');
   const sti2d = await appeler('chercher_exercices',{requete:'STI2D',limite:1});
   assert.equal(sti2d.structuredContent.resultats.length,1);
   assert.equal(sti2d.structuredContent.resultats[0].matiere,'STI2D');
