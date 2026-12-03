@@ -116,6 +116,8 @@ export async function scenarioDemande({ navigateur, base, sql, verifier }) {
     ).rows[0].n;
 
   const avant = await compter();
+  const compterProfils = async () => (await sql.query("select count(*)::int n from study.profiles")).rows[0].n;
+  const profilsAvant = await compterProfils();
 
   try {
     /* --- Les cas qui doivent être refusés ---------------------------------- */
@@ -268,15 +270,11 @@ export async function scenarioDemande({ navigateur, base, sql, verifier }) {
 
     /* --- Aucun compte n'a été créé ------------------------------------------ */
 
-    const comptes = (
-      await sql.query(
-        "select count(*)::int n from study.profiles p where p.created_at > now() - interval '5 minutes'",
-      )
-    ).rows[0].n;
+    const comptes = (await compterProfils()) - profilsAvant;
     verifier(
       comptes === 0,
       "deposer une demande ne cree aucun compte",
-      `${comptes} profil(s) recent(s)`,
+      `${comptes} profil(s) supplémentaire(s)`,
     );
 
     /* --- Le formulaire tient sur un telephone -------------------------------- */

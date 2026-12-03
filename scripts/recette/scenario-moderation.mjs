@@ -135,11 +135,11 @@ export async function scenarioModeration({ navigateur, base, terrain, sql, verif
       // PDF reste telechargeable par son adresse directe.
       const fichierCorrige = brouillons[0].file_id;
       if (fichierCorrige !== null) {
-        const reponse = await eleveA.page.request.get(`${base}/documents/${fichierCorrige}`);
+        const reponse = await eleveA.page.request.get(`${base}/documents/${fichierCorrige}`, { maxRedirects: 0 });
         verifier(
-          reponse.status() >= 400,
+          reponse.status() === 404,
           "CORRECTION_04 — le corrige d un brouillon ne se telecharge pas",
-          `HTTP ${reponse.status()}`,
+          `HTTP ${reponse.status()}, ${reponse.headers()["content-type"] ?? "sans type"}`,
         );
       }
     }
@@ -183,12 +183,12 @@ export async function scenarioModeration({ navigateur, base, terrain, sql, verif
 
     const corrige = publiees[0]?.file_id ?? null;
     if (corrige !== null) {
-      const parLaClasse = await eleveA.page.request.get(`${base}/documents/${corrige}`);
-      const parLeTemoin = await temoin.page.request.get(`${base}/documents/${corrige}`);
+      const parLaClasse = await eleveA.page.request.get(`${base}/documents/${corrige}`, { maxRedirects: 0 });
+      const parLeTemoin = await temoin.page.request.get(`${base}/documents/${corrige}`, { maxRedirects: 0 });
       verifier(
-        parLaClasse.ok() && parLeTemoin.status() >= 400,
+        parLaClasse.ok() && (await parLaClasse.body()).equals(pdf(marque)) && parLeTemoin.status() === 404,
         "CORRECTION_05 — le corrige descend a la classe, et a elle seule",
-        `classe HTTP ${parLaClasse.status()}, temoin HTTP ${parLeTemoin.status()}`,
+        `classe HTTP ${parLaClasse.status()}, ${parLaClasse.headers()["content-type"] ?? "sans type"}; temoin HTTP ${parLeTemoin.status()}, ${parLeTemoin.headers()["content-type"] ?? "sans type"}`,
       );
     }
 
