@@ -2,6 +2,7 @@
 import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
+import { uri } from '../ui.mjs';
 const root=new URL('../',import.meta.url),dist=new URL('dist/',root),out=new URL('avecstudy/',dist);
 const endpoint=process.env.AVECSTUDY_PACKAGE_MCP_URL;
 if(!endpoint)throw Error('AVECSTUDY_PACKAGE_MCP_URL requis : URL HTTPS du déploiement plugin vérifié.');
@@ -15,7 +16,7 @@ try{
  await client.connect(new StreamableHTTPClientTransport(u));
  const tools=(await client.listTools()).tools;
  for(const name of ['ouvrir_avecstudy','demarrer_revision','poursuivre_revision','consulter_cours'])if(!tools.some(t=>t.name===name))throw Error('Déploiement incomplet : '+name);
- const resource=await client.readResource({uri:'ui://avecstudy/revision-v1.html'});
+ const resource=await client.readResource({uri});
  const local=readFileSync(new URL('ui.generated.html',root),'utf8');
  if(resource.contents[0]?.text!==local)throw Error('Le composant déployé diffère du build local.');
  const home=await client.callTool({name:'ouvrir_avecstudy',arguments:{}});

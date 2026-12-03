@@ -51,5 +51,5 @@ test('transport natif : accueil, exercice direct, indice seul, suite et cours',a
   const chapters=await call('rechercher_chapitres',{requete:'dérivation'});
   const cours=await call('consulter_cours',{chapitre_id:chapters.resultats[0].id});assert.equal(cours.vue,'cours');assert.ok(cours.parties.length);
   const tools=(await client.listTools()).tools;
-  for(const name of ['ouvrir_avecstudy','demarrer_revision','poursuivre_revision','consulter_cours'])assert.equal(tools.find(t=>t.name===name)._meta.ui.resourceUri,'ui://avecstudy/revision-v1.html');
+  for(const name of ['ouvrir_avecstudy','demarrer_revision','poursuivre_revision','consulter_cours'])assert.equal(tools.find(t=>t.name===name)._meta.ui.resourceUri,'ui://avecstudy/revision-v2.html');
 });

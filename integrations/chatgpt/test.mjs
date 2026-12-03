@@ -70,7 +70,7 @@ test('protocole MCP de bout en bout', async (t) => {
   assert.equal(invite.structuredContent.resultats[0].id,'mathematiques--probabilites');
   const invalide=await appeler('revision_invite',{niveau:'invalide',filiere:'STI2D',matiere:'maths'});
   assert.ok(invalide.isError);
-  const resource=await client.readResource({uri:'ui://avecstudy/revision-v1.html'});
+  const resource=await client.readResource({uri:'ui://avecstudy/revision-v2.html'});
   assert.equal(resource.contents[0].mimeType,'text/html;profile=mcp-app');
   assert.match(resource.contents[0].text,/Commencer à réviser/);
   assert.doesNotMatch(resource.contents[0].text,/Retrouve ton espace de travail/);
