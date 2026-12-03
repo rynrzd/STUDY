@@ -11,7 +11,7 @@ test("parcours complet : un professeur d'histoire en première STI2D peut associ
   const chapitre = chapitresDuCoursPourDevoir(histoirePremiere).find((r) => r.id === "geo-tech-1-rotterdam");
   assert.ok(chapitre);
   assert.equal(chapitreValidePourDevoir(histoirePremiere, chapitre.id), true);
-  assert.equal(parcoursPourRessource(chapitre.id)?.exercices.length, 6);
+  assert.equal(parcoursPourRessource(chapitre.id)?.exercices.length, 10);
 });
 
 test("un professeur de maths ne peut pas forger un devoir rattaché à Rotterdam", () => {

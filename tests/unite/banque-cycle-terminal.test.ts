@@ -23,7 +23,11 @@ test("quatre chapitres approfondis, 24 activités et cohérence professeur / él
     assert.equal(trouverChapitreDeBanque(cours, {titre:titres[index]!, chapitre:"", consigne:""}), fiche.id);
     assert.equal(chapitreValidePourDevoir(cours, fiche.id), true);
     assert.equal(chapitreValidePourDevoir({...cours, matiere:"Mathématiques"}, fiche.id), false);
-    assert.equal(parcoursPourRessource(fiche.id), parcours);
+    const enrichi = parcoursPourRessource(fiche.id);
+    assert.ok(enrichi);
+    assert.deepEqual({ ...enrichi, exercices: parcours.exercices }, parcours);
+    assert.deepEqual(enrichi.exercices.slice(0, parcours.exercices.length), parcours.exercices);
+    if (fiche.id === "nsi-t-graphes-parcours") assert.ok(enrichi.exercices.length >= 10);
     assert.equal(parcours.parties.length, 3);
     assert.equal(new Set(parcours.exercices.map((e) => e.enonce)).size, 6);
     for (const exercice of parcours.exercices) assert.ok(parcours.parties.some((p) => p.id === exercice.partieId));

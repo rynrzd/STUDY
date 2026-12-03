@@ -1,19 +1,19 @@
 {
-  "date": "2026-12-03T08:02:49.482Z",
+  "date": "2026-12-03T18:26:07.030Z",
   "note": "Les comptes et l'unicité textuelle ne certifient ni la différence pédagogique ni l'exhaustivité des programmes. Relecture disciplinaire requise.",
   "chapitres": 327,
-  "exercices": 1166,
-  "chapitresAvecDix": 20,
-  "chapitresSousDix": 307,
-  "manquePourDixPartout": 2104,
+  "exercices": 1347,
+  "chapitresAvecDix": 47,
+  "chapitresSousDix": 280,
+  "manquePourDixPartout": 1923,
   "chapitresSansTroisDifficultes": [],
   "matieres": [
     {
       "matiere": "Histoire-géographie",
       "chapitres": 17,
-      "exercices": 55,
-      "chapitresAvecDix": 0,
-      "manquePourDixPartout": 115
+      "exercices": 170,
+      "chapitresAvecDix": 17,
+      "manquePourDixPartout": 0
     },
     {
       "matiere": "STI2D",
@@ -60,9 +60,9 @@
     {
       "matiere": "NSI",
       "chapitres": 10,
-      "exercices": 34,
-      "chapitresAvecDix": 0,
-      "manquePourDixPartout": 66
+      "exercices": 100,
+      "chapitresAvecDix": 10,
+      "manquePourDixPartout": 0
     },
     {
       "matiere": "SES",
@@ -247,14 +247,14 @@
       "niveau": "premiere",
       "voie": "generale",
       "serie": null,
-      "exercices": 3,
-      "manquePourDix": 7,
+      "exercices": 10,
+      "manquePourDix": 0,
       "difficultes": {
-        "Découvrir": 1,
-        "Appliquer": 1,
-        "Approfondir": 1
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
       },
-      "enoncesUniques": 3,
+      "enoncesUniques": 10,
       "partiesOrphelines": []
     },
     {
@@ -263,14 +263,14 @@
       "niveau": "premiere",
       "voie": "generale",
       "serie": null,
-      "exercices": 3,
-      "manquePourDix": 7,
+      "exercices": 10,
+      "manquePourDix": 0,
       "difficultes": {
-        "Découvrir": 1,
-        "Appliquer": 1,
-        "Approfondir": 1
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
       },
-      "enoncesUniques": 3,
+      "enoncesUniques": 10,
       "partiesOrphelines": []
     },
     {
@@ -279,14 +279,14 @@
       "niveau": "terminale",
       "voie": "generale",
       "serie": null,
-      "exercices": 3,
-      "manquePourDix": 7,
+      "exercices": 10,
+      "manquePourDix": 0,
       "difficultes": {
-        "Découvrir": 1,
-        "Appliquer": 1,
-        "Approfondir": 1
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
       },
-      "enoncesUniques": 3,
+      "enoncesUniques": 10,
       "partiesOrphelines": []
     },
     {
@@ -295,14 +295,14 @@
       "niveau": "terminale",
       "voie": "generale",
       "serie": null,
-      "exercices": 3,
-      "manquePourDix": 7,
+      "exercices": 10,
+      "manquePourDix": 0,
       "difficultes": {
-        "Découvrir": 1,
-        "Appliquer": 1,
-        "Approfondir": 1
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
       },
-      "enoncesUniques": 3,
+      "enoncesUniques": 10,
       "partiesOrphelines": []
     },
     {
@@ -311,14 +311,14 @@
       "niveau": "premiere",
       "voie": "technologique",
       "serie": null,
-      "exercices": 3,
-      "manquePourDix": 7,
+      "exercices": 10,
+      "manquePourDix": 0,
       "difficultes": {
-        "Découvrir": 1,
-        "Appliquer": 1,
-        "Approfondir": 1
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
       },
-      "enoncesUniques": 3,
+      "enoncesUniques": 10,
       "partiesOrphelines": []
     },
     {
@@ -327,14 +327,14 @@
       "niveau": "premiere",
       "voie": "technologique",
       "serie": null,
-      "exercices": 3,
-      "manquePourDix": 7,
+      "exercices": 10,
+      "manquePourDix": 0,
       "difficultes": {
-        "Découvrir": 1,
-        "Appliquer": 1,
-        "Approfondir": 1
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
       },
-      "enoncesUniques": 3,
+      "enoncesUniques": 10,
       "partiesOrphelines": []
     },
     {
@@ -343,14 +343,14 @@
       "niveau": "premiere",
       "voie": "technologique",
       "serie": null,
-      "exercices": 3,
-      "manquePourDix": 7,
+      "exercices": 10,
+      "manquePourDix": 0,
       "difficultes": {
-        "Découvrir": 1,
-        "Appliquer": 1,
-        "Approfondir": 1
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
       },
-      "enoncesUniques": 3,
+      "enoncesUniques": 10,
       "partiesOrphelines": []
     },
     {
@@ -359,14 +359,14 @@
       "niveau": "premiere",
       "voie": "technologique",
       "serie": null,
-      "exercices": 3,
-      "manquePourDix": 7,
+      "exercices": 10,
+      "manquePourDix": 0,
       "difficultes": {
-        "Découvrir": 1,
-        "Appliquer": 1,
-        "Approfondir": 1
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
       },
-      "enoncesUniques": 3,
+      "enoncesUniques": 10,
       "partiesOrphelines": []
     },
     {
@@ -375,14 +375,14 @@
       "niveau": "premiere",
       "voie": "technologique",
       "serie": null,
-      "exercices": 3,
-      "manquePourDix": 7,
+      "exercices": 10,
+      "manquePourDix": 0,
       "difficultes": {
-        "Découvrir": 1,
-        "Appliquer": 1,
-        "Approfondir": 1
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
       },
-      "enoncesUniques": 3,
+      "enoncesUniques": 10,
       "partiesOrphelines": []
     },
     {
@@ -391,14 +391,14 @@
       "niveau": "premiere",
       "voie": "technologique",
       "serie": null,
-      "exercices": 3,
-      "manquePourDix": 7,
+      "exercices": 10,
+      "manquePourDix": 0,
       "difficultes": {
-        "Découvrir": 1,
-        "Appliquer": 1,
-        "Approfondir": 1
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
       },
-      "enoncesUniques": 3,
+      "enoncesUniques": 10,
       "partiesOrphelines": []
     },
     {
@@ -407,14 +407,14 @@
       "niveau": "premiere",
       "voie": "technologique",
       "serie": null,
-      "exercices": 6,
-      "manquePourDix": 4,
+      "exercices": 10,
+      "manquePourDix": 0,
       "difficultes": {
-        "Découvrir": 2,
-        "Appliquer": 2,
-        "Approfondir": 2
+        "Découvrir": 3,
+        "Appliquer": 3,
+        "Approfondir": 4
       },
-      "enoncesUniques": 6,
+      "enoncesUniques": 10,
       "partiesOrphelines": []
     },
     {
@@ -423,14 +423,14 @@
       "niveau": "premiere",
       "voie": "technologique",
       "serie": null,
-      "exercices": 3,
-      "manquePourDix": 7,
+      "exercices": 10,
+      "manquePourDix": 0,
       "difficultes": {
-        "Découvrir": 1,
-        "Appliquer": 1,
-        "Approfondir": 1
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
       },
-      "enoncesUniques": 3,
+      "enoncesUniques": 10,
       "partiesOrphelines": []
     },
     {
@@ -439,14 +439,14 @@
       "niveau": "premiere",
       "voie": "technologique",
       "serie": null,
-      "exercices": 3,
-      "manquePourDix": 7,
+      "exercices": 10,
+      "manquePourDix": 0,
       "difficultes": {
-        "Découvrir": 1,
-        "Appliquer": 1,
-        "Approfondir": 1
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
       },
-      "enoncesUniques": 3,
+      "enoncesUniques": 10,
       "partiesOrphelines": []
     },
     {
@@ -455,14 +455,14 @@
       "niveau": "terminale",
       "voie": "technologique",
       "serie": null,
-      "exercices": 3,
-      "manquePourDix": 7,
+      "exercices": 10,
+      "manquePourDix": 0,
       "difficultes": {
-        "Découvrir": 1,
-        "Appliquer": 1,
-        "Approfondir": 1
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
       },
-      "enoncesUniques": 3,
+      "enoncesUniques": 10,
       "partiesOrphelines": []
     },
     {
@@ -471,14 +471,14 @@
       "niveau": "terminale",
       "voie": "technologique",
       "serie": null,
-      "exercices": 3,
-      "manquePourDix": 7,
+      "exercices": 10,
+      "manquePourDix": 0,
       "difficultes": {
-        "Découvrir": 1,
-        "Appliquer": 1,
-        "Approfondir": 1
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
       },
-      "enoncesUniques": 3,
+      "enoncesUniques": 10,
       "partiesOrphelines": []
     },
     {
@@ -743,14 +743,14 @@
       "niveau": "premiere",
       "voie": "generale",
       "serie": null,
-      "exercices": 3,
-      "manquePourDix": 7,
+      "exercices": 10,
+      "manquePourDix": 0,
       "difficultes": {
-        "Découvrir": 1,
-        "Appliquer": 1,
-        "Approfondir": 1
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
       },
-      "enoncesUniques": 3,
+      "enoncesUniques": 10,
       "partiesOrphelines": []
     },
     {
@@ -759,14 +759,14 @@
       "niveau": "premiere",
       "voie": "generale",
       "serie": null,
-      "exercices": 3,
-      "manquePourDix": 7,
+      "exercices": 10,
+      "manquePourDix": 0,
       "difficultes": {
-        "Découvrir": 1,
-        "Appliquer": 1,
-        "Approfondir": 1
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
       },
-      "enoncesUniques": 3,
+      "enoncesUniques": 10,
       "partiesOrphelines": []
     },
     {
@@ -1719,14 +1719,14 @@
       "niveau": "premiere",
       "voie": "generale",
       "serie": null,
-      "exercices": 3,
-      "manquePourDix": 7,
+      "exercices": 10,
+      "manquePourDix": 0,
       "difficultes": {
-        "Découvrir": 1,
-        "Appliquer": 1,
-        "Approfondir": 1
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
       },
-      "enoncesUniques": 3,
+      "enoncesUniques": 10,
       "partiesOrphelines": []
     },
     {
@@ -1895,14 +1895,14 @@
       "niveau": "terminale",
       "voie": "technologique",
       "serie": null,
-      "exercices": 3,
-      "manquePourDix": 7,
+      "exercices": 10,
+      "manquePourDix": 0,
       "difficultes": {
-        "Découvrir": 1,
-        "Appliquer": 1,
-        "Approfondir": 1
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
       },
-      "enoncesUniques": 3,
+      "enoncesUniques": 10,
       "partiesOrphelines": []
     },
     {
@@ -1959,14 +1959,14 @@
       "niveau": "terminale",
       "voie": "generale",
       "serie": null,
-      "exercices": 3,
-      "manquePourDix": 7,
+      "exercices": 10,
+      "manquePourDix": 0,
       "difficultes": {
-        "Découvrir": 1,
-        "Appliquer": 1,
-        "Approfondir": 1
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
       },
-      "enoncesUniques": 3,
+      "enoncesUniques": 10,
       "partiesOrphelines": []
     },
     {
@@ -2343,14 +2343,14 @@
       "niveau": "terminale",
       "voie": "generale",
       "serie": null,
-      "exercices": 6,
-      "manquePourDix": 4,
+      "exercices": 10,
+      "manquePourDix": 0,
       "difficultes": {
-        "Découvrir": 2,
-        "Appliquer": 2,
-        "Approfondir": 2
+        "Découvrir": 3,
+        "Appliquer": 3,
+        "Approfondir": 4
       },
-      "enoncesUniques": 6,
+      "enoncesUniques": 10,
       "partiesOrphelines": []
     },
     {
@@ -2823,14 +2823,14 @@
       "niveau": "seconde",
       "voie": "toutes",
       "serie": null,
-      "exercices": 4,
-      "manquePourDix": 6,
+      "exercices": 10,
+      "manquePourDix": 0,
       "difficultes": {
-        "Découvrir": 1,
-        "Appliquer": 2,
-        "Approfondir": 1
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
       },
-      "enoncesUniques": 4,
+      "enoncesUniques": 10,
       "partiesOrphelines": []
     },
     {
@@ -2871,14 +2871,14 @@
       "niveau": "terminale",
       "voie": "generale",
       "serie": null,
-      "exercices": 4,
-      "manquePourDix": 6,
+      "exercices": 10,
+      "manquePourDix": 0,
       "difficultes": {
-        "Découvrir": 1,
-        "Appliquer": 2,
-        "Approfondir": 1
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
       },
-      "enoncesUniques": 4,
+      "enoncesUniques": 10,
       "partiesOrphelines": []
     },
     {
@@ -4183,14 +4183,14 @@
       "niveau": "premiere",
       "voie": "generale",
       "serie": null,
-      "exercices": 3,
-      "manquePourDix": 7,
+      "exercices": 10,
+      "manquePourDix": 0,
       "difficultes": {
-        "Découvrir": 1,
-        "Appliquer": 1,
-        "Approfondir": 1
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
       },
-      "enoncesUniques": 3,
+      "enoncesUniques": 10,
       "partiesOrphelines": []
     },
     {
@@ -4199,14 +4199,14 @@
       "niveau": "premiere",
       "voie": "generale",
       "serie": null,
-      "exercices": 3,
-      "manquePourDix": 7,
+      "exercices": 10,
+      "manquePourDix": 0,
       "difficultes": {
-        "Découvrir": 1,
-        "Appliquer": 1,
-        "Approfondir": 1
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
       },
-      "enoncesUniques": 3,
+      "enoncesUniques": 10,
       "partiesOrphelines": []
     },
     {
@@ -4215,14 +4215,14 @@
       "niveau": "terminale",
       "voie": "generale",
       "serie": null,
-      "exercices": 3,
-      "manquePourDix": 7,
+      "exercices": 10,
+      "manquePourDix": 0,
       "difficultes": {
-        "Découvrir": 1,
-        "Appliquer": 1,
-        "Approfondir": 1
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
       },
-      "enoncesUniques": 3,
+      "enoncesUniques": 10,
       "partiesOrphelines": []
     },
     {
@@ -4231,14 +4231,14 @@
       "niveau": "terminale",
       "voie": "generale",
       "serie": null,
-      "exercices": 3,
-      "manquePourDix": 7,
+      "exercices": 10,
+      "manquePourDix": 0,
       "difficultes": {
-        "Découvrir": 1,
-        "Appliquer": 1,
-        "Approfondir": 1
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
       },
-      "enoncesUniques": 3,
+      "enoncesUniques": 10,
       "partiesOrphelines": []
     },
     {

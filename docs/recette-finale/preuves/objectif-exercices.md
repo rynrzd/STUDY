@@ -1,19 +1,19 @@
 # Objectif de dix exercices par chapitre
 
-Inventaire exécuté le 2026-12-03T08:02:49.482Z.
+Inventaire exécuté le 2026-12-03T18:26:07.030Z.
 
 Les comptes et l'unicité textuelle ne certifient ni la différence pédagogique ni l'exhaustivité des programmes. Relecture disciplinaire requise.
 
 | Matière | Chapitres | Exercices | Chapitres ≥ 10 | Activités manquantes |
 |---|---:|---:|---:|---:|
-| Histoire-géographie | 17 | 55 | 0 | 115 |
+| Histoire-géographie | 17 | 170 | 17 | 0 |
 | STI2D | 10 | 31 | 0 | 69 |
 | Mathématiques | 10 | 100 | 10 | 0 |
 | Physique-chimie | 10 | 100 | 10 | 0 |
 | Français | 10 | 31 | 0 | 69 |
 | Anglais | 10 | 31 | 0 | 69 |
 | SVT | 10 | 31 | 0 | 69 |
-| NSI | 10 | 34 | 0 | 66 |
+| NSI | 10 | 100 | 10 | 0 |
 | SES | 10 | 34 | 0 | 66 |
 | Philosophie | 10 | 31 | 0 | 69 |
 | Espagnol | 10 | 34 | 0 | 66 |
@@ -40,4 +40,4 @@ Les comptes et l'unicité textuelle ne certifient ni la différence pédagogique
 | Innovation technologique et éco-conception | 10 | 31 | 0 | 69 |
 | Systèmes d'information et numérique | 10 | 31 | 0 | 69 |
 
-Total : 1166 exercices ; 20/327 chapitres atteignent dix activités ; 2104 activités manquent encore au seuil quantitatif.
+Total : 1347 exercices ; 47/327 chapitres atteignent dix activités ; 1923 activités manquent encore au seuil quantitatif.

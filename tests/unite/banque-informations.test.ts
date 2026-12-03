@@ -174,11 +174,11 @@ test("la recherche reste confinée à la discipline et au programme sélectionn�
   assert.equal(ressourcesPour(banque, "hinterland port")[0]?.id, "geo-tech-1-rotterdam");
 });
 
-test("Rotterdam comporte une vraie leçon en plusieurs parties et six exercices corrigés", () => {
+test("Rotterdam comporte une vraie leçon en plusieurs parties et dix exercices corrigés", () => {
   const parcours = parcoursPourRessource("geo-tech-1-rotterdam");
   assert.ok(parcours);
   assert.equal(parcours.parties.length, 4);
-  assert.equal(parcours.exercices.length, 6);
+  assert.equal(parcours.exercices.length, 10);
   assert.ok(parcours.exercices.every((e) => parcours.parties.some((p) => p.id === e.partieId)));
   assert.ok(parcours.exercices.every((e) => e.correction.length > 35 && e.indice.length > 10));
   assert.ok(parcours.exercices.some((e) => e.type === "qcm"));

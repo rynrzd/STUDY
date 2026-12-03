@@ -179,6 +179,7 @@ test("12 nouvelles notions retrouvent automatiquement leur leçon depuis un devo
     assert.ok(chapitresDuCoursPourDevoir(cours).some((r) => r.id === attendu), `${matiere}: accès au chapitre`);
     assert.equal(trouverChapitreDeBanque(cours, { titre, chapitre: "", consigne: "Faire une activité sur le sujet étudié en classe." }), attendu, `${matiere}: ${titre}`);
     const contenu = parcoursPourRessource(attendu);
-    assert.ok(contenu && contenu.exercices.length === 3 && contenu.parties.length >= 2, attendu);
+    assert.ok(contenu && contenu.exercices.length >= 3 && contenu.parties.length >= 2, attendu);
+    if (attendu === "nsi-boucles-tests") assert.ok(contenu.exercices.length >= 10, attendu);
   }
 });

@@ -138,6 +138,8 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
+      - name: Exécuter les corrections Python et SQL de la banque NSI
+        run: node --conditions=react-server scripts/recette-finale/algorithmes-nsi.mjs
       - name: Audit complet
         run: |
           mkdir -p tests/.tmp/audits
@@ -150,7 +152,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: audit-dependances-${{ github.sha }}
-          path: tests/.tmp/audits/
+          path: |
+            tests/.tmp/audits/
+            docs/recette-finale/preuves/reprise/algorithmes-nsi.json
   auth-storage-parcours:
     runs-on: ubuntu-latest
     timeout-minutes: 90
