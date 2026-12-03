@@ -34,6 +34,13 @@ double_confirm_changes = true
 enable_confirmations = true
 otp_length = 6
 otp_expiry = 3600
+[auth.email.template.confirmation]
+subject = "AvecStudy — code de recette locale"
+content_path = "./supabase/templates/confirmation.html"
+[auth.rate_limit]
+# Trois inscriptions synthétiques et leurs renvois dans Mailpit local.
+# Les autres limites Auth et toutes les protections applicatives sont conservées.
+email_sent = 20
 [analytics]
 enabled = false
 [edge_runtime]

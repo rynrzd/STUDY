@@ -1,0 +1,18 @@
+Journal manuel de la recette locale du 3 décembre 2026.
+Ce fichier décrit les observations ; il ne constitue pas un log de réussite.
+
+1. Le premier lancement Next n'a pas trouvé node_modules/next/dist/bin/next.
+2. Après copie des dépendances de lockfile identique, Edge dans la sandbox a
+   échoué avant navigation (crashpad : TransactNamedPipe, canal fermé).
+3. Edge hors sandbox n'atteignait pas le serveur Next dans la sandbox ;
+   une requête HTTP hors sandbox vers 127.0.0.1:3102 a également expiré.
+4. Next et Edge hors sandbox : compilation /connexion commencée, puis
+   navigation interrompue par Playwright après le timeout de 180 secondes.
+5. Dernier essai Webpack avec heap limité à 768 Mo : serveur annoncé Ready,
+   mais compilation /instrumentation toujours en cours ; essai interrompu
+   pour libérer les ressources du poste.
+
+Tous les serveurs et navigateurs démarrés pour cette recette ont été arrêtés.
+Aucune capture nouvelle n'a été produite et aucun contrôle de parcours n'est
+déclaré réussi localement. Le job Chromium indépendant doit fournir les
+preuves sur le SHA qu'il teste. Aucun correctif UI n'a été appliqué à l'aveugle.

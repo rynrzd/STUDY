@@ -1,9 +1,9 @@
 {
-  "date": "2026-12-02T19:53:59.851Z",
+  "date": "2026-12-03T08:13:44.556Z",
   "chapitres": 327,
-  "exercices": 1028,
+  "exercices": 1166,
   "idsChapitresUniques": 327,
-  "idsExercicesUniques": 1028,
+  "idsExercicesUniques": 1166,
   "objectifsCourts": [],
   "matrice": [
     {
@@ -485,7 +485,7 @@
         "trouves": [
           "maths-tech-1-derivation-taux"
         ],
-        "ms": 16.29340000000002,
+        "ms": 30.05240000000049,
         "top1": true,
         "top3": true
       },
@@ -499,7 +499,7 @@
         "trouves": [
           "maths-1-probas-conditionnelles"
         ],
-        "ms": 3.595100000000002,
+        "ms": 54.100399999999354,
         "top1": true,
         "top3": true
       },
@@ -513,7 +513,7 @@
         "trouves": [
           "maths-t-exponentielle"
         ],
-        "ms": 5.4728999999999814,
+        "ms": 7.366799999999785,
         "top1": true,
         "top3": true
       },
@@ -527,7 +527,7 @@
         "trouves": [
           "maths-fonctions-affines"
         ],
-        "ms": 2.4086999999999534,
+        "ms": 3.5635000000002037,
         "top1": true,
         "top3": true
       },
@@ -541,7 +541,7 @@
         "trouves": [
           "maths-suites"
         ],
-        "ms": 2.692800000000034,
+        "ms": 3.1819000000032247,
         "top1": true,
         "top3": true
       },
@@ -556,7 +556,7 @@
           "pc-ohm",
           "pc-puissance"
         ],
-        "ms": 7.676300000000083,
+        "ms": 13.925499999997555,
         "top1": true,
         "top3": true
       },
@@ -570,7 +570,7 @@
         "trouves": [
           "svt-cellules"
         ],
-        "ms": 4.245200000000068,
+        "ms": 74.27730000000156,
         "top1": true,
         "top3": true
       },
@@ -584,7 +584,7 @@
         "trouves": [
           "nsi-t-sql-relations"
         ],
-        "ms": 7.281299999999874,
+        "ms": 285.8760000000002,
         "top1": true,
         "top3": true
       },
@@ -598,7 +598,7 @@
         "trouves": [
           "nsi-t-graphes-parcours"
         ],
-        "ms": 1.3850999999999658,
+        "ms": 4.034000000003289,
         "top1": true,
         "top3": true
       },
@@ -613,7 +613,7 @@
           "nsi-t-recursivite",
           "nsi-t-graphes-parcours"
         ],
-        "ms": 1.0598999999999705,
+        "ms": 3.5518000000010943,
         "top1": true,
         "top3": true
       },
@@ -627,7 +627,7 @@
         "trouves": [
           "espagnol-t-subjonctif-souhait"
         ],
-        "ms": 8.234299999999848,
+        "ms": 32.90729999999894,
         "top1": true,
         "top3": true
       },
@@ -641,7 +641,7 @@
         "trouves": [
           "es-1-futuro-simple"
         ],
-        "ms": 6.684799999999996,
+        "ms": 98.21299999999974,
         "top1": true,
         "top3": true
       },
@@ -657,7 +657,7 @@
           "allemand-1-weil-dass",
           "allemand-argumenter"
         ],
-        "ms": 8.01649999999995,
+        "ms": 14.76050000000032,
         "top1": true,
         "top3": true
       },
@@ -671,7 +671,7 @@
         "trouves": [
           "latin-1-ablatif"
         ],
-        "ms": 9.446800000000167,
+        "ms": 57.01550000000134,
         "top1": true,
         "top3": true
       },
@@ -685,7 +685,7 @@
         "trouves": [
           "grec-ancien-cas"
         ],
-        "ms": 6.658900000000131,
+        "ms": 25.740099999999074,
         "top1": true,
         "top3": true
       },
@@ -699,7 +699,7 @@
         "trouves": [
           "chinois-nombres-dates"
         ],
-        "ms": 8.553499999999985,
+        "ms": 9.305899999999383,
         "top1": true,
         "top3": true
       },
@@ -713,7 +713,7 @@
         "trouves": [
           "hggsp-information"
         ],
-        "ms": 5.611999999999853,
+        "ms": 6.727599999998347,
         "top1": true,
         "top3": true
       },
@@ -727,7 +727,7 @@
         "trouves": [
           "philo-liberte"
         ],
-        "ms": 11.580199999999877,
+        "ms": 66.26619999999821,
         "top1": true,
         "top3": true
       },
@@ -742,7 +742,7 @@
           "eps-effort",
           "eps-echauffement"
         ],
-        "ms": 14.101700000000164,
+        "ms": 93.77720000000045,
         "top1": true,
         "top3": true
       },
@@ -756,7 +756,7 @@
         "trouves": [
           "snt-2-cookies-sessions"
         ],
-        "ms": 11.689599999999928,
+        "ms": 175.19090000000142,
         "top1": true,
         "top3": true
       },
@@ -766,7 +766,7 @@
         "requete": "subjonctif",
         "attendus": [],
         "trouves": [],
-        "ms": 2.8514000000000124,
+        "ms": 4.41820000000007,
         "top1": true,
         "top3": true
       },
@@ -776,7 +776,7 @@
         "requete": "requête SQL",
         "attendus": [],
         "trouves": [],
-        "ms": 1.287900000000036,
+        "ms": 3.9010999999991327,
         "top1": true,
         "top3": true
       },
@@ -786,7 +786,7 @@
         "requete": "liberté",
         "attendus": [],
         "trouves": [],
-        "ms": 0.917699999999968,
+        "ms": 1.3328000000001339,
         "top1": true,
         "top3": true
       },
@@ -796,7 +796,7 @@
         "requete": "géopolitique",
         "attendus": [],
         "trouves": [],
-        "ms": 0.8897999999999229,
+        "ms": 1.0972000000001572,
         "top1": true,
         "top3": true
       },
@@ -806,7 +806,7 @@
         "requete": "SQL",
         "attendus": [],
         "trouves": [],
-        "ms": 0.8635000000001583,
+        "ms": 1.0452000000004773,
         "top1": true,
         "top3": true
       },
@@ -816,7 +816,7 @@
         "requete": "rapport cyclique",
         "attendus": [],
         "trouves": [],
-        "ms": 1.0253000000000156,
+        "ms": 1.2181000000018685,
         "top1": true,
         "top3": true
       },
@@ -826,7 +826,7 @@
         "requete": "Rotterdam",
         "attendus": [],
         "trouves": [],
-        "ms": 5.947400000000016,
+        "ms": 8.219700000001467,
         "top1": true,
         "top3": true
       },
@@ -836,7 +836,7 @@
         "requete": "dragon intergalactique",
         "attendus": [],
         "trouves": [],
-        "ms": 2.680599999999913,
+        "ms": 3.267700000000332,
         "top1": true,
         "top3": true
       },
@@ -846,7 +846,7 @@
         "requete": "平方根",
         "attendus": [],
         "trouves": [],
-        "ms": 1.0507000000000062,
+        "ms": 1.2318999999988591,
         "top1": true,
         "top3": true
       },
@@ -856,7 +856,7 @@
         "requete": "SQM",
         "attendus": [],
         "trouves": [],
-        "ms": 1.7871999999999844,
+        "ms": 1.375,
         "top1": true,
         "top3": true
       }

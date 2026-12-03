@@ -93,6 +93,7 @@ jobs:
         run: |
           mkdir -p tests/.tmp/stack/supabase tests/.tmp/rapports
           cp scripts/recette-isolee/supabase.toml tests/.tmp/stack/supabase/config.toml
+          cp -r scripts/recette-isolee/templates tests/.tmp/stack/supabase/templates
           supabase --help > tests/.tmp/rapports/supabase-help.txt
           supabase start --help > tests/.tmp/rapports/start-help.txt
           docker network create -o 'com.docker.network.bridge.host_binding_ipv4=127.0.0.1' study-test-local

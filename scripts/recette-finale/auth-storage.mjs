@@ -42,6 +42,7 @@ const resultats = [];
 let phase = "connexion SQL locale";
 let diagnostic = null;
 let connecte = false;
+let parcoursTermine = false;
 const debut = Date.now();
 function verifier(condition, libelle, erreur = null) {
   if (!condition) {
@@ -157,6 +158,7 @@ try {
     .auth.refreshSession({ refresh_token: a.session.refresh_token });
   verifier(Boolean(renouvellement.error) && !renouvellement.data.session,
     "révocation globale réelle : ancien jeton de renouvellement refusé");
+  parcoursTermine = true;
 } catch {
   // Ne jamais sérialiser l'erreur brute d'un SDK : elle peut porter une URL
   // signée ou une valeur d'en-tête. Le dernier contrôle nommé suffit à rejouer.
@@ -196,6 +198,8 @@ try {
   await mkdir(dossier, { recursive: true });
   await writeFile(path.join(dossier, "auth-storage.json"), JSON.stringify({
     horodatage: new Date().toISOString(), environnement: "Supabase local réel", dureeMs: Date.now() - debut,
+    sha: process.env.GITHUB_SHA ?? null,
+    complet: parcoursTermine && resultats.every((r) => r.reussi),
     resultats, reussis: resultats.filter((r) => r.reussi).length, echecs: resultats.filter((r) => !r.reussi).length,
     limite: "Complément HTTP ; ne valide ni SMTP externe, ni Google OAuth, ni les parcours navigateur.",
   }, null, 2) + "\n");
