@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-03T23:10:38.262Z",
+  "codeCommit": "cdafe87e77bc3a1b6f5d019890f6cb9c4e56f8cb",
+  "recetteCommit": "653db36853917c0a3e7677e307e6e44515b98541",
+  "fichiersRuntime": 805,
+  "runtimeSha256": "595c640b03e6ddaa0460549161dbed240e7aa232381fd3fa5a4a99cdc3c43488",
+  "typecheck": true,
+  "lint": true,
+  "importsClient": true,
+  "build": true,
+  "unite": {
+    "total": 12319,
+    "echecs": 0
+  },
+  "sqlRls": {
+    "total": 427,
+    "echecs": 0
+  },
+  "connectee": {
+    "total": 22,
+    "echecs": 0,
+    "erreur": null
+  },
+  "ci": "https://github.com/rynrzd/STUDY/actions/runs/47222718020",
+  "limite": "Les preuves locales identifient le code et les octets runtime ; la CI finale de la PR valide sa propre tête exacte."
+}

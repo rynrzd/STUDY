@@ -1,0 +1,104 @@
+{
+  "date": "2026-12-03T23:06:48.003Z",
+  "phase": "navigateur professeur et Studio",
+  "erreur": null,
+  "latences": [
+    {
+      "operation": "ouverture idempotente RPC HTTP",
+      "n": 30,
+      "p50Ms": 4.971285999999964,
+      "p95Ms": 8.394680999999991,
+      "budgetP95Ms": 200
+    }
+  ],
+  "preuves": [
+    {
+      "controle": "trois professeurs réels, dont un multi-matières, et deux niveaux",
+      "reussi": true
+    },
+    {
+      "controle": "élève non rattaché refusé par RPC HTTP",
+      "reussi": true
+    },
+    {
+      "controle": "ouvertures HTTP concurrentes : une seule séance",
+      "reussi": true
+    },
+    {
+      "controle": "RPC HTTP : p95 sous 200 ms sur pile locale, 30 rejeux",
+      "reussi": true
+    },
+    {
+      "controle": "réponses HTTP concurrentes avec clés distinctes : une seule tentative",
+      "reussi": true
+    },
+    {
+      "controle": "une ligne de tentative réellement présente en base",
+      "reussi": true
+    },
+    {
+      "controle": "Réviser affiche une notion issue du cours réel",
+      "reussi": true
+    },
+    {
+      "controle": "Réviser sans débordement à 320 px",
+      "reussi": true
+    },
+    {
+      "controle": "Réviser sans débordement à 390 px",
+      "reussi": true
+    },
+    {
+      "controle": "Réviser sans débordement à 768 px",
+      "reussi": true
+    },
+    {
+      "controle": "Réviser sans débordement à 1280 px",
+      "reussi": true
+    },
+    {
+      "controle": "Réviser sans débordement à 1440 px",
+      "reussi": true
+    },
+    {
+      "controle": "erreur réseau : réponse conservée",
+      "reussi": true
+    },
+    {
+      "controle": "réponse mobile enregistrée exactement une fois",
+      "reussi": true
+    },
+    {
+      "controle": "rechargement : correction conservée et réponse verrouillée",
+      "reussi": true
+    },
+    {
+      "controle": "bilan : deux tentatives réelles, sans double compte",
+      "reussi": true
+    },
+    {
+      "controle": "désactivation enregistrée et rendue dans le navigateur",
+      "reussi": true
+    },
+    {
+      "controle": "statistiques professeur : petites cohortes masquées",
+      "reussi": true
+    },
+    {
+      "controle": "création Studio via navigateur : révision originale intacte",
+      "reussi": true
+    },
+    {
+      "controle": "brouillon distinct à vérifier, sans publication automatique",
+      "reussi": true
+    },
+    {
+      "controle": "professeur B exclu du support dérivé via PostgREST",
+      "reussi": true
+    },
+    {
+      "controle": "nettoyage des seuls comptes synthétiques vérifié en base",
+      "reussi": true
+    }
+  ]
+}
