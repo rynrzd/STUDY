@@ -1,5 +1,5 @@
 /** Exceptions narrowly restricted to OAuth server-to-server POSTs. */
-export function estEchangeChatGPT(path:string,method:string,headers:Headers,env:NodeJS.ProcessEnv=process.env):boolean{
+export function estEchangeChatGPT(path:string,method:string,headers:Headers,env:Readonly<Record<string,string|undefined>>=process.env):boolean{
   return env.APP_ENV==="recette"&&env.AVECSTUDY_CHATGPT_OAUTH==="1"&&method==="POST"&&
     ["/api/chatgpt/token","/api/chatgpt/tentative"].includes(path)&&
     !["cookie","origin","referer","sec-fetch-site"].some(h=>headers.has(h));
