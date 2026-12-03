@@ -3,7 +3,9 @@ project_id = "avecstudy-recette-102"
 [api]
 enabled = true
 port = 54321
-schemas = ["public", "graphql_public", "study"]
+# Le schéma study est créé et exposé ensuite par les migrations applicatives.
+# L'exiger avant celles-ci empêche PostgREST de devenir sain.
+schemas = ["public", "graphql_public"]
 extra_search_path = ["public", "extensions"]
 max_rows = 1000
 [db]
@@ -27,7 +29,7 @@ additional_redirect_urls = ["http://127.0.0.1:3101/**"]
 jwt_expiry = 3600
 enable_signup = true
 [auth.email]
-enable_signup = true
+enabled = true
 double_confirm_changes = true
 enable_confirmations = true
 otp_length = 6
