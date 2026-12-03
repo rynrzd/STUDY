@@ -71,7 +71,7 @@ try {
       });
 
       await page.goto(origineTest + "/connexion");
-      await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller), { timeout: 15_000 });
+      await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller), undefined, { timeout: 15_000 });
       assert.ok(!(await page.evaluate(() => caches.keys())).includes("study-statique-v2"));
       if (moteur === "chromium") {
         const cdp = await contexte.newCDPSession(page);

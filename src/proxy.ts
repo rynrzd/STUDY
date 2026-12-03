@@ -50,7 +50,7 @@ function nonce(): string {
  */
 const VITRINES_PRERENDUES = new Set<string>([...PAGES_INDEXABLES, "/maintenance"]);
 
-function politiqueCsp(valeurNonce: string | null, developpement: boolean): string {
+function politiqueCsp(valeurNonce: string | null, developpement: boolean, forcerHttps: boolean): string {
   const directives: string[] = [
     "default-src 'self'",
     // Deux politiques, selon que la page peut porter un nonce ou non.
@@ -82,9 +82,8 @@ function politiqueCsp(valeurNonce: string | null, developpement: boolean): strin
     "worker-src 'self' blob:",
   ];
 
-  if (!developpement) {
-    directives.push("upgrade-insecure-requests");
-  } else {
+  if (forcerHttps) directives.push("upgrade-insecure-requests");
+  if (developpement) {
     // Le rechargement à chaud a besoin d'eval et d'un websocket local.
     directives[1] =
       valeurNonce === null
@@ -152,7 +151,13 @@ export default function proxy(requete: NextRequest) {
   // l'en-tête revient à bloquer tous ses scripts.
   const prerendue = VITRINES_PRERENDUES.has(requete.nextUrl.pathname);
   const valeurNonce = prerendue ? null : nonce();
-  const politique = politiqueCsp(valeurNonce, developpement);
+  const hote = requete.headers.get("host");
+  // WebKit applique aussi la mise à niveau HTTPS aux sous-ressources loopback.
+  // Une recette HTTP locale peut l'omettre sans desserrer le reste de la CSP.
+  const recetteHttpLocale = process.env.VERCEL_ENV === undefined
+    && (process.env.APP_ENV === "recette" || process.env.APP_ENV === "developpement")
+    && /^(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?$/u.test(hote ?? "");
+  const politique = politiqueCsp(valeurNonce, developpement, !developpement && !recetteHttpLocale);
 
   const entetes = new Headers(requete.headers);
   if (valeurNonce !== null) entetes.set("x-study-nonce", valeurNonce);
@@ -181,7 +186,7 @@ export default function proxy(requete: NextRequest) {
   if (valeurNonce !== null) reponse.headers.set("x-study-nonce", valeurNonce);
   const chemin = requete.nextUrl.pathname;
   if (chemin !== "/robots.txt" && chemin !== "/sitemap.xml"
-    && !indexationAutorisee(chemin, requete.headers.get("host"), process.env.VERCEL_ENV)) {
+    && !indexationAutorisee(chemin, hote, process.env.VERCEL_ENV)) {
     // Les robots peuvent utiliser ces images pour les résultats et le partage.
     const imagePublique = chemin === "/icon" || chemin === "/apple-icon" || chemin === "/opengraph-image";
     if (!imagePublique) reponse.headers.set("X-Robots-Tag", "noindex, nofollow");
