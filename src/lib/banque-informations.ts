@@ -207,7 +207,7 @@ export function ressourcesPour(affectation: AffectationBanque, recherche = ""): 
     if (!index) {
       index = indexerRechercheBanque(ressource.titre, ressource.resume,
         parcoursPourRessource(ressource.id)?.motsCles ?? [],
-        [...ressource.points, texteRechercheParcours(ressource.id)].join(" "));
+        [ressource.matiere, ...ressource.points, texteRechercheParcours(ressource.id)].join(" "));
       indexRecherche.set(ressource.id, index);
     }
     const score = scoreRechercheBanque(index, mots);
