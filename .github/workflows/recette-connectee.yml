@@ -9,6 +9,43 @@ concurrency:
   group: recette-connectee-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 jobs:
+  performance-locale:
+    name: Budgets publics sur build de production
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      APP_ENV: developpement
+      APP_ORIGIN: http://127.0.0.1:3103
+      SITE_BASE: http://127.0.0.1:3103
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: node node_modules/playwright-core/cli.js install --with-deps chromium
+      - run: npm run build
+      - name: Trois mesures par page et profil
+        run: |
+          set -euo pipefail
+          mkdir -p tests/.tmp/performance
+          node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3103 > tests/.tmp/performance/serveur.log 2>&1 &
+          serveur_pid=$!
+          trap 'kill "$serveur_pid" 2>/dev/null || true' EXIT
+          for tentative in $(seq 1 60); do
+            if curl --silent --fail "$SITE_BASE/connexion" > /dev/null; then break; fi
+            sleep 2
+          done
+          curl --silent --fail "$SITE_BASE/connexion" > /dev/null
+          node scripts/recette-finale/performance-locale.mjs | tee tests/.tmp/performance/mesures.txt
+      - name: Mesures brutes et budgets
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: performance-locale-${{ github.sha }}
+          path: tests/.tmp/performance/
   regressions-navigateur:
     name: Suite navigateur existante
     runs-on: ubuntu-latest

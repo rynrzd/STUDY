@@ -31,6 +31,20 @@ try {
   for (const largeur of [320, 390, 768, 1280, 1440]) {
     const contexte = await navigateur.newContext({ viewport: { width: largeur, height: 900 }, reducedMotion: "reduce" });
     const page = await contexte.newPage();
+    await page.addInitScript(() => {
+      window.__suiviFocusRecette = [];
+      const focus = HTMLElement.prototype.focus;
+      HTMLElement.prototype.focus = function (...argumentsFocus) {
+        const resultat = focus.apply(this, argumentsFocus);
+        window.__suiviFocusRecette.push({
+          cible: this.id, actif: document.activeElement?.id,
+          inert: Boolean(this.closest("[inert]")), visible: getComputedStyle(this).visibility,
+          tabIndex: this.tabIndex,
+        });
+        if (window.__suiviFocusRecette.length > 30) window.__suiviFocusRecette.shift();
+        return resultat;
+      };
+    });
     const erreurs = [];
     page.on("pageerror", (e) => erreurs.push(e.message));
     page.on("console", (m) => { if (m.type() === "error") erreurs.push(m.text()); });
@@ -67,13 +81,13 @@ try {
     await page.getByRole("button", { name: "Continuer", exact: true }).focus();
     await page.keyboard.press("Enter");
     await page.locator("#titre-matieres").waitFor({ state: "visible" });
-    verifier(`inscription/${largeur}: focus étape matières`, await focusSur(page, "titre-matieres"), await page.evaluate(() => document.activeElement?.id));
+    verifier(`inscription/${largeur}: focus étape matières`, await focusSur(page, "titre-matieres"), await page.evaluate(() => ({ actif: document.activeElement?.id, appels: window.__suiviFocusRecette })));
     await page.getByRole("button", { name: "Continuer", exact: true }).click();
     verifier(`inscription/${largeur}: matière obligatoire`, /Sélectionne au moins une matière/u.test(await page.locator("main").innerText()));
     await page.getByRole("checkbox", { name: "Mathématiques", exact: true }).check();
     await page.getByRole("button", { name: "Continuer", exact: true }).click();
     await page.locator("#etablissement").waitFor({ state: "visible" });
-    verifier(`inscription/${largeur}: focus étape établissement`, await focusSur(page, "titre-classes"), await page.evaluate(() => document.activeElement?.id));
+    verifier(`inscription/${largeur}: focus étape établissement`, await focusSur(page, "titre-classes"), await page.evaluate(() => ({ actif: document.activeElement?.id, appels: window.__suiviFocusRecette })));
     await page.getByRole("button", { name: "Continuer vers la vérification", exact: true }).click();
     verifier(`inscription/${largeur}: établissement obligatoire et focus`, /établissement/u.test(await page.locator("main").getByRole("alert").innerText()) && await page.locator("#etablissement").evaluate((e) => document.activeElement === e));
     await page.locator("#etablissement").fill("Lycée fictif Recette 102");
