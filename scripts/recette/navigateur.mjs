@@ -121,16 +121,27 @@ export async function verifierEcran(page, base, { attendu = null, marqueur = nul
  */
 export async function soumettre(page, selecteur, { quitter = null, resultat = null, delai = 30_000 } = {}) {
   const depart = new URL(page.url());
-  const [reponse] = await Promise.all([
-    page.waitForResponse((candidate) =>
-      candidate.request().method() === "POST" && new URL(candidate.url()).origin === depart.origin,
-    { timeout: delai }),
-    page.click(selecteur),
-  ]);
+  const suiviBouton = await page.locator(selecteur).evaluateHandle((bouton) => {
+    const confirmation = { terminee: false, observation: null };
+    let estPasseEnAttente = false;
+    confirmation.observation = new MutationObserver((mutations) => {
+      estPasseEnAttente ||= mutations.some((mutation) => mutation.oldValue === null);
+      confirmation.terminee ||= estPasseEnAttente && !bouton.hasAttribute("disabled");
+    });
+    confirmation.observation.observe(bouton, { attributes: true, attributeFilter: ["disabled"], attributeOldValue: true });
+    return confirmation;
+  });
   let minuterie;
   let signalerNavigation;
   let renduObserve = false;
   try {
+    const [reponse] = await Promise.all([
+      page.waitForResponse((candidate) =>
+        candidate.request().method() === "POST" && new URL(candidate.url()).origin === depart.origin,
+      { timeout: delai }),
+      page.click(selecteur),
+    ]);
+    if (reponse.status() >= 400) throw new Error(`L’action a répondu HTTP ${reponse.status()}.`);
     const navigation = new Promise((resolve) => {
       signalerNavigation = (cadre) => {
         if (cadre !== page.mainFrame()) return;
@@ -140,18 +151,19 @@ export async function soumettre(page, selecteur, { quitter = null, resultat = nu
       page.on("framenavigated", signalerNavigation);
       signalerNavigation(page.mainFrame());
     });
-    // Une Server Action peut faire changer la route avant que Chromium
-    // ait envoyé l'événement de fin pour le flux RSC de la requête initiale.
-    // Les appels de recette vérifient ensuite le nouvel écran et l'écriture.
-    const fins = [navigation, reponse.finished()];
-    if (resultat !== null) {
-      // Témoigne d'une nouvelle interface issue de l'action, par exemple
-      // le succès de la MFA qui s'affiche sans changement de route.
-      fins.push(resultat.waitFor({ state: "visible", timeout: delai }).then(() => {
-        renduObserve = true;
-        return null;
-      }));
-    }
+
+    // Le flux RSC peut rester ouvert après que React a appliqué l'état
+    // de l'action. Les assertions suivantes vérifient le résultat métier.
+    const enregistrerRendu = () => { renduObserve = true; return null; };
+    const fins = [
+      navigation,
+      reponse.finished(),
+      new Promise((resolve) => {
+        page.waitForFunction((suivi) => suivi.terminee, suiviBouton, { timeout: delai })
+          .then(() => resolve(enregistrerRendu()), () => {});
+      }),
+    ];
+    if (resultat !== null) fins.push(resultat.waitFor({ state: "visible", timeout: delai }).then(enregistrerRendu));
     const interruption = await Promise.race([
       ...fins,
       new Promise((_, refuser) => {
@@ -163,7 +175,9 @@ export async function soumettre(page, selecteur, { quitter = null, resultat = nu
     }
   } finally {
     clearTimeout(minuterie);
-    page.off("framenavigated", signalerNavigation);
+    if (signalerNavigation) page.off("framenavigated", signalerNavigation);
+    await suiviBouton.evaluate((suivi) => suivi.observation.disconnect()).catch(() => {});
+    await suiviBouton.dispose();
   }
 
   if (quitter !== null) {

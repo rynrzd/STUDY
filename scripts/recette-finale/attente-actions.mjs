@@ -10,7 +10,7 @@ import { soumettre } from "../recette/navigateur.mjs";
 const serveur = createServer(async (requete, reponse) => {
   if (requete.method === "POST") {
     await new Promise((resolve) => setTimeout(resolve, 120));
-    if (requete.url === "/interrompue" || requete.url === "/transition" || requete.url === "/rendu") {
+    if (requete.url === "/interrompue" || requete.url === "/transition" || requete.url === "/rendu" || requete.url === "/rendu-bouton") {
       reponse.writeHead(200, { "content-type": "application/json" });
       reponse.write("{");
     } else if (requete.url === "/navigation") {
@@ -27,6 +27,7 @@ const serveur = createServer(async (requete, reponse) => {
     <button id="transition" onclick="fetch('/transition',{method:'POST'}).then(()=>location.assign('/arrivee'))">Changer d’écran</button>
     <button id="interrompue" onclick="fetch('/interrompue',{method:'POST'})">Patiente</button>
     <button id="rendu" onclick="fetch('/rendu',{method:'POST'}).then(()=>document.querySelector('#succes').hidden=false)">Vérifier</button>
+    <button id="rendu-bouton" onclick="this.disabled=true;fetch('/rendu-bouton',{method:'POST'}).then(()=>{document.querySelector('#succes').hidden=false;this.disabled=false})">Confirmer</button>
     <h2 id="succes" hidden>Action vérifiée</h2>
     <output>En attente</output>
     <form method="post" action="/navigation"><button id="navigation">Continuer</button></form>`);
@@ -58,6 +59,10 @@ try {
   await soumettre(page, "#rendu", { resultat, delai: 2000 });
   assert.equal(await resultat.isVisible(), true);
   console.log("Confirmation rendue sur place avant la fin du flux.");
+  await page.goto(origine);
+  await soumettre(page, "#rendu-bouton", { delai: 2000 });
+  assert.equal(await resultat.isVisible(), true);
+  console.log("Bouton réactivé après traitement malgré un flux HTTP encore ouvert.");
   await page.goto(origine);
   await assert.rejects(soumettre(page, "#interrompue", { delai: 2000 }), /corps de la réponse.+ne se termine pas/u);
   console.log("Réponse HTTP incomplète : délai borné et échec explicite.");
