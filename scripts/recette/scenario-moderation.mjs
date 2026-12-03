@@ -23,6 +23,7 @@
 // =============================================================================
 
 import { attendreEnBase, connecter, contexteDe, exigerPage, soumettre } from "./navigateur.mjs";
+import { creerBrouillonDevoir } from "./parcours-actuels.mjs";
 
 /** Un PDF minimal et authentique : c'est la signature qui compte. */
 function pdf(marque) {
@@ -60,23 +61,11 @@ export async function scenarioModeration({ navigateur, base, terrain, sql, verif
     /* §5.2 — La correction commune                                         */
     /* ==================================================================== */
 
-    await exigerPage(prof.page, base, "/professeur/devoirs", {
-      attendu: "/professeur/devoirs",
-      marqueur: '[data-testid="devoir-formulaire"]',
-    });
-
     const demain = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
-
-    await prof.page.selectOption('[data-testid="devoir-cours"]', terrain.cours.cible);
-    await prof.page.click('[data-testid="devoir-suivant"]');
-    await prof.page.fill('[data-testid="devoir-titre-champ"]', `Commune ${marque}`);
-    await prof.page.fill('[data-testid="devoir-consigne"]', `Consigne ${marque}`);
-    await prof.page.click('[data-testid="devoir-suivant"]');
-    await prof.page.check('[data-testid="mode-numerique"]');
-    await prof.page.getByText("Date de remise (facultatif)").click();
-    await prof.page.fill('[data-testid="devoir-date"]', demain);
-    await prof.page.fill('[data-testid="devoir-heure"]', "23:59");
-    await soumettre(prof.page, '[data-testid="devoir-valider"]');
+    await creerBrouillonDevoir(prof.page, base, {
+      cours: terrain.cours.cible, titre: `Commune ${marque}`, consigne: `Consigne ${marque}`,
+      date: demain, heure: "23:59",
+    });
 
     const devoirs = await attendreEnBase(
       sql,
@@ -135,7 +124,7 @@ export async function scenarioModeration({ navigateur, base, terrain, sql, verif
         "CORRECTION_04 — la correction commune nait en brouillon",
       )
     ) {
-      await exigerPage(eleveA.page, base, `/eleve/devoirs/${devoir}`, {});
+      await exigerPage(eleveA.page, base, `/app/devoirs/${devoir}`, {});
       const vuEnBrouillon = await eleveA.page.evaluate(() => document.body.innerText);
       verifier(
         !vuEnBrouillon.includes(`Thales ${marque}`),
@@ -177,7 +166,7 @@ export async function scenarioModeration({ navigateur, base, terrain, sql, verif
       [eleveA, "eleveA"],
       [eleveB, "eleveB"],
     ]) {
-      await exigerPage(vue.page, base, `/eleve/devoirs/${devoir}`, {});
+      await exigerPage(vue.page, base, `/app/devoirs/${devoir}`, {});
       const vuPar = await vue.page.evaluate(() => document.body.innerText);
       verifier(
         vuPar.includes(`Thales ${marque}`),
@@ -185,7 +174,7 @@ export async function scenarioModeration({ navigateur, base, terrain, sql, verif
       );
     }
 
-    await exigerPage(temoin.page, base, `/eleve/devoirs/${devoir}`, {});
+    await exigerPage(temoin.page, base, `/app/devoirs/${devoir}`, {});
     const vuParLeTemoin = await temoin.page.evaluate(() => document.body.innerText);
     verifier(
       !vuParLeTemoin.includes(`Thales ${marque}`),
@@ -209,7 +198,7 @@ export async function scenarioModeration({ navigateur, base, terrain, sql, verif
     // qui l'a téléchargée, ni le formulaire de remise. Un `print:hidden` posé
     // sur le mauvais conteneur ferait disparaître le texte avec eux, et
     // personne ne s'en apercevrait avant la première impression réelle.
-    await exigerPage(eleveA.page, base, `/eleve/devoirs/${devoir}`, {});
+    await exigerPage(eleveA.page, base, `/app/devoirs/${devoir}`, {});
     await eleveA.page.emulateMedia({ media: "print" });
 
     const impression = await eleveA.page.evaluate(() => {
@@ -252,7 +241,7 @@ export async function scenarioModeration({ navigateur, base, terrain, sql, verif
     // Ouvrir l'accueil déclenche le rattrapage : c'est là, et nulle part
     // ailleurs, que les nouveautés se déposent.
     for (const vue of [eleveA, eleveB, temoin]) {
-      await exigerPage(vue.page, base, "/eleve", { attendu: "/eleve" });
+      await exigerPage(vue.page, base, "/app", { attendu: "/app" });
     }
 
     const pourA = await attendreEnBase(
@@ -280,7 +269,7 @@ export async function scenarioModeration({ navigateur, base, terrain, sql, verif
 
     /* --- Le retour individuel ne prévient que son destinataire ---------- */
 
-    await exigerPage(eleveA.page, base, `/eleve/devoirs/${devoir}`, {
+    await exigerPage(eleveA.page, base, `/app/devoirs/${devoir}`, {
       marqueur: '[data-testid="remise-formulaire"]',
     });
     await eleveA.page.setInputFiles('[data-testid="remise-fichier"]', {
@@ -324,8 +313,8 @@ export async function scenarioModeration({ navigateur, base, terrain, sql, verif
         (lignes) => lignes[0]?.published_at !== null,
       );
 
-      await exigerPage(eleveA.page, base, "/eleve", { attendu: "/eleve" });
-      await exigerPage(eleveB.page, base, "/eleve", { attendu: "/eleve" });
+      await exigerPage(eleveA.page, base, "/app", { attendu: "/app" });
+      await exigerPage(eleveB.page, base, "/app", { attendu: "/app" });
 
       const retourA = await attendreEnBase(
         sql,
@@ -347,7 +336,7 @@ export async function scenarioModeration({ navigateur, base, terrain, sql, verif
 
     /* --- Une nouveauté lue ne revient pas -------------------------------- */
 
-    await exigerPage(eleveA.page, base, "/eleve", { attendu: "/eleve" });
+    await exigerPage(eleveA.page, base, "/app", { attendu: "/app" });
     const boutonToutLire = eleveA.page.locator('[data-testid="nouveautes-tout-lire"]');
 
     if ((await boutonToutLire.count()) === 0) {
@@ -363,7 +352,7 @@ export async function scenarioModeration({ navigateur, base, terrain, sql, verif
 
       // Recharger rejoue le rattrapage : c'est exactement la ou une nouveaute
       // lue pourrait ressurgir.
-      await exigerPage(eleveA.page, base, "/eleve", { attendu: "/eleve" });
+      await exigerPage(eleveA.page, base, "/app", { attendu: "/app" });
       const restantes = await sql.query(
         "select count(*)::int n from study.nouveautes where profile_id = $1 and lu_le is null",
         [terrain.comptes.eleveA.id],
@@ -396,7 +385,7 @@ export async function scenarioModeration({ navigateur, base, terrain, sql, verif
 
     /* --- B écrit une réponse, A la signale ------------------------------- */
 
-    await exigerPage(eleveA.page, base, `/eleve/cours/${seance}`, {});
+    await exigerPage(eleveA.page, base, `/app/seances/${seance}`, {});
     const ouvrirQuestion = eleveA.page.locator('[data-testid="entraide-ouvrir"]').first();
 
     if ((await ouvrirQuestion.count()) === 0) {
@@ -419,7 +408,7 @@ export async function scenarioModeration({ navigateur, base, terrain, sql, verif
     if (!verifier(fils.length === 1, "MODERATION_01 — la question support est posee")) return;
     const fil = fils[0].id;
 
-    await exigerPage(eleveB.page, base, `/eleve/cours/${seance}`, {});
+    await exigerPage(eleveB.page, base, `/app/seances/${seance}`, {});
     const zoneReponse = eleveB.page.locator(`[data-testid="entraide-reponse"][data-fil="${fil}"]`);
     await zoneReponse.locator('[data-testid="entraide-texte-reponse"]').fill(`Deplace ${marque}`);
     await soumettre(eleveB.page, `[data-fil="${fil}"] [data-testid="entraide-repondre"]`);
@@ -434,7 +423,7 @@ export async function scenarioModeration({ navigateur, base, terrain, sql, verif
     if (!verifier(reponses.length === 1, "MODERATION_01 — la reponse support est ecrite")) return;
     const reponse = reponses[0].id;
 
-    await exigerPage(eleveA.page, base, `/eleve/cours/${seance}`, {});
+    await exigerPage(eleveA.page, base, `/app/seances/${seance}`, {});
     const signaler = eleveA.page.locator(`[data-testid="signaler-reponse"][data-cible="${reponse}"]`);
 
     if ((await signaler.count()) === 0) {
@@ -476,7 +465,7 @@ export async function scenarioModeration({ navigateur, base, terrain, sql, verif
       "MODERATION_02 — un signalement, seul, ne masque rien",
     );
 
-    await exigerPage(eleveB.page, base, `/eleve/cours/${seance}`, {});
+    await exigerPage(eleveB.page, base, `/app/seances/${seance}`, {});
     const toujoursLa = await eleveB.page.evaluate(() => document.body.innerText);
     verifier(
       toujoursLa.includes(`Deplace ${marque}`),
@@ -485,7 +474,7 @@ export async function scenarioModeration({ navigateur, base, terrain, sql, verif
 
     /* --- Signaler deux fois ne compte qu'une fois ------------------------ */
 
-    await exigerPage(eleveA.page, base, `/eleve/cours/${seance}`, {});
+    await exigerPage(eleveA.page, base, `/app/seances/${seance}`, {});
     const dejaFait = await eleveA.page
       .locator('[data-testid="signalement-fait"]')
       .count();
@@ -518,7 +507,7 @@ export async function scenarioModeration({ navigateur, base, terrain, sql, verif
     // appel « réussirait » sans rien avoir éprouvé. C'est le test RLS
     // « un eleve d une autre classe ne signale pas ce qu il ne lit pas » qui
     // porte cette preuve-là, en écrivant directement en base avec son identité.
-    await exigerPage(temoin.page, base, `/eleve/cours/${seance}`, {});
+    await exigerPage(temoin.page, base, `/app/seances/${seance}`, {});
     const vuParLeTemoinSeance = await temoin.page.evaluate(() => document.body.innerText);
     const boutonsChezLeTemoin = await temoin.page
       .locator(`[data-testid="signaler-reponse"][data-cible="${reponse}"]`)
@@ -545,7 +534,7 @@ export async function scenarioModeration({ navigateur, base, terrain, sql, verif
     // Le marqueur « vous avez signalé ce message » n'apparaît que chez celui
     // qui a signalé. Chez l'auteur, il ne doit y en avoir aucun : c'est le
     // signe visible qu'il ignore avoir été signalé.
-    await exigerPage(eleveB.page, base, `/eleve/cours/${seance}`, {});
+    await exigerPage(eleveB.page, base, `/app/seances/${seance}`, {});
     const marqueursChezLAuteur = await eleveB.page
       .locator('[data-testid="signalement-fait"]')
       .count();
@@ -559,7 +548,7 @@ export async function scenarioModeration({ navigateur, base, terrain, sql, verif
 
     // Et chez celui qui a signalé, le marqueur est bien là : sans quoi le
     // contrôle ci-dessus passerait parce que le marqueur n'existe nulle part.
-    await exigerPage(eleveA.page, base, `/eleve/cours/${seance}`, {});
+    await exigerPage(eleveA.page, base, `/app/seances/${seance}`, {});
     const marqueursChezLeSignalant = await eleveA.page
       .locator('[data-testid="signalement-fait"]')
       .count();
@@ -643,7 +632,7 @@ export async function scenarioModeration({ navigateur, base, terrain, sql, verif
       [eleveA, "celui qui a signale"],
       [eleveB, "son auteur"],
     ]) {
-      await exigerPage(vue.page, base, `/eleve/cours/${seance}`, {});
+      await exigerPage(vue.page, base, `/app/seances/${seance}`, {});
       const apres = await vue.page.evaluate(() => document.body.innerText);
       verifier(
         !apres.includes(`Deplace ${marque}`),

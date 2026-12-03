@@ -14,6 +14,7 @@
 // =============================================================================
 
 import { attendreEnBase, connecter, contexteDe, exigerPage, soumettre } from "./navigateur.mjs";
+import { ouvrirAjoutBloc } from "./parcours-actuels.mjs";
 
 /** Un PDF minimal mais authentique : la signature `%PDF-` est ce qui compte. */
 function pdf(marque) {
@@ -74,7 +75,7 @@ export async function scenarioFichiers({ navigateur, base, terrain, sql, verifie
       await exigerPage(prof.page, base, `/studio/${seance.id}`, {
         marqueur: '[data-testid="seance-entete"]',
       });
-      await prof.page.click('[data-testid="ajouter-document"]');
+      await ouvrirAjoutBloc(prof.page, "document");
       await prof.page.waitForSelector('[data-testid="champ-fichier"]');
       await prof.page.setInputFiles('[data-testid="champ-fichier"]', fichier);
       await soumettre(prof.page, '[data-testid="bloc-ajouter"]');

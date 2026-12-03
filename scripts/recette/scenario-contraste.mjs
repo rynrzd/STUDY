@@ -16,9 +16,9 @@ import { sondeContraste } from "./sonde-contraste.mjs";
 
 /** Les écrans connectés qui portent des couleurs porteuses de sens. */
 const ECRANS = [
-  ["eleveA", "/eleve"],
-  ["eleveA", "/eleve/devoirs"],
-  ["eleveA", "/eleve/cours"],
+  ["eleveA", "/app"],
+  ["eleveA", "/app/devoirs"],
+  ["eleveA", "/app/cours"],
   ["professeur", "/professeur/devoirs"],
   ["professeur", "/professeur/classes"],
 ];

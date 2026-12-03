@@ -229,6 +229,7 @@ jobs:
             docs/recette-finale/preuves/reprise/auth-storage.json
             docs/recette-finale/preuves/reprise/inscription-connectee.json
             docs/recette-finale/preuves/reprise/restauration-locale.json
+            docs/recette-finale/preuves/reprise-connectee/
           if-no-files-found: warn
       - name: Arrêt de la pile jetable
         if: always()

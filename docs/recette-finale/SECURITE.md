@@ -1,5 +1,15 @@
 # Sécurité — preuves et frontière de l'évaluation
 
+## Actualisation du 3 décembre 2026
+
+La [revue actuelle](REPRISE-SECURITE.md) remplace les constats historiques devenus obsolètes ci-dessous : une vraie pile locale Supabase de CI exécute GoTrue/PostgREST/Storage, et 27 contrôles adversariaux ont réussi, y compris les refus d'accès croisés, l'expiration d'URL signée courte et la révocation de refresh token. Un JWT d'accès déjà émis reste soumis à sa durée de validité ; aucune révocation instantanée universelle n'est revendiquée.
+
+Le contrat de révocation fournisseur transmet désormais un JWT plutôt qu'un UUID ; les erreurs de lecture/retrait MFA ne sont plus assimilées à un succès. Quatorze tests ciblés sont réussis. Le verrouillage de dix-sept entrées de développement a été mis à jour de façon ciblée ; `npm ci`, lint et audits complets/production de CI ont réussi avec **zéro vulnérabilité connue**, sans changement de dépendance de production.
+
+Les gardes exigent explicitement le mode recette, l'isolement et des URL loopback ; un fichier `.env` historique ne peut plus remplir silencieusement les valeurs absentes de la pile. Aucune base hébergée ni aucun secret de production n'est modifié. Une restauration réelle ciblée d'un compte synthétique et d'un objet privé est ajoutée au workflow ; son résultat doit être vérifié avant de la déclarer réussie. Elle ne représente pas une restauration d'établissement, de MFA ou un PITR.
+
+## Revue historique du 2 décembre 2026
+
 ## Actions et données
 
 Aucune base hébergée n'a reçu de requête d'écriture. La référence du seul projet visible correspond à la configuration historique ; le nom STUDY-DEV désigne son organisation et ne prouve pas l'isolement de ce projet. Aucun compte distant, bucket, domaine, secret ou fournisseur n'a été modifié. La création d'un projet distinct a été refusée ; seuls les environnements éphémères locaux et de CI sont utilisés.

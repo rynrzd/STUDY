@@ -27,6 +27,7 @@
 // =============================================================================
 
 import { attendreEnBase, connecter, contexteDe, exigerPage, soumettre } from "./navigateur.mjs";
+import { creerBrouillonDevoir } from "./parcours-actuels.mjs";
 
 /** Un PDF minimal et authentique : c'est la signature qui compte. */
 function pdf(marque) {
@@ -102,23 +103,11 @@ export async function scenarioRemisesIndividuelles({ navigateur, base, terrain, 
     /* REMISE_01 — un brouillon n'est visible de personne                   */
     /* ==================================================================== */
 
-    await exigerPage(prof.page, base, "/professeur/devoirs", {
-      attendu: "/professeur/devoirs",
-      marqueur: '[data-testid="devoir-formulaire"]',
-    });
-
     const demain = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
-
-    await prof.page.selectOption('[data-testid="devoir-cours"]', terrain.cours.cible);
-    await prof.page.click('[data-testid="devoir-suivant"]');
-    await prof.page.fill('[data-testid="devoir-titre-champ"]', `Remise ${marque}`);
-    await prof.page.fill('[data-testid="devoir-consigne"]', `Consigne ${marque}`);
-    await prof.page.click('[data-testid="devoir-suivant"]');
-    await prof.page.check('[data-testid="mode-numerique"]');
-    await prof.page.getByText("Date de remise (facultatif)").click();
-    await prof.page.fill('[data-testid="devoir-date"]', demain);
-    await prof.page.fill('[data-testid="devoir-heure"]', "23:59");
-    await soumettre(prof.page, '[data-testid="devoir-valider"]');
+    await creerBrouillonDevoir(prof.page, base, {
+      cours: terrain.cours.cible, titre: `Remise ${marque}`, consigne: `Consigne ${marque}`,
+      date: demain, heure: "23:59",
+    });
 
     const devoirs = await attendreEnBase(
       sql,
@@ -132,7 +121,7 @@ export async function scenarioRemisesIndividuelles({ navigateur, base, terrain, 
 
     verifier(devoirs[0].state === "brouillon", "REMISE_01 — il nait en brouillon");
 
-    await exigerPage(eleveA.page, base, `/eleve/devoirs/${devoir}`, {});
+    await exigerPage(eleveA.page, base, `/app/devoirs/${devoir}`, {});
     const brouillonVu = await eleveA.page.evaluate(() => document.body.innerText);
     verifier(
       !brouillonVu.includes(`Consigne ${marque}`),
@@ -155,14 +144,14 @@ export async function scenarioRemisesIndividuelles({ navigateur, base, terrain, 
       (lignes) => lignes[0]?.state === "publiee",
     );
 
-    await exigerPage(eleveA.page, base, `/eleve/devoirs/${devoir}`, {});
+    await exigerPage(eleveA.page, base, `/app/devoirs/${devoir}`, {});
     const vuParA = await eleveA.page.evaluate(() => document.body.innerText);
     verifier(
       vuParA.includes(`Consigne ${marque}`),
       "REMISE_02 — l eleve de la classe voit le devoir publie",
     );
 
-    await exigerPage(temoin.page, base, `/eleve/devoirs/${devoir}`, {});
+    await exigerPage(temoin.page, base, `/app/devoirs/${devoir}`, {});
     const vuParLeTemoin = await temoin.page.evaluate(() => document.body.innerText);
     verifier(
       !vuParLeTemoin.includes(`Consigne ${marque}`),
@@ -173,7 +162,7 @@ export async function scenarioRemisesIndividuelles({ navigateur, base, terrain, 
     /* REMISE_03 — le dépôt                                                  */
     /* ==================================================================== */
 
-    await exigerPage(eleveA.page, base, `/eleve/devoirs/${devoir}`, {
+    await exigerPage(eleveA.page, base, `/app/devoirs/${devoir}`, {
       marqueur: '[data-testid="remise-formulaire"]',
     });
 
@@ -213,7 +202,7 @@ export async function scenarioRemisesIndividuelles({ navigateur, base, terrain, 
     /* REMISE_04 — elle survit au rechargement                              */
     /* ==================================================================== */
 
-    await exigerPage(eleveA.page, base, `/eleve/devoirs/${devoir}`, {
+    await exigerPage(eleveA.page, base, `/app/devoirs/${devoir}`, {
       marqueur: '[data-testid="mes-versions"]',
     });
 
@@ -272,7 +261,7 @@ export async function scenarioRemisesIndividuelles({ navigateur, base, terrain, 
       `HTTP ${ancienne.status()}`,
     );
 
-    await exigerPage(eleveA.page, base, `/eleve/devoirs/${devoir}`, {
+    await exigerPage(eleveA.page, base, `/app/devoirs/${devoir}`, {
       marqueur: '[data-testid="mes-versions"]',
     });
     const remplacees = await eleveA.page.locator('[data-testid="version-remplacee"]').count();
@@ -324,7 +313,7 @@ export async function scenarioRemisesIndividuelles({ navigateur, base, terrain, 
       eleveB,
       "eleve de la meme classe",
       "la page du devoir de A",
-      `/eleve/devoirs/${devoir}`,
+      `/app/devoirs/${devoir}`,
       [nomDuFichier],
     );
     const pageParB = attaques[attaques.length - 1];
@@ -378,8 +367,8 @@ export async function scenarioRemisesIndividuelles({ navigateur, base, terrain, 
     /* PREUVE_01 — la preuve de remise                                      */
     /* ==================================================================== */
 
-    await exigerPage(eleveA.page, base, `/eleve/devoirs/${devoir}/preuve`, {
-      attendu: `/eleve/devoirs/${devoir}/preuve`,
+    await exigerPage(eleveA.page, base, `/app/devoirs/${devoir}/preuve`, {
+      attendu: `/app/devoirs/${devoir}/preuve`,
       marqueur: '[data-testid="preuve-details"]',
     });
 
@@ -447,7 +436,7 @@ export async function scenarioRemisesIndividuelles({ navigateur, base, terrain, 
       eleveB,
       "eleve de la meme classe",
       "la preuve de remise de A",
-      `/eleve/devoirs/${devoir}/preuve`,
+      `/app/devoirs/${devoir}/preuve`,
       [nomDuFichier, preuve.reference],
     );
     const preuveParB = attaques[attaques.length - 1];
@@ -505,7 +494,7 @@ export async function scenarioRemisesIndividuelles({ navigateur, base, terrain, 
 
     // Tant qu'elle n'est pas publiée, l'élève ne sait rien — ni le texte, ni
     // l'existence du fichier.
-    await exigerPage(eleveA.page, base, `/eleve/devoirs/${devoir}`, {});
+    await exigerPage(eleveA.page, base, `/app/devoirs/${devoir}`, {});
     const avantPublication = await eleveA.page.evaluate(() => document.body.innerText);
     verifier(
       !avantPublication.includes(`Personnel ${marque}`),
@@ -543,7 +532,7 @@ export async function scenarioRemisesIndividuelles({ navigateur, base, terrain, 
       (lignes) => lignes[0]?.published_at !== null,
     );
 
-    await exigerPage(eleveA.page, base, `/eleve/devoirs/${devoir}`, {
+    await exigerPage(eleveA.page, base, `/app/devoirs/${devoir}`, {
       marqueur: '[data-testid="correction-recue"]',
     });
     const apresPublication = await eleveA.page.evaluate(() => document.body.innerText);
@@ -563,7 +552,7 @@ export async function scenarioRemisesIndividuelles({ navigateur, base, terrain, 
 
     /* --- Et à personne d'autre ------------------------------------------ */
 
-    await exigerPage(eleveB.page, base, `/eleve/devoirs/${devoir}`, {});
+    await exigerPage(eleveB.page, base, `/app/devoirs/${devoir}`, {});
     const vuParBApres = await eleveB.page.evaluate(() => document.body.innerText);
     verifier(
       !vuParBApres.includes(`Personnel ${marque}`),
@@ -594,8 +583,8 @@ export async function scenarioRemisesIndividuelles({ navigateur, base, terrain, 
 
     /* --- CORR_IND_05 — la notification interne --------------------------- */
 
-    await exigerPage(eleveA.page, base, "/eleve", { attendu: "/eleve" });
-    await exigerPage(eleveB.page, base, "/eleve", { attendu: "/eleve" });
+    await exigerPage(eleveA.page, base, "/app", { attendu: "/app" });
+    await exigerPage(eleveB.page, base, "/app", { attendu: "/app" });
 
     const prevenuA = await attendreEnBase(
       sql,
@@ -628,17 +617,9 @@ export async function scenarioRemisesIndividuelles({ navigateur, base, terrain, 
       ["accepter_avec_retard", "tardif", true],
       ["fermer", "ferme", false],
     ]) {
-      await exigerPage(prof.page, base, "/professeur/devoirs", {
-        marqueur: '[data-testid="devoir-formulaire"]',
+      await creerBrouillonDevoir(prof.page, base, {
+        cours: terrain.cours.cible, titre: `Retard ${nom} ${marque}`, date: demain,
       });
-      await prof.page.selectOption('[data-testid="devoir-cours"]', terrain.cours.cible);
-      await prof.page.click('[data-testid="devoir-suivant"]');
-      await prof.page.fill('[data-testid="devoir-titre-champ"]', `Retard ${nom} ${marque}`);
-      await prof.page.click('[data-testid="devoir-suivant"]');
-      await prof.page.check('[data-testid="mode-numerique"]');
-      await prof.page.getByText("Date de remise (facultatif)").click();
-      await prof.page.fill('[data-testid="devoir-date"]', demain);
-      await soumettre(prof.page, '[data-testid="devoir-valider"]');
 
       const lot = await attendreEnBase(
         sql,
@@ -664,7 +645,7 @@ export async function scenarioRemisesIndividuelles({ navigateur, base, terrain, 
         [cible, politique],
       );
 
-      await exigerPage(eleveA.page, base, `/eleve/devoirs/${cible}`, {});
+      await exigerPage(eleveA.page, base, `/app/devoirs/${cible}`, {});
       const zone = await eleveA.page.locator('[data-testid="remise-formulaire"]').count();
 
       if (attenduRemis) {
@@ -689,7 +670,7 @@ export async function scenarioRemisesIndividuelles({ navigateur, base, terrain, 
           "REMISE_09 — la remise est acceptee et marquee tardive par l horloge du serveur",
         );
 
-        await exigerPage(eleveA.page, base, `/eleve/devoirs/${cible}/preuve`, {
+        await exigerPage(eleveA.page, base, `/app/devoirs/${cible}/preuve`, {
           marqueur: '[data-testid="preuve-details"]',
         });
         const etatTardif = await eleveA.page
@@ -720,15 +701,9 @@ export async function scenarioRemisesIndividuelles({ navigateur, base, terrain, 
     /* PAPIER_01 / PAPIER_02                                                */
     /* ==================================================================== */
 
-    await exigerPage(prof.page, base, "/professeur/devoirs", {
-      marqueur: '[data-testid="devoir-formulaire"]',
+    await creerBrouillonDevoir(prof.page, base, {
+      cours: terrain.cours.cible, titre: `Papier ${marque}`, mode: "papier",
     });
-    await prof.page.selectOption('[data-testid="devoir-cours"]', terrain.cours.cible);
-    await prof.page.click('[data-testid="devoir-suivant"]');
-    await prof.page.fill('[data-testid="devoir-titre-champ"]', `Papier ${marque}`);
-    await prof.page.click('[data-testid="devoir-suivant"]');
-    await prof.page.check('[data-testid="mode-papier"]');
-    await soumettre(prof.page, '[data-testid="devoir-valider"]');
 
     const papiers = await attendreEnBase(
       sql,
@@ -751,7 +726,7 @@ export async function scenarioRemisesIndividuelles({ navigateur, base, terrain, 
         (lignes) => lignes[0]?.state === "publiee",
       );
 
-      await exigerPage(eleveA.page, base, `/eleve/devoirs/${papier}`, {});
+      await exigerPage(eleveA.page, base, `/app/devoirs/${papier}`, {});
       const zonePapier = await eleveA.page.locator('[data-testid="remise-formulaire"]').count();
       const mention = await eleveA.page.locator('[data-testid="remise-sans-fichier"]').count();
       const texte = await eleveA.page.evaluate(() => document.body.innerText);
@@ -787,7 +762,7 @@ export async function scenarioRemisesIndividuelles({ navigateur, base, terrain, 
       );
       verifier(journal.rows[0].n >= 1, "PAPIER_02 — le constat est journalise");
 
-      await exigerPage(eleveA.page, base, `/eleve/devoirs/${papier}`, {});
+      await exigerPage(eleveA.page, base, `/app/devoirs/${papier}`, {});
       const etatChezLEleve = await eleveA.page
         .locator('[data-testid="devoir-etat-remise"]')
         .getAttribute("data-etat");

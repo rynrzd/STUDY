@@ -1,5 +1,17 @@
 # Recette exécutée et portée des preuves
 
+## Actualisation du 3 décembre 2026
+
+Lire d'abord [l'état courant](README.md). La recette ci-dessous est conservée comme preuve historique du 2 décembre ; les nouveaux contrôles emploient une pile Supabase réellement isolée dans GitHub Actions et le même code applicatif. La configuration ne lit aucun `.env` historique en mode isolé.
+
+Le workflow `.github/workflows/recette-connectee.yml` exécute séparément : migrations depuis vide et vérification idempotente ; Auth/Storage par HTTP réel ; inscription avec OTP reçu dans Mailpit ; parcours connectés ; UI/clavier sur cinq largeurs ; suite navigateur existante ; audits npm ; budgets de chargement sur build de production. Une assertion en échec fait échouer son job ; les rapports sont conservés même en cas d'échec. Les runs sont liés au SHA et leurs étapes sont distinguées du verdict global.
+
+Résultats prouvés avant la dernière itération : 27 contrôles Auth/Storage ; 31 contrôles d'inscription, trois profils synthétiques ; 12 299 tests unitaires avec lint/typecheck/build sur `a80af02` ; six cas de performance publique réussis sur ce même SHA. Le SQL était à 421/422 : l'unique échec exigeait exactement trois exercices dans un chapitre désormais enrichi à dix. Le test vérifie maintenant les trois difficultés distinctes, au moins dix exercices et tous les contrôles de cloisonnement préexistants. La réussite finale doit être relue sur le SHA qui inclut ce correctif.
+
+Les scénarios connectés complets ne sont pas déclarés réussis tant que leurs défauts restent ouverts. La première recette a mis en évidence des marqueurs de harnais obsolètes, une option TOTP désactivée par défaut dans la pile et des défauts de contraste/largeur/cibles tactiles ; les corrections sont rejouées, pas transformées en dérogations.
+
+## Recette historique du 2 décembre 2026
+
 ## Environnement
 
 Windows, Node **24.15.0**, dépendances installées par `npm ci` à partir du lockfile. Poste limité à environ 4 Go de RAM : les premiers passages unitaires/RLS parallèles ont été interrompus sous charge et ne sont pas déclarés réussis. Lint et TypeScript ont ensuite terminé avec code 0. Le lint émet deux avertissements de l'analyseur JSX `TSNonNullExpression`, sans erreur ESLint.

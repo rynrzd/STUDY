@@ -1,4 +1,14 @@
-# Reprise de la mission #102 — 2 décembre 2026
+# Reprise de la mission #102
+
+## État courant — 3 décembre 2026
+
+Le [point d'entrée actuel](README.md) et les dossiers [pédagogie](REPRISE-PEDAGOGIE.md), [design](REPRISE-DESIGN.md) et [sécurité](REPRISE-SECURITE.md) prolongent la recette initiale depuis `90b5947`. Les 327 chapitres et 1 028 exercices initiaux sont protégés par empreintes ; le premier lot ajoute 138 exercices originaux, soit 1 166. Les lacunes de profondeur et de couverture restent bloquantes, sans note de 9/10 attribuée artificiellement.
+
+La pile Supabase de CI est désormais réelle, locale et jetable (GoTrue, PostgreSQL, PostgREST, Storage, Mailpit), sans projet hébergé. Les 27 contrôles Auth/Storage et les 31 contrôles d'inscription avec OTP ont réussi ; ils ne suffisent pas à déclarer tous les parcours professeur/élève réussis. L'audit npm complet est passé de huit vulnérabilités de développement à zéro. Les détails et limites figurent dans les documents spécialisés.
+
+Les mentions ci-dessous d'absence de recette Auth/Storage, de 1 028 exercices au total et de dépendances non modifiées décrivent **l'état historique du 2 décembre**, avant ces corrections. Elles ne décrivent pas la tête actuelle. #103 est confirmée en pause, sans changement de sa branche ; le travail courant reste exclusivement sur #102 et PR #100, en brouillon.
+
+## Rapport historique du 2 décembre 2026
 
 ## Décision
 

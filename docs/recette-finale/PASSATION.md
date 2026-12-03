@@ -1,5 +1,15 @@
 # Passation #102
 
+## Reprise active du 3 décembre 2026
+
+Consulter [README](README.md) pour l'état courant, puis les trois rapports `REPRISE-*`. Le lot précédent est préservé ; la branche PR #100 est `codex/enrichir-banque-2026-12-01`, dans un clone indépendant. La mission #103 et sa branche `codex/avecstudy-chatgpt-plugin` sont temporairement en pause, confirmée par l'autre chat, sans suppression ni réinitialisation de son travail.
+
+Le workflow connecté emploie maintenant une pile Supabase locale réelle et jetable, avec Mailpit pour l'OTP et Chromium pour l'application. Aucun accès de production n'est requis. La régression SQL de quantité après enrichissement et les défauts de focus, contraste, cibles tactiles et débordement constatés dans la nouvelle recette sont corrigés puis rejoués. Ne pas conclure depuis le seul nombre de tests : le catalogue reste incomplet au regard de dix exercices par chapitre et de toutes les filières.
+
+Les sections suivantes conservent la passation historique du 2 décembre ; leurs volumes et leurs contrôles non réalisés doivent être confrontés aux nouveaux rapports. Le catalogue et les tests de préservation restent la seule source des volumes actuels. Aucune fusion ou mise en production n'est autorisée, même si les jobs deviennent verts.
+
+## Passation historique du 2 décembre 2026
+
 ## Livré
 
 - `d82de2b` : 20 objectifs pédagogiques précisés ; P0 CI reproduit puis corrigé sans abaisser le seuil.
