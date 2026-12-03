@@ -9,6 +9,29 @@ concurrency:
   group: recette-connectee-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  audit-dependances:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Audit complet
+        run: |
+          mkdir -p tests/.tmp/audits
+          npm audit --json > tests/.tmp/audits/complet.json
+      - name: Audit des dépendances de production
+        if: always()
+        run: npm audit --omit=dev --json > tests/.tmp/audits/production.json
+      - name: Rapports de vulnérabilités
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-dependances-${{ github.sha }}
+          path: tests/.tmp/audits/
   auth-storage-parcours:
     runs-on: ubuntu-latest
     timeout-minutes: 90
