@@ -10,7 +10,7 @@ import { soumettre } from "../recette/navigateur.mjs";
 const serveur = createServer(async (requete, reponse) => {
   if (requete.method === "POST") {
     await new Promise((resolve) => setTimeout(resolve, 120));
-    if (requete.url === "/interrompue" || requete.url === "/transition" || requete.url === "/rendu" || requete.url === "/rendu-bouton") {
+    if (requete.url === "/interrompue" || requete.url === "/transition" || requete.url === "/rendu" || requete.url === "/rendu-bouton" || requete.url === "/fermeture") {
       reponse.writeHead(200, { "content-type": "application/json" });
       reponse.write("{");
     } else if (requete.url === "/navigation") {
@@ -28,6 +28,9 @@ const serveur = createServer(async (requete, reponse) => {
     <button id="interrompue" onclick="fetch('/interrompue',{method:'POST'})">Patiente</button>
     <button id="rendu" onclick="fetch('/rendu',{method:'POST'}).then(()=>document.querySelector('#succes').hidden=false)">Vérifier</button>
     <button id="rendu-bouton" onclick="this.disabled=true;fetch('/rendu-bouton',{method:'POST'}).then(()=>{document.querySelector('#succes').hidden=false;this.disabled=false})">Confirmer</button>
+    <form onsubmit="event.preventDefault();fetch('/fermeture',{method:'POST'}).then(()=>{document.querySelector('#succes').hidden=false;this.remove()})">
+      <button id="fermeture">Enregistrer et fermer</button>
+    </form>
     <h2 id="succes" hidden>Action vérifiée</h2>
     <output>En attente</output>
     <form method="post" action="/navigation"><button id="navigation">Continuer</button></form>`);
@@ -63,6 +66,10 @@ try {
   await soumettre(page, "#rendu-bouton", { delai: 2000 });
   assert.equal(await resultat.isVisible(), true);
   console.log("Bouton réactivé après traitement malgré un flux HTTP encore ouvert.");
+  await page.goto(origine);
+  await soumettre(page, "#fermeture", { delai: 2000 });
+  assert.equal(await resultat.isVisible(), true);
+  assert.equal(await page.locator("#fermeture").count(), 0);
   await page.goto(origine);
   await assert.rejects(soumettre(page, "#interrompue", { delai: 2000 }), /corps de la réponse.+ne se termine pas/u);
   console.log("Réponse HTTP incomplète : délai borné et échec explicite.");

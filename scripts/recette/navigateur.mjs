@@ -121,14 +121,20 @@ export async function verifierEcran(page, base, { attendu = null, marqueur = nul
  */
 export async function soumettre(page, selecteur, { quitter = null, resultat = null, delai = 30_000 } = {}) {
   const depart = new URL(page.url());
-  const suiviBouton = await page.locator(selecteur).evaluateHandle((bouton) => {
+  const bouton = page.locator(selecteur).filter({ visible: true }).first();
+  const suiviBouton = await bouton.evaluateHandle((element) => {
     const confirmation = { terminee: false, observation: null };
     let estPasseEnAttente = false;
     confirmation.observation = new MutationObserver((mutations) => {
       estPasseEnAttente ||= mutations.some((mutation) => mutation.oldValue === null);
-      confirmation.terminee ||= estPasseEnAttente && !bouton.hasAttribute("disabled");
+      confirmation.terminee ||= !element.isConnected || (estPasseEnAttente && !element.hasAttribute("disabled"));
     });
-    confirmation.observation.observe(bouton, { attributes: true, attributeFilter: ["disabled"], attributeOldValue: true });
+    confirmation.observation.observe(element, { attributes: true, attributeFilter: ["disabled"], attributeOldValue: true });
+    const formulaire = element.closest("form");
+    if (formulaire) {
+      const parent = formulaire.parentNode;
+      if (parent) confirmation.observation.observe(parent, { childList: true, subtree: true });
+    }
     return confirmation;
   });
   let minuterie;
@@ -139,7 +145,7 @@ export async function soumettre(page, selecteur, { quitter = null, resultat = nu
       page.waitForResponse((candidate) =>
         candidate.request().method() === "POST" && new URL(candidate.url()).origin === depart.origin,
       { timeout: delai }),
-      page.click(selecteur),
+      bouton.click(),
     ]);
     if (reponse.status() >= 400) throw new Error(`L’action a répondu HTTP ${reponse.status()}.`);
     const navigation = new Promise((resolve) => {
