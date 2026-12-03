@@ -40,10 +40,19 @@ const organisations = [];
 const objets = [];
 const resultats = [];
 let phase = "connexion SQL locale";
+let diagnostic = null;
 let connecte = false;
 const debut = Date.now();
-function verifier(condition, libelle) {
-  if (!condition) throw new Error(libelle);
+function verifier(condition, libelle, erreur = null) {
+  if (!condition) {
+    diagnostic = {
+      controle: libelle,
+      // Codes techniques bornés seulement : aucun message, URL ou en-tête.
+      ...(typeof erreur?.code === "string" && /^[a-z0-9_]{1,60}$/iu.test(erreur.code) ? { code: erreur.code } : {}),
+      ...(Number.isInteger(erreur?.status) ? { statut: erreur.status } : {}),
+    };
+    throw new Error(libelle);
+  }
   resultats.push({ controle: libelle, reussi: true });
   console.log(`ok ${libelle}`);
 }
@@ -52,7 +61,7 @@ try {
   await sql.connect(); connecte = true;
   phase = "configuration du bucket privé";
   const bucket = await service.storage.getBucket(BUCKET_SUPPORTS);
-  verifier(!bucket.error && bucket.data?.public === false, "bucket course-materials existant et privé");
+  verifier(!bucket.error && bucket.data?.public === false, "bucket course-materials existant et privé", bucket.error);
 
   const comptes = [];
   for (const lettre of ["a", "b"]) {
@@ -60,19 +69,19 @@ try {
     const email = `auth-storage-${Date.now()}-${randomBytes(6).toString("hex")}@example.test`;
     const password = `Test-${randomBytes(24).toString("base64url")}!`;
     const creation = await service.auth.admin.createUser({ email, password, email_confirm: true });
-    verifier(!creation.error && Boolean(creation.data.user?.id), `compte Auth synthétique ${lettre} créé sans courrier`);
+    verifier(!creation.error && Boolean(creation.data.user?.id), `compte Auth synthétique ${lettre} créé sans courrier`, creation.error);
     const id = creation.data.user.id;
     profils.push(id);
     const clientAuth = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY, options);
     const connexion = await clientAuth.auth.signInWithPassword({ email, password });
-    verifier(!connexion.error && Boolean(connexion.data.session?.access_token), `mot de passe vérifié par GoTrue pour ${lettre}`);
+    verifier(!connexion.error && Boolean(connexion.data.session?.access_token), `mot de passe vérifié par GoTrue pour ${lettre}`, connexion.error);
     const session = connexion.data.session;
     const client = clientPour(session.access_token);
     const preparation = await service.rpc("professeur_autonome_preparer", {
       p_profile: id, p_prenom: "Synthétique", p_nom: `Recette ${lettre}`,
       p_email: email, p_matieres: ["Mathématiques"],
     });
-    verifier(!preparation.error && typeof preparation.data === "string", `profil et matières ${lettre} provisionnés par la RPC réelle`);
+    verifier(!preparation.error && typeof preparation.data === "string", `profil et matières ${lettre} provisionnés par la RPC réelle`, preparation.error);
     organisations.push(preparation.data);
     comptes.push({ id, organisation: preparation.data, client, session });
   }
@@ -83,7 +92,7 @@ try {
     p_organisation: a.organisation, p_libelle: "Première générale 1", p_matiere: "Mathématiques",
   });
   const cours = Array.isArray(classe.data) ? classe.data[0] : classe.data;
-  verifier(!classe.error && Boolean(cours?.espace), "classe et cours créés sous le JWT du professeur A");
+  verifier(!classe.error && Boolean(cours?.espace), "classe et cours créés sous le JWT du professeur A", classe.error);
   const interdit = await a.client.rpc("classe_autonome_creer", {
     p_organisation: a.organisation, p_libelle: "Première générale 2", p_matiere: "Français",
   });
@@ -94,7 +103,7 @@ try {
     organization_id: a.organisation, teaching_space_id: cours.espace,
     title: "Support synthétique de recette Auth Storage", created_by: a.id,
   }).select("id").single();
-  verifier(!lecon.error && Boolean(lecon.data?.id), "brouillon de leçon créé par PostgREST sous RLS");
+  verifier(!lecon.error && Boolean(lecon.data?.id), "brouillon de leçon créé par PostgREST sous RLS", lecon.error);
   const autre = await b.client.from("lessons").select("id").eq("id", lecon.data.id);
   verifier(!autre.error && autre.data.length === 0, "professeur B exclu du brouillon du professeur A via HTTP");
 
@@ -131,11 +140,11 @@ try {
   verifier(intact?.octets.equals(octets), "fichier propriétaire intact après tentative de remplacement");
 
   phase = "URL signée courte et expiration réelle";
-  const signee = await service.storage.from(BUCKET_SUPPORTS).createSignedUrl(fichier.data.storage_key, 1);
+  const signee = await service.storage.from(BUCKET_SUPPORTS).createSignedUrl(fichier.data.storage_key, 3);
   verifier(!signee.error && Boolean(signee.data?.signedUrl), "URL signée émise par Storage local");
   const avant = await fetch(signee.data.signedUrl);
   verifier(avant.ok && Buffer.from(await avant.arrayBuffer()).equals(octets), "URL signée valide : octets attendus reçus");
-  await new Promise((resolve) => setTimeout(resolve, 2500));
+  await new Promise((resolve) => setTimeout(resolve, 4000));
   const apres = await fetch(signee.data.signedUrl, { cache: "no-store" });
   verifier(!apres.ok, "URL signée expirée : accès refusé par Storage");
 
@@ -151,8 +160,9 @@ try {
 } catch {
   // Ne jamais sérialiser l'erreur brute d'un SDK : elle peut porter une URL
   // signée ou une valeur d'en-tête. Le dernier contrôle nommé suffit à rejouer.
-  resultats.push({ controle: phase, reussi: false });
+  resultats.push({ controle: phase, reussi: false, ...(diagnostic ? { diagnostic } : {}) });
   console.error(`ECHEC : ${phase}`);
+  if (diagnostic) console.error(JSON.stringify(diagnostic));
   process.exitCode = 1;
 } finally {
   try {

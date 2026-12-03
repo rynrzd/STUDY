@@ -1,0 +1,28 @@
+✔ révocation fournisseur : le vrai SDK transmet le JWT utilisateur, jamais son UUID (10668.3558ms)
+✔ révocation fournisseur : un refus Auth remonte sans révéler le jeton (3013.7632ms)
+✔ reprise MFA : un facteur refusé au retrait ne produit pas de faux succès (1677.9902ms)
+✖ enrôlement MFA : une liste de facteurs indisponible ne signifie pas une liste vide (969.4978ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 24577.8125
+
+✖ failing tests:
+
+test at tests\unite\fournisseur-revocation.test.mjs:79:1
+✖ enrôlement MFA : une liste de facteurs indisponible ne signifie pas une liste vide (969.4978ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (file:///C:/Users/RAYAN/Documents/Codex/2026-12-03/reprends-et-termine-int-gralement-la/study/tests/unite/fournisseur-revocation.test.mjs:86:3)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /Lecture des facteurs refusee/,
+    operator: 'rejects',
+    diff: 'simple'
+  }

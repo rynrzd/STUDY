@@ -31,7 +31,10 @@ jobs:
           supabase --help > tests/.tmp/rapports/supabase-help.txt
           supabase start --help > tests/.tmp/rapports/start-help.txt
           docker network create -o 'com.docker.network.bridge.host_binding_ipv4=127.0.0.1' study-test-local
-          supabase start --workdir tests/.tmp/stack --network-id study-test-local -x realtime,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor > tests/.tmp/supabase-start.log 2>&1
+          if ! supabase start --workdir tests/.tmp/stack --network-id study-test-local -x realtime,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor > tests/.tmp/supabase-start.log 2>&1; then
+            node scripts/recette-isolee/diagnostic-pile.mjs
+            exit 1
+          fi
           supabase status --workdir tests/.tmp/stack -o json > tests/.tmp/stack-status.json
           node scripts/recette-isolee/configurer-ci.mjs
           node scripts/recette-isolee/lancer.mjs --verifier

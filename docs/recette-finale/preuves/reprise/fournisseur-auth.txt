@@ -1,0 +1,22 @@
+✔ révocation fournisseur : le vrai SDK transmet le JWT utilisateur, jamais son UUID (7096.3722ms)
+✔ révocation fournisseur : un refus Auth remonte sans révéler le jeton (1532.1731ms)
+✔ reprise MFA : un facteur refusé au retrait ne produit pas de faux succès (326.1024ms)
+✔ enrôlement MFA : une liste de facteurs indisponible ne signifie pas une liste vide (641.9135ms)
+✔ une révocation refusée par la base remonte à l’appelant (17628.1915ms)
+✔ déconnexion : succès global, suppression locale toujours effectuée (12060.1932ms)
+✔ déconnexion : panne globale, suppression locale toujours effectuée (3691.8935ms)
+✔ déconnexion : session introuvable, suppression locale toujours effectuée (2918.1906ms)
+✔ déconnexion : panne révocation simple, suppression locale toujours effectuée (2627.3945ms)
+✔ déconnexion : succès simple, suppression locale toujours effectuée (1795.0221ms)
+✔ activation du worker : anciens caches Study purgés, autres applications conservées (439.3327ms)
+✔ HTML connecté jamais stocké ; secours neutre ; connexion et API non interceptées (16.216ms)
+✔ fichiers publics versionnés seuls mis en cache (1121.2769ms)
+✔ la limite pièce laisse une marge de transport multipart sous 4,5 MB (7661.2206ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 76751.6271
