@@ -1,6 +1,5 @@
-import { redirect } from "next/navigation";
+import { exigerExploitantPourLecture } from "@/lib/garde-exploitation";
 import { listerJournal } from "@/lib/administration";
-import { estExploitant, sessionCourante } from "@/lib/session-serveur";
 
 /**
  * Journal d'audit.
@@ -20,8 +19,7 @@ const LIBELLES: Record<string, string> = {
 };
 
 export default async function PageJournal() {
-  const personne = await sessionCourante();
-  if (personne === null || !estExploitant(personne)) redirect("/connexion");
+  const personne = await exigerExploitantPourLecture();
 
   const evenements = await listerJournal(personne.profileId, 200);
 
