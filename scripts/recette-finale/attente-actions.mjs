@@ -5,9 +5,22 @@ import { createServer } from "node:http";
 import { once } from "node:events";
 import { performance } from "node:perf_hooks";
 import { chromium } from "playwright-core";
-import { soumettre } from "../recette/navigateur.mjs";
+import { lireDepuisPage, soumettre } from "../recette/navigateur.mjs";
 
 const serveur = createServer(async (requete, reponse) => {
+  if (requete.url === "/session") {
+    reponse.writeHead(200, { "set-cookie": "__Host-test=synthetique; Path=/; Secure; HttpOnly; SameSite=Lax" });
+    reponse.end("Session de recette");
+    return;
+  }
+  if (requete.url === "/prive") {
+    if (!requete.headers.cookie?.includes("__Host-test=synthetique")) {
+      reponse.writeHead(307, { location: "/session" }).end();
+      return;
+    }
+    reponse.writeHead(200, { "content-type": "application/pdf" }).end("%PDF-recette");
+    return;
+  }
   if (requete.method === "POST") {
     await new Promise((resolve) => setTimeout(resolve, 120));
     if (requete.url === "/interrompue" || requete.url === "/transition" || requete.url === "/rendu" || requete.url === "/rendu-bouton" || requete.url === "/fermeture") {
@@ -73,6 +86,12 @@ try {
   await page.goto(origine);
   await assert.rejects(soumettre(page, "#interrompue", { delai: 2000 }), /corps de la réponse.+ne se termine pas/u);
   console.log("Réponse HTTP incomplète : délai borné et échec explicite.");
+  assert.equal((await lireDepuisPage(page, "/prive")).status(), 307);
+  await page.goto(`${origine}/session`);
+  const fichier = await lireDepuisPage(page, "/prive");
+  assert.equal(fichier.status(), 200);
+  assert.equal((await fichier.body()).toString(), "%PDF-recette");
+  console.log("Téléchargement avec cookie Secure dans Chromium, redirection anonyme observée avant suivi.");
 } finally {
   await navigateur?.close();
   serveur.closeAllConnections();

@@ -191,13 +191,13 @@ try {
     ["#106 changement de compte et données locales", scenarioComptesLocaux, commun],
     ["§2-§4 devoirs, entraide, case « fait »", scenarioClasse, commun],
     ["§5 imports .xlsx", scenarioImport, commun],
+    ["CONTRASTE_01 contraste des ecrans connectes", scenarioContraste, commun],
+    ["§8 responsive connecte et accessibilite", scenarioResponsive, commun],
     ["§6 fichiers et stockage", scenarioFichiers, commun],
     ["§7 formulaire de demonstration", scenarioDemande, { navigateur, base: BASE, sql, verifier }],
     ["§13 devoirs, remises et corrections", scenarioRemises, commun],
     ["§14 correction commune, signalement, nouveautes", scenarioModeration, commun],
     ["§15 remises et corrections individuelles", scenarioRemisesIndividuelles, commun],
-    ["CONTRASTE_01 contraste des ecrans connectes", scenarioContraste, commun],
-    ["§8 responsive connecte et accessibilite", scenarioResponsive, commun],
   ]) {
     try {
       await scenario(arguments_);

@@ -12,7 +12,7 @@
 // décoratifs — ce sont eux qui prouvent qu'une copie ne fuit pas.
 // =============================================================================
 
-import { attendreEnBase, connecter, contexteDe, exigerPage, soumettre } from "./navigateur.mjs";
+import { lireDepuisPage, attendreEnBase, connecter, contexteDe, exigerPage, soumettre } from "./navigateur.mjs";
 import { creerBrouillonDevoir } from "./parcours-actuels.mjs";
 
 /** Un PDF minimal et authentique : c'est la signature qui compte. */
@@ -205,7 +205,7 @@ export async function scenarioRemises({ navigateur, base, terrain, sql, verifier
     const lien = eleveA.page.locator('[data-testid="telecharger-ma-copie"]').first();
     if ((await lien.count()) > 0) {
       const adresse = await lien.getAttribute("href");
-      const reponse = await eleveA.page.request.get(`${base}${adresse}`, { maxRedirects: 0 });
+      const reponse = await lireDepuisPage(eleveA.page, `${base}${adresse}`);
       verifier(
         reponse.status() === 200,
         "DEPOT_08 — l eleve retelecharge sa propre copie",
@@ -214,14 +214,14 @@ export async function scenarioRemises({ navigateur, base, terrain, sql, verifier
 
       /* DEPOT_09 — B ne peut pas la lire --------------------------------- */
 
-      const parB = await eleveB.page.request.get(`${base}${adresse}`, { maxRedirects: 0 });
+      const parB = await lireDepuisPage(eleveB.page, `${base}${adresse}`);
       verifier(
         parB.status() === 404,
         "DEPOT_09 — un camarade recoit « introuvable », pas la copie",
         `HTTP ${parB.status()}`,
       );
 
-      const parTemoin = await temoin.page.request.get(`${base}${adresse}`, { maxRedirects: 0 });
+      const parTemoin = await lireDepuisPage(temoin.page, `${base}${adresse}`);
       verifier(
         parTemoin.status() === 404,
         "DEPOT_09 — un eleve d une autre classe non plus",

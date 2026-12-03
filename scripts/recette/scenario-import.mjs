@@ -123,7 +123,7 @@ export async function scenarioImport({ navigateur, base, terrain, sql, verifier 
       return;
     }
 
-    await soumettre(page, '[data-testid="creer-comptes"]');
+    await page.locator('[data-testid="creer-comptes"]').click();
 
     const crees = await attendreEnBase(
       sql,
