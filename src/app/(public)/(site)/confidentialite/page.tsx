@@ -181,6 +181,17 @@ export default function PageConfidentialite() {
             <li>Aucun cookie publicitaire ni traceur de mesure d&apos;audience tiers.</li>
           </ul>
 
+          <h2>Cookies et données sur cet appareil</h2>
+          <p>
+            Les cookies de session maintiennent ta connexion. AvecStudy mémorise aussi tes choix
+            d’affichage et, sur un appareil personnel, l’établissement choisi pour la connexion.
+          </p>
+          <p>
+            Si les copies locales sont autorisées, les textes des séances que tu choisis
+            restent sur cet appareil jusqu’à leur retrait ou à ta déconnexion.
+            Sur un appareil partagé, utilise le mode prévu à la connexion et ferme ta session avant de partir.
+          </p>
+
           <h2>Qui est responsable de quoi</h2>
           <p>
             Dans un service scolaire, c&apos;est l&apos;établissement qui
