@@ -41,14 +41,13 @@ jobs:
           cache: npm
           cache-dependency-path: integrations/chatgpt/package-lock.json
       - run: npm ci --ignore-scripts
-      - run: npm test
       - run: npm ci --ignore-scripts
         working-directory: .
-      - run: node scripts/export-banque.mjs
-      - run: node --test test-banque.mjs
+      - run: npm run build
+      - run: npm test
+      - run: npm run test:ui
         env:
-          AVECSTUDY_BANQUE: '1'
-      - run: node --test test-compte.mjs
+          CHROMIUM_PATH: /usr/bin/google-chrome
       - run: node --conditions=react-server --test tests/unite/chatgpt-oauth.test.ts
         working-directory: .
       - run: npm run typecheck

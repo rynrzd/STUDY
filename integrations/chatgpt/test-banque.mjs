@@ -48,11 +48,11 @@ test('MCP : banque éditoriale réelle, cours, liste, évaluation et refus',asyn
   assert.equal(evaluer.structuredContent.statut,'correct');
   const corrige=await call('aider_exercice',{exercice_id:e.id,aide:'corrige'});
   assert.equal(corrige.structuredContent.reponse,'Aux Pays-Bas');
-  for(const [requete,matiere] of [['probabilités','Mathématiques'],['électricité','Physique-chimie']]){
+  for(const [requete,matiere] of [['pourcentages','Mathématiques'],['puissance','Physique-chimie']]){
     const v=(await call('chercher_exercices',{requete,matiere,limite:3})).structuredContent;
     assert.ok(v.resultats.length,requete);
     assert.ok(v.resultats.every(x=>x.matiere===matiere));
-    if(v.catalogue==='demonstration')assert.equal(v.niveau_verifie,false);
+    assert.equal(v.catalogue,'editorial');
   }
   const mauvais=(await call('chercher_exercices',{requete:'probabilités',matiere:'Physique-chimie'})).structuredContent;
   assert.equal(mauvais.resultats.length,0);

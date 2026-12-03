@@ -10,12 +10,12 @@ Depuis la racine du dépôt, Node 24 :
 npm ci
 cd integrations/chatgpt
 npm ci
-node scripts/export-banque.mjs
-AVECSTUDY_BANQUE=1 node --test test-banque.mjs
-AVECSTUDY_BANQUE=1 npm start
+npm run build
+npm test
+npm start
 ```
 
-L'export est généré à partir des sources éditoriales de la branche, jamais de Supabase ou des cours privés. Les identifiants sont conservés. Le fichier banque.generated.json est ignoré par Git. Sans AVECSTUDY_BANQUE=1, seule la démonstration historique est chargée ; ce mode ne garantit ni niveau ni filière. Les exercices rédactionnels ou les calculs éditoriaux sans réponse structurée ne reçoivent pas de note automatique. Ne pas intégrer une branche #102 non validée.
+L'export est généré à partir des sources éditoriales de la branche, jamais de Supabase ou des cours privés. Les identifiants sont conservés. Le fichier banque.generated.json est ignoré par Git. La banque réelle est maintenant le mode par défaut et son export est obligatoire. La démonstration historique n’est disponible que sous AVECSTUDY_DEMO=1 pour les tests de compatibilité ; elle ne constitue pas le plugin publié. Les exercices rédactionnels ou les calculs éditoriaux sans réponse structurée ne reçoivent pas de note automatique. Ne pas intégrer une branche #102 non validée.
 
 ## Recette connectée (non activée en production)
 
@@ -63,3 +63,7 @@ Le test du transport MCP connecté utilise une API scolaire fictive. Le test OAu
 5. Contrôler le widget natif mobile/PC, la navigation clavier, le thème sombre et la correction seulement sur demande. Vérifier les conditions OpenAI de publication et la confidentialité / protection des mineurs avec le responsable de traitement, puis obtenir la validation explicite avant une quelconque ouverture aux comptes réels.
 
 Ne pas fusionner, déployer, appliquer une migration de production ou déclarer #103 terminé sans ces preuves. Le mode connecté est verrouillé au seul environnement de recette.
+
+## Reprise UX et package 0.2.0
+
+Voir [la réception détaillée](../../docs/chatgpt-plugin/REPRISE-UX.md) et [l’installation du package](../../docs/chatgpt-plugin/INSTALLATION-RECETTE.md). Le manifeste officiel référence les skills accueil et révision. L’accueil reste public même lorsque OAuth est configuré. Le package complet est généré après vérification du déploiement exact par `npm run package` avec `AVECSTUDY_PACKAGE_MCP_URL`. Une simple connexion MCP ne remplace pas l’installation des skills.

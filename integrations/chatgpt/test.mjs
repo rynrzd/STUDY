@@ -20,7 +20,7 @@ test('protocole MCP de bout en bout', async (t) => {
   await client.connect(new StreamableHTTPClientTransport(url));
   const appeler = (name, args) => client.callTool({name,arguments:args});
   const outils = (await client.listTools()).tools;
-  assert.deepEqual(outils.map(x => x.name).sort(), ['aider_exercice','chercher_exercices','construire_session_revision','evaluer_reponse','ouvrir_avecstudy','revision_invite']);
+  assert.deepEqual(outils.map(x => x.name).sort(), ['aider_exercice','chercher_exercices','construire_session_revision','demarrer_revision','evaluer_reponse','ouvrir_avecstudy','poursuivre_revision','revision_invite']);
   assert.ok(outils.every(x => x.annotations.readOnlyHint && !x.annotations.destructiveHint));
   const trigo = await appeler('chercher_exercices',{requete:'Trigonométrie en maths'});
   assert.equal(trigo.structuredContent.resultats.length,1);
@@ -62,7 +62,8 @@ test('protocole MCP de bout en bout', async (t) => {
     assert.equal(r.structuredContent.statut,statut);
   }
   const accueil=await appeler('ouvrir_avecstudy',{});
-  assert.equal(accueil.structuredContent.connexion_compte,'non_active');
+  assert.equal(accueil.structuredContent.message,'Quelle matière veux-tu réviser ?');
+  assert.equal(accueil.structuredContent.connexion_disponible,false);
   const invite=await appeler('revision_invite',{niveau:'Première',filiere:'STI2D',matiere:'probabilités'});
   assert.equal(invite.structuredContent.profil_persistant,false);
   assert.equal(invite.structuredContent.niveau_verifie,false);
@@ -72,6 +73,7 @@ test('protocole MCP de bout en bout', async (t) => {
   const resource=await client.readResource({uri:'ui://avecstudy/revision-v1.html'});
   assert.equal(resource.contents[0].mimeType,'text/html;profile=mcp-app');
   assert.match(resource.contents[0].text,/Commencer à réviser/);
+  assert.doesNotMatch(resource.contents[0].text,/Retrouve ton espace de travail/);
   const erreur = await appeler('aider_exercice',{exercice_id:'inconnu',aide:'corrige'});
   assert.ok(erreur.isError);
   const requeteMalFormee = await appeler('chercher_exercices',{requete:'maths',limite:100});

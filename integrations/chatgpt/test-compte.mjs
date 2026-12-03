@@ -50,13 +50,14 @@ test('real MCP transport: anonymous challenge, authenticated read and write, den
   const anonyme=new Client({name:'guest',version:'1'}),connecte=new Client({name:'student',version:'1'});
   try{
     await anonyme.connect(new StreamableHTTPClientTransport(url));
-    const challenge=await anonyme.callTool({name:'ouvrir_avecstudy',arguments:{}});
+    const home=await anonyme.callTool({name:'ouvrir_avecstudy',arguments:{}});assert.equal(home.isError,undefined);assert.equal(home.structuredContent.vue,'accueil');
+    const challenge=await anonyme.callTool({name:'connecter_compte',arguments:{}});
     assert.ok(challenge.isError);assert.ok(challenge._meta['mcp/www_authenticate']);
     const meta=await fetch(new URL('/.well-known/oauth-protected-resource',url));assert.equal(meta.status,200);
     assert.equal((await meta.json()).resource,env.AVECSTUDY_OAUTH_RESOURCE);
     const prive=await anonyme.callTool({name:'mes_revisions',arguments:{}});assert.ok(prive.isError);
     await connecte.connect(new StreamableHTTPClientTransport(url,{requestInit:{headers:{Authorization:'Bearer '+token}}}));
-    const compte=await connecte.callTool({name:'ouvrir_avecstudy',arguments:{}});assert.equal(compte.structuredContent.connexion_compte,'connecte');
+    const compte=await connecte.callTool({name:'connecter_compte',arguments:{}});assert.equal(compte.structuredContent.connexion_compte,'connecte');
     assert.equal(compte.structuredContent.synchronisation,true);
     const rev=await connecte.callTool({name:'mes_revisions',arguments:{}});assert.equal(rev.structuredContent.resultats[0].question,'2 + 2 ?');
     const tentative=await connecte.callTool({name:'enregistrer_tentative',arguments:{origine:'scolaire',version:'00000000-0000-4000-8000-000000000001',client_id:'00000000-0000-4000-8000-000000000002',reponse:{index:1}}});

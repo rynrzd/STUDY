@@ -5,7 +5,7 @@ const mots=s=>normaliser(s).split(' ').filter(Boolean);
 const stop=new Set('je tu me moi un une des du de d le la les l en sur pour avec et ou au aux a exercice exercices exo exos faire fais donne veux revise reviser revision niveau classe seconde premiere terminale lycee facile difficile moyen cours lecon chapitre chapitres'.split(' '));
 const alias={math:'mathematiques',maths:'mathematiques',mathematique:'mathematiques',physique:'physiquechimie',chimie:'physiquechimie',pc:'physiquechimie',histoire:'histoiregeographie',geo:'histoiregeographie',geographie:'histoiregeographie',hg:'histoiregeographie',philo:'philosophie',info:'nsi'};
 export const lireBanque=()=> {
-  if(process.env.AVECSTUDY_BANQUE!=='1') return [];
+  if(process.env.AVECSTUDY_DEMO==='1') return [];
   const d=JSON.parse(readFileSync(new URL('./banque.generated.json',import.meta.url),'utf8'));
   if(d.version!==1||!Array.isArray(d.chapitres)||!d.chapitres.length)throw Error('Banque éditoriale manquante ou invalide');
   return d.chapitres;

@@ -15,7 +15,9 @@
   ],
   "functions": {
     "api/mcp.mjs": {
-      "includeFiles": "banque.generated.json"
+      "includeFiles": "{banque.generated.json,ui.generated.html}"
     }
-  }
+  },
+  "buildCommand": "npm run build",
+  "installCommand": "npm ci --ignore-scripts"
 }
