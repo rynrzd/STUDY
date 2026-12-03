@@ -20,7 +20,7 @@ test('protocole MCP de bout en bout', async (t) => {
   await client.connect(new StreamableHTTPClientTransport(url));
   const appeler = (name, args) => client.callTool({name,arguments:args});
   const outils = (await client.listTools()).tools;
-  assert.deepEqual(outils.map(x => x.name).sort(), ['aider_exercice','chercher_exercices']);
+  assert.deepEqual(outils.map(x => x.name).sort(), ['aider_exercice','chercher_exercices','construire_session_revision','evaluer_reponse']);
   assert.ok(outils.every(x => x.annotations.readOnlyHint && !x.annotations.destructiveHint));
   const trigo = await appeler('chercher_exercices',{requete:'Trigonométrie en maths'});
   assert.equal(trigo.structuredContent.resultats.length,1);
@@ -48,6 +48,19 @@ test('protocole MCP de bout en bout', async (t) => {
   const sti2d = await appeler('chercher_exercices',{requete:'STI2D',limite:1});
   assert.equal(sti2d.structuredContent.resultats.length,1);
   assert.equal(sti2d.structuredContent.resultats[0].matiere,'STI2D');
+  const session = await appeler('construire_session_revision',{requete:'maths',limite:3});
+  assert.equal(session.structuredContent.nombre,3);
+  assert.equal(new Set(session.structuredContent.resultats.map(x=>x.id)).size,3);
+  assert.ok(session.structuredContent.resultats.every(x=>!('reponse' in x)));
+  for (const x of catalogue) {
+    const evaluation=await appeler('evaluer_reponse',{exercice_id:x.id,reponse:x.reponse,...(x.unite?{unite:x.unite}:{})});
+    assert.equal(evaluation.structuredContent.statut,'correct',x.id);
+    assert.equal(evaluation.structuredContent.reponse,undefined);
+  }
+  for(const [reponse,unite,statut] of [['2,0','V','correct'],['4/2','V','correct'],['3','V','incorrect'],['2','A','unite_a_verifier'],['2/0','V','format_invalide']]){
+    const r=await appeler('evaluer_reponse',{exercice_id:'physique-chimie--electricite',reponse,unite});
+    assert.equal(r.structuredContent.statut,statut);
+  }
   const erreur = await appeler('aider_exercice',{exercice_id:'inconnu',aide:'corrige'});
   assert.ok(erreur.isError);
   const requeteMalFormee = await appeler('chercher_exercices',{requete:'maths',limite:100});
