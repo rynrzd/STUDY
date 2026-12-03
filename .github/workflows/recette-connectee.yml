@@ -53,6 +53,7 @@ jobs:
             if curl --silent --fail "$SITE_BASE/connexion" > /dev/null; then break; fi
             sleep 2
           done
+          npm run verifier:site | tee tests/.tmp/performance/site.txt
           node scripts/recette-finale/pwa.mjs | tee tests/.tmp/performance/pwa.txt
       - name: Mesures brutes et budgets
         if: always()

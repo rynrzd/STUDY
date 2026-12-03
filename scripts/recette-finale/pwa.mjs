@@ -79,6 +79,20 @@ try {
         assert.deepEqual(installabilityErrors, [], "Chromium valide les critères d’installation");
       }
 
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "Connexion ajustée à 390 px");
+      await page.getByRole("button", { name: "Afficher le mot de passe", exact: true }).press("Enter");
+      assert.equal(await page.locator("#motDePasse").getAttribute("type"), "text");
+
+      await page.goto(origineTest + "/inscription/professeur");
+      await page.locator("#prenom").fill("Camille");
+      await page.locator("#nom").fill("Recette");
+      await page.locator("#email").fill("camille@example.test");
+      await page.locator("#motDePasse").fill("Une phrase de recette locale !");
+      await page.locator("#confirmation").fill("Une phrase de recette locale !");
+      await page.getByRole("button", { name: "Continuer", exact: true }).press("Enter");
+      await page.getByRole("checkbox", { name: "Mathématiques", exact: true }).waitFor({ state: "visible" });
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "Inscription ajustée à 390 px");
+
       const sante = await page.evaluate(async () => {
         const reponse = await fetch("/api/v1/etat");
         return { corps: await reponse.json(), cache: reponse.headers.get("cache-control") };
@@ -101,7 +115,7 @@ try {
       await page.waitForURL(origineTest + "/");
       assert.ok(await page.locator("h1:visible").count());
       assert.deepEqual(await page.evaluate(() => caches.keys()), []);
-      console.log(`${moteur} ${navigateur.version()} — manifeste, purge v2, hors ligne 503, API non cachée et reprise vérifiés`);
+      console.log(`${moteur} ${navigateur.version()} — connexion et inscription à 390 px, manifeste, purge v2, hors ligne 503 et reprise vérifiés`);
     } catch (erreur) {
       console.error(`${moteur}: ${erreur.message}`);
       erreurs.push(moteur);

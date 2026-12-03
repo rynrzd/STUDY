@@ -51,6 +51,9 @@ test("L01 — accueil, recherche et connexion au premier rendu", async () => {
   assert.equal(norm(await onglet.locator("h1").innerText()), "Tu veux travailler quoi aujourd'hui ?");
   assert.equal(await onglet.locator("canvas").count(), 0);
   assert.equal(await champ(onglet).isVisible(), true);
+  const recherche = onglet.getByRole("button", { name: "Rechercher", exact: true });
+  const dimensions = await recherche.boundingBox();
+  assert.ok(dimensions && dimensions.width >= 44 && dimensions.height >= 44, "cible de recherche de 44 × 44 px");
   const connexion = onglet.getByRole("link", { name: "Se connecter" });
   assert.equal(await connexion.getAttribute("href"), "/connexion");
   assert.equal(await connexion.isVisible(), true);

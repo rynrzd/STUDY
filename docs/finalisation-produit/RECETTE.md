@@ -10,6 +10,8 @@ PR brouillon [#107](https://github.com/rynrzd/STUDY/pull/107), base `1d950ec`. L
 | Sécurité | Audits npm complet et production sans alerte. Tests RLS et Auth/Storage, garde MFA et non-indexation. | Matrice complète des droits, courses Auth, comptes fournisseurs consentants et vérification de restauration scolaire. |
 | Performance | Six budgets de laboratoire et protocole de charge bornée. | Charge avec volumes d’établissement, preview hébergée isolée et signaux terrain. |
 
+La recette HTTP `verifier:site` a passé 238 contrôles, dont les réponses Googlebot, le sitemap exact et la correspondance des nonces sur les réponses dynamiques. La suite navigateur locale a passé 33 tests. La recette de trois moteurs couvre aussi la saisie de connexion et la première transition d’inscription à 390 px.
+
 ## Décision de réception
 
 **NO-GO production.** La preuve d’une CI code verte ne remplace ni la recette connectée complète ni le pilote. Le 9/10 ne peut être retenu pour les critères dont les parcours ou mesures manquent. Les détails et les commits des anomalies sont dans [SECURITE](SECURITE.md), [UX-PWA](UX-PWA.md) et [PERFORMANCES](PERFORMANCES.md).
