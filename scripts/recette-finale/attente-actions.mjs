@@ -10,7 +10,7 @@ import { soumettre } from "../recette/navigateur.mjs";
 const serveur = createServer(async (requete, reponse) => {
   if (requete.method === "POST") {
     await new Promise((resolve) => setTimeout(resolve, 120));
-    if (requete.url === "/interrompue") {
+    if (requete.url === "/interrompue" || requete.url === "/transition") {
       reponse.writeHead(200, { "content-type": "application/json" });
       reponse.write("{");
     } else if (requete.url === "/navigation") {
@@ -24,6 +24,7 @@ const serveur = createServer(async (requete, reponse) => {
   reponse.writeHead(200, { "content-type": "text/html; charset=utf-8" });
   reponse.end(requete.url === "/arrivee" ? "<main>Navigation réellement reçue</main>" : `<!doctype html>
     <button id="sur-place" onclick="fetch('/action',{method:'POST'}).then(r=>r.json()).then(r=>document.querySelector('output').textContent=r.texte)">Enregistrer</button>
+    <button id="transition" onclick="fetch('/transition',{method:'POST'}).then(()=>location.assign('/arrivee'))">Changer d’écran</button>
     <button id="interrompue" onclick="fetch('/interrompue',{method:'POST'})">Patiente</button>
     <output>En attente</output>
     <form method="post" action="/navigation"><button id="navigation">Continuer</button></form>`);
@@ -35,7 +36,7 @@ try {
   const origine = `http://127.0.0.1:${serveur.address().port}`;
   navigateur = await chromium.launch(process.platform === "win32" ? { channel: "msedge" } : {});
   const page = await navigateur.newPage();
-  for (const [selecteur, attendu] of [["#sur-place", "Action réellement reçue"], ["#navigation", "Navigation réellement reçue"]]) {
+  for (const [selecteur, attendu] of [["#sur-place", "Action réellement reçue"], ["#navigation", "Navigation réellement reçue"], ["#transition", "Navigation réellement reçue"]]) {
     await page.goto(origine);
     const debut = performance.now();
     await soumettre(page, selecteur, { delai: 5000 });

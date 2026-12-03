@@ -120,24 +120,41 @@ export async function verifierEcran(page, base, { attendu = null, marqueur = nul
  * `quitter` exige en plus un changement de chemin quand le parcours le prévoit.
  */
 export async function soumettre(page, selecteur, { quitter = null, delai = 30_000 } = {}) {
-  const origine = new URL(page.url()).origin;
+  const depart = new URL(page.url());
   const [reponse] = await Promise.all([
     page.waitForResponse((candidate) =>
-      candidate.request().method() === "POST" && new URL(candidate.url()).origin === origine,
+      candidate.request().method() === "POST" && new URL(candidate.url()).origin === depart.origin,
     { timeout: delai }),
     page.click(selecteur),
   ]);
   let minuterie;
+  let signalerNavigation;
   try {
+    const navigation = new Promise((resolve) => {
+      signalerNavigation = (cadre) => {
+        if (cadre !== page.mainFrame()) return;
+        const destination = new URL(cadre.url());
+        if (destination.origin === depart.origin && destination.pathname !== depart.pathname) resolve(null);
+      };
+      page.on("framenavigated", signalerNavigation);
+      signalerNavigation(page.mainFrame());
+    });
+    // Une Server Action peut faire changer la route avant que Chromium
+    // ait envoyé l'événement de fin pour le flux RSC de la requête initiale.
+    // Les appels de recette vérifient ensuite le nouvel écran et l'écriture.
     const interruption = await Promise.race([
+      navigation,
       reponse.finished(),
       new Promise((_, refuser) => {
         minuterie = setTimeout(() => refuser(new Error("Le corps de la réponse à l’action ne se termine pas.")), delai);
       }),
     ]);
-    if (interruption) throw new Error("La réponse à l'action a été interrompue.");
+    if (interruption && new URL(page.url()).pathname === depart.pathname) {
+      throw new Error("La réponse à l'action a été interrompue.");
+    }
   } finally {
     clearTimeout(minuterie);
+    page.off("framenavigated", signalerNavigation);
   }
 
   if (quitter !== null) {
