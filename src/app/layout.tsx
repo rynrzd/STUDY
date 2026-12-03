@@ -33,13 +33,7 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image" },
   manifest: "/manifest.webmanifest",
-  robots: {
-    // Le site public est indexable ; les espaces privés ne le sont pas (ch. 05).
-    // Chaque route privée redéfinit cette valeur, et robots.txt n'est jamais
-    // considéré comme une protection d'accès.
-    index: true,
-    follow: true,
-  },
+  robots: { index: false, follow: false },
 };
 
 export const viewport: Viewport = {

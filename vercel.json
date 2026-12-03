@@ -1,5 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "codex/qualite-lancement-v1": false,
+      "codex/integration-105-106": false
+    }
+  },
   "regions": ["cdg1"],
   "crons": [
     {

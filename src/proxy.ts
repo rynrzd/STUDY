@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { indexationAutorisee, PAGES_INDEXABLES } from "./lib/indexation.ts";
 import { originesAutorisees, verifierMutation } from "./lib/csrf.ts";
 
 /**
  * Proxy (ex-middleware) — WEB-02 et WEB-03.
  *
- * Deux rôles, et deux seulement :
+ * Trois contrôles transverses :
  *
  *  1. Poser une CSP à nonce, regénéré à chaque réponse.
  *  2. Refuser au plus tôt une mutation qui vient manifestement d'un autre site.
@@ -47,19 +48,7 @@ function nonce(): string {
  * page de vitrine oubliée ici reçoit la politique stricte, donc casse
  * visiblement à la recette — c'est le bon sens de l'échec.
  */
-const VITRINES_PRERENDUES = new Set([
-  "/",
-  "/accessibilite",
-  "/aide",
-  "/conditions",
-  "/confidentialite",
-  "/contact",
-  "/maintenance",
-  "/mentions-legales",
-  "/offre",
-  "/produit",
-  "/securite",
-]);
+const VITRINES_PRERENDUES = new Set<string>([...PAGES_INDEXABLES, "/maintenance"]);
 
 function politiqueCsp(valeurNonce: string | null, developpement: boolean): string {
   const directives: string[] = [
@@ -190,6 +179,13 @@ export default function proxy(requete: NextRequest) {
   const reponse = NextResponse.next({ request: { headers: entetes } });
   reponse.headers.set("Content-Security-Policy", politique);
   if (valeurNonce !== null) reponse.headers.set("x-study-nonce", valeurNonce);
+  const chemin = requete.nextUrl.pathname;
+  if (chemin !== "/robots.txt" && chemin !== "/sitemap.xml"
+    && !indexationAutorisee(chemin, requete.headers.get("host"), process.env.VERCEL_ENV)) {
+    // Les robots peuvent utiliser ces images pour les résultats et le partage.
+    const imagePublique = chemin === "/icon" || chemin === "/apple-icon" || chemin === "/opengraph-image";
+    if (!imagePublique) reponse.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
   return reponse;
 }
 

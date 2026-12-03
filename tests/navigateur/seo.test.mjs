@@ -22,6 +22,7 @@ import { BASE } from "./harness.mjs";
 const PUBLIQUES = [
   "/",
   "/produit",
+  "/exemple-pdf",
   "/etablissements",
   "/offre",
   "/securite",
@@ -149,7 +150,7 @@ test("S05 — le plan du site ne contient aucune route privee", async () => {
 test("S06 — robots.txt ecarte les espaces fermes", async () => {
   const robots = await (await fetch(`${BASE}/robots.txt`)).text();
 
-  for (const chemin of ["/admin/", "/eleve/", "/professeur/", "/studio/", "/connexion", "/api/"]) {
+  for (const chemin of ["/admin/", "/eleve/", "/professeur/", "/studio/", "/api/"]) {
     assert.match(
       robots,
       new RegExp(`Disallow:\\s*${chemin.replace(/\//g, "\\/")}`),
@@ -158,4 +159,17 @@ test("S06 — robots.txt ecarte les espaces fermes", async () => {
   }
 
   assert.match(robots, /Sitemap:\s*https:/, "le plan du site est annonce");
+});
+
+test("S07 — Googlebot reçoit le noindex hors domaine canonique et le WebSite réel", async () => {
+  const reponse = await fetch(BASE, { headers: { "User-Agent": "Googlebot" } });
+  assert.equal(reponse.status, 200);
+  assert.match(reponse.headers.get("X-Robots-Tag") ?? "", /noindex/);
+  const html = await reponse.text();
+  const json = html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)?.[1];
+  assert.ok(json, "La page servie contient les données structurées");
+  const site = JSON.parse(json);
+  assert.equal(site["@type"], "WebSite");
+  assert.equal(site.name, "AvecStudy");
+  assert.equal(site.url, "https://avecstudy.fr/");
 });
