@@ -235,6 +235,7 @@ jobs:
           set -o pipefail
           node scripts/recette-isolee/lancer.mjs -- node --conditions=react-server scripts/recette-finale/inscription-connectee.mjs | tee tests/.tmp/rapports/inscription.txt
       - name: Parcours connectés dans Chromium réel
+        timeout-minutes: 35
         if: ${{ !cancelled() && steps.serveur.outcome == 'success' }}
         run: |
           set -o pipefail

@@ -64,6 +64,13 @@ function service() {
   return createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SECRET_KEY, {
     auth: { autoRefreshToken: false, persistSession: false },
     db: { schema: "study" },
+    global: {
+      fetch: (url, options) => {
+        const delai = AbortSignal.timeout(30_000);
+        const signal = options?.signal ? AbortSignal.any([options.signal, delai]) : delai;
+        return fetch(url, { ...options, signal });
+      },
+    },
   });
 }
 
@@ -71,6 +78,9 @@ function connexionSql() {
   return new pg.Client({
     ...connexionPostgresSecurisee(process.env.WORKER_DATABASE_URL),
     application_name: "recette-connectee",
+    connectionTimeoutMillis: 10_000,
+    statement_timeout: 30_000,
+    query_timeout: 35_000,
   });
 }
 
@@ -114,6 +124,7 @@ let navigateur = null;
 try {
   console.log("\n0. Terrain de recette");
   navigateur = await ouvrirNavigateur();
+  console.log("  Chromium prêt.");
 
   terrain = await preparerTerrain({
     service: service(),
@@ -129,6 +140,7 @@ try {
      * définitif et clé TOTP — reste en mémoire.
      */
     activerAdministrateur: async (identite) => {
+      console.log("  Établissement créé. Activation et MFA de l’administrateur synthétique.");
       const { contexte, page } = await contexteDe(navigateur);
       try {
         const session = await connecter(page, BASE, identite);

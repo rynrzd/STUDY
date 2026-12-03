@@ -10,7 +10,10 @@ import { soumettre } from "../recette/navigateur.mjs";
 const serveur = createServer(async (requete, reponse) => {
   if (requete.method === "POST") {
     await new Promise((resolve) => setTimeout(resolve, 120));
-    if (requete.url === "/navigation") {
+    if (requete.url === "/interrompue") {
+      reponse.writeHead(200, { "content-type": "application/json" });
+      reponse.write("{");
+    } else if (requete.url === "/navigation") {
       reponse.writeHead(303, { location: "/arrivee" }); reponse.end();
     } else {
       reponse.writeHead(200, { "content-type": "application/json" });
@@ -21,6 +24,7 @@ const serveur = createServer(async (requete, reponse) => {
   reponse.writeHead(200, { "content-type": "text/html; charset=utf-8" });
   reponse.end(requete.url === "/arrivee" ? "<main>Navigation réellement reçue</main>" : `<!doctype html>
     <button id="sur-place" onclick="fetch('/action',{method:'POST'}).then(r=>r.json()).then(r=>document.querySelector('output').textContent=r.texte)">Enregistrer</button>
+    <button id="interrompue" onclick="fetch('/interrompue',{method:'POST'})">Patiente</button>
     <output>En attente</output>
     <form method="post" action="/navigation"><button id="navigation">Continuer</button></form>`);
 });
@@ -46,8 +50,12 @@ try {
       console.log(JSON.stringify({ scenario: selecteur, reussi: false, dureeMs, erreur: erreur.message }));
     }
   }
+  await page.goto(origine);
+  await assert.rejects(soumettre(page, "#interrompue", { delai: 2000 }), /corps de la réponse.+ne se termine pas/u);
+  console.log("Réponse HTTP incomplète : délai borné et échec explicite.");
 } finally {
   await navigateur?.close();
+  serveur.closeAllConnections();
   await new Promise((resolve) => serveur.close(resolve));
 }
 process.exitCode = echecs ? 1 : 0;

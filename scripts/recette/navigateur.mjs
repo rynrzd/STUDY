@@ -39,7 +39,7 @@ const SIGNES_D_ERREUR = [
 
 export async function ouvrirNavigateur() {
   const canal = process.env.NAVIGATEUR_RECETTE ?? "msedge";
-  return chromium.launch({ channel: canal });
+  return chromium.launch(canal === "chromium" ? {} : { channel: canal });
 }
 
 /**
@@ -127,8 +127,18 @@ export async function soumettre(page, selecteur, { quitter = null, delai = 30_00
     { timeout: delai }),
     page.click(selecteur),
   ]);
-  const interruption = await reponse.finished();
-  if (interruption) throw new Error("La réponse à l'action a été interrompue.");
+  let minuterie;
+  try {
+    const interruption = await Promise.race([
+      reponse.finished(),
+      new Promise((_, refuser) => {
+        minuterie = setTimeout(() => refuser(new Error("Le corps de la réponse à l’action ne se termine pas.")), delai);
+      }),
+    ]);
+    if (interruption) throw new Error("La réponse à l'action a été interrompue.");
+  } finally {
+    clearTimeout(minuterie);
+  }
 
   if (quitter !== null) {
     try {
