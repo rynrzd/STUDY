@@ -39,3 +39,17 @@ REVOKE ALL ON ALL TABLES IN SCHEMA study_plugin FROM PUBLIC;
 GRANT USAGE ON SCHEMA study_plugin TO avecstudy_chatgpt;
 GRANT SELECT, INSERT, UPDATE, DELETE ON study_plugin.oauth_codes TO avecstudy_chatgpt;
 GRANT SELECT, INSERT, DELETE ON study_plugin.oauth_tokens TO avecstudy_chatgpt;
+
+CREATE TABLE study_plugin.editorial_tentatives (
+ profile_id uuid NOT NULL, client_id uuid NOT NULL,
+ chapitre_id text NOT NULL CHECK (char_length(chapitre_id) BETWEEN 1 AND 180),
+ exercice_id text NOT NULL CHECK (char_length(exercice_id) BETWEEN 1 AND 180),
+ resultat text NOT NULL CHECK (resultat IN ('correct','incorrect','non_evaluable')),
+ created_at timestamptz NOT NULL DEFAULT now(),
+ PRIMARY KEY(profile_id,client_id)
+);
+CREATE INDEX ON study_plugin.editorial_tentatives(profile_id,created_at DESC);
+ALTER TABLE study_plugin.editorial_tentatives ENABLE ROW LEVEL SECURITY;
+CREATE POLICY editorial_server ON study_plugin.editorial_tentatives TO avecstudy_chatgpt USING (true) WITH CHECK (true);
+REVOKE ALL ON study_plugin.editorial_tentatives FROM PUBLIC;
+GRANT SELECT, INSERT, DELETE ON study_plugin.editorial_tentatives TO avecstudy_chatgpt;
