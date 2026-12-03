@@ -16,7 +16,7 @@ let lectureEnCours: Promise<boolean> | undefined;
 async function sonderBase(): Promise<boolean> {
   try {
     const { error } = await clientExploitation("tache_planifiee")
-      .from("jobs").select("id").limit(1)
+      .from("storage_buckets_attendus").select("nom").limit(1)
       .abortSignal(AbortSignal.timeout(DELAI_MS));
     if (error === null) return true;
   } catch {
@@ -39,22 +39,15 @@ export async function etatFile(): Promise<EtatFile> {
   if (!(await sonderBase())) return { etat: "indisponible" };
   try {
     const client = clientExploitation("tache_planifiee");
-    const finAttente = new Date(Date.now() - SEUIL_RETARD_MINUTES * 60_000).toISOString();
-    const veille = new Date(Date.now() - 24 * 3_600_000).toISOString();
-    const signal = AbortSignal.timeout(DELAI_MS);
-    const [retard, echecs] = await Promise.all([
-      client.from("jobs").select("id", { count: "exact" }).limit(1).eq("state", "en_attente")
-        .lt("run_after", finAttente).abortSignal(signal),
-      client.from("jobs").select("id", { count: "exact" }).limit(1).eq("state", "echoue")
-        .gt("finished_at", veille).abortSignal(signal),
-    ]);
-    if (retard.error === null && echecs.error === null
-      && typeof retard.count === "number" && Number.isSafeInteger(retard.count)
-      && typeof echecs.count === "number" && Number.isSafeInteger(echecs.count)) {
+    const { data, error } = await client.rpc("travaux_etat")
+      .abortSignal(AbortSignal.timeout(DELAI_MS));
+    const { en_retard: retard, echecs_24h: echecs } = data?.[0] ?? {};
+    if (error === null && typeof retard === "number" && Number.isSafeInteger(retard)
+      && typeof echecs === "number" && Number.isSafeInteger(echecs)) {
       return {
-        etat: retard.count > 0 ? "file_en_retard" : "ok",
-        enRetard: retard.count,
-        echecs24h: echecs.count,
+        etat: retard > 0 ? "file_en_retard" : "ok",
+        enRetard: retard,
+        echecs24h: echecs,
       };
     }
   } catch {
