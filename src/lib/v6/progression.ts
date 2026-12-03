@@ -2,6 +2,7 @@ import "server-only";
 
 import { clientUtilisateur } from "../supabase-serveur.ts";
 import { LIBELLE_STATUT } from "./revision.ts";
+import { evidenceNotion, type Difficulte, type Observation } from "../revision/adaptatif.ts";
 
 /**
  * « Où j'en suis » — la progression d'un élève, notion par notion, lisible.
@@ -30,6 +31,8 @@ export interface NotionSuivie {
   readonly tentativesRecentes: number;
   readonly prochaineRevision: string | null;
   readonly rappelsActifs: boolean;
+  readonly incertitude?: string;
+  readonly nonEvaluees?: number;
 }
 
 export interface MatiereSuivie {
@@ -47,13 +50,20 @@ export async function maProgression(jeton: string, moi: string): Promise<Matiere
     client.from("etats_revision").select("notion_id, statut, prochaine_revision, rappels_actifs").eq("profile_id", moi),
     client
       .from("tentatives")
-      .select("correct, aide_utilisee, created_at, exercice_versions(exercices(notion_id))")
+      .select("id, exercice_version_id, correct, aide_utilisee, created_at, exercice_versions(difficulte, exercices(notion_id))")
       .eq("profile_id", moi)
       .order("created_at", { ascending: false })
       .limit(500),
     client.from("exercices").select("notion_id, exercice_versions(published_at)").is("archived_at", null).not("notion_id", "is", null).limit(600),
   ]);
-  if (notions.error !== null || etats.error !== null) return null;
+  if ([notions, etats, tentatives, exercices].some(r => r.error !== null)) return null;
+  const observations: Observation[] = ((tentatives.data ?? []) as unknown as {
+    id: string; exercice_version_id: string; correct: boolean | null; aide_utilisee: boolean; created_at: string;
+    exercice_versions: { difficulte: Difficulte; exercices: { notion_id: string | null } | null } | null;
+  }[]).flatMap(t => t.exercice_versions?.exercices?.notion_id ? [{
+    id: t.id, versionId: t.exercice_version_id, notionId: t.exercice_versions.exercices.notion_id,
+    correct: t.correct, aide: t.aide_utilisee, date: t.created_at, difficulte: t.exercice_versions.difficulte,
+  }] : []);
 
   const avecExercice = new Set(
     ((exercices.data ?? []) as unknown as { notion_id: string; exercice_versions: { published_at: string | null }[] }[])
@@ -77,6 +87,7 @@ export async function maProgression(jeton: string, moi: string): Promise<Matiere
     const etat = etatPar.get(n.id);
     if (!avecExercice.has(n.id) && !etat) continue; // rien à travailler, rien à montrer
     const recentes = recentesPar.get(n.id) ?? [];
+    const preuve = evidenceNotion(observations.filter(o => o.notionId === n.id), Date.now());
     const statut: Statut = etat?.statut ?? (recentes.length > 0 ? "en_cours" : "a_decouvrir");
     const matiere = n.teaching_spaces?.subjects?.label ?? "Autres";
     const liste = parMatiere.get(matiere) ?? [];
@@ -90,6 +101,8 @@ export async function maProgression(jeton: string, moi: string): Promise<Matiere
       tentativesRecentes: recentes.length,
       prochaineRevision: etat?.prochaine_revision ?? null,
       rappelsActifs: etat?.rappels_actifs ?? true,
+      nonEvaluees: preuve.nonEvaluees,
+      incertitude: preuve.incertitude === "pas_evalue" ? "Pas encore évalué" : preuve.incertitude === "forte" ? "Repère encore incertain" : "Repère fondé sur plusieurs réponses, à confirmer",
     });
   }
 

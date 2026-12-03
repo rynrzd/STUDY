@@ -11,6 +11,8 @@ import { lancerEntrainement, lancerRevisionDevoir } from "./actions";
 import { coursDeLEleve } from "@/lib/espace-eleve";
 import { EnTetePage, ICONE } from "@/components/study/ui";
 import { LifeBuoy, NotebookText } from "lucide-react";
+import { mesSeancesAdaptatives } from "@/lib/v6/adaptatif";
+import { SeanceAdaptive } from "./SeanceAdaptive";
 
 export const metadata = { title: "Réviser" };
 export const dynamic = "force-dynamic";
@@ -23,13 +25,14 @@ export const dynamic = "force-dynamic";
 export default async function PageReviser({ searchParams }: { searchParams: Promise<{ erreur?: string }> }) {
   const ctx = await contexteApp();
   const { erreur } = await searchParams;
-  const [fiches, priorites, progression, semaine, recommandations, matieres] = await Promise.all([
+  const [fiches, priorites, progression, semaine, recommandations, matieres, suivi] = await Promise.all([
     mesFiches(ctx.jeton),
     suggestionsDeRevision(ctx.jeton, { limite: 24 }),
     maProgression(ctx.jeton, ctx.personne.profileId),
     maSemaine(ctx.jeton, ctx.personne.profileId),
     revisionsDesDevoirs(ctx.jeton),
     coursDeLEleve(ctx.jeton),
+    mesSeancesAdaptatives(ctx.jeton, ctx.personne.profileId),
   ]);
 
   const recommandation = recommandations?.find(r => r.versions.length > 0);
@@ -46,6 +49,7 @@ export default async function PageReviser({ searchParams }: { searchParams: Prom
     />
     {erreur ? <p role="alert" className="mb-4 rounded-xl bg-[color:var(--color-erreur-fond)] p-4 text-[color:var(--color-erreur)]">{erreur === "aucun-exercice" ? "Aucun exercice disponible pour cet entraînement." : "L'entraînement n'a pas pu être ouvert."}</p> : null}
     {recommandations === null ? <p role="status">Les révisions liées aux devoirs sont momentanément indisponibles. Tes cours restent accessibles.</p> : null}
+    <SeanceAdaptive suggestions={priorites.suggestions} suivi={suivi} duree={suivi.duree} indisponible={priorites.indisponible === true} />
     {recommandation ? <section className="panneau mb-6" aria-label="Préparer mon devoir">
       <h2 className="titre-section">Préparer {recommandation.titre}</h2>
       <p>{recommandation.notion} · {Math.min(3, recommandation.versions.length)} exercices · environ {Math.min(3, recommandation.versions.length) * 2} min</p>
@@ -88,6 +92,6 @@ export default async function PageReviser({ searchParams }: { searchParams: Prom
         </li>)}
       </ul>
     </section>
-    <VueReviser afficherEntete={false} fiches={fiches} priorites={priorites} progression={progression} semaine={semaine} />
+    <VueReviser afficherEntete={false} fiches={fiches} priorites={suivi.suggestions ? priorites : { ...priorites, suggestions: [] }} progression={progression} semaine={semaine} />
   </div>;
 }
