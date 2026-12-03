@@ -74,7 +74,10 @@ export function FormulaireInscriptionEtapes({ etablissements }: { etablissements
     // Le contenu précédent devient inert : placer le focus sur le nouveau
     // titre évite de laisser clavier et lecteur d'écran dans l'étape masquée.
     const identifiant = ["titre-compte", "titre-matieres", "titre-classes", "confirmation-code-valeur"][etapeVisible]!;
-    document.getElementById(identifiant)?.focus({ preventScroll: true });
+    const image = window.requestAnimationFrame(() => {
+      document.getElementById(identifiant)?.focus({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(image);
   }, [etapeVisible]);
 
   function compteValide() {

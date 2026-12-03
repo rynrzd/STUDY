@@ -18,6 +18,14 @@ const verifier = (nom, valeur, detail) => {
   resultats.push({ nom, reussi: Boolean(valeur), detail });
   if (!valeur) echecs.push(nom);
 };
+async function focusSur(page, identifiant) {
+  // Attendre le vrai transfert après la mise à jour DOM, sans cliquer ni
+  // forcer le focus depuis le test. Un focus absent reste un échec.
+  try {
+    await page.waitForFunction((id) => document.activeElement?.id === id, identifiant, { timeout: 1500 });
+    return true;
+  } catch { return false; }
+}
 try {
   navigateur = await chromium.launch(canal === "chromium" ? {} : { channel: canal });
   for (const largeur of [320, 390, 768, 1280, 1440]) {
@@ -59,13 +67,13 @@ try {
     await page.getByRole("button", { name: "Continuer", exact: true }).focus();
     await page.keyboard.press("Enter");
     await page.locator("#titre-matieres").waitFor({ state: "visible" });
-    verifier(`inscription/${largeur}: focus étape matières`, await page.locator("#titre-matieres").evaluate((e) => document.activeElement === e));
+    verifier(`inscription/${largeur}: focus étape matières`, await focusSur(page, "titre-matieres"), await page.evaluate(() => document.activeElement?.id));
     await page.getByRole("button", { name: "Continuer", exact: true }).click();
     verifier(`inscription/${largeur}: matière obligatoire`, /Sélectionne au moins une matière/u.test(await page.locator("main").innerText()));
     await page.getByRole("checkbox", { name: "Mathématiques", exact: true }).check();
     await page.getByRole("button", { name: "Continuer", exact: true }).click();
     await page.locator("#etablissement").waitFor({ state: "visible" });
-    verifier(`inscription/${largeur}: focus étape établissement`, await page.locator("#titre-classes").evaluate((e) => document.activeElement === e));
+    verifier(`inscription/${largeur}: focus étape établissement`, await focusSur(page, "titre-classes"), await page.evaluate(() => document.activeElement?.id));
     await page.getByRole("button", { name: "Continuer vers la vérification", exact: true }).click();
     verifier(`inscription/${largeur}: établissement obligatoire et focus`, /établissement/u.test(await page.locator("main").getByRole("alert").innerText()) && await page.locator("#etablissement").evaluate((e) => document.activeElement === e));
     await page.locator("#etablissement").fill("Lycée fictif Recette 102");

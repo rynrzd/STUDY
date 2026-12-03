@@ -6,9 +6,47 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: recette-connectee-${{ github.ref }}
+  group: recette-connectee-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 jobs:
+  regressions-navigateur:
+    name: Suite navigateur existante
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      APP_ENV: developpement
+      APP_ORIGIN: http://127.0.0.1:3102
+      SITE_BASE: http://127.0.0.1:3102
+      NAVIGATEUR_RECETTE: chromium
+      STUDY_ENV_ISOLE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: node node_modules/playwright-core/cli.js install --with-deps chromium
+      - name: Exécuter toutes les assertions navigateur existantes
+        run: |
+          set -euo pipefail
+          mkdir -p tests/.tmp/navigateur
+          node node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port 3102 > tests/.tmp/navigateur/serveur.log 2>&1 &
+          serveur_pid=$!
+          trap 'kill "$serveur_pid" 2>/dev/null || true' EXIT
+          for tentative in $(seq 1 60); do
+            if curl --silent --fail "$SITE_BASE/connexion" > /dev/null; then break; fi
+            sleep 2
+          done
+          curl --silent --fail "$SITE_BASE/connexion" > /dev/null
+          node --test --test-concurrency=1 "tests/navigateur/*.test.mjs" | tee tests/.tmp/navigateur/resultats.txt
+      - name: Rapport de la suite navigateur
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: regressions-navigateur-${{ github.sha }}
+          path: tests/.tmp/navigateur/
   design-mobile:
     name: Interface réelle, clavier et cinq largeurs
     runs-on: ubuntu-latest
