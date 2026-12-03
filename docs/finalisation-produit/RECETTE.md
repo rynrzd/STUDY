@@ -1,11 +1,11 @@
 # Recette #106
 
-PR brouillon [#107](https://github.com/rynrzd/STUDY/pull/107), base `1d950ec`. Le runner GitHub provisionne GoTrue, PostgREST, Storage, Mailpit et PostgreSQL jetables. Les seuls chemins d’écriture visés sont synthétiques. Le stockage Docker du poste Cloud a refusé la couche PostgreSQL avec `no space left on device`. La [recette GitHub](https://github.com/rynrzd/STUDY/actions/runs/47217501399) joue les étapes connectées.
+PR brouillon [#107](https://github.com/rynrzd/STUDY/pull/107), base `1d950ec`. Le runner GitHub provisionne GoTrue, PostgREST, Storage, Mailpit et PostgreSQL jetables. Les seuls chemins d’écriture visés sont synthétiques. Le stockage Docker du poste Cloud a refusé la couche PostgreSQL avec `no space left on device`. La [recette GitHub sur 4b24814](https://github.com/rynrzd/STUDY/actions/runs/47219237472) confirme les budgets, les trois moteurs PWA et les premières étapes de la pile connectée, dont Auth/Storage, OTP et restauration synthétique.
 
 | Domaine | Preuve obtenue | Éléments à valider pour le pilote |
 | --- | --- | --- |
 | Design et intuitivité | 175 contrôles UI sur sept largeurs, focus, cibles, erreurs, conservation des saisies. | Validation en usage par deux enseignants, clavier et lecteur d’écran de tous les espaces. |
-| Mobile | Installation admissible Chromium, hors ligne 503, reprise. | Installation et navigation standalone sur iPhone et Android physiques, effet du clavier et des zones sûres. |
+| Mobile | Installation admissible Chromium, hors ligne 503 et reprise dans Chromium, Firefox et WebKit. | Installation et navigation standalone sur iPhone et Android physiques, effet du clavier et des zones sûres. |
 | Fonctionnalités | Suite navigateur existante, inscription OTP historique, scénarios métier et restauration authentique dans la CI isolée. | Recette connectée complète sur la tête candidate avec comptes profilés, changement de compte, invitations et reprise. |
 | Sécurité | Audits npm complet et production sans alerte. Tests RLS et Auth/Storage, garde MFA et non-indexation. | Matrice complète des droits, courses Auth, comptes fournisseurs consentants et vérification de restauration scolaire. |
 | Performance | Six budgets de laboratoire et protocole de charge bornée. | Charge avec volumes d’établissement, preview hébergée isolée et signaux terrain. |
