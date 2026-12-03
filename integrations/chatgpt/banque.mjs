@@ -16,10 +16,11 @@ export const enonce=(c,e)=>({matiere:c.matiere,niveau:c.niveau,voie:c.voie,serie
 export const cours=c=>({...fiche(c),points:c.points,objectifs:c.objectifs,parties:c.parties,vocabulaire:c.vocabulaire,precisionSource:c.precisionSource});
 export function rechercherChapitres(chapitres,{requete='',matiere,niveau,voie,serie,limite=5,curseur=0}={}){
   const q=normaliser(requete), termes=mots(q);
-  const cM=matiere?(alias[compact(matiere)]??compact(matiere)):null;
+  const cM=matiere?(chapitres.find(c=>compact(c.matiere)===compact(matiere))?.cleMatiere??alias[compact(matiere)]??compact(matiere)):null;
   const n=niveau?normaliser(niveau):termes.find(t=>['seconde','premiere','terminale'].includes(t))??null;
   const s=serie?compact(serie):termes.find(t=>['sti2d','stmg','stl','st2s','std2a','sthr','s2tmd','stav'].includes(t))??null;
   const v=voie?normaliser(voie):s?'technologique':termes.find(t=>['generale','technologique','professionnelle'].includes(t))??null;
+  if(v==='professionnelle')return {resultats:[],total:0,prochain_curseur:null}; // The current editorial catalogue covers general and technological tracks only.
   const candidats=chapitres.filter(c=>(!cM||c.cleMatiere===cM)&&(!n||c.niveau===n||c.niveau==='tous')&&(!v||c.voie===v||c.voie==='toutes')&&(!s||!c.serie||compact(c.serie)===s));
   // Detect explicitly named disciplines in natural language, but do not infer permissions.
   const noms=new Set(chapitres.map(c=>c.cleMatiere));
