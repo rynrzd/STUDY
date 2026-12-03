@@ -104,7 +104,7 @@ export default function PageConfidentialite() {
           scolaires, qui suivent le contrat de l&apos;établissement.
         </p>
 
-        <div className="mt-10 overflow-x-auto">
+        <div className="mt-10 overflow-x-auto" role="region" aria-label="Durées de conservation" tabIndex={0}>
           <table className="w-full min-w-[40rem] border-collapse text-[length:var(--text-tableau)] leading-[var(--text-tableau--line-height)]">
             <caption className="sr-only">Durées de conservation annoncées</caption>
             <thead>
@@ -143,7 +143,7 @@ export default function PageConfidentialite() {
           contrat de sous-traitance.
         </p>
 
-        <div className="mt-10 overflow-x-auto">
+        <div className="mt-10 overflow-x-auto" role="region" aria-label="Sous-traitants" tabIndex={0}>
           <table className="w-full min-w-[40rem] border-collapse text-[length:var(--text-tableau)] leading-[var(--text-tableau--line-height)]">
             <caption className="sr-only">Sous-traitants et données confiées</caption>
             <thead>
