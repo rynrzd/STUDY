@@ -3,12 +3,16 @@ on:
   pull_request:
     paths:
       - 'integrations/chatgpt/**'
+      - 'src/lib/banque-*.ts'
+      - 'src/lib/projet-professeur.ts'
       - '.github/workflows/chatgpt-plugin.yml'
   push:
     branches:
       - codex/avecstudy-chatgpt-plugin
     paths:
       - 'integrations/chatgpt/**'
+      - 'src/lib/banque-*.ts'
+      - 'src/lib/projet-professeur.ts'
       - '.github/workflows/chatgpt-plugin.yml'
 permissions:
   contents: read
@@ -28,3 +32,9 @@ jobs:
           cache-dependency-path: integrations/chatgpt/package-lock.json
       - run: npm ci --ignore-scripts
       - run: npm test
+      - run: npm ci --ignore-scripts
+        working-directory: .
+      - run: node scripts/export-banque.mjs
+      - run: node --test test-banque.mjs
+        env:
+          AVECSTUDY_BANQUE: '1'
