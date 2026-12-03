@@ -29,19 +29,23 @@ La [CI 47111927842](https://github.com/rynrzd/STUDY/actions/runs/47111927842), s
 
 L'instrumentation limitée au test observe les appels réels de `HTMLElement.focus` sans déplacer le focus à la place du produit. Dans les dix échecs, le titre a bien `tabIndex=-1`, aucun ancêtre `inert`, mais **`visibility:hidden` au moment de l'appel**. Le navigateur ignore donc cet appel. La trace réfute l'hypothèse d'un callback simplement annulé avant tout appel.
 
-Le correctif fait attendre, par `requestAnimationFrame`, la visibilité réelle de l'étape et la présence de ses rectangles avant le transfert unique du focus. Il ne modifie ni les animations ni les assertions. L'attente est annulée au nettoyage de l'effet ; l'étape précédente n'est enregistrée qu'après le transfert. **Le passage vert de cette correction reste à confirmer par la CI suivante.** La tentative locale de typecheck/lint a été interrompue sous contrainte mémoire et ne figure pas parmi les réussites.
+Le correctif fait attendre, par `requestAnimationFrame`, la visibilité réelle de l'étape et la présence de ses rectangles avant le transfert unique du focus. Il ne modifie ni les animations ni les assertions. L'attente est annulée au nettoyage de l'effet ; l'étape précédente n'est enregistrée qu'après le transfert.
+
+**Rouge → vert vérifié :** [run 47171350101, job 144485260246](https://github.com/rynrzd/STUDY/actions/runs/47171350101/job/144485260246), tête de PR `818170a08e75f5ff2d6c67564cd8a76a45aaf70b`, fusion temporaire testée `242a3ed0579c9f05d532f1ba3e4fdb57bd57f30f` : **110/110 contrôles réussis, zéro échec**, rapport du `2026-12-03T18:15:04.947Z`. Les dix observations de focus montrent désormais `visibility:visible` et le bon identifiant actif. Le [rapport complet avec provenance](preuves/reprise/design-818170a.json) et [deux captures inspectées](preuves/reprise/design-818170a/README.md) sont conservés. La tentative locale de typecheck/lint avait été interrompue sous contrainte mémoire et ne figure pas parmi les réussites.
 
 ## Barème de lecture des captures et notes de périmètre
 
 Ces notes concernent les trois écrans effectivement capturés et le formulaire parcouru ; elles ne certifient pas tous les espaces privés de l'application. Chaque critère vaut deux points. Les évaluations de lisibilité et d'identité sont des jugements de revue visuelle, distingués des assertions automatiques.
 
-| Dimension | Décomposition sur `a80af02` | Note de ce périmètre |
+| Dimension | Décomposition après le focus validé sur `818170a` | Note de ce périmètre |
 |---|---|---|
 | Design | Identité baie/blush 2 ; hiérarchie des titres 2 ; cohérence des trois écrans 2 ; lisibilité des valeurs sur petit écran 1 ; feedback d'erreur 1 | **8/10** |
-| Intuitivité | Quatre étapes explicites 2 ; retour/conservation 2 ; guidage des champs 1 ; clavier et focus 1 ; tâches mesurées avec des utilisateurs 0 | **6/10**, focus encore rouge sur ce SHA |
+| Intuitivité | Quatre étapes explicites 2 ; retour/conservation 2 ; guidage des champs 1 ; clavier et focus 2 ; tâches mesurées avec des utilisateurs 0 | **7/10** |
 | Mobile | Cinq largeurs sans débordement 2 ; commandes ciblées de 44 px 2 ; réduction des animations 2 ; lisibilité à 320 px 1 ; essai Safari sur appareil réel 0 | **7/10** |
 
-La capture `classes-320.png` de cet artefact a été inspectée : la composition et la progression tiennent dans l'écran, mais les valeurs classe/matière sont tronquées dans les deux colonnes. Le message d'établissement vide demeure affiché après remplissage jusqu'à une nouvelle validation. Ces observations expliquent les points non attribués. Un focus corrigé permettrait de réévaluer le critère clavier, après preuve verte ; il ne remplace ni les essais utilisateurs ni Safari.
+La capture `classes-320.png` a été inspectée dans les artefacts `a80af02` et `818170a` : la composition et la progression tiennent dans l'écran, mais les valeurs classe/matière sont tronquées dans les deux colonnes. Le message d'établissement vide demeure affiché après remplissage jusqu'à une nouvelle validation. Ces observations expliquent les points non attribués. La preuve verte du focus ajoute un point au critère clavier ; elle ne remplace ni les essais utilisateurs ni Safari.
+
+Deux assertions supplémentaires par largeur ciblent ces défauts : disparition du message après correction du lycée et largeur du texte de classe/matière dans les champs. Les **110 assertions existantes sont conservées** ; le harnais passe à 120 contrôles. Leur cycle rouge → vert est suivi séparément, sans annoncer leur réussite à partir du passage à 110 contrôles.
 
 ## Défauts constatés dans les espaces connectés
 

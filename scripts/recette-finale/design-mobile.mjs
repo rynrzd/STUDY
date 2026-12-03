@@ -91,8 +91,21 @@ try {
     await page.getByRole("button", { name: "Continuer vers la vérification", exact: true }).click();
     verifier(`inscription/${largeur}: établissement obligatoire et focus`, /établissement/u.test(await page.locator("main").getByRole("alert").innerText()) && await page.locator("#etablissement").evaluate((e) => document.activeElement === e));
     await page.locator("#etablissement").fill("Lycée fictif Recette 102");
+    verifier(`inscription/${largeur}: erreur établissement levée après correction`, await page.locator("main").getByRole("alert").filter({ hasText: /Indique le nom de ton lycée ou de ton établissement/u }).count() === 0);
     await page.locator("#classe-0").fill("Première STI2D2");
     await page.locator("#matiere-0").selectOption("Mathématiques");
+    const libelles = await page.locator("#classe-0, #matiere-0").evaluateAll((champs) => champs.map((champ) => {
+      const style = getComputedStyle(champ);
+      const contexte = document.createElement("canvas").getContext("2d");
+      if (!contexte) throw new Error("Mesure du texte indisponible.");
+      contexte.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      const texte = champ instanceof HTMLSelectElement ? champ.selectedOptions[0].textContent : champ.value;
+      const espacement = Number.parseFloat(style.letterSpacing) || 0;
+      const largeurTexte = contexte.measureText(texte).width + espacement * Math.max(0, texte.length - 1);
+      const disponible = champ.clientWidth - Number.parseFloat(style.paddingLeft) - Number.parseFloat(style.paddingRight);
+      return { id: champ.id, largeurTexte, disponible };
+    }));
+    verifier(`inscription/${largeur}: libellés classe et matière non tronqués`, libelles.every((champ) => champ.largeurTexte <= champ.disponible + 1), libelles);
     verifier(`inscription/${largeur}: STI2D2 technologique`, /programme technologique/u.test(await page.locator("main").innerText()));
     const cibles = await page.locator('main button[aria-label^="Revenir"], main button[aria-label^="Retirer"], main button[aria-label^="Afficher"], main button').evaluateAll((elements) => elements.filter((e) => /Revenir|Retirer|Afficher|Ajouter/u.test(e.getAttribute("aria-label") ?? e.textContent)).filter((e) => e.getBoundingClientRect().width > 0 && !e.closest('[inert]')).map((e) => ({ nom: e.getAttribute("aria-label") ?? e.textContent.trim(), largeur: e.getBoundingClientRect().width, hauteur: e.getBoundingClientRect().height })));
     verifier(`inscription/${largeur}: cibles tactiles 44px`, cibles.every((e) => e.largeur >= 44 && e.hauteur >= 44), cibles);
