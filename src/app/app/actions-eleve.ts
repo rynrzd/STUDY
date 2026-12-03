@@ -61,6 +61,7 @@ export async function marquerFait(_precedent: EtatEleve, donnees: FormData): Pro
 
   revalidatePath("/app");
   revalidatePath("/app/devoirs");
+  revalidatePath(`/app/devoirs/${analyse.data.devoir}`);
   return {
     etat: "ok",
     message: analyse.data.fait === "oui" ? "Marqué comme fait." : "Remis à faire.",
