@@ -255,6 +255,7 @@ export async function scenarioFichiers({ navigateur, base, terrain, sql, verifie
         `HTTP ${parTemoin.statut}`,
       );
 
+      await exigerPage(anonyme.page, base, "/connexion", { attendu: "/connexion" });
       const parPersonne = await telecharger(anonyme.page);
       verifier(
         parPersonne.statut !== 200,
