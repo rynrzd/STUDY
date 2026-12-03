@@ -1,25 +1,65 @@
-# AvecStudy pour ChatGPT · prototype MCP
+# AvecStudy pour ChatGPT · #103
 
-Chercher un exercice dans la démonstration publique d’AvecStudy, puis demander un indice ou un corrigé. Le résultat de recherche ne révèle pas la réponse. Une notion absente retourne zéro résultat.
+Serveur MCP de révision en français. Le mode invité ne lit aucun compte et n'enregistre rien. Le mode compte (recette uniquement) utilise la connexion existante AvecStudy, le consentement, OAuth authorization code + PKCE S256 et des jetons opaques à portée limitée.
 
-Aucun compte, aucune classe, aucune base Supabase, aucun secret. Le serveur ne fait aucune requête vers le site : il lit une copie du catalogue public de la page d’accueil. Les exercices de l’espace connecté et la banque pédagogique privée sont exclus. Le prototype n’est pas une extension de connexion et ne donne pas accès aux copies ou aux devoirs.
+## Banque pédagogique
 
-## Vérification locale
-Avec Node 24, depuis le dépôt :
+Depuis la racine du dépôt, Node 24 :
 
 ```sh
+npm ci
 cd integrations/chatgpt
 npm ci
-npm run catalogue:sync  # seulement pour actualiser la copie publique
-npm test
-npm start                        # http://127.0.0.1:3101/mcp
+node scripts/export-banque.mjs
+AVECSTUDY_BANQUE=1 node --test test-banque.mjs
+AVECSTUDY_BANQUE=1 npm start
 ```
 
-## Test dans ChatGPT
-Déployer **uniquement ce sous-dossier** dans un projet Vercel séparé (aucune variable privée et aucun domaine de production), ou utiliser un tunnel de développement pris en charge. Ne pas modifier le projet Vercel du site. L’URL doit être joignable par ChatGPT et supporter le protocole MCP via HTTPS. Une page de connexion Vercel sur cette URL empêche le test anonyme : ne pas désactiver la protection du site principal.
+L'export est généré à partir des sources éditoriales de la branche, jamais de Supabase ou des cours privés. Les identifiants sont conservés. Le fichier banque.generated.json est ignoré par Git. Sans AVECSTUDY_BANQUE=1, seule la démonstration historique est chargée ; ce mode ne garantit ni niveau ni filière. Les exercices rédactionnels ou les calculs éditoriaux sans réponse structurée ne reçoivent pas de note automatique. Ne pas intégrer une branche #102 non validée.
 
-Sur ChatGPT web, si le compte affiche **Plugins → + → Add custom MCP server**, renseigner « AvecStudy », l’URL HTTPS terminée par `/mcp` et « No authentication ». Installer le plugin personnel, ouvrir Work et le sélectionner avec `@`. L’ajout n’est pas pris en charge sur mobile ; l’accès à l’ajout personnalisé dépend du compte. Ne pas transmettre le code d’accès d’une classe, la clé d’une base ou un secret dans le chat.
+## Recette connectée (non activée en production)
 
-Essais : « AvecStudy, donne-moi un exercice sur la trigonométrie sans la réponse », « Donne-moi un indice », puis « Montre-moi le corrigé ». Vérifier aussi une notion absente comme « Rotterdam ». La publication publique dans le répertoire est une étape distincte.
+Utiliser exclusivement un site et une base de recette avec comptes et données **fictifs**. Faire vérifier le rôle SQL dédié avant utilisation. Le fichier schema-recette.sql est un fixture de recette, pas une migration de production. Il crée le schéma isolé study_plugin et un rôle sans accès direct aux tables scolaires ; provisionner séparément son login de recette avec un secret aléatoire et vérifier l'absence de droits hérités. Ne jamais utiliser un compte postgres ou une service_role pour cette connexion. Les données scolaires restent derrière les fonctions AvecStudy existantes, sous le jeton du compte scolaire et les politiques RLS.
 
-[Guide OpenAI : connecter et tester un plugin](https://developers.openai.com/plugins/deploy/connect-chatgpt)
+Variables serveur du site, uniquement en recette :
+
+- APP_ENV=recette ; APP_ORIGIN=https://<site-recette>
+- AVECSTUDY_CHATGPT_OAUTH=1
+- CHATGPT_OAUTH_RESOURCE=https://<mcp-recette>/mcp
+- CHATGPT_OAUTH_CLIENT_ID : identifiant du client public préenregistré
+- CHATGPT_OAUTH_REDIRECT_URI : callback exact fourni par ChatGPT, HTTPS sur chatgpt.com
+- CHATGPT_OAUTH_SIGNING_KEY : 32 octets aléatoires encodés en base64, secret serveur
+- CHATGPT_OAUTH_DATABASE_URL : connexion PostgreSQL restreinte de recette
+
+Variables du projet MCP séparé :
+
+- AVECSTUDY_BANQUE=1 (générer le fichier depuis le checkout complet avant de préparer le sous-dossier à déployer)
+- AVECSTUDY_ENV=recette ; AVECSTUDY_COMPTE_ACTIVE=1
+- AVECSTUDY_OAUTH_RESOURCE=https://<mcp-recette>/mcp
+- AVECSTUDY_OAUTH_ISSUER=https://<site-recette>
+
+Aucune clé Supabase, aucun mot de passe, aucune clé de signature du site dans le serveur MCP. Découverte OAuth : /.well-known/oauth-protected-resource côté MCP ; /.well-known/oauth-authorization-server côté site. Le client OAuth public est configuré explicitement ; pas de registration dynamique ni de refresh token dans ce lot. Jeton limité à une heure et à la durée de la session site. La déconnexion du site rend son accès inutilisable. Les droits des professeurs ne permettent pas d'enregistrer au nom d'un élève. Les élèves peuvent enregistrer une tentative seulement après consentement et validation explicite.
+
+## Test automatisé
+
+```sh
+# racine
+node --conditions=react-server --test tests/unite/chatgpt-oauth.test.ts
+npm run typecheck
+# sous-dossier integrations/chatgpt
+npm test
+node --test test-compte.mjs
+AVECSTUDY_BANQUE=1 node --test test-banque.mjs
+```
+
+Le test du transport MCP connecté utilise une API scolaire fictive. Le test OAuth utilise PGlite isolé. Ces tests ne remplacent pas le parcours réel dans ChatGPT et Supabase.
+
+## Critères de recette avant publication
+
+1. Installer le MCP sur un projet séparé, jamais sur le domaine production. Dans ChatGPT, configurer OAuth avec l'identifiant et le callback exacts du client de recette. Vérifier la connexion navigateur, le retour au plugin, le rôle et la reprise de la requête.
+2. Tester invité, élève, professeur, compte suspendu, session expirée, consentement refusé, rôle admin et appareil partagé. Vérifier l'absence de données d'une autre classe. Essayer de rejouer le code et de changer le redirect URI.
+3. Soumettre une réponse réelle à un exercice scolaire fictif : confirmer l'apparition de la tentative dans la progression habituelle. Rejouer le même client_id : aucune tentative supplémentaire. Vérifier l'échec réseau et les erreurs d'autorisation.
+4. Soumettre un exercice éditorial fictif : retrouver le résultat dans /app/integrations/chatgpt depuis Réviser, puis tester effacement et révocation. Aucun enregistrement en invité. Ne pas transmettre de données nominatives.
+5. Contrôler le widget natif mobile/PC, la navigation clavier, le thème sombre et la correction seulement sur demande. Vérifier les conditions OpenAI de publication et la confidentialité / protection des mineurs avec le responsable de traitement, puis obtenir la validation explicite avant une quelconque ouverture aux comptes réels.
+
+Ne pas fusionner, déployer, appliquer une migration de production ou déclarer #103 terminé sans ces preuves. Le mode connecté est verrouillé au seul environnement de recette.
