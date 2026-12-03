@@ -1,0 +1,103 @@
+✖ la recette refuse une clé vide que chargerEnv reprendrait de production (4050.7166ms)
+✖ la recette refuse le projet historique même sans fichier de production local (4218.6865ms)
+✖ la recette refuse un site différent de l'origine CSRF (4215.2829ms)
+✖ le processus enfant reçoit l'interdiction de charger les fichiers de production (10065.0687ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 27982.6462
+
+✖ failing tests:
+
+test at tests\unite\recette-isolee.test.mjs:30:1
+✖ la recette refuse une clé vide que chargerEnv reprendrait de production (4050.7166ms)
+  AssertionError [ERR_ASSERTION]: Recette isolée : configuration acceptée (9 variables, projet distinct de la production, origine locale).
+  
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///C:/Users/RAYAN/Documents/Codex/2026-12-03/reprends-et-termine-int-gralement-la/study/tests/unite/recette-isolee.test.mjs:32:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.start (node:internal/test_runner/test:1096:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unite\recette-isolee.test.mjs:36:1
+✖ la recette refuse le projet historique même sans fichier de production local (4218.6865ms)
+  AssertionError [ERR_ASSERTION]: Recette isolée : configuration acceptée (9 variables, projet distinct de la production, origine locale).
+  
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///C:/Users/RAYAN/Documents/Codex/2026-12-03/reprends-et-termine-int-gralement-la/study/tests/unite/recette-isolee.test.mjs:38:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unite\recette-isolee.test.mjs:40:1
+✖ la recette refuse un site différent de l'origine CSRF (4215.2829ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///C:/Users/RAYAN/Documents/Codex/2026-12-03/reprends-et-termine-int-gralement-la/study/tests/unite/recette-isolee.test.mjs:41:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unite\recette-isolee.test.mjs:43:1
+✖ le processus enfant reçoit l'interdiction de charger les fichiers de production (10065.0687ms)
+  AssertionError [ERR_ASSERTION]: (node:12176) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+  (Use `node --trace-deprecation ...` to show where the warning was created)
+  'C:\Program' n’est pas reconnu en tant que commande interne
+  ou externe, un programme exécutable ou un fichier de commandes.
+  Recette isolée : configuration acceptée (9 variables, projet distinct de la production, origine locale).
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///C:/Users/RAYAN/Documents/Codex/2026-12-03/reprends-et-termine-int-gralement-la/study/tests/unite/recette-isolee.test.mjs:45:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,74 @@
+name: Recette connectée isolée Supabase
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: recette-connectee-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  auth-storage-parcours:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.5.0
+      - name: Pile locale, sans projet hébergé
+        run: |
+          mkdir -p tests/.tmp/stack/supabase tests/.tmp/rapports
+          cp scripts/recette-isolee/supabase.toml tests/.tmp/stack/supabase/config.toml
+          supabase --help > tests/.tmp/rapports/supabase-help.txt
+          supabase start --help > tests/.tmp/rapports/start-help.txt
+          docker network create -o 'com.docker.network.bridge.host_binding_ipv4=127.0.0.1' study-test-local
+          supabase start --workdir tests/.tmp/stack --network-id study-test-local -x realtime,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor > tests/.tmp/supabase-start.log 2>&1
+          supabase status --workdir tests/.tmp/stack -o json > tests/.tmp/stack-status.json
+          node scripts/recette-isolee/configurer-ci.mjs
+          node scripts/recette-isolee/lancer.mjs --verifier
+      - name: Migrations depuis une base vide et buckets privés
+        run: |
+          set -o pipefail
+          node scripts/recette-isolee/lancer.mjs -- node scripts/migrations.mjs --appliquer | tee tests/.tmp/rapports/migrations.txt
+          node scripts/recette-isolee/lancer.mjs -- node scripts/migrations.mjs --verifier | tee tests/.tmp/rapports/migrations-idempotence.txt
+          node scripts/recette-isolee/lancer.mjs -- node scripts/provisionner-buckets.mjs --appliquer | tee tests/.tmp/rapports/buckets.txt
+      - name: Auth et Storage réels, accès croisés et révocation
+        run: |
+          set -o pipefail
+          node scripts/recette-isolee/lancer.mjs -- node --conditions=react-server scripts/recette-finale/auth-storage.mjs | tee tests/.tmp/rapports/auth-storage.txt
+      - name: Comptes synthétiques, navigateur et compilation
+        run: |
+          node scripts/recette-isolee/lancer.mjs -- node scripts/bootstrap-editeur.mjs --prenom Recette --nom Synthetique
+          node node_modules/playwright-core/cli.js install --with-deps chromium
+          node scripts/recette-isolee/lancer.mjs -- node node_modules/next/dist/bin/next build > tests/.tmp/rapports/build.txt 2>&1
+      - name: Parcours connectés dans Chromium réel
+        run: |
+          set -o pipefail
+          node scripts/recette-isolee/lancer.mjs -- node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3101 > tests/.tmp/serveur.log 2>&1 &
+          for tentative in $(seq 1 60); do
+            if curl --silent --fail http://127.0.0.1:3101/connexion > /dev/null; then break; fi
+            sleep 2
+          done
+          curl --silent --fail http://127.0.0.1:3101/connexion > /dev/null
+          node scripts/recette-isolee/lancer.mjs -- node --conditions=react-server scripts/recette/connectee.mjs | tee tests/.tmp/rapports/connectee.txt
+      - name: Rapports sans secrets ni données réelles
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: recette-connectee-${{ github.sha }}
+          path: |
+            tests/.tmp/rapports/
+            docs/recette-finale/preuves/reprise/auth-storage.json
+          if-no-files-found: warn
+      - name: Arrêt de la pile jetable
+        if: always()
+        run: supabase stop --workdir tests/.tmp/stack

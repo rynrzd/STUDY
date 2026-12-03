@@ -32,6 +32,12 @@ import { scenarioModeration } from "./scenario-moderation.mjs";
 import { scenarioRemisesIndividuelles } from "./scenario-remises-individuelles.mjs";
 import { scenarioContraste } from "./scenario-contraste.mjs";
 
+// Ce scénario crée et supprime des comptes : une exécution directe avec
+// .env.local ne doit jamais atteindre le projet historique.
+if (process.env.STUDY_ENV_ISOLE !== "1" || process.env.APP_ENV !== "recette") {
+  console.error("Recette connectée refusée : utiliser scripts/recette-isolee/lancer.mjs avec .env.recette.");
+  process.exit(1);
+}
 chargerEnv();
 
 const BASE = (process.env.SITE_BASE ?? "").replace(/\/+$/, "");
