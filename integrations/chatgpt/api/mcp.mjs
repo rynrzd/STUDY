@@ -32,6 +32,28 @@ function rechercher(requete, limite) {
   return {resultats:trouves.slice(0,limite).map(question), catalogue:'demonstration', niveau_verifie:false,
     ...(trouves.length?{}:{message:'Aucun exercice correspondant dans la démonstration publique. La banque complète n’est pas encore intégrée.'})};
 }
+function nombre(s) {
+  const v = s.trim().replaceAll(',', '.');
+  if (/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(v)) return Number(v);
+  const fraction = v.match(/^([+-]?\d+)\s*\/\s*([+-]?\d+)$/);
+  return fraction && Number(fraction[2]) !== 0 ? Number(fraction[1])/Number(fraction[2]) : NaN;
+}
+const texteComparable = s => s.normalize('NFC').trim().replace(/\s+/gu,' ').replaceAll('’',"'").toLocaleLowerCase('fr');
+function evaluer(x, reponse, unite) {
+  if (x.format === 'numerique') {
+    if (x.unite && unite !== x.unite) return {statut:'unite_a_verifier', unite_attendue:x.unite};
+    if (!x.unite && unite) return {statut:'unite_a_verifier'};
+    const n = nombre(reponse), attendu = nombre(x.reponse);
+    if (!Number.isFinite(n)) return {statut:'format_invalide'};
+    if (!Number.isFinite(attendu)) return {statut:'non_evaluable'};
+    return {statut:Math.abs(n-attendu)<=1e-9*Math.max(1,Math.abs(attendu))?'correct':'incorrect', tolerance_relative:1e-9};
+  }
+  if (x.format === 'choix' || x.format === 'ordre') {
+    if (x.format === 'choix' && !x.choix?.some(v=>texteComparable(v)===texteComparable(reponse))) return {statut:'format_invalide'};
+    return {statut:texteComparable(x.reponse)===texteComparable(reponse)?'correct':'incorrect'};
+  }
+  return {statut:'non_evaluable'};
+}
 function construire() {
   const serveur = new McpServer({ name: 'avecstudy', version: '0.1.0' }, {
     instructions: 'Catalogue de démonstration public d’AvecStudy. Ne pas demander de données scolaires personnelles. Lors d’un exercice, montrer l’énoncé sans correction, puis appeler aider_exercice seulement sur demande ou après une tentative. Ne pas inventer de résultat si la recherche est vide.',
@@ -54,6 +76,25 @@ function construire() {
     if (!x) return { ...sortie({ message: 'Exercice introuvable dans le catalogue public.' }), isError: true };
     return sortie({ id: x.id, titre: x.titre, source, ...(aide === 'indice' ? { indice: x.indice }
       : { reponse: x.reponse, explication: x.explication }) });
+  });
+  serveur.registerTool('construire_session_revision', {
+    title: 'Préparer une courte séance de révision',
+    description: 'Sélectionne des exercices publics distincts dans la démonstration. Ne garantit pas le niveau ou la difficulté et ne sauvegarde aucune réponse.',
+    inputSchema: {requete:z.string().trim().min(1).max(120), limite:z.number().int().min(1).max(5).default(3)},
+    annotations:lecture,
+  }, ({requete,limite})=>{
+    const r = rechercher(requete,limite);
+    return sortie({...r, nombre:r.resultats.length, duree_indicative_minutes:r.resultats.length*3, progression_verifiee:false});
+  });
+  serveur.registerTool('evaluer_reponse', {
+    title:'Vérifier une réponse à un exercice public',
+    description:'Évalue une tentative explicite sur un QCM, un calcul ou un ordre de mots. Ne donne pas le corrigé et ne stocke aucune réponse. Fournir l’unité séparément si nécessaire.',
+    inputSchema:{exercice_id:id,reponse:z.string().trim().min(1).max(500),unite:z.string().trim().max(20).optional()},
+    annotations:lecture,
+  }, ({exercice_id,reponse,unite})=>{
+    const x=index.get(exercice_id);
+    if (!x) return {...sortie({message:'Exercice public introuvable.'}),isError:true};
+    return sortie({id:x.id,...evaluer(x,reponse,unite)});
   });
   return serveur;
 }
