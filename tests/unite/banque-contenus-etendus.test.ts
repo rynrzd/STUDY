@@ -114,7 +114,10 @@ test("les nouvelles ressources éditoriales et leurs exercices sont uniques, vé
   }
   for (const parcours of PARCOURS_COMPLEMENTAIRES) {
     assert.ok(ids.has(parcours.ressourceId), parcours.ressourceId);
-    assert.equal(parcoursPourRessource(parcours.ressourceId), parcours);
+    const disponible = parcoursPourRessource(parcours.ressourceId);
+    assert.ok(disponible, parcours.ressourceId);
+    assert.deepEqual({ ...disponible, exercices: parcours.exercices }, parcours);
+    assert.deepEqual(disponible.exercices.slice(0, parcours.exercices.length), parcours.exercices);
     assert.ok(parcours.parties.length >= 2 && parcours.exercices.length >= 3, parcours.ressourceId);
     const partieIds = new Set(parcours.parties.map((p) => p.id));
     const exerciceIds = new Set(parcours.exercices.map((e) => e.id));

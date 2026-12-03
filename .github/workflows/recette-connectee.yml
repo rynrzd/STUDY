@@ -9,6 +9,48 @@ concurrency:
   group: recette-connectee-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  design-mobile:
+    name: Interface réelle, clavier et cinq largeurs
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      APP_ENV: developpement
+      APP_ORIGIN: http://127.0.0.1:3102
+      RECETTE_DESIGN_ORIGIN: http://127.0.0.1:3102
+      NAVIGATEUR_RECETTE: chromium
+      RECETTE_DESIGN_PHASE: avant
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Navigateur Chromium réel
+        run: node node_modules/playwright-core/cli.js install --with-deps chromium
+      - name: Aperçus synthétiques et inscription sans Supabase
+        run: |
+          set -euo pipefail
+          mkdir -p tests/.tmp/design
+          node node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port 3102 > tests/.tmp/design/serveur.log 2>&1 &
+          serveur_pid=$!
+          trap 'kill "$serveur_pid" 2>/dev/null || true' EXIT
+          for tentative in $(seq 1 60); do
+            if curl --silent --fail http://127.0.0.1:3102/connexion > /dev/null; then break; fi
+            sleep 3
+          done
+          curl --silent --fail http://127.0.0.1:3102/connexion > /dev/null
+          node scripts/recette-finale/design-mobile.mjs | tee tests/.tmp/design/navigateur.txt
+      - name: Captures et rapport UI, y compris en cas d'échec
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: recette-design-${{ github.sha }}
+          path: |
+            docs/recette-finale/preuves/reprise-design/
+            tests/.tmp/design/
+          if-no-files-found: warn
   audit-dependances:
     runs-on: ubuntu-latest
     timeout-minutes: 15

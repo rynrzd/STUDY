@@ -56,7 +56,10 @@ test("144 nouveaux cours et 432 activités distinctes, intégrés à la bonne di
     const classe=(fiche.niveau==="terminale"?"Terminale":fiche.niveau==="seconde"?"Seconde":"Première")+" "+(fiche.serie??(fiche.voie==="technologique"?"STI2D":"générale"));
     const cours={id:fiche.id,matiere:fiche.matiere,classe};
     assert.ok(chapitresDuCoursPourDevoir(cours).some(f=>f.id===fiche.id),fiche.id);
-    assert.equal(parcoursPourRessource(fiche.id),parcours,fiche.id);
+    const disponible = parcoursPourRessource(fiche.id);
+    assert.ok(disponible, fiche.id);
+    assert.deepEqual({ ...disponible, exercices: parcours.exercices }, parcours, fiche.id);
+    assert.deepEqual(disponible.exercices.slice(0, parcours.exercices.length), parcours.exercices, fiche.id);
     assert.equal(chapitreValidePourDevoir({...cours,matiere:fiche.matiere==="Mathématiques"?"Français":"Mathématiques"},fiche.id),false);
     assert.ok(parcours.parties.length>=2,fiche.id);
     assert.deepEqual(parcours.exercices.map(e=>e.niveau),["Découvrir","Appliquer","Approfondir"],fiche.id);

@@ -26,7 +26,10 @@ test("24 chapitres éditoriaux supplémentaires et 72 exercices indépendants r�
     const sujet = `${fiche.matiere} / ${fiche.titre.toLocaleLowerCase("fr")}`;
     assert.equal(sujets.has(sujet), false, `chapitre dupliqué : ${sujet}`);
     sujets.add(sujet);
-    assert.equal(parcoursPourRessource(fiche.id), parcours, `parcours non relié : ${fiche.id}`);
+    const disponible = parcoursPourRessource(fiche.id);
+    assert.ok(disponible, `parcours non relié : ${fiche.id}`);
+    assert.deepEqual({ ...disponible, exercices: parcours.exercices }, parcours, fiche.id);
+    assert.deepEqual(disponible.exercices.slice(0, parcours.exercices.length), parcours.exercices, fiche.id);
     assert.equal(RESSOURCES_BANQUE.find((f) => f.id === fiche.id), fiche);
     assert.deepEqual(fiche.points, parcours.objectifs, `objectifs désynchronisés : ${fiche.id}`);
     const premierExercice = parcours.exercices[0];

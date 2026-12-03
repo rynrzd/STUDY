@@ -1,0 +1,70 @@
+# Reprise pédagogique du 3 décembre 2026 — mission #102
+
+## État quantifié et décision
+
+Le catalogue conserve les **327 chapitres et les 1 028 exercices** du SHA `90b59473b2c1e2ff9cf36b28369d241b1d19eae9`. Le lot ajoute **138 activités originales**, soit **1 166 exercices**. Les dix chapitres de mathématiques et les dix de physique-chimie proposent désormais chacun dix exercices. Chaque chapitre du catalogue possède les trois difficultés.
+
+**L'objectif global n'est pas atteint : 307 chapitres restent sous dix exercices, et 2 104 activités manquent encore au seuil quantitatif.** Ces manques ne sont pas comblés par des variantes numériques ou par des questions génériques appliquées au titre. La différence pédagogique et l'exhaustivité ne se déduisent pas d'un compteur. Une validation par des enseignants de chaque discipline reste nécessaire.
+
+La mesure provient de `node --conditions=react-server scripts/recette-finale/objectif-exercices.mjs` : [rapport détaillé](preuves/objectif-exercices.json), [table par matière](preuves/objectif-exercices.md). Le rapport donne, pour chaque chapitre, le nombre d'activités, les trois difficultés, les liens vers les parties et les activités manquantes.
+
+## Activités effectivement ajoutées
+
+Les textes sont saisis dans `src/lib/banque-exercices-maths.ts` et `src/lib/banque-exercices-physique.ts`. Chaque activité possède un énoncé autonome, un indice et un corrigé rédigé pour le problème. L'assemblage ne dérive que son identifiant et sa rubrique ; il ne génère ni question, ni calcul, ni corrigé.
+
+| Chapitre | Exercices avant → après | Capacités ajoutées, au-delà d'une substitution de nombres |
+|---|---:|---|
+| Proportions | 3 → 10 | ensemble de référence, diagramme circulaire, retrouver le total, pondération de groupes, proportion de proportion, points de pourcentage, représentativité |
+| Trigonométrie | 3 → 10 | croquis et changement d'angle, fonction réciproque, retrouver l'hypoténuse, pente en pourcentage, modélisation d'une échelle, cohérence des mesures |
+| Second degré | 3 → 10 | signe du sommet, symétrie, compléter le carré, racines, domaine restreint, optimisation d'aire, inéquation |
+| Suites | 3 → 10 | raisons et signes, modélisation additive, décroissance multiplicative, comparaison des modèles, récurrence, limite d'extrapolation |
+| Fonctions affines | 3 → 10 | axes et antécédents, proportionnalité, deux points non nuls, tracé, comparaison de tarifs, impossibilité d'une droite verticale comme graphe |
+| Statistiques | 3 → 10 | tri, dispersion, moyenne pondérée, médiane paire avec convention explicite, réunion de groupes, sensibilité aux valeurs extrêmes, construction de contre-exemples |
+| Suites arithmétiques | 3 → 10 | raison négative, rang initial, déduire une raison, seuil entier, trace de boucle, cumul et fin de validité d'un stock |
+| Dérivation | 3 → 10 | unités, lecture graphique, limite d'un taux, tangente, cas affine, moyenne et instantanée, erreur d'approximation locale |
+| Probabilités conditionnelles | 3 → 10 | condition de définition, complément, chemins et probabilité totale, inversion du conditionnement, indépendance, taux de défaut et tirage sans remise |
+| Exponentielle | 4 → 10 | positivité, contre-exemple à une fausse identité, quotient, monotonie d'une composée, seuil continu/discret et décroissance continue |
+| Loi d'Ohm | 3 → 10 | conversions, caractéristique graphique, résistance ou courant inconnu, proportionnalité, domaine de validité, signes algébriques |
+| Puissance et énergie | 3 → 10 | dimensions, joule/kWh, durée, régimes successifs, coût explicitement fictif, veille, encadrement pour puissance variable |
+| Période et fréquence | 3 → 10 | intervalles entre sommets, tours/minute, divisions temporelles, nombre de périodes, amplitude/efficace, répétition non établie, comparaison de fréquences |
+| Quantité de matière et dilution | 3 → 10 | volumes et unités, masse molaire, prélèvement, facteurs successifs, mélange pondéré, conservation de la quantité transférée |
+| Loi des nœuds | 3 → 10 | charge conservée, convention de signe, plusieurs entrées, unités mixtes, deux nœuds, tolérances, problème sous-déterminé |
+| Tension sinusoïdale | 3 → 10 | crête à crête, demi-période, expression temporelle, oscillogramme, moyenne/efficace, décalage continu et effet thermique |
+| Titrage | 4 → 10 | quantités/concentrations, différence de lectures de burette, stœchiométrie, dilution avant dosage, dépassement et sensibilité à une mesure |
+| Ondes | 3 → 10 | matière/perturbation, directions, retard, changement de milieu, aller-retour d'un écho, phase et encadrement de célérité |
+| Optique | 3 → 10 | rayons et construction, image réelle/virtuelle, conjugaison orientée, grandissement, objet au foyer, loupe et contrôle du signe |
+| Acide-base | 3 → 10 | couples à un proton, charges, rapport des concentrations, pH non entier, dilution sous hypothèses, température et mélange de solutions |
+
+Les nouveaux exercices incluent du calcul, de la rédaction, des constructions graphiques demandées dans l'énoncé, des diagnostics d'erreur, des contre-exemples et de la modélisation. Ils ne constituent pas une validation du niveau de difficulté par un enseignant. Les anciens QCM sont conservés sans changement.
+
+## Préservation, tests et compatibilité
+
+`tests/fixtures/banque-90b5947.json` a été extrait du catalogue initial avant l'enrichissement. Il contient les identifiants historiques et des empreintes SHA-256, sans recopier les cours ni les corrigés. Le test vérifie les **327 leçons intégrales hors liste d'exercices** et le contenu complet de chaque activité historique : aucun ancien identifiant, énoncé, indice, choix, réponse ou corrigé ne peut disparaître ou changer silencieusement.
+
+Les tests de profondeur commencent par constater le manque : mathématiques `maths-proportion : 3/10`, puis physique-chimie `pc-puissance : 3/10` ([échec physique conservé](preuves/pedagogie-pc-avant.txt)). Après enrichissement, ils vérifient le seuil de dix, les trois difficultés, l'unicité textuelle, le rattachement à une vraie partie, les indices et les corrections ; les QCM historiques gardent leurs contraintes.
+
+Les anciens lots éditoriaux restent inchangés. Quatre tests qui exigeaient l'identité mémoire entre un lot brut et la vue enrichie comparent désormais **la leçon entière et toutes les activités initiales dans leur ordre exact**. Aucun seuil de qualité, nombre historique ni contrôle d'accès n'est diminué. La préservation cryptographique complète est vérifiée en plus.
+
+Les consommateurs utilisent toujours `PARCOURS_BANQUE`, `parcoursPourRessource` et les mêmes types TypeScript. Le plugin #103 peut lire directement les nouvelles activités par cette couche commune ; aucune copie du catalogue, nouvelle base ou modification de sa branche n'est introduite. Le branchement effectif et la recette du plugin restent du ressort de #103.
+
+Les résultats effectivement exécutés sont conservés dans [tests mathématiques ciblés](preuves/pedagogie-maths-apres.txt), [tests catalogue et recherche](preuves/pedagogie-catalogue-apres.txt) et [lot final](preuves/pedagogie-enrichissement-final.txt). Leur portée est automatisée et locale ; ils ne constituent pas une validation disciplinaire indépendante.
+
+Le lot final de sept fichiers a terminé avec **51 tests réussis, zéro échec, zéro ignoré**. Le contrôle complémentaire `node --conditions=react-server scripts/recette-finale/calculs-editoriaux.mjs` a effectué **19 recalculs indépendants** sur les nouvelles corrections : trigonométrie inverse, pondération, récurrence additive, conditionnement, exponentielle, unités électriques, énergie, dilution, valeur efficace décalée, stœchiométrie, écho, conjugaison et pH. Le script contrôle aussi les données numériques présentes dans les énoncés ; [les entrées, calculs et valeurs vérifiées sont conservés](preuves/calculs-editoriaux.json). Cet échantillon ne certifie pas tous les raisonnements.
+
+Le jeu de recherche historique a été rejoué après les 138 ajouts : **20/20 top-1, 20/20 top-3 et 10/10 refus**, avec zéro objectif trop court ([rapport régénéré](preuves/banque.json)). Aucun mot-clé ni réglage du moteur n'a été changé dans ce lot. Ce jeu restreint ne représente pas les formulations de tous les utilisateurs.
+
+## Programmes : références consultées et lacunes
+
+Consultation des sources primaires le **3 décembre 2026** :
+
+- [Éduscol — mathématiques GT](https://eduscol.education.gouv.fr/5817/programmes-et-ressources-en-mathematiques-voie-gt) : entrée progressive des nouveaux programmes en seconde/première en 2026-2027, puis en terminale en 2027-2028. Le lot travaille des notions identifiées ; il ne certifie pas l'alignement intégral de chaque fiche avec chaque programme nouvellement applicable.
+- [Éduscol — physique-chimie GT](https://eduscol.education.gouv.fr/5829/programmes-et-ressources-en-physique-chimie-voie-gt) : les programmes de seconde GT et de spécialité générale sont distincts des spécialités technologiques. La page renvoie aux séries concernées ; la présence d'électricité ne suffit pas à certifier leur couverture.
+- [Ministère — voie technologique](https://www.education.gouv.fr/reussir-au-lycee/la-voie-technologique-au-lycee-7574) : les huit séries doivent être distinguées. STHR a une seconde spécifique ; STAV relève de l'enseignement agricole. Une étiquette générique « technologique » ne signifie pas que les enseignements spécifiques de toutes les séries sont couverts.
+
+Le détail historique des 32 matières et des niveaux reste dans [la matrice pédagogique](MATRICE-PEDAGOGIQUE.md). Les lacunes de seconde, les contenus transversaux et les séries insuffisamment représentées y restent ouverts. **La voie professionnelle n'a pas de corpus spécifique validé dans ce catalogue**, et les spécialités propres à STD2A, STL, ST2S, S2TMD, STHR et STAV ne sont pas couvertes par un parcours complet. L'ensemble des filières du lycée n'est donc pas couvert. Les tentatives d'ouverture des URL Éduscol consacrées à la voie professionnelle n'ont pas fourni de contenu dans l'outil ; aucune vérification de leur programme n'est revendiquée.
+
+La note de richesse pédagogique ne peut pas atteindre 9/10 tant que ces lacunes et le manque de profondeur des 307 chapitres restent ouverts. Une grille prudente donne **4/10** : préservation et accessibilité des contenus 2/2 ; profondeur de toutes les disciplines 0,5/3 ; variété et correction contrôlée localement 1/2 ; couverture par filière et niveau 0,5/2 ; relecture indépendante 0/1. Cette note explicite les preuves et limites, sans attribuer une validation professorale inexistante.
+
+## Travail encore essentiel
+
+Rédiger et relire les activités manquantes chapitre par chapitre ; compléter les programmes par niveau et filière ; vérifier les langues et les raisonnements avec des spécialistes ; éprouver les corrections et les niveaux en classe. La simple absence de doublons textuels ne suffit pas à établir que deux exercices mobilisent des compétences différentes. La clôture de #102 reste conditionnée à ces éléments ainsi qu'à la recette connectée conduite séparément.

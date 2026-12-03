@@ -53,6 +53,8 @@ import { DIX_EN } from "./banque-dix-en.ts";
 import { DIX_SNT } from "./banque-dix-snt.ts";
 import { DIX_SI } from "./banque-dix-si.ts";
 import { DIX_STI2D } from "./banque-dix-sti2d.ts";
+import { enrichirExercicesMaths } from "./banque-exercices-maths.ts";
+import { enrichirExercicesPhysique } from "./banque-exercices-physique.ts";
 export interface PartieLecon {
   readonly id: string;
   readonly titre: string;
@@ -82,7 +84,7 @@ export interface ParcoursBanque {
   readonly precisionSource: string;
 }
 
-export const PARCOURS_BANQUE: readonly ParcoursBanque[] = [
+export const PARCOURS_BANQUE: readonly ParcoursBanque[] = enrichirExercicesPhysique(enrichirExercicesMaths([
   {
     ressourceId: "histoire-tech-1-1848",
     motsCles: ["1848", "Deuxième République", "Second Empire", "Napoléon III", "suffrage universel", "industrialisation", "chemin de fer", "Creusot"],
@@ -534,7 +536,7 @@ export const PARCOURS_BANQUE: readonly ParcoursBanque[] = [
   ...DIX_SNT.map((entree) => entree.parcours),
   ...DIX_SI.map((entree) => entree.parcours),
   ...DIX_STI2D.map((entree) => entree.parcours),
-];
+]));
 
 export function parcoursPourRessource(id: string): ParcoursBanque | null {
   return PARCOURS_BANQUE.find((parcours) => parcours.ressourceId === id) ?? null;

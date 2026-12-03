@@ -1,0 +1,5477 @@
+{
+  "date": "2026-12-03T08:02:49.482Z",
+  "note": "Les comptes et l'unicité textuelle ne certifient ni la différence pédagogique ni l'exhaustivité des programmes. Relecture disciplinaire requise.",
+  "chapitres": 327,
+  "exercices": 1166,
+  "chapitresAvecDix": 20,
+  "chapitresSousDix": 307,
+  "manquePourDixPartout": 2104,
+  "chapitresSansTroisDifficultes": [],
+  "matieres": [
+    {
+      "matiere": "Histoire-géographie",
+      "chapitres": 17,
+      "exercices": 55,
+      "chapitresAvecDix": 0,
+      "manquePourDixPartout": 115
+    },
+    {
+      "matiere": "STI2D",
+      "chapitres": 10,
+      "exercices": 31,
+      "chapitresAvecDix": 0,
+      "manquePourDixPartout": 69
+    },
+    {
+      "matiere": "Mathématiques",
+      "chapitres": 10,
+      "exercices": 100,
+      "chapitresAvecDix": 10,
+      "manquePourDixPartout": 0
+    },
+    {
+      "matiere": "Physique-chimie",
+      "chapitres": 10,
+      "exercices": 100,
+      "chapitresAvecDix": 10,
+      "manquePourDixPartout": 0
+    },
+    {
+      "matiere": "Français",
+      "chapitres": 10,
+      "exercices": 31,
+      "chapitresAvecDix": 0,
+      "manquePourDixPartout": 69
+    },
+    {
+      "matiere": "Anglais",
+      "chapitres": 10,
+      "exercices": 31,
+      "chapitresAvecDix": 0,
+      "manquePourDixPartout": 69
+    },
+    {
+      "matiere": "SVT",
+      "chapitres": 10,
+      "exercices": 31,
+      "chapitresAvecDix": 0,
+      "manquePourDixPartout": 69
+    },
+    {
+      "matiere": "NSI",
+      "chapitres": 10,
+      "exercices": 34,
+      "chapitresAvecDix": 0,
+      "manquePourDixPartout": 66
+    },
+    {
+      "matiere": "SES",
+      "chapitres": 10,
+      "exercices": 34,
+      "chapitresAvecDix": 0,
+      "manquePourDixPartout": 66
+    },
+    {
+      "matiere": "Philosophie",
+      "chapitres": 10,
+      "exercices": 31,
+      "chapitresAvecDix": 0,
+      "manquePourDixPartout": 69
+    },
+    {
+      "matiere": "Espagnol",
+      "chapitres": 10,
+      "exercices": 34,
+      "chapitresAvecDix": 0,
+      "manquePourDixPartout": 66
+    },
+    {
+      "matiere": "Allemand",
+      "chapitres": 10,
+      "exercices": 31,
+      "chapitresAvecDix": 0,
+      "manquePourDixPartout": 69
+    },
+    {
+      "matiere": "Sciences de l'ingénieur",
+      "chapitres": 10,
+      "exercices": 31,
+      "chapitresAvecDix": 0,
+      "manquePourDixPartout": 69
+    },
+    {
+      "matiere": "ETLV",
+      "chapitres": 10,
+      "exercices": 31,
+      "chapitresAvecDix": 0,
+      "manquePourDixPartout": 69
+    },
+    {
+      "matiere": "EPS",
+      "chapitres": 10,
+      "exercices": 31,
+      "chapitresAvecDix": 0,
+      "manquePourDixPartout": 69
+    },
+    {
+      "matiere": "Arts plastiques",
+      "chapitres": 2,
+      "exercices": 6,
+      "chapitresAvecDix": 0,
+      "manquePourDixPartout": 14
+    },
+    {
+      "matiere": "HGGSP",
+      "chapitres": 10,
+      "exercices": 34,
+      "chapitresAvecDix": 0,
+      "manquePourDixPartout": 66
+    },
+    {
+      "matiere": "Technologie",
+      "chapitres": 10,
+      "exercices": 31,
+      "chapitresAvecDix": 0,
+      "manquePourDixPartout": 69
+    },
+    {
+      "matiere": "SNT",
+      "chapitres": 10,
+      "exercices": 31,
+      "chapitresAvecDix": 0,
+      "manquePourDixPartout": 69
+    },
+    {
+      "matiere": "Enseignement scientifique",
+      "chapitres": 10,
+      "exercices": 31,
+      "chapitresAvecDix": 0,
+      "manquePourDixPartout": 69
+    },
+    {
+      "matiere": "Management",
+      "chapitres": 10,
+      "exercices": 31,
+      "chapitresAvecDix": 0,
+      "manquePourDixPartout": 69
+    },
+    {
+      "matiere": "Économie-gestion",
+      "chapitres": 10,
+      "exercices": 31,
+      "chapitresAvecDix": 0,
+      "manquePourDixPartout": 69
+    },
+    {
+      "matiere": "HLP",
+      "chapitres": 10,
+      "exercices": 31,
+      "chapitresAvecDix": 0,
+      "manquePourDixPartout": 69
+    },
+    {
+      "matiere": "LLCER",
+      "chapitres": 10,
+      "exercices": 31,
+      "chapitresAvecDix": 0,
+      "manquePourDixPartout": 69
+    },
+    {
+      "matiere": "Arts",
+      "chapitres": 8,
+      "exercices": 25,
+      "chapitresAvecDix": 0,
+      "manquePourDixPartout": 55
+    },
+    {
+      "matiere": "Italien",
+      "chapitres": 10,
+      "exercices": 31,
+      "chapitresAvecDix": 0,
+      "manquePourDixPartout": 69
+    },
+    {
+      "matiere": "Chinois",
+      "chapitres": 10,
+      "exercices": 31,
+      "chapitresAvecDix": 0,
+      "manquePourDixPartout": 69
+    },
+    {
+      "matiere": "Latin",
+      "chapitres": 10,
+      "exercices": 31,
+      "chapitresAvecDix": 0,
+      "manquePourDixPartout": 69
+    },
+    {
+      "matiere": "Grec ancien",
+      "chapitres": 10,
+      "exercices": 31,
+      "chapitresAvecDix": 0,
+      "manquePourDixPartout": 69
+    },
+    {
+      "matiere": "Architecture et construction",
+      "chapitres": 10,
+      "exercices": 31,
+      "chapitresAvecDix": 0,
+      "manquePourDixPartout": 69
+    },
+    {
+      "matiere": "Énergies et environnement",
+      "chapitres": 10,
+      "exercices": 31,
+      "chapitresAvecDix": 0,
+      "manquePourDixPartout": 69
+    },
+    {
+      "matiere": "Innovation technologique et éco-conception",
+      "chapitres": 10,
+      "exercices": 31,
+      "chapitresAvecDix": 0,
+      "manquePourDixPartout": 69
+    },
+    {
+      "matiere": "Systèmes d'information et numérique",
+      "chapitres": 10,
+      "exercices": 31,
+      "chapitresAvecDix": 0,
+      "manquePourDixPartout": 69
+    }
+  ],
+  "detail": [
+    {
+      "id": "histoire-gen-1-revolutions",
+      "matiere": "Histoire-géographie",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "geo-gen-1-metropolisation",
+      "matiere": "Histoire-géographie",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "histoire-gen-t-1945",
+      "matiere": "Histoire-géographie",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "geo-gen-t-oceans",
+      "matiere": "Histoire-géographie",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "histoire-tech-1-revolution",
+      "matiere": "Histoire-géographie",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "histoire-tech-1-1848",
+      "matiere": "Histoire-géographie",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "histoire-tech-1-troisieme-republique",
+      "matiere": "Histoire-géographie",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "histoire-tech-1-premiere-guerre",
+      "matiere": "Histoire-géographie",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "geo-tech-1-metropolisation",
+      "matiere": "Histoire-géographie",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "geo-tech-1-production",
+      "matiere": "Histoire-géographie",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "geo-tech-1-rotterdam",
+      "matiere": "Histoire-géographie",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": null,
+      "exercices": 6,
+      "manquePourDix": 4,
+      "difficultes": {
+        "Découvrir": 2,
+        "Appliquer": 2,
+        "Approfondir": 2
+      },
+      "enoncesUniques": 6,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "geo-tech-1-espaces-ruraux",
+      "matiere": "Histoire-géographie",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "geo-tech-1-chine",
+      "matiere": "Histoire-géographie",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "histoire-tech-t-guerre",
+      "matiere": "Histoire-géographie",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "geo-tech-t-mondialisation",
+      "matiere": "Histoire-géographie",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "sti2d-chaine-energie",
+      "matiere": "STI2D",
+      "niveau": "tous",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "sti2d-pwm",
+      "matiere": "STI2D",
+      "niveau": "tous",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "sti2d-rendement",
+      "matiere": "STI2D",
+      "niveau": "tous",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "maths-proportion",
+      "matiere": "Mathématiques",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 10,
+      "manquePourDix": 0,
+      "difficultes": {
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
+      },
+      "enoncesUniques": 10,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "pc-puissance",
+      "matiere": "Physique-chimie",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 10,
+      "manquePourDix": 0,
+      "difficultes": {
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
+      },
+      "enoncesUniques": 10,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "francais-1-argumenter",
+      "matiere": "Français",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "francais-1-commentaire",
+      "matiere": "Français",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "anglais-comprehension",
+      "matiere": "Anglais",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "anglais-tech-systeme",
+      "matiere": "Anglais",
+      "niveau": "tous",
+      "voie": "technologique",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "maths-trigonometrie",
+      "matiere": "Mathématiques",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 10,
+      "manquePourDix": 0,
+      "difficultes": {
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
+      },
+      "enoncesUniques": 10,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "maths-fonctions-affines",
+      "matiere": "Mathématiques",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 10,
+      "manquePourDix": 0,
+      "difficultes": {
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
+      },
+      "enoncesUniques": 10,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "maths-statistiques",
+      "matiere": "Mathématiques",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 10,
+      "manquePourDix": 0,
+      "difficultes": {
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
+      },
+      "enoncesUniques": 10,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "pc-ohm",
+      "matiere": "Physique-chimie",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 10,
+      "manquePourDix": 0,
+      "difficultes": {
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
+      },
+      "enoncesUniques": 10,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "pc-periode-frequence",
+      "matiere": "Physique-chimie",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 10,
+      "manquePourDix": 0,
+      "difficultes": {
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
+      },
+      "enoncesUniques": 10,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "svt-cellules",
+      "matiere": "SVT",
+      "niveau": "seconde",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "svt-biodiversite",
+      "matiere": "SVT",
+      "niveau": "seconde",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "nsi-algorithmique",
+      "matiere": "NSI",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "nsi-structures",
+      "matiere": "NSI",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ses-marche",
+      "matiere": "SES",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ses-socialisation",
+      "matiere": "SES",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "philo-dissertation",
+      "matiere": "Philosophie",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "philo-liberte",
+      "matiere": "Philosophie",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "espagnol-document",
+      "matiere": "Espagnol",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "espagnol-argumenter",
+      "matiere": "Espagnol",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "allemand-document",
+      "matiere": "Allemand",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "allemand-argumenter",
+      "matiere": "Allemand",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "si-demarche",
+      "matiere": "Sciences de l'ingénieur",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "etlv-systeme",
+      "matiere": "ETLV",
+      "niveau": "tous",
+      "voie": "technologique",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "eps-effort",
+      "matiere": "EPS",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "arts-composition",
+      "matiere": "Arts plastiques",
+      "niveau": "tous",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "hggsp-information",
+      "matiere": "HGGSP",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "hggsp-environnement",
+      "matiere": "HGGSP",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "technologie-systemes",
+      "matiere": "Technologie",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "francais-2-roman",
+      "matiere": "Français",
+      "niveau": "seconde",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "francais-1-poesie",
+      "matiere": "Français",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "anglais-argumentation",
+      "matiere": "Anglais",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "maths-second-degre",
+      "matiere": "Mathématiques",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 10,
+      "manquePourDix": 0,
+      "difficultes": {
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
+      },
+      "enoncesUniques": 10,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "maths-suites",
+      "matiere": "Mathématiques",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 10,
+      "manquePourDix": 0,
+      "difficultes": {
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
+      },
+      "enoncesUniques": 10,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "svt-gen-1-adn",
+      "matiere": "SVT",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "svt-gen-t-climat",
+      "matiere": "SVT",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "pc-chimie-quantite",
+      "matiere": "Physique-chimie",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 10,
+      "manquePourDix": 0,
+      "difficultes": {
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
+      },
+      "enoncesUniques": 10,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "snt-web",
+      "matiere": "SNT",
+      "niveau": "seconde",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "snt-donnees",
+      "matiere": "SNT",
+      "niveau": "seconde",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "scientifique-soleil",
+      "matiere": "Enseignement scientifique",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "scientifique-climat",
+      "matiere": "Enseignement scientifique",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "management-stmg-1-organisation",
+      "matiere": "Management",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": "STMG",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "management-stmg-t-decision",
+      "matiere": "Management",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STMG",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "eco-gestion-stmg-marche",
+      "matiere": "Économie-gestion",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": "STMG",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "hlp-1-parole",
+      "matiere": "HLP",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "hlp-t-soi",
+      "matiere": "HLP",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "llcer-anglais-culture",
+      "matiere": "LLCER",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "arts-cadrage",
+      "matiere": "Arts",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "italien-comprendre",
+      "matiere": "Italien",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "chinois-document",
+      "matiere": "Chinois",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "latin-cas",
+      "matiere": "Latin",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "grec-ancien-alphabet",
+      "matiere": "Grec ancien",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ac-sti2d-projet",
+      "matiere": "Architecture et construction",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ee-sti2d-bilan",
+      "matiere": "Énergies et environnement",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "itec-sti2d-materiaux",
+      "matiere": "Innovation technologique et éco-conception",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "sin-sti2d-information",
+      "matiere": "Systèmes d'information et numérique",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "llcer-voix-recits",
+      "matiere": "LLCER",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "italien-passato-prossimo",
+      "matiere": "Italien",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "chinois-nombres-dates",
+      "matiere": "Chinois",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "latin-verbes-present",
+      "matiere": "Latin",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "grec-ancien-cas",
+      "matiere": "Grec ancien",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "si-modelisation",
+      "matiere": "Sciences de l'ingénieur",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "etlv-donnees",
+      "matiere": "ETLV",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "eps-sports-collectifs",
+      "matiere": "EPS",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "technologie-capteurs",
+      "matiere": "Technologie",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "eco-gestion-couts",
+      "matiere": "Économie-gestion",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STMG",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ac-sti2d-efforts",
+      "matiere": "Architecture et construction",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ee-sti2d-stockage",
+      "matiere": "Énergies et environnement",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "itec-sti2d-reparabilite",
+      "matiere": "Innovation technologique et éco-conception",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "sin-sti2d-reseaux",
+      "matiere": "Systèmes d'information et numérique",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "espagnol-passes",
+      "matiere": "Espagnol",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "allemand-perfekt",
+      "matiere": "Allemand",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ses-financement",
+      "matiere": "SES",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "nsi-boucles-tests",
+      "matiere": "NSI",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "philo-verite-preuve",
+      "matiere": "Philosophie",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "snt-reseaux-sociaux",
+      "matiere": "SNT",
+      "niveau": "seconde",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "hggsp-frontieres",
+      "matiere": "HGGSP",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "eps-echauffement",
+      "matiere": "EPS",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "arts-contrastes",
+      "matiere": "Arts",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "si-boucle-fermee",
+      "matiere": "Sciences de l'ingénieur",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "sti2d-boucle-regulation",
+      "matiere": "STI2D",
+      "niveau": "tous",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "etlv-protocole-essai",
+      "matiere": "ETLV",
+      "niveau": "tous",
+      "voie": "technologique",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "maths-tech-1-suites-arithmetiques",
+      "matiere": "Mathématiques",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": null,
+      "exercices": 10,
+      "manquePourDix": 0,
+      "difficultes": {
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
+      },
+      "enoncesUniques": 10,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "maths-tech-1-derivation-taux",
+      "matiere": "Mathématiques",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 10,
+      "manquePourDix": 0,
+      "difficultes": {
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
+      },
+      "enoncesUniques": 10,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "geo-tech-t-mers-oceans",
+      "matiere": "Histoire-géographie",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "francais-1-figures-styles",
+      "matiere": "Français",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "pc-tech-1-loi-noeuds",
+      "matiere": "Physique-chimie",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": null,
+      "exercices": 10,
+      "manquePourDix": 0,
+      "difficultes": {
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
+      },
+      "enoncesUniques": 10,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "pc-tech-1-tension-sinusoidale",
+      "matiere": "Physique-chimie",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": null,
+      "exercices": 10,
+      "manquePourDix": 0,
+      "difficultes": {
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
+      },
+      "enoncesUniques": 10,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "nsi-t-sql-relations",
+      "matiere": "NSI",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "svt-1-mitose-replication",
+      "matiere": "SVT",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "maths-1-probas-conditionnelles",
+      "matiere": "Mathématiques",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 10,
+      "manquePourDix": 0,
+      "difficultes": {
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
+      },
+      "enoncesUniques": 10,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ens-scient-1-cristaux",
+      "matiere": "Enseignement scientifique",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "arts-plastiques-1-perspective",
+      "matiere": "Arts plastiques",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "hlp-t-memoire-identite",
+      "matiere": "HLP",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "llcer-1-voices-identity",
+      "matiere": "LLCER",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "italien-1-futuro",
+      "matiere": "Italien",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "chinois-1-comparaison-bi",
+      "matiere": "Chinois",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "latin-1-ablatif",
+      "matiere": "Latin",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "management-t-diagnostic-swot",
+      "matiere": "Management",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STMG",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "eco-gestion-1-marge",
+      "matiere": "Économie-gestion",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": "STMG",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ac-sti2d-efforts-structures",
+      "matiere": "Architecture et construction",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ee-sti2d-solaire-energie",
+      "matiere": "Énergies et environnement",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "sin-sti2d-reseau-securise",
+      "matiere": "Systèmes d'information et numérique",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "itec-sti2d-cycle-vie",
+      "matiere": "Innovation technologique et éco-conception",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "etlv-1-measurements-comparison",
+      "matiere": "ETLV",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "grec-ancien-genitif",
+      "matiere": "Grec ancien",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "technologie-algorithme-seuil",
+      "matiere": "Technologie",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ses-1-elasticite-prix",
+      "matiere": "SES",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "snt-2-cookies-sessions",
+      "matiere": "SNT",
+      "niveau": "seconde",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "allemand-1-weil-dass",
+      "matiere": "Allemand",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "hggsp-1-democratie-institutions",
+      "matiere": "HGGSP",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 6,
+      "manquePourDix": 4,
+      "difficultes": {
+        "Découvrir": 2,
+        "Appliquer": 2,
+        "Approfondir": 2
+      },
+      "enoncesUniques": 6,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ses-t-chomage-indicateurs",
+      "matiere": "SES",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 6,
+      "manquePourDix": 4,
+      "difficultes": {
+        "Découvrir": 2,
+        "Appliquer": 2,
+        "Approfondir": 2
+      },
+      "enoncesUniques": 6,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "nsi-t-graphes-parcours",
+      "matiere": "NSI",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 6,
+      "manquePourDix": 4,
+      "difficultes": {
+        "Découvrir": 2,
+        "Appliquer": 2,
+        "Approfondir": 2
+      },
+      "enoncesUniques": 6,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "espagnol-t-subjonctif-souhait",
+      "matiere": "Espagnol",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 6,
+      "manquePourDix": 4,
+      "difficultes": {
+        "Découvrir": 2,
+        "Appliquer": 2,
+        "Approfondir": 2
+      },
+      "enoncesUniques": 6,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "anglais-t-passive-voice",
+      "matiere": "Anglais",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 4,
+      "manquePourDix": 6,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 2,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 4,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ens-scient-1-son-frequence",
+      "matiere": "Enseignement scientifique",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 4,
+      "manquePourDix": 6,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 2,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 4,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "management-1-parties-prenantes",
+      "matiere": "Management",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": "STMG",
+      "exercices": 4,
+      "manquePourDix": 6,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 2,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 4,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "eco-gestion-t-budget-tresorerie",
+      "matiere": "Économie-gestion",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STMG",
+      "exercices": 4,
+      "manquePourDix": 6,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 2,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 4,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "hlp-1-representations-monde",
+      "matiere": "HLP",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 4,
+      "manquePourDix": 6,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 2,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 4,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "llcer-1-imaginary-worlds",
+      "matiere": "LLCER",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 4,
+      "manquePourDix": 6,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 2,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 4,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "italien-t-condizionale",
+      "matiere": "Italien",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 4,
+      "manquePourDix": 6,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 2,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 4,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "chinois-t-aspect-le",
+      "matiere": "Chinois",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 4,
+      "manquePourDix": 6,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 2,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 4,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "latin-t-parfait",
+      "matiere": "Latin",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 4,
+      "manquePourDix": 6,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 2,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 4,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "grec-t-accusatif",
+      "matiere": "Grec ancien",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 4,
+      "manquePourDix": 6,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 2,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 4,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ac-sti2d-t-isolation",
+      "matiere": "Architecture et construction",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 4,
+      "manquePourDix": 6,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 2,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 4,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ee-sti2d-t-conversion",
+      "matiere": "Énergies et environnement",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 4,
+      "manquePourDix": 6,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 2,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 4,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "itec-sti2d-t-tolerances",
+      "matiere": "Innovation technologique et éco-conception",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 4,
+      "manquePourDix": 6,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 2,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 4,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "sin-sti2d-t-logique-booleenne",
+      "matiere": "Systèmes d'information et numérique",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 4,
+      "manquePourDix": 6,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 2,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 4,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "si-t-cinematique-rotation",
+      "matiere": "Sciences de l'ingénieur",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 4,
+      "manquePourDix": 6,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 2,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 4,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "eps-endurance-allure",
+      "matiere": "EPS",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 4,
+      "manquePourDix": 6,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 2,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 4,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "technologie-t-organigramme",
+      "matiere": "Technologie",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 4,
+      "manquePourDix": 6,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 2,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 4,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "philo-t-justice-equite",
+      "matiere": "Philosophie",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 4,
+      "manquePourDix": 6,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 2,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 4,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "snt-2-gps-cartographie",
+      "matiere": "SNT",
+      "niveau": "seconde",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 4,
+      "manquePourDix": 6,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 2,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 4,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "arts-1-lumiere-contraste",
+      "matiere": "Arts",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 4,
+      "manquePourDix": 6,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 2,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 4,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "etlv-t-compare-materials",
+      "matiere": "ETLV",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": null,
+      "exercices": 4,
+      "manquePourDix": 6,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 2,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 4,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "espagnol-t-por-para",
+      "matiere": "Espagnol",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 4,
+      "manquePourDix": 6,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 2,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 4,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "allemand-t-passiv-werden",
+      "matiere": "Allemand",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 4,
+      "manquePourDix": 6,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 2,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 4,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "hggsp-t-histoire-memoires",
+      "matiere": "HGGSP",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 4,
+      "manquePourDix": 6,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 2,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 4,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "sti2d-1-transmission-mecanique",
+      "matiere": "STI2D",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 4,
+      "manquePourDix": 6,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 2,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 4,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "maths-t-exponentielle",
+      "matiere": "Mathématiques",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 10,
+      "manquePourDix": 0,
+      "difficultes": {
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
+      },
+      "enoncesUniques": 10,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "pc-t-dosage-titrage",
+      "matiere": "Physique-chimie",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 10,
+      "manquePourDix": 0,
+      "difficultes": {
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
+      },
+      "enoncesUniques": 10,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "francais-2-theatre-double-enonciation",
+      "matiere": "Français",
+      "niveau": "seconde",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 4,
+      "manquePourDix": 6,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 2,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 4,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "histoire-2-renaissance-humanisme",
+      "matiere": "Histoire-géographie",
+      "niveau": "seconde",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 4,
+      "manquePourDix": 6,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 2,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 4,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "svt-1-immunite-adaptative",
+      "matiere": "SVT",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 4,
+      "manquePourDix": 6,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 2,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 4,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ses-t-croissance-productivite",
+      "matiere": "SES",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 4,
+      "manquePourDix": 6,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 2,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 4,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "nsi-t-recursivite",
+      "matiere": "NSI",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 4,
+      "manquePourDix": 6,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 2,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 4,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "anglais-1-reported-speech",
+      "matiere": "Anglais",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ens-scient-t-mix-electricite",
+      "matiere": "Enseignement scientifique",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "management-t-chaine-valeur",
+      "matiere": "Management",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STMG",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "eco-gestion-1-revenu-epargne",
+      "matiere": "Économie-gestion",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": "STMG",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "hlp-t-humanite-violence",
+      "matiere": "HLP",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "llcer-t-public-discourse",
+      "matiere": "LLCER",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "italien-1-imperfetto",
+      "matiere": "Italien",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "chinois-1-modal-volonte",
+      "matiere": "Chinois",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "latin-t-proposition-relative",
+      "matiere": "Latin",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "grec-t-aoriste-actif",
+      "matiere": "Grec ancien",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ac-sti2d-t-plan-echelle",
+      "matiere": "Architecture et construction",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ee-sti2d-t-cout-electricite",
+      "matiere": "Énergies et environnement",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "itec-sti2d-t-fabrication-additive",
+      "matiere": "Innovation technologique et éco-conception",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "sin-sti2d-t-conversion-analogique",
+      "matiere": "Systèmes d'information et numérique",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "si-t-reponse-indicielle",
+      "matiere": "Sciences de l'ingénieur",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "eps-badminton-placement",
+      "matiere": "EPS",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "technologie-t-materiaux-proprietes",
+      "matiere": "Technologie",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "philo-t-conscience-inconscient",
+      "matiere": "Philosophie",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "eco-t-seuil-rentabilite",
+      "matiere": "Économie-gestion",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STMG",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "eco-1-valeur-ajoutee",
+      "matiere": "Économie-gestion",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": "STMG",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "eco-t-investissement-financement",
+      "matiere": "Économie-gestion",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STMG",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "eco-1-inflation",
+      "matiere": "Économie-gestion",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": "STMG",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "eco-t-contrat-echange",
+      "matiere": "Économie-gestion",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STMG",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "management-t-performance",
+      "matiere": "Management",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STMG",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "management-1-ressources",
+      "matiere": "Management",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": "STMG",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "management-1-coordination",
+      "matiere": "Management",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": "STMG",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "management-t-motivation",
+      "matiere": "Management",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STMG",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "management-t-changement",
+      "matiere": "Management",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STMG",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "tech-energie-alimentation",
+      "matiere": "Technologie",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "tech-dessin-vues",
+      "matiere": "Technologie",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "tech-signaux-capteurs",
+      "matiere": "Technologie",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "tech-reseau-local",
+      "matiere": "Technologie",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "tech-maintenance-diagnostic",
+      "matiere": "Technologie",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "eps-relai",
+      "matiere": "EPS",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "eps-orientation",
+      "matiere": "EPS",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "eps-danse-composition",
+      "matiere": "EPS",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "eps-natation-allure",
+      "matiere": "EPS",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "eps-musculation-projet",
+      "matiere": "EPS",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "etlv-1-describe-system",
+      "matiere": "ETLV",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "etlv-1-flowcharts",
+      "matiere": "ETLV",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "etlv-t-presentation-project",
+      "matiere": "ETLV",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "etlv-t-environmental-claims",
+      "matiere": "ETLV",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "etlv-1-instructions-safety",
+      "matiere": "ETLV",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "hggsp-1-puissances",
+      "matiere": "HGGSP",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "hggsp-t-paix",
+      "matiere": "HGGSP",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "hggsp-t-patrimoine",
+      "matiere": "HGGSP",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "hggsp-t-connaissance",
+      "matiere": "HGGSP",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "hggsp-t-espaces-conquete",
+      "matiere": "HGGSP",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ar-1-matiere",
+      "matiere": "Arts",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ar-1-espace-installation",
+      "matiere": "Arts",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ar-t-serie-repetition",
+      "matiere": "Arts",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ar-t-temps-mouvement",
+      "matiere": "Arts",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ar-t-exposition",
+      "matiere": "Arts",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ll-1-poetry-voice",
+      "matiere": "LLCER",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ll-1-cultural-symbols",
+      "matiere": "LLCER",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ll-t-migration-narratives",
+      "matiere": "LLCER",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ll-t-media-adaptation",
+      "matiere": "LLCER",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ll-t-postcolonial-reading",
+      "matiere": "LLCER",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "hlp-1-autorite-parole",
+      "matiere": "HLP",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "hlp-1-animal-humain",
+      "matiere": "HLP",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "hlp-t-education",
+      "matiere": "HLP",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "hlp-t-sensibilite",
+      "matiere": "HLP",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "hlp-t-limites-humain",
+      "matiere": "HLP",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ph-t-devoir",
+      "matiere": "Philosophie",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ph-t-bonheur",
+      "matiere": "Philosophie",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ph-t-art",
+      "matiere": "Philosophie",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ph-t-technique",
+      "matiere": "Philosophie",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ph-t-science-raison",
+      "matiere": "Philosophie",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "fr-1-dissertation",
+      "matiere": "Français",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "fr-1-oral-explication",
+      "matiere": "Français",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "fr-2-presse-argumentation",
+      "matiere": "Français",
+      "niveau": "seconde",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "fr-1-grammaire-subordination",
+      "matiere": "Français",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "sc-1-radioactivite",
+      "matiere": "Enseignement scientifique",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "sc-1-bilan-radiatif",
+      "matiere": "Enseignement scientifique",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "sc-t-effet-serre",
+      "matiere": "Enseignement scientifique",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "sc-t-evolution-populations",
+      "matiere": "Enseignement scientifique",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "sc-1-age-terre",
+      "matiere": "Enseignement scientifique",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ses-1-defaillances",
+      "matiere": "SES",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ses-1-monnaie",
+      "matiere": "SES",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ses-t-commerce-international",
+      "matiere": "SES",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ses-t-mobilite-sociale",
+      "matiere": "SES",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "nsi-1-tri",
+      "matiere": "NSI",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "nsi-1-representation",
+      "matiere": "NSI",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "nsi-t-arbres",
+      "matiere": "NSI",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "nsi-t-processus",
+      "matiere": "NSI",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "svt-1-enzymes",
+      "matiere": "SVT",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "svt-2-photosynthese",
+      "matiere": "SVT",
+      "niveau": "seconde",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "svt-t-meiose",
+      "matiere": "SVT",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "svt-t-selection",
+      "matiere": "SVT",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "pc-1-ondes",
+      "matiere": "Physique-chimie",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 10,
+      "manquePourDix": 0,
+      "difficultes": {
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
+      },
+      "enoncesUniques": 10,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "pc-1-optique",
+      "matiere": "Physique-chimie",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 10,
+      "manquePourDix": 0,
+      "difficultes": {
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
+      },
+      "enoncesUniques": 10,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "pc-t-acide-base",
+      "matiere": "Physique-chimie",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 10,
+      "manquePourDix": 0,
+      "difficultes": {
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
+      },
+      "enoncesUniques": 10,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "sin-t-binaire",
+      "matiere": "Systèmes d'information et numérique",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "sin-t-uart",
+      "matiere": "Systèmes d'information et numérique",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "sin-t-automate",
+      "matiere": "Systèmes d'information et numérique",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "sin-t-filtrage",
+      "matiere": "Systèmes d'information et numérique",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "sin-t-tests",
+      "matiere": "Systèmes d'information et numérique",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "itec-t-traction",
+      "matiere": "Innovation technologique et éco-conception",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "itec-t-prototypage",
+      "matiere": "Innovation technologique et éco-conception",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "itec-t-assemblages",
+      "matiere": "Innovation technologique et éco-conception",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "itec-t-usinage",
+      "matiere": "Innovation technologique et éco-conception",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "itec-t-ergonomie",
+      "matiere": "Innovation technologique et éco-conception",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ee-t-eolien",
+      "matiere": "Énergies et environnement",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ee-t-pac",
+      "matiere": "Énergies et environnement",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ee-t-stockage-thermique",
+      "matiere": "Énergies et environnement",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ee-t-transport",
+      "matiere": "Énergies et environnement",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ee-t-alternatif",
+      "matiere": "Énergies et environnement",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ac-t-fondations",
+      "matiere": "Architecture et construction",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ac-t-treillis",
+      "matiere": "Architecture et construction",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ac-t-acoustique",
+      "matiere": "Architecture et construction",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ac-t-eaux-pluviales",
+      "matiere": "Architecture et construction",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "ac-t-carbone-batiment",
+      "matiere": "Architecture et construction",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "gr-1-datif",
+      "matiere": "Grec ancien",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "gr-1-present-actif",
+      "matiere": "Grec ancien",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "gr-t-imparfait",
+      "matiere": "Grec ancien",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "gr-1-adjectifs",
+      "matiere": "Grec ancien",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "gr-t-participe",
+      "matiere": "Grec ancien",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "la-1-adjectifs",
+      "matiere": "Latin",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "la-1-imparfait",
+      "matiere": "Latin",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "la-t-proposition-infinitive",
+      "matiere": "Latin",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "la-t-participe-present",
+      "matiere": "Latin",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "la-1-datif",
+      "matiere": "Latin",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "zh-1-classificateurs",
+      "matiere": "Chinois",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "zh-1-questions",
+      "matiere": "Chinois",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "zh-t-experience-guo",
+      "matiere": "Chinois",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "zh-1-ordre-temps-lieu",
+      "matiere": "Chinois",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "zh-t-ba",
+      "matiere": "Chinois",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "it-1-pronoms-directs",
+      "matiere": "Italien",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "it-1-comparatifs",
+      "matiere": "Italien",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "it-t-congiuntivo-presente",
+      "matiere": "Italien",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "it-1-preposizioni",
+      "matiere": "Italien",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "it-t-argomentare",
+      "matiere": "Italien",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "de-1-dativ-akkusativ",
+      "matiere": "Allemand",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "de-1-modalverben",
+      "matiere": "Allemand",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "de-t-konjunktiv-ii",
+      "matiere": "Allemand",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "de-1-komparativ-superlativ",
+      "matiere": "Allemand",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "de-t-relative-saetze",
+      "matiere": "Allemand",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "es-1-futuro-simple",
+      "matiere": "Espagnol",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "es-t-condicional",
+      "matiere": "Espagnol",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "es-1-ser-estar",
+      "matiere": "Espagnol",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "es-1-pronoms-complements",
+      "matiere": "Espagnol",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "es-t-conectores-argumentacion",
+      "matiere": "Espagnol",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "en-1-present-perfect",
+      "matiere": "Anglais",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "en-1-conditionals",
+      "matiere": "Anglais",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "en-t-modals",
+      "matiere": "Anglais",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "en-t-relative-clauses",
+      "matiere": "Anglais",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "en-1-summary-paraphrase",
+      "matiere": "Anglais",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "snt-2-internet-routage",
+      "matiere": "SNT",
+      "niveau": "seconde",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "snt-2-photographie-numerique",
+      "matiere": "SNT",
+      "niveau": "seconde",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "snt-2-objets-connectes",
+      "matiere": "SNT",
+      "niveau": "seconde",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "snt-2-donnees-format-csv",
+      "matiere": "SNT",
+      "niveau": "seconde",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "snt-2-droit-image-traces",
+      "matiere": "SNT",
+      "niveau": "seconde",
+      "voie": "toutes",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "si-1-statique-equilibre",
+      "matiere": "Sciences de l'ingénieur",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "si-t-dynamique-newton",
+      "matiere": "Sciences de l'ingénieur",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "si-1-liaisons-mecaniques",
+      "matiere": "Sciences de l'ingénieur",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "si-t-ecart-performance",
+      "matiere": "Sciences de l'ingénieur",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "si-t-asservissement-erreur",
+      "matiere": "Sciences de l'ingénieur",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "sti2d-1-lois-kirchhoff",
+      "matiere": "STI2D",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "sti2d-1-puissance-mecanique-translation",
+      "matiere": "STI2D",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "sti2d-1-cahier-charges",
+      "matiere": "STI2D",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "sti2d-1-capteur-calibration",
+      "matiere": "STI2D",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    },
+    {
+      "id": "sti2d-t-reseau-fonctionnel",
+      "matiere": "STI2D",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "exercices": 3,
+      "manquePourDix": 7,
+      "difficultes": {
+        "Découvrir": 1,
+        "Appliquer": 1,
+        "Approfondir": 1
+      },
+      "enoncesUniques": 3,
+      "partiesOrphelines": []
+    }
+  ]
+}

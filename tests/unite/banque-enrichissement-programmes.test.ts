@@ -20,7 +20,13 @@ test("32 chapitres et 128 activités supplémentaires, disponibles dans leur vra
     const cours = {id: fiche.id, matiere: fiche.matiere, classe};
     assert.ok(chapitresDuCoursPourDevoir(cours).some(f => f.id === fiche.id), fiche.id);
     assert.ok(chapitreValidePourDevoir(cours, fiche.id), fiche.id);
-    assert.equal(parcoursPourRessource(fiche.id), parcours, fiche.id);
+    const disponible = parcoursPourRessource(fiche.id);
+    assert.ok(disponible, fiche.id);
+    // Le catalogue peut ajouter des activités au lot historique sans changer
+    // sa leçon ni aucune de ses activités. Une identité d'objet empêcherait
+    // cet enrichissement ; on vérifie les contenus réellement disponibles.
+    assert.deepEqual({ ...disponible, exercices: parcours.exercices }, parcours, fiche.id);
+    assert.deepEqual(disponible.exercices.slice(0, parcours.exercices.length), parcours.exercices, fiche.id);
     assert.equal(trouverChapitreDeBanque(cours,{titre:parcours.motsCles[0]!, chapitre:"", consigne:""}), fiche.id, fiche.id);
     const autreMatiere = fiche.matiere === "Mathématiques" ? "Histoire-géographie" : "Mathématiques";
     assert.equal(chapitreValidePourDevoir({...cours,matiere:autreMatiere},fiche.id),false);
