@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { originesAutorisees, verifierMutation } from "./lib/csrf.ts";
+import { estEchangeChatGPT } from "./lib/chatgpt-frontiere.ts";
 
 /**
  * Proxy (ex-middleware) — WEB-02 et WEB-03.
@@ -149,6 +150,7 @@ export default function proxy(requete: NextRequest) {
   if (
     !estWebhook &&
     !estFileDeTravaux &&
+    !estEchangeChatGPT(requete.nextUrl.pathname, requete.method, requete.headers) &&
     !METHODES_SANS_EFFET.has(requete.method) &&
     !origineAcceptable(requete)
   ) {
