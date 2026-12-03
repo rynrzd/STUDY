@@ -1,0 +1,69 @@
+# Reprise #102 — sécurité et recette Auth/Storage
+
+## Portée
+
+Reprise depuis `90b59473b2c1e2ff9cf36b28369d241b1d19eae9`, dans un clone indépendant de la branche du plugin #103. Aucun accès en écriture au projet Supabase historique. Les contrôles SQL locaux et les tests unitaires ne certifient pas GoTrue, PostgREST ou Storage.
+
+Les skills Supabase, diagnostic systématique, tests de régression et vérification avant conclusion ont guidé cette reprise. Le contrat de révocation a été confronté à la [documentation Supabase JavaScript](https://supabase.com/docs/reference/javascript/auth-signout), consultée le 3 décembre 2026 : l'API de révocation exige le JWT utilisateur ; les JWT d'accès déjà émis restent valides jusqu'à leur expiration.
+
+## Anomalies corrigées
+
+| Anomalie | Gravité et reproduction | Cause et correction | Preuve |
+|---|---|---|---|
+| Révocation fournisseur avec un UUID | Moyenne, défaut latent : appeler `FournisseurSupabase.revoquerSessions` selon son ancien contrat UUID transmet cet UUID comme bearer à GoTrue. Cette méthode n'était pas appelée par la déconnexion applicative, qui utilise `DepotSupabase`. | `auth.admin.signOut` attend un JWT, pas un identifiant. Le contrat exige désormais `JetonsFournisseur` et transmet `accessToken`. Aucun changement du périmètre de la déconnexion applicative. | Le nouveau test exécute la méthode réelle et le SDK Supabase réel ; seul son transport HTTP est remplacé. L'en-tête et le chemin `/auth/v1/logout?scope=global` sont contrôlés, ainsi que l'erreur expurgée. |
+| Retrait MFA présenté comme réussi malgré un refus | Moyenne : une erreur `mfa.unenroll` était ignorée lors de la reprise d'un enrôlement interrompu. | L'erreur remonte maintenant à `preparerEnrolement`, dont le chemin d'erreur existant fournit une reprise explicite au lieu d'enchaîner silencieusement. | Test rouge : absence de rejet attendue ; test vert après correction. |
+| Lecture MFA indisponible assimilée à zéro facteur | Moyenne : une panne `listFactors` renvoyait `[]`, faisant commencer un nouvel enrôlement sur une connaissance incomplète. | L'erreur est distinguée de la liste vide et remonte au chemin d'erreur déjà prévu. | `preuves/reprise/fournisseur-mfa-avant.txt` : 3 réussites, 1 échec attendu avant correction ; fichier final : 14/14. |
+
+La première reproduction des deux premiers défauts a été exécutée avec les dépendances de l'ancien clone, avant que celles du nouveau clone soient disponibles ; elle n'est pas assimilée à une recette de services réels. La vérification finale utilise les dépendances du clone courant. Les lockfiles des deux clones ont été comparés par le coordinateur avant la copie des dépendances.
+
+## Vérification effectivement exécutée
+
+```text
+node --no-warnings --test tests/unite/fournisseur-revocation.test.mjs tests/unite/securite-revue.test.mjs
+14 tests ; 14 réussis ; 0 échec ; 0 ignoré
+```
+
+Rapport : `preuves/reprise/fournisseur-auth.txt`. Il comprend quatre nouveaux contrôles fournisseur/MFA et dix contrôles existants de révocation, déconnexion, purge des caches, absence de HTML privé mis en cache et limite multipart. Ces tests remplacent les frontières I/O ; ils ne sont pas un serveur Auth simulé présenté comme Supabase.
+
+Une exécution SQL ciblant inscriptions, matières et permissions a été interrompue sous saturation du poste. `preuves/reprise/permissions-sql.txt` est **incomplet et non validant** ; il ne constitue pas une réussite de suite. La suite SQL complète doit être contrôlée dans la CI sur le SHA final.
+
+## Complément connecté reproductible
+
+`scripts/recette-finale/auth-storage.mjs` utilise réellement le SDK, GoTrue, PostgREST, Storage et les fonctions de production `deposerSupport`, `lireSupport` et `FournisseurSupabase.revoquerSessions`. Il exige avant toute opération : `STUDY_ENV_ISOLE=1`, `APP_ENV=recette`, une URL Supabase HTTP loopback et une URL PostgreSQL loopback. Il ne charge aucun fichier `.env` et refuse un hôte distant, même si les variables d'autorisation sont présentes.
+
+Il prépare deux comptes Auth synthétiques `example.test`, sans courrier, leurs profils/matières via la RPC réelle et une classe privée. Il vérifie : authentification par mot de passe, refus d'une matière non déclarée par HTTP, isolation du brouillon, réservation/finalisation d'un fichier en base, aller-retour des octets par le BFF, refus de lecture/remplacement Storage par un autre professeur et par un visiteur, expiration d'une URL signée courte et refus du refresh token après révocation globale. Les URL signées et les secrets restent en mémoire.
+
+Le produit sert ses fichiers par une route BFF revérifiant RLS, sans émettre d'URL signée à l'utilisateur. Le contrôle d'URL signée concerne uniquement la primitive Storage locale. Les parcours élève, publication/dépublication et retrait de classe restent couverts séparément par la recette navigateur connectée ; le complément HTTP ne les remplace pas.
+
+Le nettoyage est limité aux identifiants créés par ce processus. Il réutilise le démontage ciblé des établissements, retire les objets et les comptes Auth, conserve le journal d'audit et signale tout échec. Aucun balayage global de comptes n'est ajouté par ce script.
+
+Le fichier `preuves/reprise/auth-storage.json`, s'il est produit par une exécution réelle, donne chaque assertion passée ou la phase d'échec. Ne pas attribuer de réussite à ce script en l'absence de ce rapport et de son code de sortie. Les diagnostics sont limités au nom du contrôle, au code technique borné et au statut HTTP ; aucune erreur SDK brute n'est sérialisée.
+
+## Limites de certification
+
+Une exécution locale de refus du script sans configuration isolée a bien refusé l'opération. Son contrôle de syntaxe est réussi. La réussite GoTrue/PostgREST/Storage dépend du job connecté exécuté sur le SHA courant ; vérifier ses artefacts avant toute conclusion.
+
+La première exécution connectée réelle est maintenant vérifiée : [run 47063564129, job 144104750433](https://github.com/rynrzd/STUDY/actions/runs/47063564129/job/144104750433), tête de PR `f4cb123bcc655936327b2dbaadf9385f8b66487f`, checkout de fusion de test `686051745fb6960e6fd3ced004a772f5242745cc`. **27 contrôles Auth/Storage réussis**, nettoyage inclus. Les logs ont été relus contrôle par contrôle. Le même job échoue ensuite sur la première activation administrateur dans le navigateur : cette réussite HTTP ne transforme donc pas la recette navigateur en réussite et ne valide pas toute la mission.
+
+## Audit des dépendances du 3 décembre 2026
+
+Le rapport complet de la CI révèle **8 vulnérabilités de développement : 7 modérées et 1 critique**. Le rapport de production est à **0 vulnérabilité connue**, également confirmé par une commande locale `npm audit --omit=dev --json` terminée avec code 0 (`preuves/reprise/audit-production.json`). Le zéro historique de production ne doit pas être présenté comme un zéro sur toutes les dépendances.
+
+Rapports CI initiaux : `preuves/reprise/audit-ci/complet.json` et `production.json`, artefact `15699070436` du run `47062796669` (head `d597048fab71ec5851e04417af58d2cb56009aa8`).
+
+| Dépendance verrouillée | Constat vérifié et correction disponible |
+|---|---|
+| `cross-spawn@7.0.6`, uniquement développement | [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m), injection dans les arguments de scripts batch Windows ; version corrigée `7.1.0`. Aucun endpoint web utilisant ces arguments n'a été identifié dans cet audit. |
+| `@typescript-eslint/typescript-estree@8.70.0` → `minimatch@10.2.6` | [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249), amplification de motifs, corrigée dans `11.0.1`, et [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4), échappement de motifs incorrect, corrigé dans `11.0.8`. Les six autres entrées modérées sont la propagation dans la famille typescript-eslint, pas six défauts applicatifs supplémentaires. |
+
+La mise à jour ciblée suivante a terminé avec code 0 :
+
+```text
+npm update cross-spawn typescript-eslint --package-lock-only --ignore-scripts --no-audit --no-fund --fetch-timeout=20000 --fetch-retries=0
+```
+
+Le diff du lockfile est inspecté : `cross-spawn` passe de `7.0.6` à `7.1.2`, la famille typescript-eslint de `8.70.0` à `8.74.0`, et son minimatch de `10.2.6` à `11.0.10`. Dix-sept entrées sont ajoutées/modifiées, toutes marquées `dev: true`, sans suppression. `package.json` et les versions de production restent identiques. Les versions exactes et intégrités sont produites par npm dans le lockfile ; aucun `audit fix` global ni remplacement majeur forcé de minimatch hors du contrat de son parent n'a été exécuté.
+
+Ces versions sont hors des plages vulnérables des avis consultés. **Le nouvel audit et le lint sur une installation fraîche restent nécessaires pour valider la correction complète** : l'installation locale existante utilise encore les anciens paquets, puisque cette commande modifie seulement le lockfile. La CI doit exécuter `npm ci` sur le SHA qui inclut ce verrouillage et ses rapports doivent être reliés à ce SHA.
+
+SMTP externe, iCloud, Google OAuth, expiration des JWT en situation réelle, Safari sur iPhone, contrôle des fournisseurs et restauration hébergée ne sont pas démontrés par les tests ci-dessus. La sécurité ne peut donc pas être certifiée à 9/10 sur la seule base de ce rapport. Aucun déploiement ni changement de politique en production n'est autorisé par cette reprise.
