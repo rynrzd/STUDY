@@ -10,7 +10,8 @@ const convertir=(r:Record<string,unknown>):TokenOAuth=>({
   expiresAt:new Date(String(r.expires_at)),clientId:String(r.client_id),resource:String(r.resource),
 });
 export class DepotOAuthSQL implements DepotOAuth {
-  constructor(private readonly db:ExecutantOAuth){}
+  private readonly db:ExecutantOAuth;
+  constructor(db:ExecutantOAuth){this.db=db;}
   async emettre(c:CodeOAuth):Promise<boolean>{
     // Keep consumed codes past the consent expiry to prevent replay.
     await this.db.query("delete from study_plugin.oauth_codes where expires_at < now()-interval '10 minutes'",[]);
