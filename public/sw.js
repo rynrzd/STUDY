@@ -18,7 +18,7 @@ self.addEventListener("install", (event) => event.waitUntil(self.skipWaiting()))
 self.addEventListener("activate", (event) => {
   event.waitUntil((async () => {
     const cles = await caches.keys();
-    await Promise.all(cles.filter((cle) => cle.startsWith("study-statique-")).map((cle) => caches.delete(cle)));
+    await Promise.all(cles.filter((cle) => cle.startsWith("study-")).map((cle) => caches.delete(cle)));
     await self.clients.claim();
   })());
 });
@@ -26,7 +26,9 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const requete = event.request;
   if (requete.method !== "GET" || requete.mode !== "navigate") return;
-  if (new URL(requete.url).origin !== self.location.origin) return;
+  const url = new URL(requete.url);
+  if (url.origin !== self.location.origin) return;
+  if (["/api/", "/documents/", "/images-studio/"].some((prefixe) => url.pathname.startsWith(prefixe))) return;
 
   event.respondWith(fetch(requete).catch(() => new Response(HORS_LIGNE, {
     status: 503,

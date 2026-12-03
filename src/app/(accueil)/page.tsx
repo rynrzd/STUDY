@@ -24,7 +24,7 @@ const site = {
 export default function Accueil() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(site).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json">{JSON.stringify(site).replace(/</g, "\\u003c")}</script>
       <AccueilImmersif />
     </>
   );
