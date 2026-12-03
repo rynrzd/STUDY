@@ -53,6 +53,18 @@ function rechercher(requete,limite,filtres={}) {
   for(let i=0;i<Math.max(0,...groupes.map(g=>g.length))&&resultats.length<limite;i++){
     for(const g of groupes){if(g[i])resultats.push(g[i]);if(resultats.length>=limite)break;}
   }
+  // Preserve the explicitly labelled historical exercises for notions absent
+  // from the editorial bank, never pretending their level is verified.
+  if(!resultats.length && !filtres.difficulte && filtres.voie!=='professionnelle' && !inclus(normaliser(requete),'professionnelle')){
+    const demo=rechercherDemo(requete,5);
+    const q=normaliser(requete);
+    const alternatifs=demo.resultats.filter(x=>{
+      const original=index.get(x.id);
+      if(!original||!correspond(q,[original.titre,...original.aliases].map(normaliser)))return false;
+      return !filtres.matiere||[original.matiere,...original.aliasesMatiere].map(normaliser).includes(normaliser(filtres.matiere));
+    }).slice(0,limite);
+    if(alternatifs.length)return {resultats:alternatifs,catalogue:'demonstration',niveau_verifie:false,message:'Exercices publics de démonstration : notion absente de la banque éditoriale actuelle ; niveau et filière non vérifiés.'};
+  }
   return {resultats,catalogue:'editorial',niveau_verifie:!!filtres.niveau,...(!resultats.length?{message:'Aucun exercice correspondant dans la banque éditoriale.'}:{})};
 }
 function nombre(s) {
