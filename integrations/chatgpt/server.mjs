@@ -1,6 +1,8 @@
 import { createServer } from 'node:http';
 import handler from './api/mcp.mjs';
+import metadata from './api/oauth-metadata.mjs';
 export const creerServeur = () => createServer((req,res) => {
+  if (['/.well-known/oauth-protected-resource','/.well-known/oauth-protected-resource/mcp'].includes(req.url)) return metadata(req,res);
   if (req.url !== '/mcp') return res.writeHead(404).end();
   void handler(req,res);
 });
