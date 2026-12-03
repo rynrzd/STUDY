@@ -40,12 +40,26 @@ jobs:
           done
           curl --silent --fail "$SITE_BASE/connexion" > /dev/null
           node scripts/recette-finale/performance-locale.mjs | tee tests/.tmp/performance/mesures.txt
+      - name: PWA dans Chromium, Firefox et WebKit
+        run: |
+          set -euo pipefail
+          node node_modules/playwright-core/cli.js install --with-deps firefox webkit
+          node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3103 > tests/.tmp/performance/serveur-pwa.log 2>&1 &
+          serveur_pid=$!
+          trap 'kill "$serveur_pid" 2>/dev/null || true' EXIT
+          for tentative in $(seq 1 60); do
+            if curl --silent --fail "$SITE_BASE/connexion" > /dev/null; then break; fi
+            sleep 2
+          done
+          node scripts/recette-finale/pwa.mjs | tee tests/.tmp/performance/pwa.txt
       - name: Mesures brutes et budgets
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: performance-locale-${{ github.sha }}
-          path: tests/.tmp/performance/
+          path: |
+            tests/.tmp/performance/
+            tests/.tmp/pwa/
   regressions-navigateur:
     name: Suite navigateur existante
     runs-on: ubuntu-latest
