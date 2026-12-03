@@ -4,6 +4,7 @@ import { z } from 'zod';
 import catalogue from '../catalogue.json' with { type: 'json' };
 
 import { uri, html } from '../ui.mjs';
+import { configCompte, bearer, authChallenge, security, appelerCompte } from '../compte.mjs';
 import { lireBanque, rechercherChapitres, idExercice, fiche, enonce, cours } from '../banque.mjs';
 const banque = lireBanque();
 const chapitresParId = new Map(banque.map(c=>[c.id,c]));
@@ -76,19 +77,37 @@ function evaluer(x, reponse, unite) {
   }
   return {statut:'non_evaluable'};
 }
-function construire() {
+function construire(token) {
+  const compte=configCompte();
+  const distant=async(action,scope,donnees)=>{
+    try{const r=await appelerCompte(compte,token,action,donnees);if(r.status===401)return authChallenge(compte,scope);if(r.status!==200)return {...sortie({message:r.status===403?'Action non autorisée.':'Action non confirmée. Réessaie sans modifier ta réponse.'}),isError:true};return sortie(action==='profil'?{...r.data,connexion_compte:'connecte'}:r.data);}
+    catch{return {...sortie({message:'Service AvecStudy indisponible. Aucune sauvegarde confirmée.'}),isError:true};}
+  };
   const serveur = new McpServer({ name: 'avecstudy', version: '0.1.0' }, {
-    instructions: 'Catalogue de démonstration public d’AvecStudy. Ne pas demander de données scolaires personnelles. Lors d’un exercice, montrer l’énoncé sans correction, puis appeler aider_exercice seulement sur demande ou après une tentative. Ne pas inventer de résultat si la recherche est vide.',
+    instructions: 'Catalogue pédagogique AvecStudy. Ne jamais demander de mot de passe ni de données scolaires personnelles. En mode connecté, utiliser uniquement les outils autorisés. Ne sauvegarder que les tentatives explicitement validées par l’élève et ne jamais annoncer un enregistrement non confirmé. Lors d’un exercice, montrer l’énoncé sans correction, puis appeler aider_exercice seulement sur demande ou après une tentative. Ne pas inventer de résultat si la recherche est vide.',
   });
   serveur.registerResource('revision-ui', uri, {mimeType:'text/html;profile=mcp-app'}, async()=>({contents:[{uri,mimeType:'text/html;profile=mcp-app',text:html,_meta:{ui:{csp:{connectDomains:[],resourceDomains:[]}},'openai/widgetCSP':{connect_domains:[],resource_domains:[]}}}]}));
-  const interfaceMeta = {ui:{resourceUri:uri},'openai/outputTemplate':uri};
+  const noauth={securitySchemes:[{type:'noauth'}]};
+  const interfaceMeta = {ui:{resourceUri:uri},'openai/outputTemplate':uri,...noauth};
   serveur.registerTool('ouvrir_avecstudy', {
-    title:'Ouvrir AvecStudy',description:'Ouvre la connexion au compte AvecStudy et le parcours de révision sans compte. Aucun accès aux données privées.',
-    inputSchema:{},annotations:lecture,_meta:interfaceMeta,
-  },()=>sortie({profils:['invite','eleve','professeur'],connexion_compte:'non_active',message:'Connecte-toi sur AvecStudy, ou indique ton niveau, ta filière et ta matière pour réviser sans compte. La liaison OAuth reste inactive.'}));
+    title:'Ouvrir AvecStudy',description:'Ouvre AvecStudy et, si activée, la connexion sécurisée au compte habituel. Le mode invité reste disponible.',
+    inputSchema:{},annotations:lecture,_meta:compte?{...interfaceMeta,...security('revision:read revision:write')}:interfaceMeta,
+  },()=>compte?distant('profil','revision:read revision:write'):sortie({profils:['invite','eleve','professeur'],connexion_compte:'non_active',message:'Connecte-toi sur AvecStudy, ou indique ton niveau, ta filière et ta matière pour réviser sans compte. La liaison OAuth reste inactive.'}));
+  if(compte){
+    serveur.registerTool('mes_revisions',{
+      title:'Mes révisions AvecStudy',description:'Charge seulement les exercices scolaires accessibles au compte connecté, sans corrigé.',inputSchema:{},annotations:lecture,_meta:{...interfaceMeta,...security('revision:read'),'openai/widgetAccessible':true}
+    },()=>distant('revisions','revision:read'));
+    const schemaReponse=z.union([z.object({index:z.number().int().min(0).max(50)}).strict(),z.object({valeur:z.string().regex(/^-?\d{1,20}([.,]\d{1,15})?$/u)}).strict(),z.object({texte:z.string().trim().min(1).max(500)}).strict()]);
+    serveur.registerTool('enregistrer_tentative',{
+      title:'Valider et enregistrer ma réponse',description:'Enregistre uniquement une réponse effectivement donnée et explicitement validée par l’élève. Réutilise le même client_id lors d’une relance. Jamais de tentative fictive.',
+      inputSchema:{origine:z.enum(['scolaire','editorial']),client_id:z.string().uuid(),version:z.string().uuid().optional(),chapitre_id:id.optional(),exercice_id:id.optional(),reponse:z.union([schemaReponse,z.string().trim().min(1).max(500)])},
+      annotations:{readOnlyHint:false,destructiveHint:false,idempotentHint:true,openWorldHint:false},
+      _meta:{...security('revision:write'),'openai/widgetAccessible':true},
+    },args=>distant('tentative','revision:write',args));
+  }
   serveur.registerTool('revision_invite', {
     title:'Réviser sans compte',description:'Prépare une révision publique sans enregistrer le profil. La démonstration ne vérifie pas le niveau ou la filière.',
-    inputSchema:{niveau:z.enum(['Seconde','Première','Terminale']),filiere:z.enum(['Générale','STI2D','STMG','STL','ST2S','STD2A','STHR','S2TMD','STAV','Professionnelle','Autre']),matiere:z.string().trim().min(1).max(80)},annotations:lecture,_meta:{'openai/widgetAccessible':true},
+    inputSchema:{niveau:z.enum(['Seconde','Première','Terminale']),filiere:z.enum(['Générale','STI2D','STMG','STL','ST2S','STD2A','STHR','S2TMD','STAV','Professionnelle','Autre']),matiere:z.string().trim().min(1).max(80)},annotations:lecture,_meta:{...noauth,'openai/widgetAccessible':true},
   },({niveau,filiere,matiere})=>{
     const voie=filiere==='Générale'?'generale':filiere==='Professionnelle'?'professionnelle':filiere==='Autre'?undefined:'technologique';
     const serie=voie==='technologique'?filiere:undefined;
@@ -106,7 +125,7 @@ function construire() {
     title: 'Obtenir un indice ou un corrigé',
     description: 'Donne un indice sans révéler la réponse, ou le corrigé si l’élève le demande ou après sa tentative. Utilise uniquement un identifiant renvoyé par chercher_exercices.',
     inputSchema: { exercice_id: id, aide: z.enum(['indice','corrige']) },
-    annotations: lecture, _meta:{'openai/widgetAccessible':true},
+    annotations: lecture, _meta:{...noauth,'openai/widgetAccessible':true},
   }, ({ exercice_id, aide }) => {
     const editorial=exercicesBanque.get(exercice_id);
     if(editorial){const {c,e}=editorial;return sortie({id:exercice_id,titre:c.titre,source:c.source,...(aide==='indice'?{indice:e.indice}:{...(e.type==='qcm'?{reponse:e.choix[e.bonneReponse]}:{}),explication:e.correction})});}
@@ -128,7 +147,7 @@ function construire() {
     title:'Vérifier une réponse à un exercice public',
     description:'Évalue une tentative explicite sur un QCM, un calcul ou un ordre de mots. Ne donne pas le corrigé et ne stocke aucune réponse. Fournir l’unité séparément si nécessaire.',
     inputSchema:{exercice_id:id,reponse:z.string().trim().min(1).max(500),unite:z.string().trim().max(20).optional()},
-    annotations:lecture,_meta:{'openai/widgetAccessible':true},
+    annotations:lecture,_meta:{...noauth,'openai/widgetAccessible':true},
   }, ({exercice_id,reponse,unite})=>{
     const editorial=exercicesBanque.get(exercice_id);
     if(editorial){const {e}=editorial;
@@ -163,7 +182,7 @@ export default async function handler(req, res) {
   }
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.writeHead(405, { Allow: 'POST' }).end();
-  const serveur = construire();
+  const serveur = construire(bearer(req));
   const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
   res.on('close', () => { void serveur.close(); });
   try {
