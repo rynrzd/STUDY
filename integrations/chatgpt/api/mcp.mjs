@@ -3,6 +3,7 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { z } from 'zod';
 import catalogue from '../catalogue.json' with { type: 'json' };
 
+import { uri, html } from '../ui.mjs';
 const source = 'https://avecstudy.fr/';
 const normaliser = (s) => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
   .replace(/[^a-z0-9]+/g, ' ').trim();
@@ -58,11 +59,21 @@ function construire() {
   const serveur = new McpServer({ name: 'avecstudy', version: '0.1.0' }, {
     instructions: 'Catalogue de démonstration public d’AvecStudy. Ne pas demander de données scolaires personnelles. Lors d’un exercice, montrer l’énoncé sans correction, puis appeler aider_exercice seulement sur demande ou après une tentative. Ne pas inventer de résultat si la recherche est vide.',
   });
+  serveur.registerResource('revision-ui', uri, {mimeType:'text/html;profile=mcp-app'}, async()=>({contents:[{uri,mimeType:'text/html;profile=mcp-app',text:html,_meta:{ui:{csp:{connectDomains:[],resourceDomains:[]}},'openai/widgetCSP':{connect_domains:[],resource_domains:[]}}}]}));
+  const interfaceMeta = {ui:{resourceUri:uri},'openai/outputTemplate':uri};
+  serveur.registerTool('ouvrir_avecstudy', {
+    title:'Ouvrir AvecStudy',description:'Ouvre le choix de profil et le questionnaire de révision sans compte. Aucun accès aux données privées.',
+    inputSchema:{},annotations:lecture,_meta:interfaceMeta,
+  },()=>sortie({profils:['invite','eleve','professeur'],connexion_compte:'non_active',message:'Choisis ton profil. Sans interface, indique ton niveau, ta filière et ta matière pour réviser.'}));
+  serveur.registerTool('revision_invite', {
+    title:'Réviser sans compte',description:'Prépare une révision publique sans enregistrer le profil. Le catalogue de démonstration ne vérifie pas encore le niveau ou la filière.',
+    inputSchema:{niveau:z.enum(['Seconde','Première','Terminale']),filiere:z.enum(['Générale','STI2D','STMG','STL','ST2S','STD2A','STHR','S2TMD','STAV','Professionnelle','Autre']),matiere:z.string().trim().min(1).max(80)},annotations:lecture,_meta:{'openai/widgetAccessible':true},
+  },({niveau,filiere,matiere})=>sortie({...rechercher(matiere,5),preferences:{niveau,filiere},profil_persistant:false}));
   serveur.registerTool('chercher_exercices', {
     title: 'Chercher des exercices AvecStudy',
     description: 'Cherche dans les exercices publics du lycée par matière ou notion. Retourne des énoncés sans révéler les réponses. Ne cherche pas dans les comptes ou les classes.',
     inputSchema: { requete: z.string().trim().min(1).max(120), limite: z.number().int().min(1).max(5).default(3) },
-    annotations: lecture,
+    annotations: lecture, _meta:interfaceMeta,
   }, ({ requete, limite }) => {
     return sortie(rechercher(requete, limite));
   });
@@ -70,7 +81,7 @@ function construire() {
     title: 'Obtenir un indice ou un corrigé',
     description: 'Donne un indice sans révéler la réponse, ou le corrigé si l’élève le demande ou après sa tentative. Utilise uniquement un identifiant renvoyé par chercher_exercices.',
     inputSchema: { exercice_id: id, aide: z.enum(['indice','corrige']) },
-    annotations: lecture,
+    annotations: lecture, _meta:{'openai/widgetAccessible':true},
   }, ({ exercice_id, aide }) => {
     const x = index.get(exercice_id);
     if (!x) return { ...sortie({ message: 'Exercice introuvable dans le catalogue public.' }), isError: true };
@@ -90,7 +101,7 @@ function construire() {
     title:'Vérifier une réponse à un exercice public',
     description:'Évalue une tentative explicite sur un QCM, un calcul ou un ordre de mots. Ne donne pas le corrigé et ne stocke aucune réponse. Fournir l’unité séparément si nécessaire.',
     inputSchema:{exercice_id:id,reponse:z.string().trim().min(1).max(500),unite:z.string().trim().max(20).optional()},
-    annotations:lecture,
+    annotations:lecture,_meta:{'openai/widgetAccessible':true},
   }, ({exercice_id,reponse,unite})=>{
     const x=index.get(exercice_id);
     if (!x) return {...sortie({message:'Exercice public introuvable.'}),isError:true};
