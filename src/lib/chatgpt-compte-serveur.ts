@@ -57,7 +57,7 @@ export async function profilChatGPT(c:ConfigChatGPT,ctx:Contexte){
     id:createHmac("sha256",c.signingKey).update("profil:"+ctx.personne.profileId).digest("base64url"),
     roles:ctx.personne.roles.filter(r=>r==="eleve"||r==="professeur"),
     matieres:cours.filter(x=>x.enseigne?ctx.personne.roles.includes("professeur"):ctx.personne.roles.includes("eleve")).slice(0,20).map(x=>({matiere:x.matiere,chapitre:x.chapitreCourant})),
-    synchronisation:ctx.scopes.includes("revision:write"),
+    synchronisation:ctx.personne.roles.includes("eleve")&&ctx.scopes.includes("revision:write"),
   };
 }
 export async function revisionsChatGPT(ctx:Contexte){
