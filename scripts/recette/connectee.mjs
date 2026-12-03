@@ -31,6 +31,7 @@ import { scenarioRemises } from "./scenario-remises.mjs";
 import { scenarioModeration } from "./scenario-moderation.mjs";
 import { scenarioRemisesIndividuelles } from "./scenario-remises-individuelles.mjs";
 import { scenarioContraste } from "./scenario-contraste.mjs";
+import { scenarioExploitation } from "./scenario-exploitation.mjs";
 
 // Ce scénario crée et supprime des comptes : une exécution directe avec
 // .env.local ne doit jamais atteindre le projet historique.
@@ -167,6 +168,7 @@ try {
   const commun = { navigateur, base: BASE, terrain, sql, verifier };
 
   for (const [nom, scenario, arguments_] of [
+    ["#106 exploitation, MFA et sonde", scenarioExploitation, commun],
     ["§1 Studio", scenarioStudio, { ...commun, service: service() }],
     ["§2-§4 devoirs, entraide, case « fait »", scenarioClasse, commun],
     ["§5 imports .xlsx", scenarioImport, commun],
