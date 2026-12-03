@@ -10,7 +10,7 @@ import { soumettre } from "../recette/navigateur.mjs";
 const serveur = createServer(async (requete, reponse) => {
   if (requete.method === "POST") {
     await new Promise((resolve) => setTimeout(resolve, 120));
-    if (requete.url === "/interrompue" || requete.url === "/transition") {
+    if (requete.url === "/interrompue" || requete.url === "/transition" || requete.url === "/rendu") {
       reponse.writeHead(200, { "content-type": "application/json" });
       reponse.write("{");
     } else if (requete.url === "/navigation") {
@@ -26,6 +26,8 @@ const serveur = createServer(async (requete, reponse) => {
     <button id="sur-place" onclick="fetch('/action',{method:'POST'}).then(r=>r.json()).then(r=>document.querySelector('output').textContent=r.texte)">Enregistrer</button>
     <button id="transition" onclick="fetch('/transition',{method:'POST'}).then(()=>location.assign('/arrivee'))">Changer d’écran</button>
     <button id="interrompue" onclick="fetch('/interrompue',{method:'POST'})">Patiente</button>
+    <button id="rendu" onclick="fetch('/rendu',{method:'POST'}).then(()=>document.querySelector('#succes').hidden=false)">Vérifier</button>
+    <h2 id="succes" hidden>Action vérifiée</h2>
     <output>En attente</output>
     <form method="post" action="/navigation"><button id="navigation">Continuer</button></form>`);
 });
@@ -51,6 +53,11 @@ try {
       console.log(JSON.stringify({ scenario: selecteur, reussi: false, dureeMs, erreur: erreur.message }));
     }
   }
+  await page.goto(origine);
+  const resultat = page.getByRole("heading", { name: "Action vérifiée" });
+  await soumettre(page, "#rendu", { resultat, delai: 2000 });
+  assert.equal(await resultat.isVisible(), true);
+  console.log("Confirmation rendue sur place avant la fin du flux.");
   await page.goto(origine);
   await assert.rejects(soumettre(page, "#interrompue", { delai: 2000 }), /corps de la réponse.+ne se termine pas/u);
   console.log("Réponse HTTP incomplète : délai borné et échec explicite.");

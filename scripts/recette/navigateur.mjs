@@ -119,7 +119,7 @@ export async function verifierEcran(page, base, { attendu = null, marqueur = nul
  * consomme ainsi pas un délai de navigation qu'elle ne doit pas provoquer.
  * `quitter` exige en plus un changement de chemin quand le parcours le prévoit.
  */
-export async function soumettre(page, selecteur, { quitter = null, delai = 30_000 } = {}) {
+export async function soumettre(page, selecteur, { quitter = null, resultat = null, delai = 30_000 } = {}) {
   const depart = new URL(page.url());
   const [reponse] = await Promise.all([
     page.waitForResponse((candidate) =>
@@ -129,6 +129,7 @@ export async function soumettre(page, selecteur, { quitter = null, delai = 30_00
   ]);
   let minuterie;
   let signalerNavigation;
+  let renduObserve = false;
   try {
     const navigation = new Promise((resolve) => {
       signalerNavigation = (cadre) => {
@@ -142,9 +143,17 @@ export async function soumettre(page, selecteur, { quitter = null, delai = 30_00
     // Une Server Action peut faire changer la route avant que Chromium
     // ait envoyé l'événement de fin pour le flux RSC de la requête initiale.
     // Les appels de recette vérifient ensuite le nouvel écran et l'écriture.
+    const fins = [navigation, reponse.finished()];
+    if (resultat !== null) {
+      // Témoigne d'une nouvelle interface issue de l'action, par exemple
+      // le succès de la MFA qui s'affiche sans changement de route.
+      fins.push(resultat.waitFor({ state: "visible", timeout: delai }).then(() => {
+        renduObserve = true;
+        return null;
+      }));
+    }
     const interruption = await Promise.race([
-      navigation,
-      reponse.finished(),
+      ...fins,
       new Promise((_, refuser) => {
         minuterie = setTimeout(() => refuser(new Error("Le corps de la réponse à l’action ne se termine pas.")), delai);
       }),
@@ -166,7 +175,7 @@ export async function soumettre(page, selecteur, { quitter = null, delai = 30_00
     }
   }
 
-  await page.waitForLoadState("networkidle", { timeout: delai });
+  if (!renduObserve) await page.waitForLoadState("networkidle", { timeout: delai });
   await attendreStabilisation(page);
 }
 
@@ -354,7 +363,8 @@ export async function connecter(page, base, identite) {
       }
 
       await page.fill("#code", await codeStable(secretTotp));
-      await soumettre(page, '[data-testid="totp-valider"]');
+      const succes = page.getByRole("heading", { name: "Second facteur actif", exact: true });
+      await soumettre(page, '[data-testid="totp-valider"]', { resultat: succes });
 
       const continuer = page.locator('a:has-text("Continuer")');
       if ((await continuer.count()) > 0) {
