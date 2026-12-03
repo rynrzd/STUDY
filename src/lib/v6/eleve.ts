@@ -1,6 +1,7 @@
 import "server-only";
 
 import { clientUtilisateur } from "../supabase-serveur.ts";
+import { rattraperNouveautes } from "../nouveautes.ts";
 
 /**
  * Lectures de l'espace élève V6. Tout passe par le jeton de la personne :
@@ -96,8 +97,10 @@ export interface NouvelleClasse {
   readonly luLe: string | null;
 }
 
-export async function notifications(jeton: string, options: { limite?: number; nonLuesSeulement?: boolean } = {}) {
-  let requete = clientUtilisateur(jeton)
+export async function notifications(jeton: string, options: { limite?: number; nonLuesSeulement?: boolean; rattrapage?: boolean } = {}) {
+  const client = clientUtilisateur(jeton);
+  if (options.rattrapage) await rattraperNouveautes(client);
+  let requete = client
     .from("nouveautes")
     .select("id, genre, objet, contexte, created_at, lu_le")
     .order("created_at", { ascending: false })

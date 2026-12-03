@@ -18,7 +18,7 @@ export default async function PageNotifications({ searchParams }: { searchParams
   const ctx = await contexteApp();
   const { filtre } = await searchParams;
   const nonLues = filtre === "non-lues";
-  const liste = await notifications(ctx.jeton, { limite: 100, nonLuesSeulement: nonLues });
+  const liste = await notifications(ctx.jeton, { limite: 100, nonLuesSeulement: nonLues, rattrapage: ctx.roles.eleve });
   const parSujet = new Map<string, NonNullable<typeof liste>>();
   for (const n of liste ?? []) {
     const sujet = decrireNotification(n).sujet;
