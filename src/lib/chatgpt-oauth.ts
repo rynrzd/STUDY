@@ -9,7 +9,7 @@ export type ScopeChatGPT = typeof SCOPES[number];
 export interface ConfigChatGPT {
   issuer: string; resource: string; clientId: string; redirectUri: string; signingKey: Buffer;
 }
-export function configChatGPT(env: NodeJS.ProcessEnv = process.env): ConfigChatGPT | null {
+export function configChatGPT(env: Readonly<Record<string,string|undefined>> = process.env): ConfigChatGPT | null {
   if (env.APP_ENV !== "recette" || env.AVECSTUDY_CHATGPT_OAUTH !== "1") return null;
   const issuer = new URL(env.APP_ORIGIN ?? "");
   const resource = new URL(env.CHATGPT_OAUTH_RESOURCE ?? "");
