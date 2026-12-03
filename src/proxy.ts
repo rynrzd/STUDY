@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { indexationAutorisee, PAGES_INDEXABLES } from "./lib/indexation.ts";
+import { indexationAutorisee } from "./lib/indexation.ts";
 import { originesAutorisees, verifierMutation } from "./lib/csrf.ts";
 
 /**
@@ -48,7 +48,11 @@ function nonce(): string {
  * page de vitrine oubliée ici reçoit la politique stricte, donc casse
  * visiblement à la recette — c'est le bon sens de l'échec.
  */
-const VITRINES_PRERENDUES = new Set<string>([...PAGES_INDEXABLES, "/maintenance"]);
+const VITRINES_PRERENDUES = new Set([
+  "/", "/accessibilite", "/aide", "/conditions", "/confidentialite",
+  "/exemple-pdf", "/lien-expire", "/maintenance", "/mentions-legales",
+  "/offre", "/produit", "/securite",
+]);
 
 function politiqueCsp(valeurNonce: string | null, developpement: boolean, forcerHttps: boolean): string {
   const directives: string[] = [

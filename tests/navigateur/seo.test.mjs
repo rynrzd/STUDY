@@ -173,3 +173,15 @@ test("S07 — Googlebot reçoit le noindex hors domaine canonique et le WebSite 
   assert.equal(site.name, "AvecStudy");
   assert.equal(site.url, "https://avecstudy.fr/");
 });
+
+test("S08 — les formulaires dynamiques reçoivent le nonce de leur réponse", async () => {
+  for (const chemin of ["/activer", "/contact", "/etablissements"]) {
+    const reponse = await fetch(BASE + chemin);
+    assert.equal(reponse.status, 200);
+    const politique = reponse.headers.get("content-security-policy") ?? "";
+    const nonce = politique.match(/'nonce-([A-Za-z0-9+/=]+)'/)?.[1];
+    assert.ok(nonce, chemin);
+    const html = await reponse.text();
+    assert.ok(html.includes(`nonce="${nonce}"`), `Scripts autorisés par le nonce sur ${chemin}`);
+  }
+});
