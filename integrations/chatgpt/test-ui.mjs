@@ -76,6 +76,10 @@ test('MCP App réel dans un hôte de test : mobile/PC, thèmes, indice, correcti
  }
  const direct=await browser.newPage();await direct.goto('http://127.0.0.1:'+web.address().port+'/?direct');
  const df=direct.frameLocator('iframe');await df.locator('.question').waitFor();await df.getByRole('button',{name:'Plus difficile',exact:true}).click();await df.getByRole('textbox',{name:'Ta réponse'}).waitFor();
+ await df.getByRole('textbox',{name:'Ta réponse'}).fill('Mon raisonnement déjà saisi');
+ await direct.evaluate(()=>window.showResult({structuredContent:{connexion_compte:'connecte',roles:['eleve'],synchronisation:true}}));
+ await df.getByRole('button',{name:'Valider et enregistrer',exact:true}).waitFor();
+ assert.equal(await df.getByRole('textbox',{name:'Ta réponse'}).inputValue(),'Mon raisonnement déjà saisi');
  const continuation=await direct.evaluate(()=>window.calls.at(-1));assert.equal(continuation.arguments.niveau,'premiere');assert.equal(continuation.arguments.voie,'generale');await direct.close();
  const page=await browser.newPage();await page.goto('http://127.0.0.1:'+web.address().port);
  const f=page.frameLocator('iframe');await f.getByRole('heading',{name:'Quelle matière veux-tu réviser ?'}).waitFor();

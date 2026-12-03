@@ -37,7 +37,11 @@ function render(data) {
     $('connect').textContent=sync?'Compte connecté · synchronisation':'Compte connecté · lecture seule';
     status(sync?'Tes réponses seront enregistrées quand tu choisiras « Valider et enregistrer ».':'Compte connecté.');
     // Do not lose the active exercise after optional account connection.
-    if(current.resultats?.length)render({...current,compte:{roles:data.roles,matieres:data.matieres,synchronisation:data.synchronisation}});
+    if(current.resultats?.length){
+      current={...current,compte:{roles:data.roles,matieres:data.matieres,synchronisation:data.synchronisation}};
+      const validate=$('content').querySelector('button[type=submit]');
+      if(validate&&!validate.dataset.saved)validate.textContent=sync?'Valider et enregistrer':'Valider';
+    }
     else if(data.matieres?.length)render({vue:'accueil',matieres:[...new Set(data.matieres.map(x=>x.matiere))],message:'Quelle matière veux-tu réviser ?'});
     return;
   }
@@ -126,6 +130,7 @@ function render(data) {
       if(r.synchronise)feedback.append(node('p','Tentative enregistrée dans AvecStudy.'));
       if(r.explication)feedback.append(node('p',r.explication));
       else if(x.origine!=='scolaire'){const c=await call('aider_exercice',{exercice_id:x.id,aide:'corrige'});feedback.append(node('p',[c.reponse,c.explication].filter(Boolean).join(' — ')));}
+      if(done)validate.dataset.saved='true';
       validate.textContent=done?'Enregistré':validate.textContent;
     }catch(err){feedback.textContent=err.message;}finally{busy=false;validate.disabled=done;}
   };

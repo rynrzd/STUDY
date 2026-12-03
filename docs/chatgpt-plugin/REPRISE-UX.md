@@ -51,3 +51,5 @@ Le projet preview distinct a déployé `c12819d` avec succès, sans promotion de
 Deux défauts supplémentaires ont été corrigés avant réception : les filtres connus sont repris même à l’ouverture directe d’une carte ; une nouvelle carte peut relire les droits autorisés d’un compte déjà connecté au lieu de perdre l’état de synchronisation. Cette lecture reste facultative : un jeton absent ou expiré laisse la banque publique utilisable. Les réponses et jetons ne figurent jamais dans le contexte public du composant. Le package final doit être régénéré contre la preview de cette tête corrigée ; son `CONTENU.json` conserve le SHA source et les empreintes des fichiers.
 
 La nouvelle ressource UI est versionnée `ui://avecstudy/revision-v2.html` : la documentation OpenAI précise que son URI sert de clé de cache. Ce changement évite de réutiliser l’ancienne interface après la refonte.
+
+La connexion facultative met à jour les droits sans reconstruire le formulaire courant : réponse saisie, UUID en attente et état enregistré sont conservés. Une assertion navigateur couvre la conservation de la réponse lors du retour de connexion.
