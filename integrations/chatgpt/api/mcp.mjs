@@ -15,12 +15,22 @@ const id = z.string().min(1).max(180);
 function question({ id, titre, matiere, question, contexte, extrait, format, choix, mots, unite }) {
   return { id, titre, matiere, question, contexte, extrait, format, choix, mots, unite, source };
 }
-function score(exercice, requete) {
-  const termes = [exercice.titre, ...exercice.aliases].map(normaliser);
-  const matieres = [exercice.matiere, ...exercice.aliasesMatiere].map(normaliser);
-  return Math.max(0,
-    ...termes.filter(x => x && inclus(requete, x)).map(x => 50 + valeur(x).length),
-    ...matieres.filter(x => x && inclus(requete, x)).map(x => 10 + valeur(x).length));
+// The demo has no verified level or track metadata. Never claim a match on those filters.
+const generiques = new Set('je tu me moi un une des du de d le la les l en sur pour avec et ou au aux a exercice exercices exo exos faire fais donne veux revise reviser revision niveau classe seconde premiere terminale lycee facile difficile moyen'.split(' '));
+const correspond = (q, termes) => termes.some(t => t && inclus(q,t));
+function rechercher(requete, limite) {
+  const q = normaliser(requete);
+  const domaines = new Set(catalogue.filter(x => correspond(q,[x.matiere,...x.aliasesMatiere].map(normaliser))).map(x=>x.matiere));
+  // A track name may also be a subject in the demo; don't let it override a named discipline.
+  const disciplines = [...domaines].filter(x=> !['STI2D','STMG'].includes(x));
+  const filtres = disciplines.length ? disciplines : [...domaines];
+  const candidats = catalogue.filter(x=>!filtres.length || filtres.includes(x.matiere));
+  const precis = candidats.map(x=>({x,score:Math.max(0,...[x.titre,...x.aliases].map(normaliser).filter(t=>t && inclus(q,t)).map(t=>50+valeur(t).length))})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
+  const motsMatiere = new Set(candidats.flatMap(x=>[x.matiere,...x.aliasesMatiere].flatMap(valeur)));
+  const motsSujet = valeur(q).filter(t=>!generiques.has(t)&&!motsMatiere.has(t)&&!['sti2d','stmg','generale','technologique'].includes(t));
+  const trouves = precis.length ? precis.map(x=>x.x) : filtres.length && !motsSujet.length ? candidats : [];
+  return {resultats:trouves.slice(0,limite).map(question), catalogue:'demonstration', niveau_verifie:false,
+    ...(trouves.length?{}:{message:'Aucun exercice correspondant dans la démonstration publique. La banque complète n’est pas encore intégrée.'})};
 }
 function construire() {
   const serveur = new McpServer({ name: 'avecstudy', version: '0.1.0' }, {
@@ -32,13 +42,7 @@ function construire() {
     inputSchema: { requete: z.string().trim().min(1).max(120), limite: z.number().int().min(1).max(5).default(3) },
     annotations: lecture,
   }, ({ requete, limite }) => {
-    const q = normaliser(requete);
-    const trouves = catalogue.map(x => ({ x, score: q ? score(x,q) : 0 }))
-      .filter(x => x.score > 0).sort((a,b) => b.score-a.score);
-    // If a notion matched, do not pad results with unrelated subject-level matches.
-    const precis = trouves.filter(x => x.score >= (trouves[0]?.score >= 50 ? 50 : 1));
-    return sortie({ resultats: precis.slice(0,limite).map(({x}) => question(x)),
-      ...(precis.length ? {} : { message: 'Aucun exercice public ne correspond. Essaie une autre notion ou une matière.' }) });
+    return sortie(rechercher(requete, limite));
   });
   serveur.registerTool('aider_exercice', {
     title: 'Obtenir un indice ou un corrigé',
