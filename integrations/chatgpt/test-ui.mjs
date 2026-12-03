@@ -19,7 +19,8 @@ window.addEventListener('message',async e=>{
  const reply=result=>frame.contentWindow.postMessage({jsonrpc:'2.0',id,result},location.origin);
  if(method==='ui/initialize')reply({protocolVersion:'2026-01-26',hostInfo:{name:'AvecStudy test host',version:'1'},hostCapabilities:{serverTools:{},updateModelContext:{}},hostContext:{theme:new URLSearchParams(location.search).get('theme')||'light',displayMode:'inline'}});
  else if(method==='ui/notifications/initialized'){
-   const r=await fetch('/call',{method:'POST',body:JSON.stringify({name:'ouvrir_avecstudy',arguments:{niveau:'premiere',voie:'generale'}})}).then(r=>r.json());
+   const direct=new URLSearchParams(location.search).has('direct');
+   const r=await fetch('/call',{method:'POST',body:JSON.stringify(direct?{name:'demarrer_revision',arguments:{requete:'trigonométrie',niveau:'premiere',voie:'generale'}}:{name:'ouvrir_avecstudy',arguments:{niveau:'premiere',voie:'generale'}})}).then(r=>r.json());
    notify('ui/notifications/tool-input',{arguments:{}});notify('ui/notifications/tool-result',r);
  }else if(method==='tools/call'){
    window.calls.push(params);
@@ -66,13 +67,16 @@ test('MCP App réel dans un hôte de test : mobile/PC, thèmes, indice, correcti
   await f.getByRole('button',{name:'Plus difficile',exact:true}).click();
   await f.getByRole('textbox',{name:'Ta réponse'}).waitFor();
   assert.notEqual(await f.locator('.question').innerText(),question);
-  const context=await page.evaluate(()=>window.modelContexts.at(-1));assert.ok(context.structuredContent.avecstudy.exercice_id);assert.equal(context.structuredContent.avecstudy.reponse,undefined);
+  const context=await page.evaluate(()=>window.modelContexts.at(-1));assert.ok(context.structuredContent.avecstudy.exercice_id);assert.equal(context.structuredContent.avecstudy.niveau,'premiere');assert.equal(context.structuredContent.avecstudy.voie,'generale');assert.equal(context.structuredContent.avecstudy.reponse,undefined);
   const metrics=await f.locator('body').evaluate(e=>({scroll:e.scrollWidth,width:e.clientWidth}));assert.ok(metrics.scroll<=metrics.width,'horizontal overflow '+width);
   const style=await f.locator('html').getAttribute('data-theme');assert.equal(style,theme);
   assert.deepEqual(errors,[]);
   checks.push({width,theme,overflow:false,errors,bridge:'MCP Apps 2026-01-26'});
   await page.close();
  }
+ const direct=await browser.newPage();await direct.goto('http://127.0.0.1:'+web.address().port+'/?direct');
+ const df=direct.frameLocator('iframe');await df.locator('.question').waitFor();await df.getByRole('button',{name:'Plus difficile',exact:true}).click();await df.getByRole('textbox',{name:'Ta réponse'}).waitFor();
+ const continuation=await direct.evaluate(()=>window.calls.at(-1));assert.equal(continuation.arguments.niveau,'premiere');assert.equal(continuation.arguments.voie,'generale');await direct.close();
  const page=await browser.newPage();await page.goto('http://127.0.0.1:'+web.address().port);
  const f=page.frameLocator('iframe');await f.getByRole('heading',{name:'Quelle matière veux-tu réviser ?'}).waitFor();
  const chapters=(await client.callTool({name:'rechercher_chapitres',arguments:{requete:'dérivation'}})).structuredContent;

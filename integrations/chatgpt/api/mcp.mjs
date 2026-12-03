@@ -96,24 +96,34 @@ function construire(token) {
     try{const r=await appelerCompte(compte,token,action,donnees);if(r.status===401)return authChallenge(compte,scope);if(r.status!==200)return {...sortie({message:r.status===403?'Action non autorisée.':'Action non confirmée. Réessaie sans modifier ta réponse.'}),isError:true};return sortie(action==='profil'?{...r.data,connexion_compte:'connecte'}:r.data);}
     catch{return {...sortie({message:'Service AvecStudy indisponible. Aucune sauvegarde confirmée.'}),isError:true};}
   };
+  const sortiePersonnalisee=async donnees=>{
+    // Public tools stay usable if optional authentication is absent or expired.
+    if(compte&&token){
+      try{
+        const profil=await appelerCompte(compte,token,'profil');
+        if(profil.status===200)return sortie({...donnees,compte:{roles:profil.data.roles,matieres:profil.data.matieres,synchronisation:profil.data.synchronisation===true}});
+      }catch{/* The public editorial bank remains available. */}
+    }
+    return sortie(donnees);
+  };
   const serveur = new McpServer({ name: 'avecstudy', version: '0.2.0' }, {
     instructions: 'Catalogue pédagogique AvecStudy. Ne jamais demander de mot de passe ni de données scolaires personnelles. En mode connecté, utiliser uniquement les outils autorisés. Ne sauvegarder que les tentatives explicitement validées par l’élève et ne jamais annoncer un enregistrement non confirmé. Lors d’un exercice, montrer l’énoncé sans correction, puis appeler aider_exercice seulement sur demande ou après une tentative. Ne pas inventer de résultat si la recherche est vide.',
   });
   serveur.registerResource('revision-ui', uri, {mimeType:'text/html;profile=mcp-app'}, async()=>({contents:[{uri,mimeType:'text/html;profile=mcp-app',text:html,_meta:{ui:{csp:{connectDomains:[],resourceDomains:[]}},'openai/widgetCSP':{connect_domains:[],resource_domains:[]}}}]}));
   const noauth={securitySchemes:[{type:'noauth'}]};
-  const interfaceMeta = {ui:{resourceUri:uri,visibility:['model','app']},'openai/outputTemplate':uri,...noauth};
+  const interfaceMeta = {ui:{resourceUri:uri,visibility:['model','app']},'openai/outputTemplate':uri,securitySchemes:compte?[{type:'noauth'},{type:'oauth2',scopes:['revision:read']}]:noauth.securitySchemes};
   serveur.registerTool('ouvrir_avecstudy', {
     title:'Réviser avec AvecStudy',description:'Accueil immédiat : Quelle matière veux-tu réviser ? Propose les matières du catalogue adaptées aux filtres connus. Aucune connexion requise.',
     inputSchema:{...filtresBanque},annotations:lecture,_meta:interfaceMeta,
-  },args=>sortie({...accueil(banque,args),connexion_disponible:!!compte}));
+  },args=>sortiePersonnalisee({...accueil(banque,args),connexion_disponible:!!compte}));
   serveur.registerTool('demarrer_revision', {
     title:'Commencer un exercice',description:'Affiche directement un exercice réel correspondant à la matière ou notion demandée. Utiliser les préférences déjà connues ; ne pas reposer de question. Aucun corrigé ni enregistrement.',
     inputSchema:{requete:z.string().trim().min(1).max(120),...filtresBanque,difficulte:difficulteBanque.optional(),exclus:z.array(id).max(100).default([])},annotations:lecture,_meta:interfaceMeta,
-  },args=>sortie(demarrer(banque,args)));
+  },args=>sortiePersonnalisee(demarrer(banque,args)));
   serveur.registerTool('poursuivre_revision', {
     title:'Continuer la même notion',description:'Exercice suivant inédit ou plus difficile dans le même chapitre réel. Reprendre exercice_id et exclus du dernier contexte. Signale la fin de la banque sans inventer.',
-    inputSchema:{exercice_id:id,action:z.enum(['suivant','plus_difficile']),exclus:z.array(id).max(100).default([])},annotations:lecture,_meta:interfaceMeta,
-  },args=>sortie(poursuivre(banque,args)));
+    inputSchema:{exercice_id:id,action:z.enum(['suivant','plus_difficile']),...filtresBanque,exclus:z.array(id).max(100).default([])},annotations:lecture,_meta:interfaceMeta,
+  },args=>sortiePersonnalisee(poursuivre(banque,args)));
   if(compte){
     serveur.registerTool('connecter_compte',{
       title:'Connecter mon compte AvecStudy',description:'Connexion OAuth facultative, seulement à la demande. Lit les matières autorisées et les droits du compte existant.',inputSchema:{},annotations:lecture,_meta:{...interfaceMeta,...security('revision:read revision:write')}
@@ -143,7 +153,7 @@ function construire(token) {
     inputSchema: { requete: z.string().trim().min(1).max(120), limite: z.number().int().min(1).max(5).default(3), ...filtresBanque, difficulte:difficulteBanque.optional() },
     annotations: lecture, _meta:interfaceMeta,
   }, ({ requete, limite, ...filtres }) => {
-    return sortie(rechercher(requete, limite, filtres));
+    return sortiePersonnalisee(rechercher(requete, limite, filtres));
   });
   serveur.registerTool('aider_exercice', {
     title: 'Obtenir un indice ou un corrigé',
@@ -189,10 +199,10 @@ function construire(token) {
     },args=>{const r=rechercherChapitres(banque,args);return sortie({...r,resultats:r.resultats.map(fiche)})});
     serveur.registerTool('consulter_cours',{
       title:'Consulter un cours AvecStudy',description:'Consulte la leçon éditoriale, sans corrigés des exercices.',inputSchema:{chapitre_id:id},annotations:lecture,_meta:interfaceMeta
-    },({chapitre_id})=>{const c=chapitresParId.get(chapitre_id);return c?sortie({vue:'cours',...cours(c)}):{...sortie({message:'Chapitre public introuvable.'}),isError:true}});
+    },({chapitre_id})=>{const c=chapitresParId.get(chapitre_id);return c?sortiePersonnalisee({vue:'cours',...cours(c)}):{...sortie({message:'Chapitre public introuvable.'}),isError:true}});
     serveur.registerTool('lister_exercices',{
       title:'Lister les exercices d’un chapitre',description:'Retourne les énoncés sans réponses.',inputSchema:{chapitre_id:id,difficulte:difficulteBanque.optional(),limite:z.number().int().min(1).max(5).default(3),curseur:z.number().int().min(0).max(10000).default(0)},annotations:lecture,_meta:interfaceMeta
-    },({chapitre_id,difficulte,limite,curseur})=>{const c=chapitresParId.get(chapitre_id);if(!c)return {...sortie({message:'Chapitre public introuvable.'}),isError:true};const e=c.exercices.filter(x=>!difficulte||x.niveau===difficulte);return sortie({resultats:e.slice(curseur,curseur+limite).map(x=>enonce(c,x)),catalogue:'editorial',total:e.length,prochain_curseur:curseur+limite<e.length?curseur+limite:null})});
+    },({chapitre_id,difficulte,limite,curseur})=>{const c=chapitresParId.get(chapitre_id);if(!c)return {...sortie({message:'Chapitre public introuvable.'}),isError:true};const e=c.exercices.filter(x=>!difficulte||x.niveau===difficulte);return sortiePersonnalisee({resultats:e.slice(curseur,curseur+limite).map(x=>enonce(c,x)),catalogue:'editorial',total:e.length,prochain_curseur:curseur+limite<e.length?curseur+limite:null})});
   }
   return serveur;
 }

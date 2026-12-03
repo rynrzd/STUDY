@@ -31,7 +31,7 @@ writeFileSync(new URL('mcp.json',out),JSON.stringify({$schema:'https://agent-plu
 writeFileSync(new URL('INSTALLATION.md',out),'# AvecStudy — version privée de recette\n\nInstaller le package dans un client compatible Agent Plugins ou via un marketplace local ChatGPT Desktop. La connexion MCP utilise le déploiement HTTPS indiqué dans mcp.json. Choisir Configurer pour lancer l’accueil ; une installation ne garantit pas un lancement automatique.\n\nLe serveur et son UI compilée sont aussi inclus : npm ci --omit=dev --ignore-scripts puis npm start (Node 24). Aucun secret nécessaire en invité. Le compte OAuth reste désactivé sur cette preview ; sa recette distincte reste à compléter avant ouverture aux comptes réels.\n\nCe package ne vaut pas approbation ni publication publique par OpenAI.\n');
 const files=[];
 function walk(dir,prefix=''){for(const entry of readdirSync(dir,{withFileTypes:true})){if(entry.isSymbolicLink())throw Error('Lien symbolique interdit');const p=prefix+entry.name;if(entry.isDirectory())walk(new URL(entry.name+'/',dir),p+'/');else files.push({path:p,sha256:createHash('sha256').update(readFileSync(new URL(entry.name,dir))).digest('hex')});}}
-walk(out);writeFileSync(new URL('CONTENU.json',out),JSON.stringify({endpoint:u.href,files},null,2)+'\n');
+walk(out);writeFileSync(new URL('CONTENU.json',out),JSON.stringify({source_commit:execFileSync('git',['rev-parse','HEAD'],{cwd:root.pathname,encoding:'utf8'}).trim(),endpoint:u.href,files},null,2)+'\n');
 execFileSync('python3',['-c',`import pathlib,zipfile
 r=pathlib.Path(${JSON.stringify(out.pathname)})
 with zipfile.ZipFile(${JSON.stringify(new URL('avecstudy-0.2.0.zip',dist).pathname)},'w',zipfile.ZIP_DEFLATED) as z:

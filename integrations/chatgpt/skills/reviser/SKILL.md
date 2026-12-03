@@ -18,7 +18,7 @@ Réutiliser les réponses déjà données dans la conversation. Ne demander que 
 
 Conserver le dernier `contexte` retourné : chapitre_id, exercice_id, difficulté, exclus, ainsi que les préférences. Reprendre aussi le contexte public transmis par le composant MCP App ; il ne contient aucune réponse privée.
 
-- « Plus difficile » : `poursuivre_revision`, action `plus_difficile`, exercice courant et exclus déjà vus. Rester sur le même chapitre. Si aucun niveau supérieur inédit n’existe, annoncer cette limite et proposer une autre notion ; ne pas recycler silencieusement.
+- « Plus difficile » : `poursuivre_revision`, action `plus_difficile`, exercice courant, filtres de niveau/filière connus et exclus déjà vus. Rester sur le même chapitre. Si aucun niveau supérieur inédit n’existe, annoncer cette limite et proposer une autre notion ; ne pas recycler silencieusement.
 - « Exercice suivant » : même outil, action `suivant`, conserver tous les identifiants déjà vus (maximum 100). Ne jamais redonner l’exercice courant.
 - « Un indice » : uniquement `aider_exercice` avec aide `indice` et l’identifiant courant. Donner seulement l’indice, sans corrigé, réponse, nouvel exercice ou questionnaire.
 - Réponse écrite ou bouton Valider : `evaluer_reponse` pour le public. Le corrigé peut être demandé avec `aider_exercice`, aide `corrige`, après la tentative ou sur demande explicite. Pour une rédaction ou un calcul non structuré, annoncer l’absence de notation automatique fiable et comparer au corrigé-type.

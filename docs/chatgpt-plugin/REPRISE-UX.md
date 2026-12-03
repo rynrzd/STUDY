@@ -24,12 +24,12 @@ La PR #100, liée à #102, a été relue à la tête `1d950eca8d83e2720343a17281
 - Cette recette utilise un **hôte de test du protocole MCP Apps**, pas une installation réelle dans ChatGPT. Elle ne prouve ni le choix automatique des skills par un modèle ni OAuth dans ChatGPT.
 - TypeScript site réussi. ESLint : aucune erreur ; avertissements console existants. 12 269 tests unitaires site réussis.
 - OAuth SQL : test existant exécuté avec PGlite isolé, réussi (PKCE, replay, portées, révocation, accès refusé).
-- Suite SQL/RLS globale et build site : état final à reporter après exécution unique en cours.
+- Suite SQL/RLS globale : **421 contrôles réussis** ; build de production du site réussi. [CI site](https://github.com/rynrzd/STUDY/actions/runs/47212859430) et [CI plugin](https://github.com/rynrzd/STUDY/actions/runs/47212858890) vertes sur `c12819d`. Les correctifs finaux de contexte/lecture optionnelle sont vérifiés par la nouvelle CI de tête, sans modification du code métier du site.
 
 ## Limites de réception
 
 1. Session ChatGPT du navigateur Cloud observée déconnectée sur `/plugins`. Installation et comportement conversationnel natifs non validés tant que cette session n’est pas connectée.
-2. Aucune configuration de base de recette ni identité de test AvecStudy n’est fournie dans cette machine. OAuth existant reste verrouillé à `recette`. La synchronisation réelle, les droits après changement de classe et les parcours réels élève/professeur ne sont pas déclarés réussis par les tests fictifs.
+2. Aucune configuration de base de recette ni identité de test AvecStudy n’est fournie dans cette machine. Une tentative de réutilisation de la pile Supabase jetable de #102 (CLI 3.5.0, Docker local, aucun lien hébergé) a échoué à l’extraction des images : `failed to register layer ... no space left on device`. La pile de projet `avecstudy-plugin-103`, son réseau et les cinq images téléchargées pour cet essai ont été nettoyés ; aucune migration ou création de compte n’a été exécutée. OAuth existant reste verrouillé à `recette`. La synchronisation réelle, les droits après changement de classe et les parcours réels élève/professeur ne sont pas déclarés réussis par les tests fictifs.
 3. Le profil serveur actuel retourne rôles/matières autorisés, sans inventer un niveau ou une filière absents. Aucune donnée de classe nominative transmise. Les activités scolaires restent filtrées par les fonctions et RLS existantes. Les outils privés d’indice/correction avant tentative ne sont pas disponibles ; ne pas simuler ces fonctions pour les exercices scolaires.
 4. Catalogue actuel moins fourni que #102 ; couverture complète et qualité disciplinaire non certifiées. Pas de génération présentée comme éditoriale.
 5. Publication : support/conditions/confidentialité du site vérifiés accessibles ; leur couverture spécifique du plugin doit être validée par le responsable. Identité vérifiée de publication, pays, attestations et vidéo native encore manquants. Pas de soumission publique.
@@ -43,3 +43,9 @@ La PR #100, liée à #102, a été relue à la tête `1d950eca8d83e2720343a17281
 - https://developers.openai.com/plugins/build/chatgpt-ui — SDK MCP Apps et communication native.
 - https://developers.openai.com/plugins/concepts/ui-guidelines — carte inline, thèmes, accessibilité et accents de marque.
 - https://github.com/openai/mcp-extensions/blob/main/docs/spec.md et `docs/patterns.md` — contexte et styles de l’hôte.
+
+## Déploiement et package constatés
+
+Le projet preview distinct a déployé `c12819d` avec succès, sans promotion de production. La commande de packaging s’est connectée à cette preview par le SDK MCP, a vérifié les quatre outils de workflow, l’accueil exact et l’égalité octet par octet du composant déployé avec le build local. Le ZIP a été inspecté (manifeste, deux skills, quatre références d’icônes, MCP, absence de secrets et de node_modules, empreintes de chaque fichier). Après extraction propre et `npm ci --omit=dev --ignore-scripts`, son serveur autonome a répondu à `demarrer_revision` avec un vrai exercice de trigonométrie.
+
+Deux défauts supplémentaires ont été corrigés avant réception : les filtres connus sont repris même à l’ouverture directe d’une carte ; une nouvelle carte peut relire les droits autorisés d’un compte déjà connecté au lieu de perdre l’état de synchronisation. Cette lecture reste facultative : un jeton absent ou expiré laisse la banque publique utilisable. Les réponses et jetons ne figurent jamais dans le contexte public du composant. Le package final doit être régénéré contre la preview de cette tête corrigée ; son `CONTENU.json` conserve le SHA source et les empreintes des fichiers.

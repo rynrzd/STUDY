@@ -37,10 +37,15 @@ function render(data) {
     $('connect').textContent=sync?'Compte connecté · synchronisation':'Compte connecté · lecture seule';
     status(sync?'Tes réponses seront enregistrées quand tu choisiras « Valider et enregistrer ».':'Compte connecté.');
     // Do not lose the active exercise after optional account connection.
-    if(current.resultats?.length)render(current);
+    if(current.resultats?.length)render({...current,compte:{roles:data.roles,matieres:data.matieres,synchronisation:data.synchronisation}});
     else if(data.matieres?.length)render({vue:'accueil',matieres:[...new Set(data.matieres.map(x=>x.matiere))],message:'Quelle matière veux-tu réviser ?'});
     return;
   }
+  if(data.compte){
+    connected=true;sync=data.compte.synchronisation===true;
+    $('connect').textContent=sync?'Compte connecté · synchronisation':'Compte connecté · lecture seule';
+  }
+  for(const key of ['niveau','voie','serie'])if(data.contexte?.[key])preferences[key]=data.contexte[key];
   $('connect').hidden=!data.connexion_disponible&&!connected;
   current=data;preferences={...preferences,...data.preferences};
   const content=$('content');content.replaceChildren();$('footer').replaceChildren();
@@ -128,7 +133,7 @@ function render(data) {
   form.append(controls,feedback);content.append(form);
   if(x.provenance==='editorial_avecstudy'){
     const nav=node('div',null,'controls');
-    const next=async action=>render(await call('poursuivre_revision',{exercice_id:x.id,action,exclus:data.contexte?.exclus??[x.id]}));
+    const next=async action=>render(await call('poursuivre_revision',{...preferences,exercice_id:x.id,action,exclus:data.contexte?.exclus??[x.id]}));
     nav.append(button('Plus difficile',()=>next('plus_difficile')),button('Exercice suivant →',()=>next('suivant'),'next'));content.append(nav);
   }
   source(x);void remember({...data,contexte:{...data.contexte,exercice_id:x.id,chapitre_id:x.chapitre_id}});

@@ -27,17 +27,18 @@ export function demarrer(banque, { requete, difficulte, exclus = [], ...filtres 
   return { vue: 'vide', resultats: [], catalogue: 'editorial', message: 'Aucun exercice inédit correspondant dans la banque AvecStudy. Tu peux choisir une autre notion ou autoriser une nouvelle tentative.' };
 }
 
-export function poursuivre(banque, { exercice_id, action, exclus = [] }) {
+export function poursuivre(banque, { exercice_id, action, exclus = [], niveau: niveauConnu, voie, serie }) {
   const c = banque.find(c => c.exercices.some(e => enonce(c,e).id === exercice_id));
   const e = c?.exercices.find(e => enonce(c,e).id === exercice_id);
   if (!c || !e) return { vue: 'vide', resultats: [], message: 'Exercice public introuvable.' };
+  const preferences=Object.fromEntries(Object.entries({niveau:niveauConnu,voie,serie}).filter(([,v])=>v));
   const vus = new Set([...exclus, exercice_id]);
   const niveau = difficultes.indexOf(e.niveau);
   const candidats = c.exercices.filter(x => !vus.has(enonce(c,x).id) && (action !== 'plus_difficile' || difficultes.indexOf(x.niveau) > niveau));
   candidats.sort((a,b) => action === 'plus_difficile'
     ? difficultes.indexOf(a.niveau) - difficultes.indexOf(b.niveau)
     : Number(b.niveau === e.niveau) - Number(a.niveau === e.niveau));
-  if (!candidats.length) return { vue: 'vide', resultats: [], contexte: { chapitre_id:c.id, exercice_id, exclus:[...vus].slice(-100) }, message: action === 'plus_difficile' ? 'Tu as atteint la difficulté disponible pour cette notion. Aucun exercice plus difficile inédit dans la banque actuelle.' : 'Tu as terminé les exercices disponibles de ce chapitre. Choisis une autre notion pour continuer.' };
+  if (!candidats.length) return { vue: 'vide', resultats: [], contexte: { ...preferences, chapitre_id:c.id, exercice_id, exclus:[...vus].slice(-100) }, message: action === 'plus_difficile' ? 'Tu as atteint la difficulté disponible pour cette notion. Aucun exercice plus difficile inédit dans la banque actuelle.' : 'Tu as terminé les exercices disponibles de ce chapitre. Choisis une autre notion pour continuer.' };
   const suivant = enonce(c,candidats[0]);
-  return { vue:'exercice', catalogue:'editorial', resultats:[suivant], contexte:{ chapitre_id:c.id, exercice_id:suivant.id, difficulte:suivant.difficulte, exclus:[...vus,suivant.id].slice(-100) } };
+  return { vue:'exercice', catalogue:'editorial', resultats:[suivant], contexte:{ ...preferences, chapitre_id:c.id, exercice_id:suivant.id, difficulte:suivant.difficulte, exclus:[...vus,suivant.id].slice(-100) } };
 }
