@@ -13,7 +13,7 @@ const options={auth:{persistSession:false,autoRefreshToken:false},db:{schema:'st
 const service=createClient(process.env.SUPABASE_URL,process.env.SUPABASE_SECRET_KEY,options);
 const client=jwt=>createClient(process.env.SUPABASE_URL,process.env.SUPABASE_PUBLISHABLE_KEY,{...options,global:{headers:{Authorization:`Bearer ${jwt}`}}});
 const sql=new pg.Client({connectionString:process.env.WORKER_DATABASE_URL});
-const comptes=[],organisations=[],preuves=[];let navigateur;let phase='initialisation';let echec;
+const comptes=[],organisations=[],preuves=[],latences=[];let navigateur;let phase='initialisation';let echec;
 const verifier=(condition,texte)=>{assert.ok(condition,texte);preuves.push({controle:texte,reussi:true});console.log('ok',texte)};
 const rpc=async(c,fn,p)=>{const r=await c.rpc(fn,p);assert.equal(r.error,null,`${fn}: ${r.error?.message}`);return r.data};
 const inserer=async(c,table,p)=>{const r=await c.from(table).insert(p).select('id').single();assert.equal(r.error,null,`${table}: ${r.error?.message}`);return r.data.id};
@@ -67,15 +67,23 @@ try {
  const cle=randomUUID(),params={p_titre:'Concurrence synthétique',p_versions:versions.slice(0,2),p_cle:cle,p_duree:5};
  const concurrentes=await Promise.all([rpc(eleve.c,'pedagogie_ouvrir',params),rpc(eleve.c,'pedagogie_ouvrir',params)]);
  verifier(concurrentes[0]===concurrentes[1],'ouvertures HTTP concurrentes : une seule séance');
+ const temps=[];for(let i=0;i<30;i++){const debut=performance.now();await rpc(eleve.c,'pedagogie_ouvrir',params);temps.push(performance.now()-debut)}
+ temps.sort((a,b)=>a-b);latences.push({operation:'ouverture idempotente RPC HTTP',n:30,p50Ms:temps[14],p95Ms:temps[28],budgetP95Ms:200});
+ verifier(temps[28]<200,'RPC HTTP : p95 sous 200 ms sur pile locale, 30 rejeux');
  const tentatives=await Promise.all([1,2].map(()=>rpc(eleve.c,'revision_tenter',{p_version:versions[0],p_reponse:{index:0},p_client_id:randomUUID(),p_session:concurrentes[0]})));
  verifier(tentatives[0][0].tentative_id===tentatives[1][0].tentative_id,'réponses HTTP concurrentes avec clés distinctes : une seule tentative');
  verifier((await sql.query('select count(*)::int n from study.tentatives where profile_id=$1 and session_id=$2',[eleve.id,concurrentes[0]])).rows[0].n===1,'une ligne de tentative réellement présente en base');
  phase='navigateur élève';
  navigateur=await chromium.launch({executablePath:process.env.CHROMIUM_PATH??'/usr/bin/chromium',args:['--no-sandbox']});
  const contexte=await navigateur.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'}),page=await contexte.newPage();page.setDefaultTimeout(20000);
- await connecter(page,process.env.SITE_BASE,{code:'DIRECT',login:eleve.email,motDePasse:eleve.password});
+ console.log('étape connexion élève');
+ await page.goto(`${process.env.SITE_BASE}/connexion`);
+ await page.fill('#identifiant',eleve.email);await page.fill('#motDePasse',eleve.password);
+ await page.getByTestId('connexion-valider').click();
+ await page.waitForURL(/\/app(?:\/|$)/,{timeout:30000});
+ console.log('étape session élève ouverte');
  await page.goto(`${process.env.SITE_BASE}/app/reviser`);
- await page.getByRole('heading',{name:'Ma séance à mon rythme'}).waitFor();
+ await page.getByRole('heading',{name:'Ma séance à mon rythme'}).waitFor();console.log('étape Réviser rendu');
  verifier(await page.getByText('Proportion et pourcentage',{exact:false}).count()>0,'Réviser affiche une notion issue du cours réel');
  for(const largeur of [320,390,768,1280,1440]) {
   await page.setViewportSize({width:largeur,height:900});
@@ -94,7 +102,7 @@ try {
  await page.getByRole('radio').nth(1).check();
  await contexte.setOffline(true);
  await page.getByRole('button',{name:'Valider ma réponse'}).click();
- await page.getByRole('alert').waitFor();
+ await page.getByText("Ta réponse n'a pas été envoyée (connexion).",{exact:false}).waitFor();
  verifier(await page.getByRole('radio').nth(1).isChecked(),'erreur réseau : réponse conservée');
  await contexte.setOffline(false);
  await page.getByRole('button',{name:'Valider ma réponse'}).click();
@@ -146,6 +154,6 @@ finally {
  preuves.push({controle:'nettoyage des seuls comptes synthétiques vérifié en base',reussi:residus===0});
  console.log(residus===0?'ok nettoyage synthétique vérifié':'NON nettoyage synthétique');
  await sql.end();
- await writeFile('docs/pedagogie-adaptative/preuves/connectee/rapport.json',JSON.stringify({date:new Date().toISOString(),phase,erreur:echec?.message??null,preuves},null,2)+'\n');
+ await writeFile('docs/pedagogie-adaptative/preuves/connectee/rapport.json',JSON.stringify({date:new Date().toISOString(),phase,erreur:echec?.message??null,latences,preuves},null,2)+'\n');
 }
 if(echec)process.exitCode=1;
