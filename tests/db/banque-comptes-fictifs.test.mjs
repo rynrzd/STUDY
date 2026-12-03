@@ -63,6 +63,7 @@ test("REC-BANQUE-01 : prof et élèves fictifs, cours réel, exercices reliés, 
   assert.ok(ressourcesPour(affectation).some((f) => f.id === chapitre));
   const compagnon = parcoursPourRessource(chapitre);
   assert.ok(compagnon);
-  assert.deepEqual(compagnon.exercices.map((e) => e.niveau), ["Découvrir", "Appliquer", "Approfondir"]);
+  assert.deepEqual([...new Set(compagnon.exercices.map((e) => e.niveau))], ["Découvrir", "Appliquer", "Approfondir"]);
+  assert.ok(compagnon.exercices.length >= 10, "le chapitre enrichi conserve au moins dix exercices");
   assert.ok(compagnon.exercices.every((e) => compagnon.parties.some((p) => p.id === e.partieId)));
 });

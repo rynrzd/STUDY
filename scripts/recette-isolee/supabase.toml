@@ -28,6 +28,9 @@ site_url = "http://127.0.0.1:3101"
 additional_redirect_urls = ["http://127.0.0.1:3101/**"]
 jwt_expiry = 3600
 enable_signup = true
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
 [auth.email]
 enabled = true
 double_confirm_changes = true

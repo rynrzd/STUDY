@@ -184,7 +184,7 @@ export default async function PageClasses({
             <div className="flex min-w-0 flex-col gap-2">
               <span className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-accent)]">01 · Les élèves</span>
               <strong className="break-words text-sm">{eleves.length ? `${eleves.length} élève${eleves.length > 1 ? "s" : ""} inscrit${eleves.length > 1 ? "s" : ""}` : "Classe à compléter"}</strong>
-                <Link className="text-sm font-semibold underline underline-offset-4" href={`/professeur/classes/importer?classe=${choisie.id}`}>
+                <Link className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4" href={`/professeur/classes/importer?classe=${choisie.id}`}>
                 {eleves.length ? "Gérer l’effectif" : "Ajouter les élèves"}
               </Link>
             </div>

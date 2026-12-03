@@ -1,0 +1,2 @@
+{"scenario":"#sur-place","reussi":false,"dureeMs":8896,"erreur":"une action réussie ne doit pas consommer le délai de navigation (5000 ms), observé 8896 ms"}
+{"scenario":"#navigation","reussi":true,"dureeMs":2347}

@@ -104,6 +104,8 @@ jobs:
       - run: npm ci
       - name: Navigateur Chromium réel
         run: node node_modules/playwright-core/cli.js install --with-deps chromium
+      - name: Actions navigateur sur place et avec navigation
+        run: node scripts/recette-finale/attente-actions.mjs
       - name: Aperçus synthétiques et inscription sans Supabase
         run: |
           set -euo pipefail
@@ -194,6 +196,10 @@ jobs:
           node scripts/recette-isolee/lancer.mjs -- node scripts/bootstrap-editeur.mjs --prenom Recette --nom Synthetique
           node node_modules/playwright-core/cli.js install --with-deps chromium
           node scripts/recette-isolee/lancer.mjs -- node node_modules/next/dist/bin/next build > tests/.tmp/rapports/build.txt 2>&1
+      - name: Sauvegarde, perte et restauration Auth et Storage synthétiques
+        run: |
+          set -o pipefail
+          node scripts/recette-isolee/lancer.mjs -- node scripts/recette-finale/restauration-locale.mjs | tee tests/.tmp/rapports/restauration.txt
       - name: Démarrage de l'application de recette
         id: serveur
         run: |
@@ -222,6 +228,7 @@ jobs:
             tests/.tmp/rapports/
             docs/recette-finale/preuves/reprise/auth-storage.json
             docs/recette-finale/preuves/reprise/inscription-connectee.json
+            docs/recette-finale/preuves/reprise/restauration-locale.json
           if-no-files-found: warn
       - name: Arrêt de la pile jetable
         if: always()

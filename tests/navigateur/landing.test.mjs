@@ -161,8 +161,8 @@ test("L06 — la recherche français propose des méthodes avec un exemple", asy
   const onglet = await page("/", { largeur: 390, hauteur: 844 });
   await champ(onglet).fill("français");
   await champ(onglet).press("Enter");
-  await onglet.getByRole("heading", { name: "Qu'est-ce que tu veux travailler ?" }).waitFor();
-  assert.equal(await onglet.getByRole("heading", { name: "Qu'est-ce que tu veux travailler ?" }).isVisible(), true);
+  await onglet.getByRole("heading", { name: "Qu’est-ce que tu veux travailler ?" }).waitFor();
+  assert.equal(await onglet.getByRole("heading", { name: "Qu’est-ce que tu veux travailler ?" }).isVisible(), true);
   await onglet.getByRole("button", { name: "Commentaire de texte" }).click();
   await onglet.getByText("Voir un exemple de réponse").click();
   assert.equal(await onglet.getByText(/personnifie la nuit/).isVisible(), true);

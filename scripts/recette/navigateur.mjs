@@ -113,25 +113,32 @@ export async function verifierEcran(page, base, { attendu = null, marqueur = nul
  * adresse et l'on conclut « refusé » alors que le produit fonctionnait — c'est
  * exactement l'erreur qui a fait croire à une connexion cassée.
  *
- * `quitter` nomme le chemin qu'on doit avoir quitté ; à défaut, on se contente
- * d'attendre que le réseau se taise après la navigation.
+ * On arme l'attente de la réponse POST avant le clic, puis on attend son corps
+ * et la fin de l'activité réseau. Une action qui reste sur la même page ne
+ * consomme ainsi pas un délai de navigation qu'elle ne doit pas provoquer.
+ * `quitter` exige en plus un changement de chemin quand le parcours le prévoit.
  */
 export async function soumettre(page, selecteur, { quitter = null, delai = 30_000 } = {}) {
-  const depart = new URL(page.url()).pathname;
-  await page.click(selecteur);
+  const origine = new URL(page.url()).origin;
+  const [reponse] = await Promise.all([
+    page.waitForResponse((candidate) =>
+      candidate.request().method() === "POST" && new URL(candidate.url()).origin === origine,
+    { timeout: delai }),
+    page.click(selecteur),
+  ]);
+  const interruption = await reponse.finished();
+  if (interruption) throw new Error("La réponse à l'action a été interrompue.");
 
-  try {
-    if (quitter !== null) {
+  if (quitter !== null) {
+    try {
       await page.waitForURL((url) => new URL(url).pathname !== quitter, { timeout: delai });
-    } else {
-      await page.waitForURL((url) => new URL(url).pathname !== depart, { timeout: delai });
+    } catch {
+      // Une validation peut refuser la navigation : l'appelant contrôle alors
+      // le message d'erreur et l'état effectif, comme avant cette optimisation.
     }
-  } catch {
-    // Certaines actions ne naviguent pas : elles remplacent le contenu sur
-    // place. Ce n'est pas une faute, et l'appelant vérifiera le résultat.
   }
 
-  await page.waitForLoadState("networkidle").catch(() => {});
+  await page.waitForLoadState("networkidle", { timeout: delai });
   await attendreStabilisation(page);
 }
 
@@ -378,7 +385,11 @@ export async function connecter(page, base, identite) {
   await exigerPage(page, base, "/app", {}).catch(() => {});
   await attendreStabilisation(page);
 
-  return { destination: new URL(page.url()).pathname, secretTotp, motDePasse: motDePasseCourant };
+  const destination = new URL(page.url()).pathname;
+  if (destination === "/second-facteur" || destination === "/activation") {
+    throw new Error("connexion : activation ou second facteur non terminé ; le terrain n'est pas prêt");
+  }
+  return { destination, secretTotp, motDePasse: motDePasseCourant };
 }
 
 /**

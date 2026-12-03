@@ -70,13 +70,24 @@ export function FormulaireInscriptionEtapes({ etablissements }: { etablissements
 
   useEffect(() => {
     if (etapePrecedente.current === etapeVisible) return;
-    etapePrecedente.current = etapeVisible;
     // Le contenu précédent devient inert : placer le focus sur le nouveau
     // titre évite de laisser clavier et lecteur d'écran dans l'étape masquée.
     const identifiant = ["titre-compte", "titre-matieres", "titre-classes", "confirmation-code-valeur"][etapeVisible]!;
-    const image = window.requestAnimationFrame(() => {
-      document.getElementById(identifiant)?.focus({ preventScroll: true });
-    });
+    let image: number;
+    function ciblerEtapeVisible() {
+      const cible = document.getElementById(identifiant);
+      // La première image peut encore avoir visibility:hidden pendant la
+      // transition. Le navigateur ignore alors focus(), même sans inert.
+      // Attendre la visibilité réelle, sans délai arbitraire ni animation forcée.
+      if (cible && !cible.closest("[inert]") && cible.getClientRects().length > 0 &&
+          window.getComputedStyle(cible).visibility === "visible") {
+        cible.focus({ preventScroll: true });
+        etapePrecedente.current = etapeVisible;
+        return;
+      }
+      image = window.requestAnimationFrame(ciblerEtapeVisible);
+    }
+    image = window.requestAnimationFrame(ciblerEtapeVisible);
     return () => window.cancelAnimationFrame(image);
   }, [etapeVisible]);
 

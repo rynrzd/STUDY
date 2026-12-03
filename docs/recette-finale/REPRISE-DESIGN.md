@@ -23,12 +23,40 @@ Le harnais vérifie les largeurs **320, 390, 768, 1280 et 1440 px** sur la conne
 
 `RECETTE_DESIGN_PHASE=avant` ou `apres` distingue les rapports. Un rapport `interrompu` conserve l'erreur fatale ; il ne signifie pas que les assertions ont réussi. `node --check scripts/recette-finale/design-mobile.mjs` et `git diff --check` ont terminé avec code 0 lors de la préparation. Ils ne valident pas les parcours navigateur.
 
-## Anomalies à reproduire avant correction
+## Défaut de focus reproduit et cause observée
 
-L'examen de `FormulaireEtapes.tsx` montre que le changement d'étape ne déplace actuellement pas le focus vers le nouveau titre. La feuille `inscription-fluide.module.css` définit une flèche retour de 37 px (34 px sur téléphone), un retrait de classe de 30 px et l'affichage du mot de passe de 40 px. Les assertions navigateur ont été ajoutées pour constater ces comportements dans le produit rendu avant toute correction. Ce constat de code ne remplace pas leur reproduction dans Chromium.
+La [CI 47111927842](https://github.com/rynrzd/STUDY/actions/runs/47111927842), sur `a80af0274611596465565a27539c72985a02b338`, produit **110 contrôles exécutés, dont 10 échecs de focus**. L'artefact GitHub `15722581366` contient les captures et `apres/rapport.json`. Les cibles tactiles de 44 px et la réduction du mouvement passent aux cinq largeurs sur cette version ; cela ne suffit pas à valider le formulaire entier.
+
+L'instrumentation limitée au test observe les appels réels de `HTMLElement.focus` sans déplacer le focus à la place du produit. Dans les dix échecs, le titre a bien `tabIndex=-1`, aucun ancêtre `inert`, mais **`visibility:hidden` au moment de l'appel**. Le navigateur ignore donc cet appel. La trace réfute l'hypothèse d'un callback simplement annulé avant tout appel.
+
+Le correctif fait attendre, par `requestAnimationFrame`, la visibilité réelle de l'étape et la présence de ses rectangles avant le transfert unique du focus. Il ne modifie ni les animations ni les assertions. L'attente est annulée au nettoyage de l'effet ; l'étape précédente n'est enregistrée qu'après le transfert. **Le passage vert de cette correction reste à confirmer par la CI suivante.** La tentative locale de typecheck/lint a été interrompue sous contrainte mémoire et ne figure pas parmi les réussites.
+
+## Barème de lecture des captures et notes de périmètre
+
+Ces notes concernent les trois écrans effectivement capturés et le formulaire parcouru ; elles ne certifient pas tous les espaces privés de l'application. Chaque critère vaut deux points. Les évaluations de lisibilité et d'identité sont des jugements de revue visuelle, distingués des assertions automatiques.
+
+| Dimension | Décomposition sur `a80af02` | Note de ce périmètre |
+|---|---|---|
+| Design | Identité baie/blush 2 ; hiérarchie des titres 2 ; cohérence des trois écrans 2 ; lisibilité des valeurs sur petit écran 1 ; feedback d'erreur 1 | **8/10** |
+| Intuitivité | Quatre étapes explicites 2 ; retour/conservation 2 ; guidage des champs 1 ; clavier et focus 1 ; tâches mesurées avec des utilisateurs 0 | **6/10**, focus encore rouge sur ce SHA |
+| Mobile | Cinq largeurs sans débordement 2 ; commandes ciblées de 44 px 2 ; réduction des animations 2 ; lisibilité à 320 px 1 ; essai Safari sur appareil réel 0 | **7/10** |
+
+La capture `classes-320.png` de cet artefact a été inspectée : la composition et la progression tiennent dans l'écran, mais les valeurs classe/matière sont tronquées dans les deux colonnes. Le message d'établissement vide demeure affiché après remplissage jusqu'à une nouvelle validation. Ces observations expliquent les points non attribués. Un focus corrigé permettrait de réévaluer le critère clavier, après preuve verte ; il ne remplace ni les essais utilisateurs ni Safari.
+
+## Défauts constatés dans les espaces connectés
+
+Le [job 144263470421](https://github.com/rynrzd/STUDY/actions/runs/47109313930/job/144263470421) échoue avec 40 défauts et sept scénarios interrompus. Il fournit notamment des reproductions UI réelles :
+
+- 15 défauts de contraste sur cinq routes connectées : marque compacte blanche, point rose et bordure du bouton de repli ;
+- liens « Voir le guide » et « Gérer l'effectif » hauts de 20 px aux largeurs 320 et 360 px ;
+- pilule de cours Studio qui déborde à 320 px et sort de l'écran.
+
+Les correctifs ciblent `espace-prive.css`, `ChoixCours.tsx`, `GuideDemarrage.tsx` et la page des classes professeur. La marque et le bouton de repli emploient un dégradé baie plus foncé avec une couleur de fond explicite ; les liens concernés mesurent au moins 44 px ; les noms de cours Studio peuvent revenir à la ligne dans la largeur disponible, sans troncature du texte. Les autres défauts du job, notamment MFA, routes canoniques et parcours de devoirs interrompus, restent suivis séparément.
+
+Calcul WCAG des couleurs choisies, **distinct d'une mesure du rendu final** : blanc sur les deux extrémités du dégradé **7,21:1 et 9,35:1** ; point rose **5,61:1 et 7,27:1** ; bordure foncée sur le fond `#f8f7f9` **8,75:1**. Le contrôle Chromium existant doit confirmer le fond effectivement rendu et la disparition des 15 échecs. Le lint ciblé des trois composants modifiés et `git diff --check` ont terminé avec code 0. Les contrôles navigateur ne sont pas déclarés verts avant leur réexécution.
 
 ## Notes et limites
 
-Les notes globales **design, intuitivité, mobile et performances restent non certifiées** tant que les résultats du job sur le SHA final ne sont pas examinés. Les captures de référence montrent une identité cohérente et une mise en page lisible ; elles ne suffisent pas à attribuer 9/10 à la version finale ni à ses parcours connectés.
+Les notes globales **design, intuitivité, mobile et performances restent non certifiées** tant que les résultats du job sur le SHA final ne sont pas examinés. Le barème ci-dessus explicite une évaluation limitée, sans attribution complaisante de 9/10 à la version finale ou à ses parcours connectés.
 
 Même un passage complet de ce harnais ne valide ni Safari sur iPhone, ni un lecteur d'écran, ni des sessions professeur/élève authentifiées, ni des tests utilisateurs chronométrés. Les temps de navigation enregistrés incluent la compilation et `networkidle` en développement : **ce ne sont pas des Web Vitals de production ni un score Lighthouse**. Les performances doivent être mesurées séparément sur un build de production et un environnement de test.

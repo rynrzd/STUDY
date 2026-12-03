@@ -1,0 +1,53 @@
+#!/usr/bin/env node
+// Régression du harnais, avec un serveur et un navigateur réels, synthétiques.
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { once } from "node:events";
+import { performance } from "node:perf_hooks";
+import { chromium } from "playwright-core";
+import { soumettre } from "../recette/navigateur.mjs";
+
+const serveur = createServer(async (requete, reponse) => {
+  if (requete.method === "POST") {
+    await new Promise((resolve) => setTimeout(resolve, 120));
+    if (requete.url === "/navigation") {
+      reponse.writeHead(303, { location: "/arrivee" }); reponse.end();
+    } else {
+      reponse.writeHead(200, { "content-type": "application/json" });
+      reponse.end(JSON.stringify({ texte: "Action réellement reçue" }));
+    }
+    return;
+  }
+  reponse.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+  reponse.end(requete.url === "/arrivee" ? "<main>Navigation réellement reçue</main>" : `<!doctype html>
+    <button id="sur-place" onclick="fetch('/action',{method:'POST'}).then(r=>r.json()).then(r=>document.querySelector('output').textContent=r.texte)">Enregistrer</button>
+    <output>En attente</output>
+    <form method="post" action="/navigation"><button id="navigation">Continuer</button></form>`);
+});
+let navigateur;
+let echecs = 0;
+try {
+  serveur.listen(0, "127.0.0.1"); await once(serveur, "listening");
+  const origine = `http://127.0.0.1:${serveur.address().port}`;
+  navigateur = await chromium.launch(process.platform === "win32" ? { channel: "msedge" } : {});
+  const page = await navigateur.newPage();
+  for (const [selecteur, attendu] of [["#sur-place", "Action réellement reçue"], ["#navigation", "Navigation réellement reçue"]]) {
+    await page.goto(origine);
+    const debut = performance.now();
+    await soumettre(page, selecteur, { delai: 5000 });
+    const dureeMs = Math.round(performance.now() - debut);
+    const texte = await page.locator(selecteur === "#sur-place" ? "output" : "main").innerText();
+    try {
+      assert.equal(texte, attendu, "le résultat serveur est présent avant de poursuivre");
+      assert.ok(dureeMs < 4500, `une action réussie ne doit pas consommer le délai de navigation (5000 ms), observé ${dureeMs} ms`);
+      console.log(JSON.stringify({ scenario: selecteur, reussi: true, dureeMs }));
+    } catch (erreur) {
+      echecs += 1;
+      console.log(JSON.stringify({ scenario: selecteur, reussi: false, dureeMs, erreur: erreur.message }));
+    }
+  }
+} finally {
+  await navigateur?.close();
+  await new Promise((resolve) => serveur.close(resolve));
+}
+process.exitCode = echecs ? 1 : 0;
