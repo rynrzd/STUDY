@@ -71,7 +71,7 @@ export function VueReviser({
           <ListeLignes>
             {priorites.suggestions.slice(0, 5).map((s) => (
               <li key={s.notionId}>
-                <div className="ligne-r2 flex-wrap">
+                <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 px-4 py-4 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
                   <TuileIcone icone={Target} />
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-2">
@@ -82,12 +82,12 @@ export function VueReviser({
                       {s.cours} · {s.explication}
                     </span>
                   </span>
-                  <form action={lancerEntrainement}>
+                  <form action={lancerEntrainement} className="col-span-2 sm:col-span-1">
                     <input type="hidden" name="titre" value={s.notion} />
                     {s.versions.map((v) => (
                       <input key={v} type="hidden" name="version" value={v} />
                     ))}
-                    <button type="submit" className="bouton bouton-primaire bouton-compact">
+                    <button type="submit" className="bouton bouton-primaire min-h-11 w-full sm:w-auto">
                       S&apos;entraîner ({s.versions.length})
                     </button>
                   </form>

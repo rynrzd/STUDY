@@ -1,13 +1,13 @@
 {
-  "date": "2026-12-03T23:06:48.003Z",
+  "date": "2026-12-03T23:14:11.267Z",
   "phase": "navigateur professeur et Studio",
   "erreur": null,
   "latences": [
     {
       "operation": "ouverture idempotente RPC HTTP",
       "n": 30,
-      "p50Ms": 4.971285999999964,
-      "p95Ms": 8.394680999999991,
+      "p50Ms": 5.141063999999915,
+      "p95Ms": 9.712378000000172,
       "budgetP95Ms": 200
     }
   ],
@@ -45,7 +45,15 @@
       "reussi": true
     },
     {
+      "controle": "explication lisible sans colonne comprimée à 320 px",
+      "reussi": true
+    },
+    {
       "controle": "Réviser sans débordement à 390 px",
+      "reussi": true
+    },
+    {
+      "controle": "explication lisible sans colonne comprimée à 390 px",
       "reussi": true
     },
     {
@@ -53,11 +61,23 @@
       "reussi": true
     },
     {
+      "controle": "explication lisible sans colonne comprimée à 768 px",
+      "reussi": true
+    },
+    {
       "controle": "Réviser sans débordement à 1280 px",
       "reussi": true
     },
     {
+      "controle": "explication lisible sans colonne comprimée à 1280 px",
+      "reussi": true
+    },
+    {
       "controle": "Réviser sans débordement à 1440 px",
+      "reussi": true
+    },
+    {
+      "controle": "explication lisible sans colonne comprimée à 1440 px",
       "reussi": true
     },
     {

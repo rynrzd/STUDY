@@ -89,6 +89,10 @@ try {
   await page.setViewportSize({width:largeur,height:900});
   const deborde=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);
   verifier(!deborde,`Réviser sans débordement à ${largeur} px`);
+  const textePriorite=page.locator('[aria-labelledby="dues"] .meta.block').first();
+  await textePriorite.scrollIntoViewIfNeeded();
+  const explication=await textePriorite.boundingBox();
+  verifier((explication?.width??0)>=120,`explication lisible sans colonne comprimée à ${largeur} px`);
   await page.evaluate(async()=>{for(let y=0;y<document.documentElement.scrollHeight;y+=innerHeight){scrollTo(0,y);await new Promise(r=>setTimeout(r,80))}scrollTo(0,0)});
   await page.screenshot({path:`docs/pedagogie-adaptative/preuves/connectee/reviser-${largeur}.png`,fullPage:true});
  }

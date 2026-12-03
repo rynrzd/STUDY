@@ -40,7 +40,7 @@ La capture `docx-revision.png` a été ouverte et vérifiée : tableau et unité
 | P1 : séance étrangère/événements concurrents | Validation BFF seule ; vérification propriétaire/version et sérialisation ajoutées à la RPC | SQL et deux appels HTTP concurrents, corrigé |
 | P1 : ancien contenu pilotant le conseil | Tentatives toutes versions confondues ; seules les versions actuelles pilotent le conseil | Algorithme et sélection serveur, corrigé |
 | P2 : tableau illisible dans le support dérivé | Aplatissement en texte contenant des tabulations ; reprise du tableau structuré | Premier diagnostic conservé, comparaison PDF après correction verte |
-| P2 : raison mal disposée sur mobile | Style partagé en flex ; titre et explication en blocs dans le composant propre | Capture corrigée de Réviser |
+| P2 : raison et liste trop comprimées sur mobile | Style partagé en flex ; titre/explication en blocs et liste de suggestions en grille responsive | Capture corrigée de Réviser |
 | Recette : alias élève invalide | Fixture hors du format opaque requis ; fixture corrigée | Règle applicative conservée |
 | Recette : leçon sans version publiée | Fixture violant la contrainte ; création d'une version figée avant publication | Contrainte conservée |
 | Recette : nettoyage bloqué par versions publiées | Garde d'immutabilité et dépendances ; démontage local transactionnel ciblé | Nettoyage vérifié, RLS/journal préservés |

@@ -1,9 +1,8 @@
 {
-  "date": "2026-12-03T23:10:38.262Z",
-  "codeCommit": "cdafe87e77bc3a1b6f5d019890f6cb9c4e56f8cb",
+  "date": "2026-12-03T23:15:15.718Z",
   "recetteCommit": "653db36853917c0a3e7677e307e6e44515b98541",
   "fichiersRuntime": 805,
-  "runtimeSha256": "595c640b03e6ddaa0460549161dbed240e7aa232381fd3fa5a4a99cdc3c43488",
+  "runtimeSha256": "62f542e6fbb349d9346d30a654e86f84baf3b0857ee6fa0893d21982073c28d9",
   "typecheck": true,
   "lint": true,
   "importsClient": true,
@@ -17,10 +16,13 @@
     "echecs": 0
   },
   "connectee": {
-    "total": 22,
+    "total": 27,
     "echecs": 0,
     "erreur": null
   },
   "ci": "https://github.com/rynrzd/STUDY/actions/runs/47222718020",
-  "limite": "Les preuves locales identifient le code et les octets runtime ; la CI finale de la PR valide sa propre tête exacte."
+  "limite": "Les preuves locales identifient le code et les octets runtime ; la CI finale de la PR valide sa propre tête exacte.",
+  "codeSocle": "cdafe87e77bc3a1b6f5d019890f6cb9c4e56f8cb",
+  "correctionFinale": "Grille responsive des suggestions, contrôlée à cinq largeurs",
+  "ciFinale": "https://github.com/rynrzd/STUDY/pull/108/checks"
 }
