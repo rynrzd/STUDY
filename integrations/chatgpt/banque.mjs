@@ -12,17 +12,21 @@ export const lireBanque=()=> {
 };
 export const idExercice=(c,e)=>'banque:'+c.id+':'+e.id;
 export const fiche=c=>({id:c.id,titre:c.titre,matiere:c.matiere,niveau:c.niveau,voie:c.voie,serie:c.serie,resume:c.resume,source:c.source,sourceTitre:c.sourceTitre,provenance:'editorial_avecstudy'});
-export const enonce=(c,e)=>({...fiche(c),id:idExercice(c,e),chapitre_id:c.id,exercice_id_site:e.id,titre:c.titre,question:e.enonce,format:e.type==='qcm'?'choix':e.type==='calcul'?'calcul':'redaction',choix:e.choix,difficulte:e.niveau});
+export const enonce=(c,e)=>({matiere:c.matiere,niveau:c.niveau,voie:c.voie,serie:c.serie,source:c.source,provenance:'editorial_avecstudy',id:idExercice(c,e),chapitre_id:c.id,exercice_id_site:e.id,titre:c.titre,question:e.enonce,format:e.type==='qcm'?'choix':e.type==='calcul'?'calcul':'redaction',choix:e.choix,difficulte:e.niveau});
 export const cours=c=>({...fiche(c),points:c.points,objectifs:c.objectifs,parties:c.parties,vocabulaire:c.vocabulaire,precisionSource:c.precisionSource});
 export function rechercherChapitres(chapitres,{requete='',matiere,niveau,voie,serie,limite=5,curseur=0}={}){
   const q=normaliser(requete), termes=mots(q);
   const cM=matiere?(alias[compact(matiere)]??compact(matiere)):null;
-  const n=niveau?normaliser(niveau):null,v=voie?normaliser(voie):null,s=serie?compact(serie):null;
+  const n=niveau?normaliser(niveau):termes.find(t=>['seconde','premiere','terminale'].includes(t))??null;
+  const s=serie?compact(serie):termes.find(t=>['sti2d','stmg','stl','st2s','std2a','sthr','s2tmd','stav'].includes(t))??null;
+  const v=voie?normaliser(voie):s?'technologique':termes.find(t=>['generale','technologique','professionnelle'].includes(t))??null;
   const candidats=chapitres.filter(c=>(!cM||c.cleMatiere===cM)&&(!n||c.niveau===n||c.niveau==='tous')&&(!v||c.voie===v||c.voie==='toutes')&&(!s||!c.serie||compact(c.serie)===s));
   // Detect explicitly named disciplines in natural language, but do not infer permissions.
   const noms=new Set(chapitres.map(c=>c.cleMatiere));
-  const implicites=new Set(termes.map(t=>alias[t]??t).filter(t=>noms.has(t)));
-  const sujets=termes.filter(t=>!stop.has(t)&&!implicites.has(alias[t]??t)&&!['sti2d','stmg','stl','st2s','generale','technologique'].includes(t));
+  const implicites=new Set(termes.map(t=>alias[t]??t).filter(t=>noms.has(t)&&(!s||t!==s)));
+  for(const c of chapitres) if(compact(c.matiere)!==s&&(' '+q+' ').includes(' '+normaliser(c.matiere)+' '))implicites.add(c.cleMatiere);
+  const motDiscipline=new Set(chapitres.filter(c=>implicites.has(c.cleMatiere)).flatMap(c=>mots(c.matiere)));
+  const sujets=termes.filter(t=>!stop.has(t)&&!implicites.has(alias[t]??t)&&!motDiscipline.has(t)&&!['sti2d','stmg','stl','st2s','std2a','sthr','s2tmd','stav','generale','technologique','professionnelle'].includes(t));
   const scores=candidats.filter(c=>cM||!implicites.size||implicites.has(c.cleMatiere)).map(c=>{
     const titre=normaliser(c.titre),cles=c.motsCles.map(normaliser),index=new Set(mots([titre,...cles].join(' ')));
     const score=sujets.reduce((a,t)=>a+(index.has(t)?(mots(titre).includes(t)?5:3):0),0);
