@@ -5,6 +5,11 @@ on:
       - 'integrations/chatgpt/**'
       - 'src/lib/banque-*.ts'
       - 'src/lib/projet-professeur.ts'
+      - 'src/lib/chatgpt-*.ts'
+      - 'src/app/**/chatgpt/**'
+      - 'src/app/.well-known/**'
+      - 'src/proxy.ts'
+      - 'tests/unite/chatgpt-oauth.test.ts'
       - '.github/workflows/chatgpt-plugin.yml'
   push:
     branches:
@@ -13,6 +18,11 @@ on:
       - 'integrations/chatgpt/**'
       - 'src/lib/banque-*.ts'
       - 'src/lib/projet-professeur.ts'
+      - 'src/lib/chatgpt-*.ts'
+      - 'src/app/**/chatgpt/**'
+      - 'src/app/.well-known/**'
+      - 'src/proxy.ts'
+      - 'tests/unite/chatgpt-oauth.test.ts'
       - '.github/workflows/chatgpt-plugin.yml'
 permissions:
   contents: read
@@ -38,3 +48,8 @@ jobs:
       - run: node --test test-banque.mjs
         env:
           AVECSTUDY_BANQUE: '1'
+      - run: node --test test-compte.mjs
+      - run: node --conditions=react-server --test tests/unite/chatgpt-oauth.test.ts
+        working-directory: .
+      - run: npm run typecheck
+        working-directory: .
