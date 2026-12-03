@@ -1,7 +1,9 @@
 name: Recette connectée isolée Supabase
 on:
   pull_request:
-    branches: [main]
+    branches: [main, codex/enrichir-banque-2026-12-01]
+  push:
+    branches: [codex/qualite-lancement-v1, codex/integration-105-106]
   workflow_dispatch:
 permissions:
   contents: read
@@ -99,7 +101,7 @@ jobs:
           name: regressions-navigateur-${{ github.sha }}
           path: tests/.tmp/navigateur/
   design-mobile:
-    name: Interface réelle, clavier et cinq largeurs
+    name: Interface réelle, clavier et sept largeurs
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
@@ -139,7 +141,6 @@ jobs:
         with:
           name: recette-design-${{ github.sha }}
           path: |
-            docs/recette-finale/preuves/reprise-design/
             tests/.tmp/design/
           if-no-files-found: warn
   audit-dependances:
