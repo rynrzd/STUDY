@@ -22,9 +22,10 @@ const ENTETES = ["Nom", "Prénom", "Classe", "INE"];
 
 /** Dépose une série de fichiers et rend l'identifiant du lot ouvert. */
 async function deposer(page, base, fichiers) {
-  await exigerPage(page, base, "/admin/import", { marqueur: '[data-testid="depot-rentree"]' });
-  await page.setInputFiles('[data-testid="depot-fichiers"]', fichiers);
-  await soumettre(page, '[data-testid="depot-valider"]');
+  await exigerPage(page, base, "/admin/import", { marqueur: "#fichiers-eleves" });
+  // La page porte aussi un formulaire professeur : viser le dépôt élève exact.
+  await page.setInputFiles("#fichiers-eleves", fichiers);
+  await soumettre(page, 'section[aria-labelledby="titre-eleves"] [data-testid="depot-valider"]');
 
   const adresse = new URL(page.url()).pathname;
   const trouve = /\/admin\/import\/([0-9a-f-]{36})/.exec(adresse);

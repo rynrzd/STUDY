@@ -1,0 +1,16 @@
+✔ la recette refuse une clé vide que chargerEnv reprendrait de production (235.834ms)
+✔ la recette refuse le projet historique même sans fichier de production local (210.1784ms)
+✔ la recette refuse un site différent de l'origine CSRF (217.7029ms)
+✔ le processus enfant reçoit l'interdiction de charger les fichiers de production (396.3943ms)
+✔ recette : refuser autre port partageant le même préfixe (2.1409ms)
+✔ recette : refuser autre domaine partageant le même préfixe (0.3143ms)
+✔ recette : refuser protocole différent (0.2607ms)
+✔ recette : accepter exactement la même origine avec un autre chemin (0.5ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2552.3921

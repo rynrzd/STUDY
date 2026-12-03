@@ -82,9 +82,10 @@ export async function exigerPage(page, base, chemin, { attendu = null, marqueur 
  */
 export async function verifierEcran(page, base, { attendu = null, marqueur = null } = {}) {
   const adresse = page.url();
+  const origineAttendue = new URL(base).origin;
 
-  if (!adresse.startsWith(base)) {
-    return `origine inattendue — ${new URL(adresse).origin} au lieu de ${base}`;
+  if (new URL(adresse).origin !== origineAttendue) {
+    return `origine inattendue — ${new URL(adresse).origin} au lieu de ${origineAttendue}`;
   }
 
   const texte = await page.evaluate(() => document.body?.innerText ?? "");

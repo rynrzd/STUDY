@@ -258,7 +258,7 @@ export async function scenarioClasse({ navigateur, base, terrain, sql, verifier 
 
     console.log("\n§3. Entraide");
 
-    await exigerPage(eleveA.page, base, `/app/seances/${seance.id}`, {
+    await exigerPage(eleveA.page, base, `/app/seances/${seance.id}?onglet=questions`, {
       attendu: `/app/seances/${seance.id}`,
     });
 
@@ -271,7 +271,12 @@ export async function scenarioClasse({ navigateur, base, terrain, sql, verifier 
 
       // Un message vide doit être refusé : le produit ne crée pas de fil creux.
       await eleveA.page.fill('[data-testid="entraide-texte-question"]', "  ");
-      await soumettre(eleveA.page, '[data-testid="entraide-poser"]');
+      // Ce champ required/minLength est refusé avant tout POST. On éprouve
+      // explicitement le refus navigateur ; le contrôle SQL reste inchangé.
+      await eleveA.page.click('[data-testid="entraide-poser"]');
+      verifier(await eleveA.page.locator('[data-testid="entraide-texte-question"]').evaluate(
+        (champ) => !champ.validity.valid,
+      ), "la question trop courte est refusée au champ");
       const filsVides = await sql.query(
         "select count(*)::int n from study.fils_entraide where lesson_id = $1",
         [seance.id],
@@ -298,7 +303,7 @@ export async function scenarioClasse({ navigateur, base, terrain, sql, verifier 
         );
 
         // Le HTML doit apparaître **comme texte**, jamais comme balise.
-        await exigerPage(eleveA.page, base, `/app/seances/${seance.id}`, {});
+        await exigerPage(eleveA.page, base, `/app/seances/${seance.id}?onglet=questions`, {});
         const gras = await eleveA.page.locator("main b").count();
         const scripts = await eleveA.page.locator("main script").count();
         const texteVisible = await eleveA.page.evaluate(() => document.body.innerText);
@@ -319,7 +324,7 @@ export async function scenarioClasse({ navigateur, base, terrain, sql, verifier 
         verifier(texteVisible.includes("🙂"), "les emoji et accents survivent");
 
         // B répond : le fil est celui de la classe, pas celui d'une personne.
-        await exigerPage(eleveB.page, base, `/app/seances/${seance.id}`, {});
+        await exigerPage(eleveB.page, base, `/app/seances/${seance.id}?onglet=questions`, {});
         const reponse = eleveB.page.locator(`[data-testid="entraide-reponse"][data-fil="${fil.id}"]`);
         if ((await reponse.count()) === 0) {
           const vue = await eleveB.page
@@ -345,7 +350,7 @@ export async function scenarioClasse({ navigateur, base, terrain, sql, verifier 
 
         // Le témoin, lui, n'a rien à voir ici.
         await temoin.page
-          .goto(`${base}/app/seances/${seance.id}`, { waitUntil: "networkidle" })
+          .goto(`${base}/app/seances/${seance.id}?onglet=questions`, { waitUntil: "networkidle" })
           .catch(() => {});
         const vuParTemoin = await temoin.page.evaluate(() => document.body.innerText);
         verifier(
