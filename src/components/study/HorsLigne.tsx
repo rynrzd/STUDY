@@ -68,26 +68,7 @@ export function useCopies(): CopieLocale[] {
   }
 }
 
-/** Enregistre le service worker borné, ou l'efface si les copies ne sont pas autorisées. */
 export function ServiceHorsLigne({ autorise }: { autorise: boolean }) {
-  useEffect(() => {
-    if (!("serviceWorker" in navigator)) return;
-    if (autorise) {
-      void navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => undefined);
-    } else {
-      void navigator.serviceWorker.getRegistrations()
-        .then((rs) => Promise.all(rs.filter((r) =>
-          [r.active, r.waiting, r.installing].some((w) => w && new URL(w.scriptURL).pathname === "/sw.js"),
-        ).map((r) => r.unregister())))
-        .catch(() => undefined);
-      if ("caches" in window) {
-        void caches.keys().then((cles) => Promise.all(
-          cles.filter((c) => c.startsWith("study-")).map((c) => caches.delete(c)),
-        )).catch(() => undefined);
-      }
-    }
-  }, [autorise]);
-
   // Au retour du réseau : les copies sont revalidées sous les droits actuels.
   useEffect(() => {
     if (!autorise) return;
@@ -187,8 +168,7 @@ export function CopiesLocales() {
             window.localStorage.removeItem(CLE);
             const cles = await caches.keys();
             await Promise.all(cles.filter((k) => k.startsWith("study-")).map((k) => caches.delete(k)));
-            const rs = await navigator.serviceWorker?.getRegistrations();
-            await Promise.all((rs ?? []).map((r) => r.unregister()));
+
           } catch {
             /* rien de plus à effacer */
           }

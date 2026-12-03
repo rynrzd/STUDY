@@ -41,12 +41,7 @@ export function NettoyageApresDeconnexion() {
         .then((cles) => Promise.all(cles.filter((c) => c.startsWith(PREFIXE)).map((c) => caches.delete(c))))
         .catch(() => undefined);
     }
-    if ("serviceWorker" in navigator) {
-      void navigator.serviceWorker
-        .getRegistrations()
-        .then((r) => Promise.all(r.map((x) => x.unregister())))
-        .catch(() => undefined);
-    }
+
   }, []);
   return null;
 }
