@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useRef, useState, type FormEvent } from "react";
+import { useActionState, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowLeft, Check, Eye, EyeOff, Plus, X } from "lucide-react";
 import { MATIERES_PROFESSEUR, MAX_MATIERES_PROFESSEUR } from "@/lib/matieres-professeur";
@@ -66,6 +66,16 @@ export function FormulaireInscriptionEtapes({ etablissements }: { etablissements
     : etat.champs?.prenom || etat.champs?.nom || etat.champs?.email || etat.champs?.motDePasse || etat.champs?.confirmation ? 0
     : etat.champs?.matieres ? 1 : etat.champs?.etablissement || etat.champs?.projet ? 2 : null;
   const etapeVisible: Etape = verification ? 3 : etapeErreur ?? etape;
+  const etapePrecedente = useRef(etapeVisible);
+
+  useEffect(() => {
+    if (etapePrecedente.current === etapeVisible) return;
+    etapePrecedente.current = etapeVisible;
+    // Le contenu précédent devient inert : placer le focus sur le nouveau
+    // titre évite de laisser clavier et lecteur d'écran dans l'étape masquée.
+    const identifiant = ["titre-compte", "titre-matieres", "titre-classes", "confirmation-code-valeur"][etapeVisible]!;
+    document.getElementById(identifiant)?.focus({ preventScroll: true });
+  }, [etapeVisible]);
 
   function compteValide() {
     for (const nom of ["prenom", "nom", "email", "motDePasse", "confirmation"] as NomChamp[]) {
@@ -167,7 +177,7 @@ export function FormulaireInscriptionEtapes({ etablissements }: { etablissements
     <div className={styles.fenetre}>
       <form ref={formulaire} id="inscription-professeur-etapes" action={action} onSubmit={soumettre} noValidate className={styles.formulaire}>
         <section className={styles.ecran} data-position={position(0)} inert={etapeVisible !== 0} aria-hidden={etapeVisible !== 0} aria-labelledby="titre-compte">
-          <h1 id="titre-compte" className={styles.titre}>Crée ton espace professeur.</h1>
+          <h1 id="titre-compte" tabIndex={-1} className={styles.titre}>Crée ton espace professeur.</h1>
           <p className={styles.sousTitre}>Commençons par l’essentiel.</p>
           <div className={styles.corps}>
             <div className={styles.deuxColonnes}>
@@ -181,7 +191,7 @@ export function FormulaireInscriptionEtapes({ etablissements }: { etablissements
         </section>
 
         <section className={styles.ecran} data-position={position(1)} inert={etapeVisible !== 1} aria-hidden={etapeVisible !== 1} aria-labelledby="titre-matieres">
-          <h1 id="titre-matieres" className={styles.titre}>Quelles matières enseignes-tu ?</h1>
+          <h1 id="titre-matieres" tabIndex={-1} className={styles.titre}>Quelles matières enseignes-tu ?</h1>
           <p className={styles.sousTitre}>Une ou plusieurs, c’est toi qui choisis.</p>
           <div className={styles.corps}>
             <div className={styles.grilleMatieres} role="group" aria-label="Matières enseignées, choix obligatoire">{casesMatieres(MATIERES_PROFESSEUR.slice(0, 8))}</div>
@@ -192,7 +202,7 @@ export function FormulaireInscriptionEtapes({ etablissements }: { etablissements
         </section>
 
         <section className={styles.ecran} data-position={position(2)} inert={etapeVisible !== 2} aria-hidden={etapeVisible !== 2} aria-labelledby="titre-classes">
-          <h1 id="titre-classes" className={styles.titre}>Ton établissement et tes classes.</h1>
+          <h1 id="titre-classes" tabIndex={-1} className={styles.titre}>Ton établissement et tes classes.</h1>
           <p className={styles.sousTitre}>Crée librement tes cours, ou retrouve les classes déjà partagées par ton lycée.</p>
           <div className={styles.corps}>
             <input type="hidden" name="modeInscription" value={modeInscription} />

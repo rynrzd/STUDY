@@ -19,7 +19,7 @@ jobs:
       APP_ORIGIN: http://127.0.0.1:3102
       RECETTE_DESIGN_ORIGIN: http://127.0.0.1:3102
       NAVIGATEUR_RECETTE: chromium
-      RECETTE_DESIGN_PHASE: avant
+      RECETTE_DESIGN_PHASE: apres
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -119,7 +119,8 @@ jobs:
           node scripts/recette-isolee/lancer.mjs -- node scripts/bootstrap-editeur.mjs --prenom Recette --nom Synthetique
           node node_modules/playwright-core/cli.js install --with-deps chromium
           node scripts/recette-isolee/lancer.mjs -- node node_modules/next/dist/bin/next build > tests/.tmp/rapports/build.txt 2>&1
-      - name: Parcours connectés dans Chromium réel
+      - name: Démarrage de l'application de recette
+        id: serveur
         run: |
           set -o pipefail
           node scripts/recette-isolee/lancer.mjs -- node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3101 > tests/.tmp/serveur.log 2>&1 &
@@ -128,6 +129,14 @@ jobs:
             sleep 2
           done
           curl --silent --fail http://127.0.0.1:3101/connexion > /dev/null
+      - name: Inscription professeur complète avec OTP reçu dans Mailpit
+        run: |
+          set -o pipefail
+          node scripts/recette-isolee/lancer.mjs -- node --conditions=react-server scripts/recette-finale/inscription-connectee.mjs | tee tests/.tmp/rapports/inscription.txt
+      - name: Parcours connectés dans Chromium réel
+        if: ${{ !cancelled() && steps.serveur.outcome == 'success' }}
+        run: |
+          set -o pipefail
           node scripts/recette-isolee/lancer.mjs -- node --conditions=react-server scripts/recette/connectee.mjs | tee tests/.tmp/rapports/connectee.txt
       - name: Rapports sans secrets ni données réelles
         if: always()
@@ -137,6 +146,7 @@ jobs:
           path: |
             tests/.tmp/rapports/
             docs/recette-finale/preuves/reprise/auth-storage.json
+            docs/recette-finale/preuves/reprise/inscription-connectee.json
           if-no-files-found: warn
       - name: Arrêt de la pile jetable
         if: always()

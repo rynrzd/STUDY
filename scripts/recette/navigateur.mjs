@@ -180,7 +180,11 @@ export async function connecter(page, base, identite) {
 
   // Connexion en deux temps (0058) : l’établissement d’abord, s’il n’est pas
   // déjà mémorisé — ou s’il en faut un autre que celui mémorisé.
-  await exigerPage(page, base, "/connexion", { attendu: "/connexion", marqueur: "#identifiant, #code-etablissement" });
+  // Les comptes créés par un établissement utilisent le parcours historique.
+  // La page par défaut attend désormais un e-mail personnel ; y saisir le
+  // login scolaire n'envoie pas le formulaire et ne teste aucune connexion.
+  const entree = code === "DIRECT" ? "/connexion" : "/connexion?historique=1";
+  await exigerPage(page, base, entree, { attendu: "/connexion", marqueur: "#identifiant, #code-etablissement" });
   const nomAffiche = await page.locator('[data-testid="etablissement-nom"]').count();
   if (nomAffiche > 0 && (await page.locator('input[name="code"][type="hidden"]').getAttribute("value")) !== code.toUpperCase()) {
     await page.getByRole("button", { name: /Changer d.établissement/ }).click();
