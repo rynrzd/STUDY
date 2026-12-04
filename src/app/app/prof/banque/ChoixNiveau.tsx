@@ -11,7 +11,7 @@ export function ChoixNiveau({ selection, actuel, classe }: { selection: string; 
     <input type="hidden" name="selection" value={selection} />
     <div className="min-w-[170px] flex-1">
       <label htmlFor="choix-niveau-banque" className="mb-1.5 block text-sm font-bold text-[#72394f]">Quel niveau pour {classe || "tes élèves"} ?</label>
-      <select id="choix-niveau-banque" className="champ w-full bg-white" name="niveau" defaultValue={actuel === "inconnu" ? "" : actuel} required>
+      <select id="choix-niveau-banque" className="champ w-full bg-[color:var(--color-surface)]" name="niveau" defaultValue={actuel === "inconnu" ? "" : actuel} required>
         {actuel === "inconnu" ? <option value="" disabled>Choisir le niveau</option> : null}
         <option value="seconde">Seconde</option>
         <option value="premiere">Première</option>

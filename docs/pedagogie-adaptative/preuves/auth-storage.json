@@ -1,0 +1,120 @@
+{
+  "horodatage": "2026-12-03T23:09:09.253Z",
+  "environnement": "Supabase local réel",
+  "dureeMs": 5109,
+  "sha": null,
+  "complet": true,
+  "resultats": [
+    {
+      "controle": "bucket course-materials existant et privé",
+      "reussi": true
+    },
+    {
+      "controle": "compte Auth synthétique a créé sans courrier",
+      "reussi": true
+    },
+    {
+      "controle": "mot de passe vérifié par GoTrue pour a",
+      "reussi": true
+    },
+    {
+      "controle": "profil et matières a provisionnés par la RPC réelle",
+      "reussi": true
+    },
+    {
+      "controle": "compte Auth synthétique b créé sans courrier",
+      "reussi": true
+    },
+    {
+      "controle": "mot de passe vérifié par GoTrue pour b",
+      "reussi": true
+    },
+    {
+      "controle": "profil et matières b provisionnés par la RPC réelle",
+      "reussi": true
+    },
+    {
+      "controle": "classe et cours créés sous le JWT du professeur A",
+      "reussi": true
+    },
+    {
+      "controle": "création d'un cours de français refusée au professeur de maths via HTTP",
+      "reussi": true
+    },
+    {
+      "controle": "brouillon de leçon créé par PostgREST sous RLS",
+      "reussi": true
+    },
+    {
+      "controle": "professeur B exclu du brouillon du professeur A via HTTP",
+      "reussi": true
+    },
+    {
+      "controle": "dépôt réel du support par la fonction de production",
+      "reussi": true
+    },
+    {
+      "controle": "finalisation de fichier constatée en base avec taille exacte",
+      "reussi": true
+    },
+    {
+      "controle": "propriétaire : téléchargement BFF identique octet pour octet",
+      "reussi": true
+    },
+    {
+      "controle": "autre professeur : téléchargement BFF refusé par RLS",
+      "reussi": true
+    },
+    {
+      "controle": "autre professeur : accès direct Storage refusé",
+      "reussi": true
+    },
+    {
+      "controle": "visiteur anonyme : accès direct Storage refusé",
+      "reussi": true
+    },
+    {
+      "controle": "autre professeur : remplacement direct du fichier refusé",
+      "reussi": true
+    },
+    {
+      "controle": "fichier propriétaire intact après tentative de remplacement",
+      "reussi": true
+    },
+    {
+      "controle": "URL signée émise par Storage local",
+      "reussi": true
+    },
+    {
+      "controle": "URL signée valide : octets attendus reçus",
+      "reussi": true
+    },
+    {
+      "controle": "URL signée expirée : accès refusé par Storage",
+      "reussi": true
+    },
+    {
+      "controle": "révocation globale réelle : ancien jeton de renouvellement refusé",
+      "reussi": true
+    },
+    {
+      "controle": "objets synthétiques retirés de Storage",
+      "reussi": true
+    },
+    {
+      "controle": "profils synthétiques retirés de la base applicative",
+      "reussi": true
+    },
+    {
+      "controle": "compte Auth synthétique retiré",
+      "reussi": true
+    },
+    {
+      "controle": "compte Auth synthétique retiré",
+      "reussi": true
+    }
+  ],
+  "reussis": 27,
+  "echecs": 0,
+  "limite": "Complément HTTP ; ne valide ni SMTP externe, ni Google OAuth, ni les parcours navigateur."
+}

@@ -192,6 +192,8 @@ const indexRecherche = new Map<string, IndexRechercheBanque>();
 
 /** Première sélection ciblée sans confondre les anciennes séries ni les voies. */
 export function ressourcesPour(affectation: AffectationBanque, recherche = ""): RessourceInformation[] {
+  // Le catalogue actuel n'est pas validé pour la voie professionnelle.
+  if (affectation.voie === "professionnelle") return [];
   const mots = termesRechercheBanque(recherche);
   const scores = new Map<string, number>();
   if (recherche.trim() && mots.length === 0) return [];
@@ -207,7 +209,7 @@ export function ressourcesPour(affectation: AffectationBanque, recherche = ""): 
     if (!index) {
       index = indexerRechercheBanque(ressource.titre, ressource.resume,
         parcoursPourRessource(ressource.id)?.motsCles ?? [],
-        [...ressource.points, texteRechercheParcours(ressource.id)].join(" "));
+        [ressource.matiere, ...ressource.points, texteRechercheParcours(ressource.id)].join(" "));
       indexRecherche.set(ressource.id, index);
     }
     const score = scoreRechercheBanque(index, mots);

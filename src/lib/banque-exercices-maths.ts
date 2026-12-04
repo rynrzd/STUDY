@@ -292,7 +292,7 @@ const ACTIVITES: Readonly<Record<string, readonly Activite[]>> = {
       "Simplifie exp(3x + 1)/exp(x − 2), puis résous l'équation où ce quotient vaut 1.",
       "Un quotient d'exponentielles s'obtient en soustrayant leurs exposants.",
       "Le quotient vaut exp((3x + 1) − (x − 2)) = exp(2x + 3). Il vaut 1 = exp(0) si et seulement si 2x + 3 = 0, donc x = −3/2. Le dénominateur est toujours strictement positif."],
-    ["signe-derivee-composee", "partie-2", "Appliquer", "redaction",
+    ["signe-derivee-composee", "partie-1", "Appliquer", "redaction",
       "Étudie les variations de f(x) = exp(−2x + 1) sur les réels en calculant sa dérivée.",
       "La dérivée de exp(u(x)) est u'(x) exp(u(x)) ; l'exponentielle reste positive.",
       "f'(x) = −2exp(−2x + 1). Comme l'exponentielle est positive, f'(x) est strictement négative pour tout réel x. La fonction est donc strictement décroissante sur les réels, bien que ses valeurs soient positives."],

@@ -33,11 +33,33 @@ const MOTS_DE_LIAISON = new Set([
   "le", "la", "les", "l", "un", "une", "des", "du", "de", "d", "au", "aux",
   "en", "et", "ou", "pour", "sur", "dans", "avec", "sans", "quel", "quelle",
   "quels", "quelles", "comment", "pourquoi", "est", "sont", "fonctionne",
+  "a", "quoi", "sert", "entre", "nos", "notre", "leur", "leurs", "ses", "sa", "son",
+  "je", "mon", "ma", "mes", "ce", "cet", "cette", "ces", "il", "elle", "on",
+  // Gestes de recherche : ne pas exiger que le cours contienne le verbe de la question.
+  "trouver", "trouvent", "calculer", "convertir", "faire", "reperer", "preparer",
+  "decrire", "choisir", "rediger", "comparer", "utiliser", "suivre", "distinguer",
+  "difference", "combien",
 ]);
 
+/** Petites équivalences lexicales, appliquées aux documents comme aux questions.
+ * Aucun ID de chapitre ni réponse du corpus n'intervient dans le classement.
+ */
+const EQUIVALENCES: Readonly<Record<string, string>> = {
+  couleur: "couleur", couleurs: "couleur", colore: "couleur",
+  passif: "passif", passive: "passif", voice: "voix",
+  reparabilite: "reparable", reparables: "reparable",
+  cadrer: "cadrage", raconter: "recit", raconte: "recit",
+  narration: "recit", narrative: "recit", narratif: "recit",
+  texte: "document",
+  route: "routage", routes: "routage",
+  strategique: "strategie", strategiques: "strategie",
+};
+
 export function termesRechercheBanque(requete: string): string[] {
-  return [...new Set(motsRechercheBanque(requete).split(/\s+/u)
-    .filter((mot) => mot && !MOTS_DE_LIAISON.has(mot)).map(singulierPrudentBanque))];
+  const texte = requete.replace(/pour\s+cent/giu, "pourcentage").replace(/trade[ -]offs/giu, "compromis");
+  return [...new Set(motsRechercheBanque(texte).split(/\s+/u)
+    .filter((mot) => mot && !MOTS_DE_LIAISON.has(mot) && !/^\d{1,3}$/u.test(mot))
+    .map(singulierPrudentBanque).map(mot => EQUIVALENCES[mot] ?? mot))];
 }
 
 interface ChampRecherche {

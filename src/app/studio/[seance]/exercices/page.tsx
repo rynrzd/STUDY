@@ -10,6 +10,7 @@ import { texteDuBloc } from "@/lib/document-cours";
 import { proposerExercicesDepuisCours, type PassagePourExercice } from "@/lib/revision/propositions-depuis-cours";
 import { archiverExercice, publierVersion } from "./actions";
 import { FormulaireExercice } from "./FormulaireExercice";
+import { ProgressionClasse, type MesureNotion } from "@/components/studio/ProgressionClasse";
 
 export const metadata = { title: "Exercices de la séance" };
 export const dynamic = "force-dynamic";
@@ -37,7 +38,7 @@ export default async function PageExercicesStudio({ params, searchParams }: { pa
       .is("archived_at", null)
       .order("created_at"),
     client.from("notions").select("id, label").eq("teaching_space_id", s.teaching_space_id).is("archived_at", null).order("label"),
-    client.rpc("revision_agregats", { p_espace: s.teaching_space_id }),
+    client.rpc("pedagogie_classe", { p_espace: s.teaching_space_id }),
     client.from("lessons").select("content_version_id").eq("id", id).maybeSingle(),
     blocsDeLaSeance(jeton, id),
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu.test(devoirId ?? "")
@@ -137,17 +138,7 @@ export default async function PageExercicesStudio({ params, searchParams }: { pa
               </section>
             );
           })}
-          <Panneau titre="Notions à revoir dans ce cours">
-            <ul className="m-0 grid list-none gap-1 p-0">
-              {((agregats.data ?? []) as { notion_id: string; notion: string; a_revoir: number | null; masque: boolean }[]).map((a) => (
-                <li key={a.notion_id} className="flex justify-between gap-2">
-                  <span>{a.notion}</span>
-                  <span className="meta">{a.masque ? "moins de 5 élèves — non affiché" : `${a.a_revoir} élèves`}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="meta m-0 mt-3">Agrégats seulement, masqués sous cinq personnes. Le détail individuel reste privé.</p>
-          </Panneau>
+          <ProgressionClasse mesures={agregats.error ? null : (agregats.data ?? []) as MesureNotion[]} />
         </div>
         <div id="creer-exercice" className="order-1 min-w-0 scroll-mt-24 lg:order-2">
           <Panneau titre={versionBase ? `Nouvelle version (après v${versionBase.v.version})` : "Créer un exercice interactif"} as="aside">

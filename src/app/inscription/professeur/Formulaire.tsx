@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import Link from "next/link";
 import { Eye, EyeOff, LockKeyhole, Mail, Plus, UserRound, X } from "lucide-react";
 import rose from "@/components/study/connexion/auth-maquette-mobile.module.css";
-import { contexteDeClasse } from "@/lib/contexte-classe";
+import { libelleVoieInscription } from "@/lib/contexte-classe";
 import { MATIERES_PROFESSEUR, MAX_MATIERES_PROFESSEUR } from "@/lib/matieres-professeur";
 import { MAX_ENSEIGNEMENTS_SOUHAITES } from "@/lib/projet-professeur";
 import { DemandeLien, UtiliserCode } from "./AccesCourriel";
@@ -147,10 +147,9 @@ export function FormulaireInscriptionProfesseur() {
         <div className="rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface-douce)] p-4" aria-live="polite">
           <p className="m-0 text-sm font-bold text-[color:var(--color-accent)]">Votre future banque d&apos;informations</p>
           {banquesPrevues.length ? <ul className="mb-0 mt-2 grid list-disc gap-1 pl-5 text-sm leading-6">
-            {banquesPrevues.map((enseignement) => {
-              const parcours = contexteDeClasse(enseignement.classe);
-              return <li key={enseignement.id}><strong>{enseignement.matiere}</strong> · {enseignement.classe}{parcours.voie === "technologique" ? " · programme technologique" : parcours.voie === "generale" ? " · programme général" : " · voie à préciser"}</li>;
-            })}
+            {banquesPrevues.map((enseignement) => (
+              <li key={enseignement.id}><strong>{enseignement.matiere}</strong> · {enseignement.classe} · {libelleVoieInscription(enseignement.classe)}</li>
+            ))}
           </ul> : <p className="mb-0 mt-2 text-sm leading-6 text-[color:var(--color-encre-faible)]">{classesPlusTard ? "Choisissez vos classes plus tard pour afficher les ressources du bon programme." : "Indiquez une matière et sa classe pour préparer les ressources adaptées. Vos autres matières ne seront pas mélangées."}</p>}
         </div>
       </fieldset>

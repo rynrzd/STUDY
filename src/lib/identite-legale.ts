@@ -106,7 +106,7 @@ export const IDENTITE: IdentiteLegale = {
     {
       nom: "Vercel",
       role: "Hébergement de l'application web",
-      donnees: "Journaux techniques de requêtes",
+      donnees: "Données transitant par l’application web et journaux techniques de requêtes",
     },
     {
       nom: "Supabase",

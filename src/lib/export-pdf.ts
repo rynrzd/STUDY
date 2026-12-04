@@ -161,7 +161,6 @@ function dessinerManuelScolaire(
 
   const blocs = document.blocs[0]?.type === "titre" && document.blocs[0].texte.trim() === document.titre.trim()
     ? document.blocs.slice(1) : document.blocs;
-  let ligne = 0;
   for (let index = 0; index < blocs.length;) {
     const bloc = blocs[index]!;
     if (bloc.type === "paragraphe" || bloc.type === "brut") {
@@ -183,14 +182,11 @@ function dessinerManuelScolaire(
       assurerPlace(pdf, blocs[index]?.type === "image" ? 310 : 82);
       const taille = (bloc.niveau === 1 ? 14 : 12) * reglages.taille;
       pdf.font("AvecStudy Sans Gras").fontSize(taille);
-      const hauteur = Math.max(34, pdf.heightOfString(bloc.texte, { width: largeur - 48 }) + 16);
+      const hauteur = Math.max(34, pdf.heightOfString(bloc.texte, { width: largeur }) + 16);
       assurerPlace(pdf, hauteur + 10);
       const base = pdf.y + 5;
-      pdf.rect(MARGE, base, 36, hauteur).fill("#dbe9de");
-      pdf.fillColor("#376b55").font("AvecStudy Sans Gras").fontSize(9)
-        .text(String(++ligne).padStart(2, "0"), MARGE + 9, base + 11, { lineBreak: false });
       pdf.fillColor("#376b55").font("AvecStudy Sans Gras").fontSize(taille)
-        .text(bloc.texte, MARGE + 45, base + 8, { width: largeur - 55 });
+        .text(bloc.texte, MARGE, base + 8, { width: largeur });
       pdf.strokeColor("#a9c1b1").lineWidth(1).moveTo(MARGE, base + hauteur + 2).lineTo(MARGE + largeur, base + hauteur + 2).stroke();
       pdf.y = base + hauteur + 9;
     } else if (bloc.type === "encadre") {

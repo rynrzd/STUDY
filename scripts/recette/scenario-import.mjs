@@ -123,7 +123,7 @@ export async function scenarioImport({ navigateur, base, terrain, sql, verifier 
       return;
     }
 
-    await soumettre(page, '[data-testid="creer-comptes"]');
+    await page.locator('[data-testid="creer-comptes"]').click();
 
     const crees = await attendreEnBase(
       sql,
@@ -177,7 +177,10 @@ export async function scenarioImport({ navigateur, base, terrain, sql, verifier 
       await exigerPage(page, base, `/admin/import/${lotBis}`, {});
       const boutonBis = page.locator('[data-testid="creer-comptes"]');
       if ((await boutonBis.count()) > 0 && !(await boutonBis.isDisabled())) {
-        await soumettre(page, '[data-testid="creer-comptes"]');
+        await boutonBis.click();
+        const applique = await attendreEnBase(sql, "select state from study.import_batches where id = $1",
+          [lotBis], (rows) => rows[0]?.state === "applique");
+        verifier(applique[0]?.state === "applique", "le lot rejoué est appliqué en base");
       }
 
       const apresReimport = (

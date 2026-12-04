@@ -42,7 +42,9 @@ export function ChapitreInteractif({ ressource, parcours, retour, modeInitial, c
     // Au changement d'onglet, React doit d'abord réinsérer la section cible.
     const frame = requestAnimationFrame(() => {
       const reduireAnimations = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      document.getElementById(partieARelire)?.scrollIntoView({ behavior: reduireAnimations ? "auto" : "smooth", block: "start" });
+      const passage = document.getElementById(partieARelire);
+      passage?.focus({ preventScroll: true });
+      passage?.scrollIntoView({ behavior: reduireAnimations ? "auto" : "smooth", block: "start" });
       setPartieARelire(null);
     });
     return () => cancelAnimationFrame(frame);
@@ -51,7 +53,7 @@ export function ChapitreInteractif({ ressource, parcours, retour, modeInitial, c
   return (
     <div className="mx-auto max-w-6xl pb-28 sm:pb-12">
       <Link href={retour} className="mb-5 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[color:var(--color-accent)] no-underline hover:underline"><ArrowLeft size={18} aria-hidden="true" /> Retour à ma banque</Link>
-      <header className="relative mb-6 overflow-hidden rounded-[1.8rem] bg-gradient-to-br from-[#67364e] via-[#844960] to-[#ad7589] p-6 text-white shadow-[0_20px_48px_-35px_#67364e] sm:p-9">
+      <header className="relative mb-6 overflow-hidden rounded-[1.8rem] bg-[#67364e] bg-gradient-to-br from-[#67364e] via-[#844960] to-[#874b65] p-6 text-white shadow-[0_20px_48px_-35px_#67364e] sm:p-9">
         <div className="pointer-events-none absolute -right-14 -top-20 size-64 rounded-full border-[35px] border-white/[.06]" aria-hidden="true" />
         <div className="relative max-w-[48rem]">
           <p className="m-0 flex items-center gap-2 text-xs font-extrabold uppercase tracking-[.14em] text-[#fbe6ed]"><GraduationCap size={17} aria-hidden="true" /> {categorie} · {parcours ? "Parcours pédagogique" : "Fiche de révision"}</p>
@@ -62,61 +64,61 @@ export function ChapitreInteractif({ ressource, parcours, retour, modeInitial, c
       </header>
 
       <nav aria-label="Choisir le contenu du chapitre" className="mb-6 grid grid-cols-2 gap-2 rounded-2xl bg-[color:var(--color-rose-clair)] p-1.5">
-        <button type="button" onClick={() => setMode("lecon")} aria-pressed={mode === "lecon"} className={`flex min-h-12 items-center justify-center gap-2 rounded-xl px-2 text-sm font-bold transition-all sm:text-base ${mode === "lecon" ? "bg-[color:var(--color-surface)] text-[color:var(--color-accent)] shadow-sm" : "text-[color:var(--color-encre)] hover:bg-white/50"}`}><BookOpen size={19} aria-hidden="true" /> La leçon</button>
-        <button type="button" onClick={() => { setPartieCible(null); setMode("exercices"); }} aria-pressed={mode === "exercices"} className={`flex min-h-12 items-center justify-center gap-2 rounded-xl px-2 text-sm font-bold transition-all sm:text-base ${mode === "exercices" ? "bg-[color:var(--color-surface)] text-[color:var(--color-accent)] shadow-sm" : "text-[color:var(--color-encre)] hover:bg-white/50"}`}><Dumbbell size={19} aria-hidden="true" /> Exercices ({exercices.length})</button>
+        <button type="button" onClick={() => setMode("lecon")} aria-pressed={mode === "lecon"} className={`flex min-h-12 items-center justify-center gap-2 rounded-xl px-2 text-sm font-bold transition-all sm:text-base ${mode === "lecon" ? "bg-[color:var(--color-surface)] text-[color:var(--color-accent)] ring-1 ring-inset ring-[color:var(--color-bordure-champ)] shadow-sm" : "text-[color:var(--color-encre)] hover:bg-[color:var(--color-survol)]"}`}><BookOpen size={19} aria-hidden="true" /> La leçon</button>
+        <button type="button" onClick={() => { setPartieCible(null); setMode("exercices"); }} aria-pressed={mode === "exercices"} className={`flex min-h-12 items-center justify-center gap-2 rounded-xl px-2 text-sm font-bold transition-all sm:text-base ${mode === "exercices" ? "bg-[color:var(--color-surface)] text-[color:var(--color-accent)] ring-1 ring-inset ring-[color:var(--color-bordure-champ)] shadow-sm" : "text-[color:var(--color-encre)] hover:bg-[color:var(--color-survol)]"}`}><Dumbbell size={19} aria-hidden="true" /> Exercices ({exercices.length})</button>
       </nav>
 
       {mode === "lecon" ? (
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_280px]">
           <div className="grid min-w-0 content-start gap-4">
             {parcours ? parcours.parties.map((partie, index) => (
-              <section key={partie.id} id={partie.id} className="scroll-mt-24 overflow-hidden rounded-[1.55rem] border border-[#e7dce1] bg-white shadow-[0_5px_25px_-25px_#69324b]">
-                <div className="border-b border-[#f2e7ec] bg-[#fcf8fa] px-5 py-5 sm:px-8 sm:py-6">
-                  <p className="m-0 mb-2 text-xs font-extrabold uppercase tracking-[.12em] text-[#9b5772]">Étape {String(index + 1).padStart(2, "0")} / {String(parcours.parties.length).padStart(2, "0")}</p>
-                  <h2 className="m-0 text-xl font-extrabold leading-snug tracking-tight text-[#32262c] sm:text-2xl">{partie.titre}</h2>
+              <section key={partie.id} id={partie.id} tabIndex={-1} className="scroll-mt-24 overflow-hidden rounded-[1.55rem] border border-[light-dark(#e7dce1,var(--color-bordure))] bg-[color:var(--color-surface)] shadow-[0_5px_25px_-25px_#69324b]">
+                <div className="border-b border-[light-dark(#f2e7ec,var(--color-bordure))] bg-[light-dark(#fcf8fa,var(--color-surface-douce))] px-5 py-5 sm:px-8 sm:py-6">
+                  <p className="m-0 mb-2 text-xs font-extrabold uppercase tracking-[.12em] text-[light-dark(#9b5772,var(--color-accent))]">Étape {String(index + 1).padStart(2, "0")} / {String(parcours.parties.length).padStart(2, "0")}</p>
+                  <h2 className="m-0 text-xl font-extrabold leading-snug tracking-tight text-[light-dark(#32262c,var(--color-encre))] sm:text-2xl">{partie.titre}</h2>
                 </div>
                 <div className="px-5 py-6 sm:px-8 sm:py-7">
-                  {partie.paragraphes.length > 0 ? <div className="mb-5 flex gap-3 rounded-xl border-l-4 border-[#ba849c] bg-[#faf0f5] p-4"><Lightbulb size={20} className="mt-1 shrink-0 text-[#81445f]" aria-hidden="true" /><div><p className="m-0 mb-1 text-xs font-extrabold uppercase tracking-wide text-[#844a62]">L&apos;essentiel</p><p className="m-0 text-sm leading-6 text-[#47363f]">{index === 0 ? ressource.resume : parcours.objectifs[index] ?? parcours.objectifs[0] ?? partie.titre}</p></div></div> : null}
-                  <div className="space-y-5 text-[.975rem] leading-[1.9] text-[#3e353a] sm:text-[1.04rem]">{partie.paragraphes.map((texte, i) => <p key={`${partie.id}-${i}`} className="m-0 max-w-[70ch]">{texte}</p>)}</div>
-                  <button type="button" onClick={() => { setPartieCible(partie.id); setMode("exercices"); }} className="mt-7 inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#dbc0cd] bg-[#fff9fb] px-4 text-sm font-bold text-[#79415a] transition-colors hover:bg-[#f5e5ed]"><Dumbbell size={17} aria-hidden="true" /> Exercices liés à cette étape <ArrowRight size={16} aria-hidden="true" /></button>
+                  {partie.paragraphes.length > 0 ? <div className="mb-5 flex gap-3 rounded-xl border-l-4 border-[light-dark(#ba849c,var(--color-rose-decor))] bg-[light-dark(#faf0f5,var(--color-rose-clair))] p-4"><Lightbulb size={20} className="mt-1 shrink-0 text-[light-dark(#81445f,var(--color-accent))]" aria-hidden="true" /><div><p className="m-0 mb-1 text-xs font-extrabold uppercase tracking-wide text-[light-dark(#844a62,var(--color-accent))]">L&apos;essentiel</p><p className="m-0 text-sm leading-6 text-[light-dark(#47363f,var(--color-encre))]">{index === 0 ? ressource.resume : parcours.objectifs[index] ?? parcours.objectifs[0] ?? partie.titre}</p></div></div> : null}
+                  <div className="space-y-5 text-[.975rem] leading-[1.9] text-[light-dark(#3e353a,var(--color-encre))] sm:text-[1.04rem]">{partie.paragraphes.map((texte, i) => <p key={`${partie.id}-${i}`} className="m-0 max-w-[70ch]">{texte}</p>)}</div>
+                  <button type="button" onClick={() => { setPartieCible(partie.id); setMode("exercices"); }} className="mt-7 inline-flex min-h-11 items-center gap-2 rounded-xl border border-[color:var(--color-bordure-champ)] bg-[light-dark(#fff9fb,var(--color-surface-douce))] px-4 text-sm font-bold text-[light-dark(#79415a,var(--color-accent))] transition-colors hover:bg-[light-dark(#f5e5ed,var(--color-survol))]"><Dumbbell size={17} aria-hidden="true" /> Exercices liés à cette étape <ArrowRight size={16} aria-hidden="true" /></button>
                 </div>
               </section>
             )) : (
-              <section className="rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-5 sm:p-7">
+              <section id="reperes" tabIndex={-1} className="scroll-mt-24 rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-5 sm:p-7">
                 <h2 className="m-0 mb-4 text-xl font-bold">Les repères essentiels</h2>
                 <ul className="m-0 grid list-disc gap-3 pl-5 leading-7">{ressource.points.map((point) => <li key={point}>{point}</li>)}</ul>
               </section>
             )}
-            <section className="rounded-[1.5rem] border border-[#e6d3dc] bg-gradient-to-br from-[#fff] to-[#faedf3] p-6 sm:p-8">
-              <span className="grid size-12 place-items-center rounded-xl bg-[#efd6e2] text-[#79415a]"><ListChecks size={23} aria-hidden="true" /></span>
+            <section className="rounded-[1.5rem] border border-[light-dark(#e6d3dc,var(--color-bordure))] bg-gradient-to-br from-[light-dark(#fff,var(--color-surface))] to-[light-dark(#faedf3,var(--color-surface-douce))] p-6 sm:p-8">
+              <span className="grid size-12 place-items-center rounded-xl bg-[light-dark(#efd6e2,var(--color-rose-clair))] text-[light-dark(#79415a,var(--color-accent))]"><ListChecks size={23} aria-hidden="true" /></span>
               <h2 className="m-0 mb-3 mt-4 text-xl font-extrabold">Vérifie ce que tu as compris</h2>
               <p className="mt-0 text-sm leading-6 text-[color:var(--color-encre-faible)]">{parcours ? "Chaque exercice renvoie à un passage précis de cette leçon, avec indice et correction détaillée." : "Cette fiche propose une question corrigée. Le chapitre complet est encore en préparation."}</p>
               <button type="button" onClick={() => { setPartieCible(null); setMode("exercices"); }} className="bouton bouton-primaire">Commencer les exercices</button>
             </section>
           </div>
           <aside className="grid content-start gap-4 lg:sticky lg:top-24">
-            {parcours ? <section className="rounded-[1.4rem] border border-[#e7dce1] bg-white p-5 shadow-sm">
-              <h2 className="m-0 mb-4 flex items-center gap-2 text-base font-extrabold"><Compass size={18} className="text-[#874f65]" aria-hidden="true" /> Ma méthode pour réussir</h2>
-              <p className="mb-3 mt-0 text-xs leading-5 text-[#75636b]">Choisis ton objectif : le chemin et l&apos;exercice conseillé s&apos;adaptent.</p>
-              <div role="group" aria-label="Objectif d'apprentissage" className="grid grid-cols-3 gap-1 rounded-xl bg-[#f7ecf1] p-1">
-                {([{ id: "comprendre", titre: "Découvrir" }, { id: "appliquer", titre: "Pratiquer" }, { id: "approfondir", titre: "Aller + loin" }] as const).map(({ id, titre }) => <button key={id} type="button" onClick={() => setObjectifPersonnel(id)} aria-pressed={objectifPersonnel === id} className={`min-h-10 rounded-lg px-1 text-[.68rem] font-bold ${objectifPersonnel === id ? "bg-white text-[#773c55] shadow-sm" : "text-[#69515c]"}`}>{titre}</button>)}
+            {parcours ? <section className="rounded-[1.4rem] border border-[light-dark(#e7dce1,var(--color-bordure))] bg-[color:var(--color-surface)] p-5 shadow-sm">
+              <h2 className="m-0 mb-4 flex items-center gap-2 text-base font-extrabold"><Compass size={18} className="text-[light-dark(#874f65,var(--color-accent))]" aria-hidden="true" /> Ma méthode pour réussir</h2>
+              <p className="mb-3 mt-0 text-xs leading-5 text-[light-dark(#75636b,var(--color-encre-faible))]">Choisis ton objectif : le chemin et l&apos;exercice conseillé s&apos;adaptent.</p>
+              <div role="group" aria-label="Objectif d'apprentissage" className="grid grid-cols-3 gap-1 rounded-xl bg-[light-dark(#f7ecf1,var(--color-rose-clair))] p-1">
+                {([{ id: "comprendre", titre: "Découvrir" }, { id: "appliquer", titre: "Pratiquer" }, { id: "approfondir", titre: "Aller + loin" }] as const).map(({ id, titre }) => <button key={id} type="button" onClick={() => setObjectifPersonnel(id)} aria-pressed={objectifPersonnel === id} className={`min-h-10 rounded-lg px-1 text-[.68rem] font-bold ${objectifPersonnel === id ? "bg-[color:var(--color-surface)] text-[light-dark(#773c55,var(--color-accent))] ring-1 ring-inset ring-[color:var(--color-bordure-champ)] shadow-sm" : "text-[light-dark(#69515c,var(--color-encre-faible))]"}`}>{titre}</button>)}
               </div>
-              <ol className="mb-4 mt-5 grid gap-3 pl-5 text-sm leading-6 text-[#584a51]">
+              <ol className="mb-4 mt-5 grid gap-3 pl-5 text-sm leading-6 text-[light-dark(#584a51,var(--color-encre-faible))]">
                 <li>{objectifPersonnel === "comprendre" ? "Lis d'abord la première étape et définis les mots-clés." : objectifPersonnel === "appliquer" ? "Résume chaque étape en une phrase ou un calcul." : "Repère les limites, exceptions ou points à argumenter."}</li>
                 <li>{objectifPersonnel === "comprendre" ? "Appuie-toi sur les exemples avant de répondre." : objectifPersonnel === "appliquer" ? "Refais une méthode sans regarder la correction." : "Relie plusieurs notions dans ta réponse."}</li>
                 <li>Compare ton raisonnement à la correction, puis relis la section liée.</li>
               </ol>
-              {exerciceGuide ? <button type="button" onClick={() => { setPartieCible(exerciceGuide.partieId); setMode("exercices"); }} className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl bg-[#81445f] px-4 text-left text-xs font-bold text-white">Exercice conseillé · {exerciceGuide.niveau}<ArrowRight size={17} aria-hidden="true" /></button> : null}
+              {exerciceGuide ? <button type="button" onClick={() => { setPartieCible(exerciceGuide.partieId); setMode("exercices"); }} className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl bg-[light-dark(#81445f,var(--color-accent))] px-4 text-left text-xs font-bold text-[color:var(--color-sur-accent)]">Exercice conseillé · {exerciceGuide.niveau}<ArrowRight size={17} aria-hidden="true" /></button> : null}
             </section> : null}
-            {parcours ? <section className="rounded-[1.4rem] border border-[#e7dce1] bg-white p-5">
-              <h2 className="m-0 mb-3 flex items-center gap-2 text-base font-extrabold"><Sparkles size={18} className="text-[#874f65]" aria-hidden="true" /> À retenir</h2>
+            {parcours ? <section className="rounded-[1.4rem] border border-[light-dark(#e7dce1,var(--color-bordure))] bg-[color:var(--color-surface)] p-5">
+              <h2 className="m-0 mb-3 flex items-center gap-2 text-base font-extrabold"><Sparkles size={18} className="text-[light-dark(#874f65,var(--color-accent))]" aria-hidden="true" /> À retenir</h2>
               <ul className="m-0 grid list-disc gap-2 pl-4 text-sm leading-6">{parcours.objectifs.map((objectif) => <li key={objectif}>{objectif}</li>)}</ul>
             </section> : null}
-            {parcours?.vocabulaire.length ? <section className="rounded-[1.4rem] border border-[#e7dce1] bg-white p-5">
+            {parcours?.vocabulaire.length ? <section className="rounded-[1.4rem] border border-[light-dark(#e7dce1,var(--color-bordure))] bg-[color:var(--color-surface)] p-5">
               <h2 className="m-0 mb-4 text-base font-extrabold">Les mots du chapitre</h2>
-              <dl className="m-0 grid gap-3 text-sm leading-6">{parcours.vocabulaire.map(({ terme, definition }) => <div key={terme} className="border-t border-[#f1e5eb] pt-3 first:border-t-0 first:pt-0"><dt className="font-bold text-[#81445f]">{terme}</dt><dd className="m-0 text-[color:var(--color-encre-faible)]">{definition}</dd></div>)}</dl>
+              <dl className="m-0 grid gap-3 text-sm leading-6">{parcours.vocabulaire.map(({ terme, definition }) => <div key={terme} className="border-t border-[light-dark(#f1e5eb,var(--color-bordure))] pt-3 first:border-t-0 first:pt-0"><dt className="font-bold text-[light-dark(#81445f,var(--color-accent))]">{terme}</dt><dd className="m-0 text-[color:var(--color-encre-faible)]">{definition}</dd></div>)}</dl>
             </section> : null}
-            {estHistoire ? <p className="m-0 rounded-xl bg-[#faf2f5] p-4 text-xs leading-5 text-[#68535d]">En histoire-géographie, une bonne réponse situe les faits, distingue les acteurs et s&apos;appuie sur des repères ou documents vérifiables.</p> : null}
+            {estHistoire ? <p className="m-0 rounded-xl bg-[light-dark(#faf2f5,var(--color-surface-douce))] p-4 text-xs leading-5 text-[light-dark(#68535d,var(--color-encre-faible))]">En histoire-géographie, une bonne réponse situe les faits, distingue les acteurs et s&apos;appuie sur des repères ou documents vérifiables.</p> : null}
           </aside>
         </div>
       ) : (
@@ -143,7 +145,7 @@ export function ChapitreInteractif({ ressource, parcours, retour, modeInitial, c
                 <span className="rounded-lg bg-[color:var(--color-rose-clair)] px-2.5 py-1 text-[color:var(--color-encre)]">{exercice.niveau}</span>
               </div>
               <h3 className="m-0 text-lg font-bold leading-relaxed">{exercice.enonce}</h3>
-              <p className="mb-4 mt-2 text-xs text-[color:var(--color-encre-faible)]">Lié à : {partieDe(exercice.partieId)}</p>
+              <button type="button" onClick={() => { setPartieARelire(exercice.partieId); setMode("lecon"); }} className="mb-4 mt-2 inline-flex min-h-11 items-center gap-2 text-left text-sm font-bold text-[color:var(--color-accent)] underline"><BookOpen size={16} aria-hidden="true" /> Relire le passage : {partieDe(exercice.partieId)}</button>
               {exercice.type === "qcm" && exercice.choix ? <fieldset disabled={revele} className="m-0 grid gap-2 border-0 p-0">
                 <legend className="sr-only">Choisis ta réponse</legend>
                 {exercice.choix.map((choix, index) => <label key={choix} className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm leading-6 ${reponses[exercice.id] === String(index) ? "border-[color:var(--color-accent)] bg-[color:var(--color-rose-clair)]" : "border-[color:var(--color-bordure)]"}`}>
@@ -161,7 +163,6 @@ export function ChapitreInteractif({ ressource, parcours, retour, modeInitial, c
               {revele ? <div role="status" className="mt-4 rounded-xl border border-[color:var(--color-bordure)] bg-[color:var(--color-rose-clair)] p-4">
                 {exercice.type === "qcm" ? <p className="m-0 mb-2 flex items-center gap-2 font-bold"><CheckCircle2 size={19} aria-hidden="true" />{correcte ? "Bonne réponse !" : "Regardons la correction"}</p> : <p className="m-0 mb-2 font-bold">Proposition de correction</p>}
                 <p className="m-0 text-sm leading-7">{exercice.correction}</p>
-                <button type="button" onClick={() => { setPartieARelire(exercice.partieId); setMode("lecon"); }} className="mt-3 inline-flex min-h-10 items-center gap-2 text-sm font-bold text-[color:var(--color-accent)] underline"><BookOpen size={16} aria-hidden="true" /> Revoir la leçon : {partieDe(exercice.partieId)}</button>
               </div> : null}
             </section>;
           })}

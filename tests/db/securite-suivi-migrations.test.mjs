@@ -38,3 +38,19 @@ test("SEC-2026-11 — le suivi des migrations est interdit aux clients, mais res
   assert.match(resultat.reference, /^R-[A-F0-9]{8}$/);
   assert.equal(resultat.etat, 'publie');
 });
+
+test("les nouvelles RPC de remise HTTP sont réservées au service", async t => {
+  const db = await baseDeTest({ seed: false });
+  t.after(() => db.close());
+  for (const signature of [
+    "study.devoir_remettre_avec_fichier(uuid,uuid,uuid,text)",
+    "study.devoir_ecarter_fichier(uuid,uuid,uuid)",
+  ]) {
+    const { rows: [droits] } = await db.query(`
+      select has_function_privilege('anon', $1::text, 'EXECUTE') as anonyme,
+             has_function_privilege('authenticated', $1::text, 'EXECUTE') as connecte,
+             has_function_privilege('service_role', $1::text, 'EXECUTE') as service
+    `, [signature]);
+    assert.deepEqual(droits, { anonyme: false, connecte: false, service: true });
+  }
+});

@@ -217,7 +217,7 @@ export async function scenarioClasse({ navigateur, base, terrain, sql, verifier 
       await exigerPage(eleveA.page, base, `/app/devoirs/${devoir.id}`, { attendu: `/app/devoirs/${devoir.id}` });
       const caseApres = eleveA.page.locator(`[data-testid="case-fait"][data-devoir="${devoir.id}"]`);
       verifier(
-        (await caseApres.getAttribute("data-fait")) === "oui",
+        (await caseApres.getAttribute("data-fait", { timeout: 5_000 })) === "oui",
         "dans le détail du devoir, la case reste cochee après rechargement",
       );
 

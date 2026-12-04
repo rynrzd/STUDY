@@ -1,15 +1,23 @@
 name: Recette connectée isolée Supabase
 on:
   pull_request:
-    branches: [main]
+    branches: [main, codex/enrichir-banque-2026-12-01]
+  push:
+    branches: [codex/qualite-lancement-v1, codex/integration-105-106]
   workflow_dispatch:
+    inputs:
+      reception_utilisateur:
+        description: Rejouer les parcours connectés et les régressions d’expérience
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
-  group: recette-connectee-${{ github.ref }}
+  group: recette-connectee-${{ github.ref }}-${{ inputs.reception_utilisateur && github.sha || 'standard' }}
   cancel-in-progress: true
 jobs:
   performance-locale:
+    if: ${{ !inputs.reception_utilisateur }}
     name: Budgets publics sur build de production
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -40,12 +48,27 @@ jobs:
           done
           curl --silent --fail "$SITE_BASE/connexion" > /dev/null
           node scripts/recette-finale/performance-locale.mjs | tee tests/.tmp/performance/mesures.txt
+      - name: PWA dans Chromium, Firefox et WebKit
+        run: |
+          set -euo pipefail
+          node node_modules/playwright-core/cli.js install --with-deps firefox webkit
+          node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3103 > tests/.tmp/performance/serveur-pwa.log 2>&1 &
+          serveur_pid=$!
+          trap 'kill "$serveur_pid" 2>/dev/null || true' EXIT
+          for tentative in $(seq 1 60); do
+            if curl --silent --fail "$SITE_BASE/connexion" > /dev/null; then break; fi
+            sleep 2
+          done
+          npm run verifier:site | tee tests/.tmp/performance/site.txt
+          node scripts/recette-finale/pwa.mjs | tee tests/.tmp/performance/pwa.txt
       - name: Mesures brutes et budgets
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: performance-locale-${{ github.sha }}
-          path: tests/.tmp/performance/
+          path: |
+            tests/.tmp/performance/
+            tests/.tmp/pwa/
   regressions-navigateur:
     name: Suite navigateur existante
     runs-on: ubuntu-latest
@@ -57,6 +80,7 @@ jobs:
       SITE_BASE: http://127.0.0.1:3102
       NAVIGATEUR_RECETTE: chromium
       STUDY_ENV_ISOLE: "1"
+      RECEPTION_UTILISATEUR: ${{ inputs.reception_utilisateur }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -77,7 +101,11 @@ jobs:
             sleep 2
           done
           curl --silent --fail "$SITE_BASE/connexion" > /dev/null
-          node --test --test-concurrency=1 "tests/navigateur/*.test.mjs" | tee tests/.tmp/navigateur/resultats.txt
+          if [ "$RECEPTION_UTILISATEUR" = true ]; then
+            node --test --test-concurrency=1 tests/navigateur/themes.test.mjs tests/navigateur/banque-passage.test.mjs | tee tests/.tmp/navigateur/resultats.txt
+          else
+            node --test --test-concurrency=1 "tests/navigateur/*.test.mjs" | tee tests/.tmp/navigateur/resultats.txt
+          fi
       - name: Rapport de la suite navigateur
         if: always()
         uses: actions/upload-artifact@v4
@@ -85,7 +113,7 @@ jobs:
           name: regressions-navigateur-${{ github.sha }}
           path: tests/.tmp/navigateur/
   design-mobile:
-    name: Interface réelle, clavier et cinq largeurs
+    name: Interface réelle, clavier et sept largeurs
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
@@ -125,10 +153,10 @@ jobs:
         with:
           name: recette-design-${{ github.sha }}
           path: |
-            docs/recette-finale/preuves/reprise-design/
             tests/.tmp/design/
           if-no-files-found: warn
   audit-dependances:
+    if: ${{ !inputs.reception_utilisateur }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -143,6 +171,7 @@ jobs:
           node --conditions=react-server scripts/recette-finale/algorithmes-nsi.mjs
           node --conditions=react-server scripts/recette-finale/calculs-svt.mjs
           node --conditions=react-server scripts/recette-finale/calculs-ses.mjs
+          node --conditions=react-server scripts/pedagogie-adaptative/recherche.mjs
       - name: Audit complet
         run: |
           mkdir -p tests/.tmp/audits
@@ -158,11 +187,13 @@ jobs:
           path: |
             tests/.tmp/audits/
             docs/recette-finale/preuves/reprise/algorithmes-nsi.json
+            docs/pedagogie-adaptative/preuves/recherche-courant.json
   auth-storage-parcours:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
       NEXT_TELEMETRY_DISABLED: "1"
+      RECEPTION_UTILISATEUR: ${{ inputs.reception_utilisateur }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -195,6 +226,7 @@ jobs:
           node scripts/recette-isolee/lancer.mjs -- node scripts/migrations.mjs --verifier | tee tests/.tmp/rapports/migrations-idempotence.txt
           node scripts/recette-isolee/lancer.mjs -- node scripts/provisionner-buckets.mjs --appliquer | tee tests/.tmp/rapports/buckets.txt
       - name: Auth et Storage réels, accès croisés et révocation
+        if: ${{ !inputs.reception_utilisateur }}
         run: |
           set -o pipefail
           node scripts/recette-isolee/lancer.mjs -- node --conditions=react-server scripts/recette-finale/auth-storage.mjs | tee tests/.tmp/rapports/auth-storage.txt
@@ -204,6 +236,7 @@ jobs:
           node node_modules/playwright-core/cli.js install --with-deps chromium
           node scripts/recette-isolee/lancer.mjs -- node node_modules/next/dist/bin/next build > tests/.tmp/rapports/build.txt 2>&1
       - name: Sauvegarde, perte et restauration Auth et Storage synthétiques
+        if: ${{ !inputs.reception_utilisateur }}
         run: |
           set -o pipefail
           node scripts/recette-isolee/lancer.mjs -- node scripts/recette-finale/restauration-locale.mjs | tee tests/.tmp/rapports/restauration.txt
@@ -222,10 +255,26 @@ jobs:
           set -o pipefail
           node scripts/recette-isolee/lancer.mjs -- node --conditions=react-server scripts/recette-finale/inscription-connectee.mjs | tee tests/.tmp/rapports/inscription.txt
       - name: Parcours connectés dans Chromium réel
+        timeout-minutes: 35
         if: ${{ !cancelled() && steps.serveur.outcome == 'success' }}
         run: |
           set -o pipefail
-          node scripts/recette-isolee/lancer.mjs -- node --conditions=react-server scripts/recette/connectee.mjs | tee tests/.tmp/rapports/connectee.txt
+          options=()
+          if [ "$RECEPTION_UTILISATEUR" = true ]; then options+=(--experience); fi
+          node scripts/recette-isolee/lancer.mjs -- node --conditions=react-server scripts/recette/connectee.mjs "${options[@]}" | tee tests/.tmp/rapports/connectee.txt
+      - name: Parcours adaptatifs et compatibilité des remises
+        timeout-minutes: 30
+        if: ${{ !cancelled() && steps.serveur.outcome == 'success' }}
+        run: |
+          set -o pipefail
+          node scripts/recette-isolee/lancer.mjs -- node --conditions=react-server scripts/pedagogie-adaptative/connectee.mjs | tee tests/.tmp/rapports/adaptatif.txt
+          node scripts/recette-isolee/lancer.mjs -- node --conditions=react-server scripts/pedagogie-adaptative/compatibilite-remises.mjs | tee tests/.tmp/rapports/compatibilite-remises.txt
+      - name: Fidélité des exports Studio et limites documentaires
+        if: ${{ !inputs.reception_utilisateur && !cancelled() && steps.serveur.outcome == 'success' }}
+        run: |
+          set -o pipefail
+          node --conditions=react-server scripts/pedagogie-adaptative/studio.mjs | tee tests/.tmp/rapports/studio.txt
+          node --conditions=react-server scripts/pedagogie-adaptative/studio-limites.mjs | tee tests/.tmp/rapports/studio-limites.txt
       - name: Rapports sans secrets ni données réelles
         if: always()
         uses: actions/upload-artifact@v4
@@ -233,6 +282,8 @@ jobs:
           name: recette-connectee-${{ github.sha }}
           path: |
             tests/.tmp/rapports/
+            docs/pedagogie-adaptative/preuves/connectee/
+            docs/pedagogie-adaptative/preuves/studio/
             docs/recette-finale/preuves/reprise/auth-storage.json
             docs/recette-finale/preuves/reprise/inscription-connectee.json
             docs/recette-finale/preuves/reprise/restauration-locale.json

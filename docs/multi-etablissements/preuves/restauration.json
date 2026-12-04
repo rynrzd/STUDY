@@ -1,0 +1,18 @@
+{
+  "run": 47287511751,
+  "job": 144887652494,
+  "sha": "a8fed16f3b444beeba7fdb52d52c327c362c44e7",
+  "cibleNeuve": true,
+  "tablesVerifiees": 140,
+  "lignesRestaurees": 41,
+  "comptesConnectes": 4,
+  "classes": 2,
+  "espacesMatiere": 1,
+  "seances": 1,
+  "devoirs": 1,
+  "fichiersPrives": 2,
+  "controlesCroises": true,
+  "octetsIdentiques": true,
+  "captureMs": 952,
+  "repriseMs": 1011
+}

@@ -1,5 +1,7 @@
 # AvecStudy
 
+Intégration #102 : [327 chapitres × 10 activités, décisions et recette](docs/recette-finale/INTEGRATION-102.md). Branche distincte de main ; aucune mise en production autorisée.
+
 État de la reprise **#102, décembre 2026** : [dossier de recette actuel](docs/recette-finale/README.md).
 La PR [#100](https://github.com/rynrzd/STUDY/pull/100) reste en brouillon ; aucune fusion ni mise en production n'est autorisée.
 Le catalogue commun est enrichi sans supprimer les contenus historiques. La mission #103 est temporairement en pause.

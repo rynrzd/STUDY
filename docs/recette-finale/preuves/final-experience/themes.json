@@ -1,0 +1,18 @@
+[
+  {
+    "scheme": "light",
+    "couleurs": {
+      "prefere": false,
+      "fond": "rgb(248, 247, 249)",
+      "texte": "rgb(41, 40, 46)"
+    }
+  },
+  {
+    "scheme": "dark",
+    "couleurs": {
+      "prefere": true,
+      "fond": "rgb(248, 247, 249)",
+      "texte": "rgb(41, 40, 46)"
+    }
+  }
+]

@@ -1,0 +1,4 @@
+{"nom":"publications de la même version","requêtes":40,"succès":40,"p95Ms":256.53,"totalMs":261.7}
+{"nom":"même remise et même clé","requêtes":40,"succès":40,"p95Ms":62.96,"totalMs":64.13}
+{"nom":"remises distinctes pour le même élève","requêtes":40,"succès":40,"p95Ms":113.67,"totalMs":117.25}
+{"copies":1,"remises":41,"versions":41,"destinataires":3,"dépublicationRefusée":true}

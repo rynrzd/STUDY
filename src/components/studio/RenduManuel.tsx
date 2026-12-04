@@ -84,7 +84,6 @@ export function RenduManuel({
           if (bloc.type === "titre") {
             return (
               <div key={index} className={`flex min-w-0 items-start gap-3 border-b border-[#b7ccbf] pb-2 ${bloc.niveau === 1 ? "pt-2" : ""}`}>
-                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md bg-[#dbe9de] font-sans text-sm font-extrabold text-[#33634e]" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
                 {bloc.niveau === 1 ? <h2 className="m-0 min-w-0 break-words font-sans text-[1.2em] font-extrabold leading-snug text-[#3c624f]">{bloc.texte}</h2> :
                   <h3 className="m-0 min-w-0 break-words font-sans text-[1.06em] font-bold leading-snug text-[#3c624f]">{bloc.texte}</h3>}
               </div>

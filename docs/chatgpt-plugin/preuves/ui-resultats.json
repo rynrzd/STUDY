@@ -1,0 +1,62 @@
+{
+  "host": "simulé selon le protocole officiel, outils MCP locaux réels",
+  "checks": [
+    {
+      "width": 320,
+      "theme": "light",
+      "overflow": false,
+      "errors": [],
+      "bridge": "MCP Apps 2026-01-26"
+    },
+    {
+      "width": 320,
+      "theme": "dark",
+      "overflow": false,
+      "errors": [],
+      "bridge": "MCP Apps 2026-01-26"
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "overflow": false,
+      "errors": [],
+      "bridge": "MCP Apps 2026-01-26"
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "overflow": false,
+      "errors": [],
+      "bridge": "MCP Apps 2026-01-26"
+    },
+    {
+      "width": 768,
+      "theme": "light",
+      "overflow": false,
+      "errors": [],
+      "bridge": "MCP Apps 2026-01-26"
+    },
+    {
+      "width": 768,
+      "theme": "dark",
+      "overflow": false,
+      "errors": [],
+      "bridge": "MCP Apps 2026-01-26"
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "overflow": false,
+      "errors": [],
+      "bridge": "MCP Apps 2026-01-26"
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "overflow": false,
+      "errors": [],
+      "bridge": "MCP Apps 2026-01-26"
+    }
+  ],
+  "cours": true
+}

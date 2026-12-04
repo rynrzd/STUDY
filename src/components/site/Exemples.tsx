@@ -175,7 +175,7 @@ export function ExemplePublication() {
         {etapes.map((e, i) => (
           <li key={e.etat} className="flex items-start gap-4 rounded-[var(--radius-carte)] border border-[color:var(--color-bordure)] p-4">
             <span
-              className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-[0.9375rem] font-extrabold ${e.ton === "baie" ? "bg-[color:var(--color-accent)] text-white" : "bg-[color:var(--color-rose-clair)] text-[color:var(--color-accent)]"}`}
+              className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-[0.9375rem] font-extrabold ${e.ton === "baie" ? "bg-[color:var(--color-accent)] text-[color:var(--color-sur-accent)]" : "bg-[color:var(--color-rose-clair)] text-[color:var(--color-accent)]"}`}
               aria-hidden="true"
             >
               {i + 1}

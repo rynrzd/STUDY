@@ -7,6 +7,8 @@ import { FormulaireLien } from "./FormulaireLien";
 
 export const metadata: Metadata = pagePrivee({ titre: "Première connexion", description: "Activer son accès à Study." });
 
+export const dynamic = "force-dynamic";
+
 /**
  * Première connexion — deux façons réelles d'activer un compte, et aucune
  * autre : Study ne crée pas de compte ici. C'est l'établissement qui crée le

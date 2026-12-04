@@ -1,0 +1,15 @@
+{
+  "cibleNeuve": true,
+  "tablesVerifiees": 141,
+  "lignesRestaurees": 41,
+  "comptesConnectes": 4,
+  "classes": 2,
+  "espacesMatiere": 1,
+  "seances": 1,
+  "devoirs": 1,
+  "fichiersPrives": 2,
+  "controlesCroises": true,
+  "octetsIdentiques": true,
+  "captureMs": 1366,
+  "repriseMs": 1329
+}

@@ -53,6 +53,7 @@ import { DIX_EN } from "./banque-dix-en.ts";
 import { DIX_SNT } from "./banque-dix-snt.ts";
 import { DIX_SI } from "./banque-dix-si.ts";
 import { DIX_STI2D } from "./banque-dix-sti2d.ts";
+import { enrichirComplements } from "./banque-complements.ts";
 import { enrichirExercicesMaths } from "./banque-exercices-maths.ts";
 import { enrichirExercicesPhysique } from "./banque-exercices-physique.ts";
 import { enrichirExercicesHistoire } from "./banque-exercices-histoire.ts";
@@ -552,7 +553,7 @@ export const PARCOURS_BANQUE: readonly ParcoursBanque[] = [
   enrichirExercicesHistoire, enrichirExercicesGeographie,
   enrichirExercicesNsi, enrichirExercicesFrancais,
   enrichirExercicesAnglais, enrichirExercicesSvt,
-  enrichirExercicesSes, enrichirExercicesPhilosophie,
+  enrichirExercicesSes, enrichirExercicesPhilosophie, enrichirComplements,
 ].reduce<readonly ParcoursBanque[]>((catalogue, enrichir) => enrichir(catalogue), PARCOURS_INITIAUX);
 
 export function parcoursPourRessource(id: string): ParcoursBanque | null {

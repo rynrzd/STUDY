@@ -112,6 +112,21 @@
   .app-coque textarea.champ { line-height: 1.5; }
   .app-coque .champ:focus { box-shadow: 0 0 0 4px var(--color-rose-clair); }
 
+  @media screen and (prefers-color-scheme: dark) {
+    :root .app-coque {
+      --bordure-douce: var(--color-bordure);
+    }
+
+    :root .app-coque :is(.champ, .onglets-liens) {
+      border-color: var(--color-bordure-champ);
+      background: var(--color-surface);
+    }
+
+    :root .app-coque .bouton-secondaire { border-color: var(--color-accent); }
+    :root .app-coque a.ligne-r2:hover { background: var(--color-survol); }
+    :root .app-coque .onglets-liens a[aria-current="page"] .nombre { background: var(--color-surface); }
+  }
+
   /* --- Badges et étiquettes : pilules ------------------------------------------ */
   .app-coque .etiquette-etat { border-radius: 999px; padding: 4px 11px; }
   .app-coque .nombre { border-radius: 999px; }
@@ -153,8 +168,7 @@
       max-width: 100%;
       min-height: 44px;
       flex-shrink: 1;
-      padding: 8px 12px;
-      white-space: normal;
+      padding: 8px 12px;      white-space: normal;
       overflow-wrap: anywhere;
     }
   }
@@ -1106,5 +1120,46 @@
       white-space: normal;
       line-height: 1.3;
     }
+  }
+}
+
+@layer components {
+  @media screen and (prefers-color-scheme: dark) {
+    :root .app-coque .app-barre,
+    :root .app-coque .app-nav-mobile-animee::before {
+      background: var(--color-surface);
+      border-color: var(--color-bordure);
+      box-shadow: var(--shadow-flottant);
+    }
+
+    :root .app-coque .app-barre::before { border-color: var(--color-bordure); }
+
+    :root .app-coque .app-barre .lien-barre,
+    :root .app-coque .app-barre .lien-barre svg,
+    :root .app-coque .app-nav-mobile-animee > :is(a, details > summary) {
+      color: var(--color-encre);
+    }
+
+    :root .app-coque .app-barre .lien-barre:hover,
+    :root .app-coque .app-barre .lien-barre[aria-current="page"] {
+      background: var(--color-rose-clair);
+      border-color: var(--color-bordure-forte);
+      box-shadow: none;
+    }
+
+    :root .app-coque .app-barre .lien-barre[aria-current="page"] svg { color: var(--color-accent); }
+
+    :root .app-coque .app-nav-mobile-bulle,
+    :root .app-coque .app-barre :is(.replier-barre, .marque-barre-compact) {
+      background: var(--color-accent);
+      border-color: var(--color-accent);
+      color: var(--color-sur-accent);
+      box-shadow: none;
+    }
+
+    :root .app-coque[data-barre="repliee"] .marque-barre-compact span { color: var(--color-sur-accent); }
+    :root .app-coque .bento-carte[data-ton="rose"] { background: var(--color-surface-douce); border-color: var(--color-bordure); }
+    :root .app-coque .parcours > li[data-fait] .parcours-numero { color: var(--color-succes-fond); }
+    :root .app-coque .picker-coche { color: var(--color-sur-accent); }
   }
 }

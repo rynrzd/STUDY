@@ -98,6 +98,7 @@ try {
       await page.waitForURL((url) => url.pathname === "/professeur", { timeout: 30_000 });
       const apres = await sql.query("select id,email_confirmed_at from auth.users where email=$1", [email]);
       verifier(Boolean(apres.rows[0]?.email_confirmed_at), `${profil}: confirmation Auth constatée en base`);
+      await page.locator("h1:visible").first().waitFor({ state: "visible" });
       verifier(await page.locator("h1:visible").count() > 0, `${profil}: espace professeur connecté rendu`);
       const declarations = await sql.query("select label from study.teacher_subject_declarations where profile_id=$1", [apres.rows[0].id]);
       verifier(declarations.rows.length === matieres.length, `${profil}: nombre exact de matières déclarées enregistré`);

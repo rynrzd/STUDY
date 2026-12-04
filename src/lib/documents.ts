@@ -8,7 +8,7 @@ import {
   TAILLE_MAXIMALE_SUPPORT,
   type TypeReconnu,
 } from "./formats-documents.ts";
-import { clientExploitation, clientUtilisateur } from "./supabase-serveur.ts";
+import { clientExploitation, clientUtilisateur, telechargerObjetPrive } from "./supabase-serveur.ts";
 
 /**
  * Documents joints aux séances — cahier V2, §12.
@@ -223,16 +223,8 @@ export async function lireSupport(jeton: string, fileId: string): Promise<Suppor
 
   if (ligne.state !== "disponible") return null;
 
-  const { data: objet, error: erreurObjet } = await clientExploitation("stockage_des_supports")
-    .storage.from(BUCKET_SUPPORTS)
-    .download(ligne.storage_key);
-
-  if (erreurObjet !== null || objet === null) {
-    console.error(
-      JSON.stringify({ niveau: "erreur", contexte: "documents.lecture", message: erreurObjet?.message }),
-    );
-    return null;
-  }
+  const objet = await telechargerObjetPrive(clientExploitation("stockage_des_supports"), BUCKET_SUPPORTS, ligne.storage_key);
+  if (objet === null) return null;
 
   return {
     nom: ligne.display_name,
@@ -380,4 +372,17 @@ export async function deposerPieceJointe(options: {
  */
 export async function retirerPieceJointe(jeton: string, fileId: string): Promise<void> {
   await abandonner(jeton, fileId);
+}
+
+/** Écarte un dépôt de remise que la base confirme non rattaché à une version. */
+export async function ecarterFichierDeRemise(eleve: string, devoir: string, fichier: string): Promise<void> {
+  const service = clientExploitation("stockage_des_supports");
+  const { data: cle, error } = await service.rpc("devoir_ecarter_fichier", {
+    p_eleve: eleve, p_assignment: devoir, p_file: fichier,
+  });
+  if (error === null && typeof cle === "string") {
+    const retrait = await service.storage.from(BUCKET_SUPPORTS).remove([cle]);
+    if (retrait.error === null) return;
+  }
+  console.error(JSON.stringify({ niveau: "erreur", contexte: "devoirs.ecarter_fichier" }));
 }
