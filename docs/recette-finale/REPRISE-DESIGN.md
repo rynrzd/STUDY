@@ -1,5 +1,11 @@
 # Reprise #102 — design, intuitivité et mobile
 
+## Deuxième passage connecté sur `5857192`
+
+Le [job 144918353019](https://github.com/rynrzd/STUDY/actions/runs/47296836961/job/144918353019) ne signale plus les six premières cibles ou l'onglet précédemment corrigés. Un terrain contenant maintenant des séances révèle cinq nouveaux défauts : « Gérer les classes », « Désigner », « Importer un document », « Créer un devoir » et débordement de la liste de séances à 320 px. Les quatre cibles reçoivent 44 px ; les autres liens d'outils du même groupe sont alignés. La première colonne de la grille Studio reçoit min-width:0 et les titres/détails de lignes peuvent couper un mot long au lieu de déborder. Aucune troncature du titre n'est ajoutée.
+
+La revue selon le skill React de Vercel porte sur le diff : aucun nouvel effet, écouteur, état, appel distant ou import client n'est ajouté par ces corrections de classes ; les formulaires et boutons conservent leurs sémantiques et leurs gestionnaires. La validation visuelle après ce deuxième correctif reste à établir par la CI sur les huit largeurs.
+
 ## Écrans connectés du 4 décembre
 
 Le [job 144909119120 sur `2b2085c`](https://github.com/rynrzd/STUDY/actions/runs/47294005933/job/144909119120) atteint les pages d'administration et de professeur avec des comptes réels synthétiques. Il révèle six défauts de rendu : liens « Tous les imports », nom du professeur, « Gérer mes classes », « Ouvrir le Studio » et bouton favori sous 24 px, plus un onglet long débordant à 320 px. Les pages synthétiques précédemment vertes ne couvraient pas ces éléments.

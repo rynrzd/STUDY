@@ -287,8 +287,8 @@ export function Ligne({
     <>
       {icone ? <TuileIcone icone={icone} /> : null}
       <span className="min-w-0 flex-1">
-        <span className="block font-semibold">{titre}</span>
-        {detail ? <span className="meta block">{detail}</span> : null}
+        <span className="block font-semibold [overflow-wrap:anywhere]">{titre}</span>
+        {detail ? <span className="meta block [overflow-wrap:anywhere]">{detail}</span> : null}
       </span>
       {fin ? <span className="flex shrink-0 items-center gap-2">{fin}</span> : null}
       {href ? <ChevronRight size={18} strokeWidth={1.75} aria-hidden="true" className="chevron" /> : null}

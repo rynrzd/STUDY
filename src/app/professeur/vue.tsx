@@ -100,9 +100,9 @@ export function VueAccueilProfesseur({ prenom, organisation, cours = [], tableau
         </ul>
         <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
           <span className="font-semibold text-[color:var(--color-encre-faible)]">Autres outils :</span>
-          <Link href="/professeur/studio" className="inline-flex items-center gap-1.5 font-semibold text-[color:var(--color-accent)]"><FileUp size={16} aria-hidden="true" /> Importer un document</Link>
-          <Link href="/professeur/devoirs" className="inline-flex items-center gap-1.5 font-semibold text-[color:var(--color-accent)]"><ClipboardCheck size={16} aria-hidden="true" /> Corriger les copies{tableau.copiesAEvaluer ? ` (${tableau.copiesAEvaluer})` : ""}</Link>
-          <Link href="/professeur/evaluations" className="inline-flex items-center gap-1.5 font-semibold text-[color:var(--color-accent)]"><ClipboardList size={16} aria-hidden="true" /> Évaluations</Link>
+          <Link href="/professeur/studio" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-[color:var(--color-accent)]"><FileUp size={16} aria-hidden="true" /> Importer un document</Link>
+          <Link href="/professeur/devoirs" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-[color:var(--color-accent)]"><ClipboardCheck size={16} aria-hidden="true" /> Corriger les copies{tableau.copiesAEvaluer ? ` (${tableau.copiesAEvaluer})` : ""}</Link>
+          <Link href="/professeur/evaluations" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-[color:var(--color-accent)]"><ClipboardList size={16} aria-hidden="true" /> Évaluations</Link>
         </div>
       </section>
 

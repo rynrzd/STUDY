@@ -199,7 +199,7 @@ export default async function PageClasses({
               <span className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-accent)]">03 · Le travail</span>
               <strong className="break-words text-sm">Donner et suivre un devoir</strong>
               {choisie.enseignements[0] ? (
-                <Link className="text-sm font-semibold underline underline-offset-4" href={`/professeur/devoirs?cours=${choisie.enseignements[0].id}#donner`}>Créer un devoir</Link>
+                <Link className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4" href={`/professeur/devoirs?cours=${choisie.enseignements[0].id}#donner`}>Créer un devoir</Link>
               ) : <span className="text-xs text-[color:var(--color-encre-faible)]">Choisis un enseignement.</span>}
             </div>
           </section>
