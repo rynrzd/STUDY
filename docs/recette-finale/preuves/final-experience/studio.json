@@ -1,0 +1,95 @@
+{
+  "date": "2026-12-04T12:43:32.380Z",
+  "limite": "Corpus synthétique, fidélité des textes vérifiée ; images exclues du support dérivé et avertissement conservé.",
+  "resultats": [
+    {
+      "nom": "pdf",
+      "type": "original",
+      "pages": 1,
+      "largeur": 595.28,
+      "hauteur": 841.89,
+      "sourceOctets": 18174,
+      "exportOctets": 16980,
+      "alertes": [
+        {
+          "gravite": "verifier",
+          "page": 2,
+          "message": "Certaines illustrations de la page 2 sont disponibles uniquement dans le PDF original."
+        }
+      ]
+    },
+    {
+      "nom": "pdf",
+      "type": "revision",
+      "pages": 1,
+      "largeur": 595.28,
+      "hauteur": 841.89,
+      "sourceOctets": 18174,
+      "exportOctets": 20106,
+      "alertes": [
+        {
+          "gravite": "verifier",
+          "message": "Support dérivé à relire : sélection d'extraits et propositions d'activités, sans validation pédagogique automatique. Le document original reste intact."
+        },
+        {
+          "gravite": "information",
+          "message": "Images et fragments non reconnus exclus de ce support. Ils restent dans le document original."
+        },
+        {
+          "gravite": "verifier",
+          "message": "Aucune activité suffisamment contextualisée n'a pu être proposée. Tu peux en rédiger une manuellement à partir du document."
+        }
+      ]
+    },
+    {
+      "nom": "docx",
+      "type": "original",
+      "pages": 1,
+      "largeur": 595.28,
+      "hauteur": 841.89,
+      "sourceOctets": 14788,
+      "exportOctets": 18401,
+      "alertes": [
+        {
+          "gravite": "verifier",
+          "message": "Une image du document n'a pas été reprise : sa place est marquée, à vous de la remettre."
+        },
+        {
+          "gravite": "verifier",
+          "message": "Image 1 sur 1 (après « Conclusion : vérifier les unités. ») : à remettre depuis votre fichier d'origine."
+        }
+      ]
+    },
+    {
+      "nom": "docx",
+      "type": "revision",
+      "pages": 2,
+      "largeur": 595.28,
+      "hauteur": 841.89,
+      "sourceOctets": 14788,
+      "exportOctets": 21562,
+      "alertes": [
+        {
+          "gravite": "verifier",
+          "message": "Support dérivé à relire : sélection d'extraits et propositions d'activités, sans validation pédagogique automatique. Le document original reste intact."
+        },
+        {
+          "gravite": "information",
+          "message": "Images et fragments non reconnus exclus de ce support. Ils restent dans le document original."
+        },
+        {
+          "gravite": "verifier",
+          "message": "Aucune activité suffisamment contextualisée n'a pu être proposée. Tu peux en rédiger une manuellement à partir du document."
+        }
+      ]
+    },
+    {
+      "nom": "vide",
+      "refuse": true
+    },
+    {
+      "nom": "corrompu",
+      "refuse": true
+    }
+  ]
+}
