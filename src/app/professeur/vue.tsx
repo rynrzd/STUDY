@@ -123,7 +123,7 @@ export function VueAccueilProfesseur({ prenom, organisation, cours = [], tableau
         <section aria-labelledby="agenda" className="bento-carte lg-5 md-6">
           <h2 id="agenda" className="bento-titre">
             Mon agenda
-            <Link href="/app/agenda" className="text-[0.875rem] font-semibold text-[color:var(--color-accent)]">
+            <Link href="/app/agenda" className="inline-flex min-h-11 items-center text-[0.875rem] font-semibold text-[color:var(--color-accent)]">
               Voir tout
             </Link>
           </h2>
