@@ -1,6 +1,6 @@
 # Objectif de dix exercices par chapitre
 
-Inventaire exécuté le 2026-12-04T09:00:47.278Z.
+Inventaire exécuté le 2026-12-04T10:15:37.130Z.
 
 Les comptes et l'unicité textuelle ne certifient ni la différence pédagogique ni l'exhaustivité des programmes. Relecture disciplinaire requise.
 

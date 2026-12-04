@@ -1,0 +1,24 @@
+{
+  "postgres_runtime_identical": true,
+  "fields_verified": [
+    "Env",
+    "Entrypoint",
+    "Cmd",
+    "User",
+    "WorkingDir",
+    "Volumes",
+    "ExposedPorts",
+    "Healthcheck",
+    "StopSignal",
+    "Labels"
+  ],
+  "rootfs_bytes": 1179492352,
+  "rootfs_sha256": "9dcfb17c51944121fa8ffeba76fddee99dd9326f0922c69251a52221694e5398",
+  "layers": 1,
+  "health_wrapper_urls": [
+    "http://127.0.0.1:9999/health",
+    "http://127.0.0.1:5000/status",
+    "http://localhost:5000/status"
+  ],
+  "production_access": false
+}

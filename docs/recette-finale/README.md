@@ -1,6 +1,6 @@
 # Mission #102 — état de la reprise du 4 décembre 2026
 
-**Travail en cours ; mission ouverte et PR #100 en brouillon.** Aucune mise en production ni aucune fusion. La mission #103 est confirmée en pause et son travail conservé ; le catalogue commun reste accessible par les mêmes exports, sans duplication.
+**Travail en cours ; mission ouverte et PR #100 en brouillon.** [Reprise technique du 4 décembre, contrôles et limites](FINALISATION-2026-12-04.md). Aucune mise en production ni aucune fusion. La mission #103 est confirmée en pause et son travail conservé ; le catalogue commun reste accessible par les mêmes exports, sans duplication.
 
 La reprise du 4 décembre part de la tête vérifiée `1d950eca8d83e2720343a17281445609fa51ec6a` de la PR #100. Le catalogue conserve les 327 chapitres et 1 028 exercices historiques du SHA `90b5947`. Les ajouts cumulés en mathématiques, physique-chimie, histoire, géographie, NSI, français, anglais, SVT, SES et philosophie portent le total à 1 689 exercices. Les empreintes de préservation couvrent chaque ancienne leçon et activité.
 
