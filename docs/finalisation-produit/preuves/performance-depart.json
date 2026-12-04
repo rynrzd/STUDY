@@ -1,0 +1,264 @@
+{
+  "sha": "1d950eca8d83e2720343a17281445609fa51ec6a",
+  "navigateur": "Chromium 153.0.8010.12",
+  "environnement": "Debian 13, Node 24, loopback",
+  "performance": {
+    "date": "2026-12-03T22:39:35.497Z",
+    "budgets": {
+      "lcpMs": 2500,
+      "fcpMs": 1800,
+      "cls": 0.1,
+      "ttfbMs": 800,
+      "jsOctets": 460800
+    },
+    "resultats": [
+      {
+        "chemin": "/",
+        "profil": "1280px",
+        "mesures": [
+          {
+            "lcpMs": 228,
+            "fcpMs": 228,
+            "cls": 0,
+            "ttfbMs": 16.4000000001397,
+            "jsOctets": 174097
+          },
+          {
+            "lcpMs": 192,
+            "fcpMs": 192,
+            "cls": 0,
+            "ttfbMs": 17.5999999998603,
+            "jsOctets": 174097
+          },
+          {
+            "lcpMs": 140,
+            "fcpMs": 140,
+            "cls": 0,
+            "ttfbMs": 10.599999999860302,
+            "jsOctets": 174097
+          }
+        ],
+        "medianes": {
+          "lcpMs": 192,
+          "fcpMs": 192,
+          "cls": 0,
+          "ttfbMs": 16.4000000001397,
+          "jsOctets": 174097
+        },
+        "ecarts": [],
+        "reussi": true
+      },
+      {
+        "chemin": "/connexion",
+        "profil": "1280px",
+        "mesures": [
+          {
+            "lcpMs": 120,
+            "fcpMs": 120,
+            "cls": 0,
+            "ttfbMs": 19.899999999906868,
+            "jsOctets": 179343
+          },
+          {
+            "lcpMs": 164,
+            "fcpMs": 164,
+            "cls": 0,
+            "ttfbMs": 14.5,
+            "jsOctets": 179343
+          },
+          {
+            "lcpMs": 104,
+            "fcpMs": 104,
+            "cls": 0,
+            "ttfbMs": 14.800000000046566,
+            "jsOctets": 179343
+          }
+        ],
+        "medianes": {
+          "lcpMs": 120,
+          "fcpMs": 120,
+          "cls": 0,
+          "ttfbMs": 14.800000000046566,
+          "jsOctets": 179343
+        },
+        "ecarts": [],
+        "reussi": true
+      },
+      {
+        "chemin": "/inscription/professeur",
+        "profil": "1280px",
+        "mesures": [
+          {
+            "lcpMs": 136,
+            "fcpMs": 136,
+            "cls": 0,
+            "ttfbMs": 17.5,
+            "jsOctets": 208992
+          },
+          {
+            "lcpMs": 176,
+            "fcpMs": 176,
+            "cls": 0.016456404622395834,
+            "ttfbMs": 45.10000000009313,
+            "jsOctets": 208992
+          },
+          {
+            "lcpMs": 172,
+            "fcpMs": 172,
+            "cls": 0,
+            "ttfbMs": 34.10000000009313,
+            "jsOctets": 208992
+          }
+        ],
+        "medianes": {
+          "lcpMs": 172,
+          "fcpMs": 172,
+          "cls": 0,
+          "ttfbMs": 34.10000000009313,
+          "jsOctets": 208992
+        },
+        "ecarts": [],
+        "reussi": true
+      },
+      {
+        "chemin": "/",
+        "profil": "390px, réseau bridé et CPU /4",
+        "mesures": [
+          {
+            "lcpMs": 480,
+            "fcpMs": 480,
+            "cls": 0,
+            "ttfbMs": 20.5,
+            "jsOctets": 174097
+          },
+          {
+            "lcpMs": 800,
+            "fcpMs": 800,
+            "cls": 0,
+            "ttfbMs": 16.0999999998603,
+            "jsOctets": 174097
+          },
+          {
+            "lcpMs": 484,
+            "fcpMs": 484,
+            "cls": 0,
+            "ttfbMs": 12.399999999906868,
+            "jsOctets": 174097
+          }
+        ],
+        "medianes": {
+          "lcpMs": 484,
+          "fcpMs": 484,
+          "cls": 0,
+          "ttfbMs": 16.0999999998603,
+          "jsOctets": 174097
+        },
+        "ecarts": [],
+        "reussi": true
+      },
+      {
+        "chemin": "/connexion",
+        "profil": "390px, réseau bridé et CPU /4",
+        "mesures": [
+          {
+            "lcpMs": 852,
+            "fcpMs": 476,
+            "cls": 0,
+            "ttfbMs": 21.4000000001397,
+            "jsOctets": 179343
+          },
+          {
+            "lcpMs": 888,
+            "fcpMs": 568,
+            "cls": 0,
+            "ttfbMs": 21.199999999953434,
+            "jsOctets": 179343
+          },
+          {
+            "lcpMs": 856,
+            "fcpMs": 496,
+            "cls": 0,
+            "ttfbMs": 14.400000000139698,
+            "jsOctets": 179343
+          }
+        ],
+        "medianes": {
+          "lcpMs": 856,
+          "fcpMs": 496,
+          "cls": 0,
+          "ttfbMs": 21.199999999953434,
+          "jsOctets": 179343
+        },
+        "ecarts": [],
+        "reussi": true
+      },
+      {
+        "chemin": "/inscription/professeur",
+        "profil": "390px, réseau bridé et CPU /4",
+        "mesures": [
+          {
+            "lcpMs": 1088,
+            "fcpMs": 872,
+            "cls": 0,
+            "ttfbMs": 15,
+            "jsOctets": 208992
+          },
+          {
+            "lcpMs": 852,
+            "fcpMs": 524,
+            "cls": 0,
+            "ttfbMs": 24.899999999906868,
+            "jsOctets": 208992
+          },
+          {
+            "lcpMs": 896,
+            "fcpMs": 504,
+            "cls": 0,
+            "ttfbMs": 23.100000000093132,
+            "jsOctets": 208992
+          }
+        ],
+        "medianes": {
+          "lcpMs": 896,
+          "fcpMs": 524,
+          "cls": 0,
+          "ttfbMs": 23.100000000093132,
+          "jsOctets": 208992
+        },
+        "ecarts": [],
+        "reussi": true
+      }
+    ],
+    "limites": [
+      "Build de production sur runner, serveur local sans TLS ni latence hébergeur.",
+      "Cache navigateur froid, serveur préchauffé ; médiane de trois passages.",
+      "Données de laboratoire : aucun score Lighthouse, INP terrain ou Safari revendiqué."
+    ]
+  },
+  "charge": [
+    {
+      "chemin": "/",
+      "requetes": 48,
+      "concurrence": 4,
+      "p50Ms": 37,
+      "p95Ms": 59,
+      "requetesSeconde": 101
+    },
+    {
+      "chemin": "/connexion",
+      "requetes": 48,
+      "concurrence": 4,
+      "p50Ms": 61,
+      "p95Ms": 80,
+      "requetesSeconde": 65
+    },
+    {
+      "chemin": "/inscription/professeur",
+      "requetes": 48,
+      "concurrence": 4,
+      "p50Ms": 55,
+      "p95Ms": 142,
+      "requetesSeconde": 57
+    }
+  ]
+}

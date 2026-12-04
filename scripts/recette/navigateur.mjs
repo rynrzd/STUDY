@@ -25,7 +25,10 @@
 // =============================================================================
 
 import { chromium } from "playwright-core";
+import { COOKIE_MEMOIRE } from "../../src/lib/v6/contexte-etablissement.ts";
 import { codeStable } from "./totp.mjs";
+
+const etablissementsMemorises = new Map();
 
 /** Les textes qui trahissent une page d'erreur, la nôtre ou celle du navigateur. */
 const SIGNES_D_ERREUR = [
@@ -39,7 +42,7 @@ const SIGNES_D_ERREUR = [
 
 export async function ouvrirNavigateur() {
   const canal = process.env.NAVIGATEUR_RECETTE ?? "msedge";
-  return chromium.launch({ channel: canal });
+  return chromium.launch(canal === "chromium" ? {} : { channel: canal });
 }
 
 /**
@@ -106,6 +109,34 @@ export async function verifierEcran(page, base, { attendu = null, marqueur = nul
   return null;
 }
 
+/** Chromium joint lui-même le cookie Secure sur le loopback HTTP de recette. */
+export async function lireDepuisPage(page, adresse) {
+  const origine = new URL(page.url()).origin;
+  const cible = new URL(adresse, origine);
+  if (cible.origin !== origine) throw new Error("La lecture doit rester sur l’origine de recette.");
+  const [reponse, octets] = await Promise.all([
+    page.waitForResponse((r) => r.url() === cible.href && r.request().method() === "GET", { timeout: 15_000 }),
+    page.evaluate(async (url) => {
+      const lecture = await fetch(url, {
+        cache: "no-store", credentials: "same-origin", redirect: "manual",
+        signal: AbortSignal.timeout(15_000),
+      });
+      // On consomme le flux dans Chromium, avec le même délai que les en-têtes.
+      // Une redirection manuelle reste opaque pour le script de la page.
+      if (lecture.type === "opaqueredirect") return [];
+      return Array.from(new Uint8Array(await lecture.arrayBuffer()));
+    }, cible.href),
+  ]);
+  const corps = Buffer.from(octets);
+  return {
+    status: () => reponse.status(),
+    ok: () => reponse.ok(),
+    headers: () => reponse.headers(),
+    body: async () => corps,
+    text: async () => corps.toString("utf8"),
+  };
+}
+
 /**
  * Clique, et attend que la page ait **réellement** changé.
  *
@@ -119,16 +150,72 @@ export async function verifierEcran(page, base, { attendu = null, marqueur = nul
  * consomme ainsi pas un délai de navigation qu'elle ne doit pas provoquer.
  * `quitter` exige en plus un changement de chemin quand le parcours le prévoit.
  */
-export async function soumettre(page, selecteur, { quitter = null, delai = 30_000 } = {}) {
-  const origine = new URL(page.url()).origin;
-  const [reponse] = await Promise.all([
-    page.waitForResponse((candidate) =>
-      candidate.request().method() === "POST" && new URL(candidate.url()).origin === origine,
-    { timeout: delai }),
-    page.click(selecteur),
-  ]);
-  const interruption = await reponse.finished();
-  if (interruption) throw new Error("La réponse à l'action a été interrompue.");
+export async function soumettre(page, selecteur, { quitter = null, resultat = null, delai = 30_000 } = {}) {
+  const depart = new URL(page.url());
+  const bouton = page.locator(selecteur).filter({ visible: true }).first();
+  const suiviBouton = await bouton.evaluateHandle((element) => {
+    const confirmation = { terminee: false, observation: null };
+    let estPasseEnAttente = false;
+    confirmation.observation = new MutationObserver((mutations) => {
+      estPasseEnAttente ||= mutations.some((mutation) => mutation.oldValue === null);
+      confirmation.terminee ||= !element.isConnected || (estPasseEnAttente && !element.hasAttribute("disabled"));
+    });
+    confirmation.observation.observe(element, { attributes: true, attributeFilter: ["disabled"], attributeOldValue: true });
+    const formulaire = element.closest("form");
+    if (formulaire) {
+      const parent = formulaire.parentNode;
+      if (parent) confirmation.observation.observe(parent, { childList: true, subtree: true });
+    }
+    return confirmation;
+  });
+  let minuterie;
+  let signalerNavigation;
+  let renduObserve = false;
+  try {
+    const [reponse] = await Promise.all([
+      page.waitForResponse((candidate) =>
+        candidate.request().method() === "POST" && new URL(candidate.url()).origin === depart.origin,
+      { timeout: delai }),
+      bouton.click(),
+    ]);
+    if (reponse.status() >= 400) throw new Error(`L’action a répondu HTTP ${reponse.status()}.`);
+    const navigation = new Promise((resolve) => {
+      signalerNavigation = (cadre) => {
+        if (cadre !== page.mainFrame()) return;
+        const destination = new URL(cadre.url());
+        if (destination.origin === depart.origin && destination.pathname !== depart.pathname) resolve(null);
+      };
+      page.on("framenavigated", signalerNavigation);
+      signalerNavigation(page.mainFrame());
+    });
+
+    // Le flux RSC peut rester ouvert après que React a appliqué l'état
+    // de l'action. Les assertions suivantes vérifient le résultat métier.
+    const enregistrerRendu = () => { renduObserve = true; return null; };
+    const fins = [
+      navigation,
+      reponse.finished(),
+      new Promise((resolve) => {
+        page.waitForFunction((suivi) => suivi.terminee, suiviBouton, { timeout: delai })
+          .then(() => resolve(enregistrerRendu()), () => {});
+      }),
+    ];
+    if (resultat !== null) fins.push(resultat.waitFor({ state: "visible", timeout: delai }).then(enregistrerRendu));
+    const interruption = await Promise.race([
+      ...fins,
+      new Promise((_, refuser) => {
+        minuterie = setTimeout(() => refuser(new Error("Le corps de la réponse à l’action ne se termine pas.")), delai);
+      }),
+    ]);
+    if (interruption && new URL(page.url()).pathname === depart.pathname) {
+      throw new Error("La réponse à l'action a été interrompue.");
+    }
+  } finally {
+    clearTimeout(minuterie);
+    if (signalerNavigation) page.off("framenavigated", signalerNavigation);
+    await suiviBouton.evaluate((suivi) => suivi.observation.disconnect()).catch(() => {});
+    await suiviBouton.dispose();
+  }
 
   if (quitter !== null) {
     try {
@@ -139,7 +226,7 @@ export async function soumettre(page, selecteur, { quitter = null, delai = 30_00
     }
   }
 
-  await page.waitForLoadState("networkidle", { timeout: delai });
+  if (!renduObserve) await page.waitForLoadState("networkidle", { timeout: delai });
   await attendreStabilisation(page);
 }
 
@@ -185,6 +272,18 @@ export async function attendreStabilisation(page, { calme = 600, delai = 20_000 
  */
 export async function connecter(page, base, identite) {
   const { code, login, motDePasse, motDePasseFinal = null } = identite;
+  const origine = new URL(base);
+  const contexte = page.context();
+  // Les scénarios disposent de contextes d’authentification indépendants. La
+  // préférence publique de lycée est la seule valeur partagée, comme sur un
+  // appareil qui se souvient du lycée. Chaque compte passe par le formulaire.
+  const cleMemoire = code !== "DIRECT" && process.env.STUDY_ENV_ISOLE === "1"
+    && ["127.0.0.1", "localhost"].includes(origine.hostname)
+    ? `${origine.origin}/${code.toUpperCase()}` : null;
+  if (cleMemoire !== null && etablissementsMemorises.has(cleMemoire)
+    && !(await contexte.cookies()).some((cookie) => cookie.name === COOKIE_MEMOIRE)) {
+    await contexte.addCookies([etablissementsMemorises.get(cleMemoire)]);
+  }
 
   // Connexion en deux temps (0058) : l’établissement d’abord, s’il n’est pas
   // déjà mémorisé — ou s’il en faut un autre que celui mémorisé.
@@ -201,7 +300,11 @@ export async function connecter(page, base, identite) {
   if ((await page.locator("#code-etablissement").count()) > 0) {
     await page.fill("#code-etablissement", code);
     await page.click('[data-testid="etablissement-continuer"]');
-    await page.waitForSelector("#identifiant", { timeout: 30_000 });
+    await page.waitForFunction(() => Boolean(document.querySelector("#identifiant"))
+      || Boolean(document.querySelector('[role="alert"]')?.textContent?.trim()), null, { timeout: 10_000 });
+    if (!(await page.locator("#identifiant").count())) {
+      throw new Error(`découverte de l’établissement refusée : ${await page.locator('[role="alert"]').first().innerText()}`);
+    }
   }
 
   await page.fill("#identifiant", login);
@@ -327,7 +430,8 @@ export async function connecter(page, base, identite) {
       }
 
       await page.fill("#code", await codeStable(secretTotp));
-      await soumettre(page, '[data-testid="totp-valider"]');
+      const succes = page.getByRole("heading", { name: "Second facteur actif", exact: true });
+      await soumettre(page, '[data-testid="totp-valider"]', { resultat: succes });
 
       const continuer = page.locator('a:has-text("Continuer")');
       if ((await continuer.count()) > 0) {
@@ -389,6 +493,10 @@ export async function connecter(page, base, identite) {
   const destination = new URL(page.url()).pathname;
   if (destination === "/second-facteur" || destination === "/activation") {
     throw new Error("connexion : activation ou second facteur non terminé ; le terrain n'est pas prêt");
+  }
+  if (cleMemoire !== null && !etablissementsMemorises.has(cleMemoire)) {
+    const memoire = (await contexte.cookies()).find((cookie) => cookie.name === COOKIE_MEMOIRE);
+    if (memoire !== undefined) etablissementsMemorises.set(cleMemoire, memoire);
   }
   return { destination, secretTotp, motDePasse: motDePasseCourant };
 }

@@ -26,7 +26,7 @@
 // y en a une, l'écriture en base, et l'isolation.
 // =============================================================================
 
-import { attendreEnBase, connecter, contexteDe, exigerPage, soumettre } from "./navigateur.mjs";
+import { lireDepuisPage, attendreEnBase, connecter, contexteDe, exigerPage, soumettre } from "./navigateur.mjs";
 import { creerBrouillonDevoir } from "./parcours-actuels.mjs";
 
 /** Un PDF minimal et authentique : c'est la signature qui compte. */
@@ -74,9 +74,7 @@ export async function scenarioRemisesIndividuelles({ navigateur, base, terrain, 
    * qui laisse passer un nom de fichier ne l'est pas.
    */
   const tenter = async (vue, role, ressource, adresse, interdits) => {
-    const reponse = await vue.page.request.get(`${base}${adresse}`, {
-      failOnStatusCode: false,
-    });
+    const reponse = await lireDepuisPage(vue.page, `${base}${adresse}`);
     const corps = await reponse.text().catch(() => "");
     const fuite = interdits.filter((mot) => mot !== "" && corps.includes(mot));
 
@@ -211,9 +209,7 @@ export async function scenarioRemisesIndividuelles({ navigateur, base, terrain, 
 
     const telechargement = await eleveA.page.locator('[data-testid="telecharger-ma-copie"]').first();
     const lienCopie = await telechargement.getAttribute("href");
-    const maCopie = await eleveA.page.request.get(`${base}${lienCopie}`, {
-      failOnStatusCode: false,
-    });
+    const maCopie = await lireDepuisPage(eleveA.page, `${base}${lienCopie}`);
     verifier(
       maCopie.ok(),
       "REMISE_04 — l eleve retelecharge sa propre copie",
@@ -252,9 +248,7 @@ export async function scenarioRemisesIndividuelles({ navigateur, base, terrain, 
     const secondFichier = deux[1]?.file_id ?? null;
 
     // L'ancienne version : sa ligne reste, ses octets ne sont plus servis.
-    const ancienne = await eleveA.page.request.get(`${base}/documents/${premierFichier}`, {
-      failOnStatusCode: false,
-    });
+    const ancienne = await lireDepuisPage(eleveA.page, `${base}/documents/${premierFichier}`);
     verifier(
       ancienne.status() >= 400,
       "REMISE_06 — l ancienne version n est plus servie a son auteur",
@@ -338,9 +332,7 @@ export async function scenarioRemisesIndividuelles({ navigateur, base, terrain, 
     );
     const lienProf = await ligneA.locator('[data-testid="telecharger-copie"]').getAttribute("href");
 
-    const copieParLeProf = await prof.page.request.get(`${base}${lienProf}`, {
-      failOnStatusCode: false,
-    });
+    const copieParLeProf = await lireDepuisPage(prof.page, `${base}${lienProf}`);
     verifier(
       copieParLeProf.ok(),
       "REMISE_11 — le professeur du cours ouvre reellement la copie de son eleve",
@@ -501,9 +493,7 @@ export async function scenarioRemisesIndividuelles({ navigateur, base, terrain, 
       "CORR_IND_01 — un brouillon de correction n est pas lu par son destinataire",
     );
 
-    const corrigeAvant = await eleveA.page.request.get(`${base}/documents/${corrige}`, {
-      failOnStatusCode: false,
-    });
+    const corrigeAvant = await lireDepuisPage(eleveA.page, `${base}/documents/${corrige}`);
     verifier(
       corrigeAvant.status() >= 400,
       "CORR_IND_01 — et son fichier ne se telecharge pas non plus",
@@ -541,9 +531,7 @@ export async function scenarioRemisesIndividuelles({ navigateur, base, terrain, 
       "CORR_IND_02 — publiee, l eleve concerne la lit",
     );
 
-    const corrigeApres = await eleveA.page.request.get(`${base}/documents/${corrige}`, {
-      failOnStatusCode: false,
-    });
+    const corrigeApres = await lireDepuisPage(eleveA.page, `${base}/documents/${corrige}`);
     verifier(
       corrigeApres.ok(),
       "CORR_IND_04 — le fichier corrige descend a son destinataire",

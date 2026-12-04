@@ -148,7 +148,13 @@
   .app-coque .onglets-liens a[aria-current="page"] .nombre { background: #fff; }
   @media (max-width: 640px) {
     .app-coque .rubrique .onglets-liens { flex-wrap: wrap; overflow: visible; border-radius: 22px; }
-    .app-coque .rubrique .onglets-liens a { padding: 0 12px; }
+    .app-coque .rubrique .onglets-liens a {
+      min-width: 0;
+      max-width: 100%;
+      padding: 4px 12px;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
   }
 
   /* --- Menus, panneaux flottants, modales ---------------------------------------- */

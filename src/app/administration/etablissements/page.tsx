@@ -1,3 +1,4 @@
+import { exigerExploitantPourLecture } from "@/lib/garde-exploitation";
 import { FicheEtablissement } from "@/components/administration/FicheEtablissement";
 import { FormulaireEtablissement } from "@/components/administration/FormulaireEtablissement";
 import { listerEtablissements, listerMembres, proposerCode } from "@/lib/administration";
@@ -13,6 +14,7 @@ import { listerEtablissements, listerMembres, proposerCode } from "@/lib/adminis
 export const dynamic = "force-dynamic";
 
 export default async function PageEtablissements() {
+  await exigerExploitantPourLecture();
   const etablissements = await listerEtablissements();
 
   const membresParEtablissement = await Promise.all(

@@ -1,7 +1,9 @@
 name: Recette connectée isolée Supabase
 on:
   pull_request:
-    branches: [main]
+    branches: [main, codex/enrichir-banque-2026-12-01]
+  push:
+    branches: [codex/qualite-lancement-v1, codex/integration-105-106]
   workflow_dispatch:
 permissions:
   contents: read
@@ -40,12 +42,27 @@ jobs:
           done
           curl --silent --fail "$SITE_BASE/connexion" > /dev/null
           node scripts/recette-finale/performance-locale.mjs | tee tests/.tmp/performance/mesures.txt
+      - name: PWA dans Chromium, Firefox et WebKit
+        run: |
+          set -euo pipefail
+          node node_modules/playwright-core/cli.js install --with-deps firefox webkit
+          node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3103 > tests/.tmp/performance/serveur-pwa.log 2>&1 &
+          serveur_pid=$!
+          trap 'kill "$serveur_pid" 2>/dev/null || true' EXIT
+          for tentative in $(seq 1 60); do
+            if curl --silent --fail "$SITE_BASE/connexion" > /dev/null; then break; fi
+            sleep 2
+          done
+          npm run verifier:site | tee tests/.tmp/performance/site.txt
+          node scripts/recette-finale/pwa.mjs | tee tests/.tmp/performance/pwa.txt
       - name: Mesures brutes et budgets
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: performance-locale-${{ github.sha }}
-          path: tests/.tmp/performance/
+          path: |
+            tests/.tmp/performance/
+            tests/.tmp/pwa/
   regressions-navigateur:
     name: Suite navigateur existante
     runs-on: ubuntu-latest
@@ -85,7 +102,7 @@ jobs:
           name: regressions-navigateur-${{ github.sha }}
           path: tests/.tmp/navigateur/
   design-mobile:
-    name: Interface réelle, clavier et cinq largeurs
+    name: Interface réelle, clavier et sept largeurs
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
@@ -125,7 +142,6 @@ jobs:
         with:
           name: recette-design-${{ github.sha }}
           path: |
-            docs/recette-finale/preuves/reprise-design/
             tests/.tmp/design/
           if-no-files-found: warn
   audit-dependances:
@@ -219,6 +235,7 @@ jobs:
           set -o pipefail
           node scripts/recette-isolee/lancer.mjs -- node --conditions=react-server scripts/recette-finale/inscription-connectee.mjs | tee tests/.tmp/rapports/inscription.txt
       - name: Parcours connectés dans Chromium réel
+        timeout-minutes: 35
         if: ${{ !cancelled() && steps.serveur.outcome == 'success' }}
         run: |
           set -o pipefail

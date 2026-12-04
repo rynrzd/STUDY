@@ -35,7 +35,7 @@ export default async function PageAujourdhui() {
     travauxFaits(ctx.jeton),
     coursDeLEleve(ctx.jeton),
     agenda(ctx.jeton, maintenant, dans7),
-    notifications(ctx.jeton, { limite: 6 }),
+    notifications(ctx.jeton, { limite: 6, rattrapage: true }),
     suggestionsDeRevision(ctx.jeton, { limite: 1 }),
     revisionsCollectives(ctx.jeton, classe),
     classe ? consultations(ctx.jeton, classe) : Promise.resolve([]),

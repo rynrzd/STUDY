@@ -46,6 +46,11 @@ function journaliser(contexte: string, code: string | undefined): void {
   console.error(JSON.stringify({ niveau: "erreur", contexte, code: code ?? "inconnu" }));
 }
 
+export async function rattraperNouveautes(client: ReturnType<typeof clientUtilisateur>): Promise<void> {
+  const { error } = await client.rpc("nouveautes_rattraper");
+  if (error !== null) journaliser("nouveautes.rattraper", error.code);
+}
+
 /**
  * Mes nouveautés, non lues d'abord.
  *
@@ -56,8 +61,7 @@ function journaliser(contexte: string, code: string | undefined): void {
 export async function mesNouveautes(jeton: string, limite = 12): Promise<Nouveaute[]> {
   const client = clientUtilisateur(jeton);
 
-  const { error: refusRattrapage } = await client.rpc("nouveautes_rattraper");
-  if (refusRattrapage !== null) journaliser("nouveautes.rattraper", refusRattrapage.code);
+  await rattraperNouveautes(client);
 
   const { data, error } = await client.rpc("mes_nouveautes", { p_limite: limite });
   if (error !== null) {

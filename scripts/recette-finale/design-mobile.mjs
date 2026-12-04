@@ -1,13 +1,16 @@
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { resolve, sep } from "node:path";
 import { chromium } from "playwright-core";
 
 const base = process.env.RECETTE_DESIGN_ORIGIN ?? "http://127.0.0.1:3102";
 assert.match(base, /^http:\/\/127\.0\.0\.1:\d+$/u, "La recette UI refuse une cible distante.");
 const phase = process.env.RECETTE_DESIGN_PHASE ?? "apres";
 assert.ok(["avant", "apres"].includes(phase));
-const dossier = new URL(`../../docs/recette-finale/preuves/reprise-design/${phase}/`, import.meta.url);
+const dossier = process.env.RECETTE_DESIGN_DOSSIER
+  ? pathToFileURL(resolve(process.env.RECETTE_DESIGN_DOSSIER) + sep)
+  : new URL(`../../tests/.tmp/design/${phase}/`, import.meta.url);
 await mkdir(dossier, { recursive: true });
 const canal = process.env.NAVIGATEUR_RECETTE ?? (process.platform === "win32" ? "msedge" : "chromium");
 let navigateur;
@@ -28,7 +31,7 @@ async function focusSur(page, identifiant) {
 }
 try {
   navigateur = await chromium.launch(canal === "chromium" ? {} : { channel: canal });
-  for (const largeur of [320, 390, 768, 1280, 1440]) {
+  for (const largeur of [320, 375, 390, 430, 768, 1280, 1440]) {
     const contexte = await navigateur.newContext({ viewport: { width: largeur, height: 900 }, reducedMotion: "reduce" });
     const page = await contexte.newPage();
     await page.addInitScript(() => {
@@ -90,6 +93,10 @@ try {
     verifier(`inscription/${largeur}: focus étape établissement`, await focusSur(page, "titre-classes"), await page.evaluate(() => ({ actif: document.activeElement?.id, appels: window.__suiviFocusRecette })));
     await page.getByRole("button", { name: "Continuer vers la vérification", exact: true }).click();
     verifier(`inscription/${largeur}: établissement obligatoire et focus`, /établissement/u.test(await page.locator("main").getByRole("alert").innerText()) && await page.locator("#etablissement").evaluate((e) => document.activeElement === e));
+    verifier(`inscription/${largeur}: erreur reliée au champ`,
+      await page.locator("#etablissement").getAttribute("aria-invalid") === "true"
+      && await page.locator("#etablissement").getAttribute("aria-describedby") === "erreur-etablissement"
+      && await page.locator("#erreur-etablissement").isVisible());
     await page.locator("#etablissement").fill("Lycée fictif Recette 102");
     verifier(`inscription/${largeur}: erreur établissement levée après correction`, await page.locator("main").getByRole("alert").filter({ hasText: /Indique le nom de ton lycée ou de ton établissement/u }).count() === 0);
     await page.locator("#classe-0").fill("Première STI2D2");

@@ -15,11 +15,12 @@
 .sousTitre { margin:10px 0 0; color:var(--color-encre-faible); font-size:.95rem; line-height:1.5; }
 .corps { display:grid; gap:16px; margin-top:28px; }
 .deuxColonnes { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; }
+.colonnesEnseignement { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:12px; }
 .champGroupe { min-width:0; }
 .champGroupe :global(.etiquette) { display:block; margin:0 0 7px; font-size:.86rem; font-weight:700; }
 .champEnveloppe { position:relative; }
 .champ { width:100%; min-width:0; height:48px; border-radius:12px; font-size:16px; box-shadow:none; }
-.champ::placeholder { color:#9d9298; opacity:1; }
+.champ::placeholder { color:var(--color-encre-faible); opacity:1; }
 .champ:focus-visible { border-color:var(--color-accent); outline:2px solid var(--color-rose-decor); outline-offset:1px; }
 .champEnveloppe .champ { padding-right:45px; }
 .voirSecret { position:absolute; right:2px; top:50%; transform:translateY(-50%); display:grid; place-items:center; width:44px; height:44px; border:0; border-radius:10px; background:transparent; color:var(--color-encre-faible); cursor:pointer; }
@@ -46,7 +47,7 @@
 .retirer:hover { background:var(--color-rose-clair); color:var(--color-accent); }
 .ajouter { display:inline-flex; justify-self:start; align-items:center; gap:7px; min-width:44px; min-height:44px; border:0; padding:5px 0; background:transparent; color:var(--color-accent-fonce); font-size:.88rem; font-weight:700; cursor:pointer; }
 .ajouter:disabled { opacity:.4; cursor:not-allowed; }
-.plusTard { display:flex; align-items:center; gap:10px; font-size:.87rem; cursor:pointer; }
+.plusTard { display:flex; min-height:44px; align-items:center; gap:10px; font-size:.87rem; cursor:pointer; }
 .plusTard input { width:17px; height:17px; accent-color:var(--color-accent); }
 .actions { display:flex; justify-content:flex-end; gap:10px; margin-top:15px; }
 .continuer { flex:1; display:flex; justify-content:center; align-items:center; min-height:49px; padding:11px 16px; border:1px solid var(--color-accent-fonce); border-radius:12px; background:var(--color-accent-fonce); color:white; font-size:.97rem; font-weight:750; cursor:pointer; transition:transform 180ms ease, background-color 180ms ease, box-shadow 180ms ease; }

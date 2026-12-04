@@ -219,10 +219,12 @@ export async function scenarioClasse({ navigateur, base, terrain, sql, verifier 
 
       // Persistance : c'est l'état en base qui décide, pas l'écran.
       await exigerPage(eleveA.page, base, "/app", { attendu: "/app" });
+      verifier((await caseA.count()) === 0, "le devoir fait disparait des priorites");
+      await exigerPage(eleveA.page, base, `/app/devoirs/${devoir.id}`, { attendu: `/app/devoirs/${devoir.id}` });
       const caseApres = eleveA.page.locator(`[data-testid="case-fait"][data-devoir="${devoir.id}"]`);
       verifier(
-        (await caseApres.getAttribute("data-fait")) === "oui",
-        "apres rechargement, la case reste cochee",
+        (await caseApres.getAttribute("data-fait", { timeout: 5_000 })) === "oui",
+        "dans le détail du devoir, la case reste cochee après rechargement",
       );
 
       // B n'a rien coché : son état est le sien.

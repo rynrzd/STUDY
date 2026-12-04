@@ -1,0 +1,79 @@
+{
+  "axe": "4.11.1",
+  "profilsPx": [
+    320,
+    1280
+  ],
+  "pages": [
+    {
+      "width": 320,
+      "path": "/",
+      "resultat": []
+    },
+    {
+      "width": 320,
+      "path": "/connexion",
+      "resultat": []
+    },
+    {
+      "width": 320,
+      "path": "/inscription/professeur",
+      "resultat": []
+    },
+    {
+      "width": 320,
+      "path": "/aide",
+      "resultat": []
+    },
+    {
+      "width": 320,
+      "path": "/confidentialite",
+      "resultat": []
+    },
+    {
+      "width": 320,
+      "path": "/contact",
+      "resultat": []
+    },
+    {
+      "width": 320,
+      "path": "/mentions-legales",
+      "resultat": []
+    },
+    {
+      "width": 1280,
+      "path": "/",
+      "resultat": []
+    },
+    {
+      "width": 1280,
+      "path": "/connexion",
+      "resultat": []
+    },
+    {
+      "width": 1280,
+      "path": "/inscription/professeur",
+      "resultat": []
+    },
+    {
+      "width": 1280,
+      "path": "/aide",
+      "resultat": []
+    },
+    {
+      "width": 1280,
+      "path": "/confidentialite",
+      "resultat": []
+    },
+    {
+      "width": 1280,
+      "path": "/contact",
+      "resultat": []
+    },
+    {
+      "width": 1280,
+      "path": "/mentions-legales",
+      "resultat": []
+    }
+  ]
+}

@@ -174,7 +174,7 @@ export function VueAdmin({ situation, nbSignalements, nbRecuperations, nbEleves,
                 <h2 id="imports" className="titre-section">
                   Imports récents
                 </h2>
-                <Link href="/admin/import" className="text-[0.875rem] font-semibold text-[color:var(--color-accent)]">
+                <Link href="/admin/import" className="inline-flex min-h-6 items-center text-[0.875rem] font-semibold text-[color:var(--color-accent)]">
                   Tous les imports
                 </Link>
               </div>
@@ -206,7 +206,7 @@ export function VueAdmin({ situation, nbSignalements, nbRecuperations, nbEleves,
               <h2 id="classes" className="titre-section flex items-center gap-2">
                 Classes <span className="nombre">{listeClasses.length}</span>
               </h2>
-              <Link href="/admin/classes" className="text-[0.875rem] font-semibold text-[color:var(--color-accent)]">
+              <Link href="/admin/classes" className="inline-flex min-h-6 items-center text-[0.875rem] font-semibold text-[color:var(--color-accent)]">
                 Gérer les classes
               </Link>
             </div>

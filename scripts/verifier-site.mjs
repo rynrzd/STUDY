@@ -22,7 +22,8 @@ import { chargerEnv } from "./_commun.mjs";
 // pas dans un historique de terminal.
 chargerEnv();
 
-const BASE = process.env.SITE_BASE ?? "http://localhost:3100";
+const BASE = (process.env.SITE_BASE ?? "http://localhost:3100").replace(/\/+$/u, "");
+const DOMAINE = "https://avecstudy.fr";
 
 /**
  * Déploiement Vercel protégé : les URL de Preview passent par l'authentification
@@ -60,6 +61,8 @@ const PUBLIQUES = [
   "/mentions-legales", "/confidentialite", "/conditions",
 ];
 
+const PAGES_INDEXABLES = [...PUBLIQUES, "/exemple-pdf"];
+
 // Pages ouvertes mais hors index : elles doivent repondre, sans etre referencees.
 const OUVERTES_NON_INDEXEES = ["/connexion", "/acces-oublie"];
 
@@ -71,7 +74,7 @@ const REDIRECTIONS = [["/fonctionnalites", "/produit"], ["/demo", "/etablissemen
   // définitivement, puis /app renvoie vers la connexion sans session.
   ["/eleve", "/app"], ["/eleve/cours", "/app/cours"], ["/eleve/devoirs", "/app/devoirs"],
   ["/mot-de-passe-oublie", "/acces-oublie"]];
-const PRIVEES = ["/administration", "/administration/etablissements", "/administration/journal",
+const PRIVEES = ["/administration", "/administration/etablissements", "/administration/journal", "/administration/supervision",
   "/admin", "/admin/classes", "/admin/utilisateurs", "/admin/import",
   "/professeur", "/professeur/classes", "/professeur/devoirs",
   "/app/cours", "/app/devoirs", "/app/entraide",
@@ -262,12 +265,14 @@ async function verifierMiseEnPage() {
       `${tableaux} tableau(x), ${conteneurs} conteneur(s)`,
     );
 
-    // Les cibles tactiles : les boutons du systeme de design portent .bouton,
-    // qui impose 44 px. On verifie qu aucun lien d action ne s en affranchit.
-    // La landing reprend la reference R2 a l identique, avec sa propre classe
-    // .button (module CSS, hauteur minimale 48 px).
-    const boutons = (html.match(/class="[^"]*(\bbouton\b|__button\b)/g) ?? []).length;
-    verifier(boutons > 0 || route.startsWith("/mentions"), `${etiquette} : boutons du systeme de design`, `${boutons}`);
+    if (route === "/") {
+      const recherche = html.match(/<form\b[^>]*role="search"[^>]*>[\s\S]*?<\/form>/)?.[0] ?? "";
+      const action = /<button\b(?=[^>]*type="submit")(?=[^>]*aria-label="Rechercher")[^>]*>/.test(recherche);
+      verifier(action, "accueil : formulaire de recherche avec action accessible");
+    } else {
+      const boutons = (html.match(/class="[^"]*(\bbouton\b|__button\b)/g) ?? []).length;
+      verifier(boutons > 0 || route.startsWith("/mentions"), `${etiquette} : boutons du système de design`, String(boutons));
+    }
   }
 
   // La feuille de style porte les valeurs imposees par le cahier.
@@ -380,9 +385,8 @@ async function verifierSecurite() {
     scriptVitrine,
   );
 
-  const cspApplication = directiveScript(
-    (await demander("/connexion")).headers.get("content-security-policy") ?? "",
-  );
+  const connexion = await demander("/connexion");
+  const cspApplication = directiveScript(connexion.headers.get("content-security-policy") ?? "");
   verifier(
     /nonce-/.test(cspApplication) && cspApplication.includes("'strict-dynamic'"),
     "CSP : l application rendue a la demande garde le nonce strict",
@@ -396,10 +400,11 @@ async function verifierSecurite() {
 
   // Et la preuve par le HTML : quand un nonce est promis, les balises le
   // portent. C'est ce contrôle-là qui aurait vu la panne.
-  const htmlApplication = await (await demander("/connexion")).text();
+  const htmlApplication = await connexion.text();
   const nonceAnnonce = cspApplication.match(/'nonce-([^']+)'/)?.[1] ?? null;
-  const scriptsAvecNonce = (htmlApplication.match(/<script[^>]+nonce="/g) ?? []).length;
-  const scriptsTotal = (htmlApplication.match(/<script/g) ?? []).length;
+  const scripts = htmlApplication.match(/<script\b[^>]*>/g) ?? [];
+  const scriptsAvecNonce = scripts.filter((ouverture) => ouverture.includes(`nonce="${nonceAnnonce}"`)).length;
+  const scriptsTotal = scripts.length;
 
   verifier(
     nonceAnnonce !== null && scriptsAvecNonce === scriptsTotal && scriptsTotal > 0,
@@ -409,20 +414,49 @@ async function verifierSecurite() {
 
   verifier(reponse.headers.get("x-powered-by") === null, "aucune signature de serveur");
 
-  // robots.txt ne doit pas indexer l entree privee.
+  const canonique = new URL(BASE).host === new URL(DOMAINE).host;
   const robots = await (await demander("/robots.txt")).text();
-  verifier(robots.includes("/connexion"), "robots.txt ecarte l entree privee");
-
-  // Le plan du site ne doit lister que des pages qui repondent 200.
-  const sitemap = await (await demander("/sitemap.xml")).text();
-  const adresses = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  verifier(adresses.length >= 10, `le plan du site liste ${adresses.length} pages`);
-
-  for (const adresse of adresses) {
-    const chemin = new URL(adresse).pathname;
-    const reponsePage = await demander(chemin, { redirect: "manual" });
-    verifier(reponsePage.status === 200, `plan du site : ${chemin} repond 200`, `HTTP ${reponsePage.status}`);
+  const interdits = [...robots.matchAll(/^Disallow:\s*(\S+)\s*$/gim)].map((ligne) => ligne[1]);
+  if (interdits.includes("/")) {
+    verifier(!canonique, "robots.txt bloque la prévisualisation entière");
+  } else {
+    verifier(!interdits.includes("/connexion"), "robots.txt laisse lire le noindex de la connexion");
+    verifier(["/app/", "/api/", "/invitation/", "/documents/"].every((chemin) => interdits.includes(chemin)),
+      "robots.txt écarte les espaces sensibles");
+    verifier(robots.includes(`Sitemap: ${DOMAINE}/sitemap.xml`), "robots.txt annonce le sitemap canonique");
   }
+  verifier(/noindex/.test(connexion.headers.get("x-robots-tag") ?? ""), "connexion : noindex HTTP");
+
+  const sitemap = await (await demander("/sitemap.xml")).text();
+  const adresses = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((correspondance) => correspondance[1]);
+  const attendues = PAGES_INDEXABLES.map((chemin) => DOMAINE + chemin);
+  verifier(adresses.length === attendues.length && attendues.every((adresse) => adresses.includes(adresse)),
+    "sitemap : liste exacte des pages publiques canoniques");
+  verifier(!sitemap.includes("<lastmod>"), "sitemap : aucune date artificielle");
+
+  for (const chemin of PAGES_INDEXABLES) {
+    const page = await demander(chemin, { redirect: "manual", headers: { "User-Agent": "Googlebot" } });
+    verifier(page.status === 200, `sitemap : ${chemin} répond 200`, `HTTP ${page.status}`);
+    const html = await page.text();
+    const metaRobots = html.match(/<meta[^>]+name="robots"[^>]*>/i)?.[0] ?? "";
+    verifier(metaRobots.includes("index") && !metaRobots.includes("noindex"), `sitemap : ${chemin} porte des métadonnées indexables`);
+    const url = html.match(/<link[^>]+rel="canonical"[^>]+href="([^"]+)"/i)?.[1];
+    verifier(URL.canParse(url ?? "") && new URL(url).href === new URL(DOMAINE + chemin).href,
+      `sitemap : ${chemin} porte son URL canonique`, url ?? "(absente)");
+    verifier(/noindex/.test(page.headers.get("x-robots-tag") ?? "") === !canonique, `Googlebot : indexation HTTP de ${chemin} selon l’hôte`);
+  }
+
+  const accueil = await (await demander("/")).text();
+  const donneesSite = accueil.match(/<script[^>]+type="application\/ld\+json"[^>]*>([^<]+)<\/script>/i)?.[1];
+  try {
+    const site = JSON.parse(donneesSite ?? "null");
+    verifier(site?.["@type"] === "WebSite" && site.name === "AvecStudy" && site.url === DOMAINE + "/",
+      "accueil : données structurées WebSite");
+  } catch {
+    verifier(false, "accueil : données structurées WebSite");
+  }
+  const icone = await demander("/icon");
+  verifier(icone.ok && icone.headers.get("content-type")?.includes("image/png"), "favicon servi en PNG");
 }
 
 async function trouverFeuilleDeStyle() {

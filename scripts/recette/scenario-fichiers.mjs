@@ -13,7 +13,7 @@
 // et qui peut ressortir (la bonne classe, et personne d'autre).
 // =============================================================================
 
-import { attendreEnBase, connecter, contexteDe, exigerPage, soumettre } from "./navigateur.mjs";
+import { lireDepuisPage, attendreEnBase, connecter, contexteDe, exigerPage, soumettre } from "./navigateur.mjs";
 import { ouvrirAjoutBloc } from "./parcours-actuels.mjs";
 
 /** Un PDF minimal mais authentique : la signature `%PDF-` est ce qui compte. */
@@ -215,13 +215,11 @@ export async function scenarioFichiers({ navigateur, base, terrain, sql, verifie
     const fichierId = attaches[0]?.file_id ?? null;
     if (!verifier(fichierId !== null, "un fichier est attache a la seance publiee")) return;
 
-    // `maxRedirects: 0` : un visiteur non connecte est **redirige** vers la
+    // Le visiteur non connecté est **redirigé** vers la
     // connexion. Suivre la redirection donnerait 200 — la page de connexion —
     // et l on conclurait que le document a ete servi.
     const telecharger = async (page) => {
-      const reponse = await page.request.get(`${base}/documents/${fichierId}`, {
-        maxRedirects: 0,
-      });
+      const reponse = await lireDepuisPage(page, `${base}/documents/${fichierId}`);
       return {
         statut: reponse.status(),
         type: reponse.headers()["content-type"] ?? "",
@@ -257,6 +255,7 @@ export async function scenarioFichiers({ navigateur, base, terrain, sql, verifie
         `HTTP ${parTemoin.statut}`,
       );
 
+      await exigerPage(anonyme.page, base, "/connexion", { attendu: "/connexion" });
       const parPersonne = await telecharger(anonyme.page);
       verifier(
         parPersonne.statut !== 200,
@@ -310,7 +309,7 @@ export async function scenarioFichiers({ navigateur, base, terrain, sql, verifie
       (lignes) => lignes[0]?.state === "publiee",
     );
 
-    const entetes = (await prof.page.request.get(`${base}/documents/${fichierId}`)).headers();
+    const entetes = (await lireDepuisPage(prof.page, `${base}/documents/${fichierId}`)).headers();
     verifier(
       String(entetes["content-disposition"] ?? "").startsWith("attachment"),
       "le document descend en piece jointe, jamais rendu dans l origine du site",

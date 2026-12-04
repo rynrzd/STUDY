@@ -192,14 +192,14 @@ export default async function PageClasses({
               <span className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-accent)]">02 · Le cours</span>
               <strong className="break-words text-sm">Préparer ta séance</strong>
               {choisie.enseignements[0] ? (
-                <Link className="text-sm font-semibold underline underline-offset-4" href={`/studio?cours=${choisie.enseignements[0].id}#creer-une-seance`}>Ouvrir le Studio</Link>
+                <Link className="inline-flex min-h-6 items-center text-sm font-semibold underline underline-offset-4" href={`/studio?cours=${choisie.enseignements[0].id}#creer-une-seance`}>Ouvrir le Studio</Link>
               ) : <span className="text-xs text-[color:var(--color-encre-faible)]">Rejoins d&apos;abord ta matière.</span>}
             </div>
             <div className="flex min-w-0 flex-col gap-2 border-t border-[color:var(--color-bordure)] pt-3 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
               <span className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-accent)]">03 · Le travail</span>
               <strong className="break-words text-sm">Donner et suivre un devoir</strong>
               {choisie.enseignements[0] ? (
-                <Link className="text-sm font-semibold underline underline-offset-4" href={`/professeur/devoirs?cours=${choisie.enseignements[0].id}#donner`}>Créer un devoir</Link>
+                <Link className="inline-flex min-h-6 items-center text-sm font-semibold underline underline-offset-4" href={`/professeur/devoirs?cours=${choisie.enseignements[0].id}#donner`}>Créer un devoir</Link>
               ) : <span className="text-xs text-[color:var(--color-encre-faible)]">Choisis un enseignement.</span>}
             </div>
           </section>

@@ -87,7 +87,7 @@ function Favori({ cours, favori }: { cours: string; favori: boolean }) {
     <form action={action} className="mt-2">
       <input type="hidden" name="cours" value={cours} />
       <input type="hidden" name="favori" value={favori ? "oui" : "non"} />
-      <button type="submit" className="inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold text-[color:var(--color-accent)]">
+      <button type="submit" className="inline-flex min-h-6 items-center gap-1.5 text-[0.8125rem] font-semibold text-[color:var(--color-accent)]">
         <Star size={14} strokeWidth={1.75} aria-hidden="true" className={favori ? "fill-current" : ""} /> {favori ? "Retirer ce cours des favoris" : "Mettre ce cours en favori"}
       </button>
     </form>
