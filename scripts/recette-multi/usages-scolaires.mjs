@@ -253,6 +253,7 @@ async function palier(modele, eleves) {
     r.push({ nom, ok: resultat.status === 200 && valide(corps), statut: resultat.status,
       octets: Buffer.byteLength(corps), ms: performance.now()-debut });
   };
+  await sql.query("select extensions.pg_stat_statements_reset()");
   await Promise.all(eleves.map(async (eleve, index) => {
     const h = Math.round(index * etalement / eleves.length);
     await pause(h);
@@ -268,6 +269,10 @@ async function palier(modele, eleves) {
       await lire(cheminDevoir(eleve) + "/preuve", "Preuve de remise", "preuve");
     }
   }));
+  const profil = await sql.query(`select substring(query from '(?:from|FROM|JOIN) "study"\\."([a-z_]+)"') as operation,
+    calls, round(total_exec_time::numeric) as total_ms, round(max_exec_time::numeric) as max_ms
+    from extensions.pg_stat_statements where query ilike '%"study".%' order by total_exec_time desc limit 12`);
+  console.log(JSON.stringify({mesure: "profil-sql", palier: eleves.length, operations: profil.rows}));
   const detail = Object.fromEntries([...new Set(r.map(x => x.nom))].map(nom => {
     const lignes = r.filter(x => x.nom === nom);
     const durees = lignes.map(x => x.ms).sort((a,b) => a-b);
