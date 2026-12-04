@@ -1,5 +1,15 @@
 # Reprise pédagogique du 3 décembre 2026 — mission #102
 
+## Actualisation du 4 décembre — anglais
+
+Après le français, **69 activités originales d'anglais** portent le catalogue à **1 485 exercices, 67 chapitres à dix, 260 sous dix et 1 785 activités encore manquantes**. Les dix chapitres d'anglais atteignent chacun dix activités : compréhension, présentation technique, argumentation, passif, discours indirect, present perfect, conditionnels, modaux, relatives et synthèse/reformulation.
+
+Les mini-documents et situations sont originaux. Les activités comprennent lecture critique de notices, inférences, analyse de données de test, rédaction, changement de point de vue, diagnostics d'erreur, choix de registre et comparaison de sens. Les corrections distinguent règles usuelles et choix contextuels ; les réponses ouvertes sont des exemples recevables, pas des formulations uniques imposées.
+
+Le [test avant](preuves/pedagogie-anglais-avant.txt) constate le manque ; [25 tests ciblés après](preuves/pedagogie-anglais-apres.txt) vérifient le seuil, les trois difficultés, les familles d'activités, les liens aux leçons, les QCM et la préservation des contenus historiques, ainsi que les filtres par voie et matière. Typecheck complet et lint ciblé réussissent. Aucune modification du schéma public ni des identifiants historiques.
+
+La [référence Éduscol langues GT](https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt), consultée le 4 décembre, distingue des objectifs linguistiques et culturels, avec des programmes étrangers applicables à tous les niveaux du lycée à la rentrée 2026-2027. Ce lot renforce l'entraînement linguistique en contexte ; **il ne constitue pas un parcours complet des axes culturels, de compréhension orale ou d'interaction**, ni une certification de niveau CECRL. Ces lacunes restent ouvertes.
+
 ## Actualisation du 4 décembre — français
 
 Le catalogue actuel compte **327 chapitres, 1 416 exercices, 57 chapitres à dix activités**. Il reste **270 chapitres sous dix et 1 854 activités manquantes**. Ce bilan remplace les compteurs historiques ci-dessous ; il inclut les 181 activités d'histoire, géographie et NSI déjà présentes à la reprise `1d950ec` et les **69 nouvelles activités de français**.

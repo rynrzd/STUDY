@@ -1,0 +1,33 @@
+✔ les dix chapitres d'anglais ont dix activités contextualisées et trois difficultés (11.3719ms)
+✔ les dix chapitres de français proposent dix activités distinctes, liées au cours (5.4132ms)
+✔ la préparation spécifique de dissertation n'est pas attribuée à l'épreuve technologique (10.1827ms)
+✔ l'enrichissement conserve les 327 leçons et chaque activité du SHA 90b5947 sans modification (41.5757ms)
+✔ chaque chapitre de mathématiques propose dix activités et les trois difficultés (3.0522ms)
+✔ inscription : histoire-géographie + première STI2D ouvre l'histoire technologique, jamais le français (12.0701ms)
+✔ parcours complet : histoire déclarée → classe créée → élève inscrit → banque d'histoire disponible (13.5906ms)
+✔ les banques de l'élève ne viennent que des cours réellement suivis, pas des cours qu'il enseigne (6.0533ms)
+✔ deux groupes d'anglais distincts ne partagent pas artificiellement la même banque (0.8389ms)
+✔ cinq nouveaux chapitres d'histoire-géographie de première technologique relient leçons et exercices (8.1115ms)
+✔ classes de première et terminale STI2D sont deux banques distinctes (11.8081ms)
+✔ une classe STI2D2 non datée n'est pas prise pour une classe de seconde (3.9681ms)
+✔ niveau choisi explicitement : STI2D2 devient première, sans ouvrir de matière étrangère (4.5226ms)
+✔ un prof multimatères n'obtient que ses banques déclarées, jamais une matière forgée (5.279ms)
+✔ les cours authentifiés priment sur les souhaits, sans révéler un cours non enseigné (1.3999ms)
+✔ sans classe renseignée, une banque disciplinaire est visible sans prétendre connaître la voie (16.9918ms)
+✔ la recherche reste confinée à la discipline et au programme sélectionnés (34.3832ms)
+✔ Rotterdam comporte une vraie leçon en plusieurs parties et dix exercices corrigés (0.5411ms)
+✔ tous les chapitres détaillés ont des exercices cohérents et des corrections disponibles (2.9273ms)
+✔ la leçon et les exercices d'une séance de Rotterdam se retrouvent dans les deux sens (11.3435ms)
+✔ l'association pédagogique refuse un chapitre d'une autre matière ou niveau (6.727ms)
+✔ l'anglais en STI2D reçoit des méthodes d'anglais et d'ETLV, jamais de français (2.864ms)
+✔ le français en première générale ou technologique garde seulement les méthodes de français (5.8768ms)
+✔ les niveaux communs priment sur les préférences privées de la banque (6.3272ms)
+✔ les classes abrégées générales et toutes les séries technologiques gardent leur niveau (0.5212ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5909.7936
