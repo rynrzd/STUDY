@@ -40,6 +40,7 @@ const passerelle = createServer((entree, sortie) => {
   const chemin = url.pathname;
   appel.set(chemin, (appel.get(chemin) ?? 0) + 1);
   if (panne === "silence" && chemin.startsWith("/rest/v1/")) return;
+  if (panne === "sessions" && chemin === "/rest/v1/rpc/auth_lire_session") return;
   if (panne === "travaux" && chemin === "/rest/v1/rpc/travaux_prendre") {
     sortie.writeHead(503, { "content-type": "application/json" }).end('{"message":"indisponible"}');
     return;
@@ -121,15 +122,16 @@ async function lire(origine, chemin, acteur, delai = 30_000) {
 const liste = "/administration/etablissements";
 const trafic = [
   ["/", undefined, "AvecStudy"],
-  ["/app/cours", "eleve-a", "Mes cours"],
-  ["/app/cours", "eleve-b", "Mes cours"],
-  ["/professeur/classes", "professeur", "Classes"],
-  ["/app/devoirs", "eleve-a", "À faire"],
+  ["/app/cours", "eleve-a", "aaaaaaaa-4444-4000-8000-000000000001", "bbbbbbbb-4444-4000-8000-000000000001"],
+  ["/app/cours", "eleve-b", "bbbbbbbb-4444-4000-8000-000000000001", "aaaaaaaa-4444-4000-8000-000000000001"],
+  ["/professeur/classes", "professeur", "Seconde 1"],
+  ["/app/devoirs", "eleve-a", "Exercice 3 - Fonctions affines"],
   ["/connexion", undefined, "Connexion"],
-  [liste, "editeur", "Établissements"],
+  [liste, "editeur", "Établissement fictif 1"],
   ["/api/v1/etat", undefined, '"etat":"ok"'],
 ];
 const quantile = (valeurs, n) => Math.round(valeurs[Math.ceil(valeurs.length * n) - 1] ?? 0);
+const contenuConforme = (texte, attendu, interdit) => texte.includes(attendu) && (!interdit || !texte.includes(interdit));
 
 async function palier(origine, utilisateurs) {
   appel.clear();
@@ -138,13 +140,15 @@ async function palier(origine, utilisateurs) {
   let pic = 0;
   const resultats = await Promise.all(Array.from({ length: utilisateurs }, async (_, i) => {
     if (etalementMs) await pause(Math.floor(i * etalementMs / utilisateurs));
-    const [chemin, acteur, attendu] = trafic[i % trafic.length];
+    const [chemin, acteur, attendu, interdit] = trafic[i % trafic.length];
     const depart = performance.now();
     actifs++;
     pic = Math.max(pic, actifs);
     try {
       const rep = await lire(origine, chemin, acteur);
-      return { chemin, statut: rep.statut, conforme: rep.statut === 200 && rep.texte.includes(attendu), ms: rep.ms, octets: rep.octets };
+      const conforme = rep.statut === 200 && contenuConforme(rep.texte, attendu, interdit);
+      const statut = rep.statut === 200 && !conforme ? "contenu-inattendu" : rep.statut;
+      return { chemin, statut, conforme, ms: rep.ms, octets: rep.octets };
     } catch (error) {
       return { chemin, statut: error?.name ?? "erreur", conforme: false, ms: performance.now() - depart, octets: 0 };
     } finally { actifs--; }
@@ -153,6 +157,7 @@ async function palier(origine, utilisateurs) {
   const erreurs = Object.groupBy(resultats.filter((r) => !r.conforme), (r) => `${r.chemin} ${r.statut}`);
   return {
     utilisateurs, pic, etalementMs, requetes: resultats.length,
+    reussies: resultats.filter((r) => r.conforme).length,
     erreurs: Object.fromEntries(Object.entries(erreurs).map(([k, v]) => [k, v.length])),
     p50Ms: quantile(durees, .5), p95Ms: quantile(durees, .95), p99Ms: quantile(durees, .99),
     requetesSeconde: Math.round(utilisateurs * 1000 / (performance.now() - debut)),
@@ -208,10 +213,31 @@ async function verifierBail() {
   const { rows: [{ id }] } = await db.query("insert into study_prive.jobs(kind, payload) values ('banc_reprise', '{}'::jsonb) returning id");
   const prendre = async (nom) => (await db.query("select * from study.travaux_prendre(array['banc_reprise'], $1, 120)", [nom])).rows[0];
   try {
-    const premier = await prendre("interrompu");
+    const processus = spawn(process.execPath, ["--input-type=module", "-e", `
+      import pg from 'pg';
+      const db = new pg.Client({ connectionString: process.env.BANC_POSTGRES });
+      await db.connect();
+      const { rows } = await db.query("select * from study.travaux_prendre(array['banc_reprise'], 'interrompu', 3)");
+      process.send(rows[0]);
+      setInterval(() => {}, 1_000);
+    `], { env: { BANC_POSTGRES: pgUrl.href }, stdio: ["ignore", "ignore", "inherit", "ipc"] });
+    let premier;
+    try {
+      premier = await Promise.race([
+        once(processus, "message").then(([ligne]) => ligne),
+        once(processus, "exit").then(() => { throw new Error("Le worker de recette s’est arrêté avant la prise du bail"); }),
+        pause(5_000, undefined, { ref: false }).then(() => { throw new Error("Prise du bail hors délai"); }),
+      ]);
+    } finally {
+      if (processus.exitCode === null && processus.signalCode === null) {
+        const fin = once(processus, "exit");
+        processus.kill("SIGKILL");
+        await fin;
+      }
+    }
     assert.equal(premier.id, id);
     assert.ok(!(await prendre("trop-tot"))?.id);
-    await db.query("update study_prive.jobs set locked_until = now() - interval '1 second' where id=$1", [id]);
+    await pause(3_100);
     const second = await prendre("reprise");
     assert.equal(second.id, id);
     assert.notEqual(premier.lease_token, second.lease_token);
@@ -220,8 +246,38 @@ async function verifierBail() {
     assert.equal(await terminer(second.lease_token), true);
     assert.ok(!(await prendre("apres-reprise"))?.id);
   } finally { await db.query("delete from study_prive.jobs where id=$1", [id]); }
-  return { bailReprisUneFois: true, ancienneConfirmationRefusee: true };
+  return { workerInterrompu: true, bailReprisUneFois: true, ancienneConfirmationRefusee: true };
 }
+
+async function verifierAdministrationNavigateur(origine) {
+  const { chromium } = await import("playwright-core");
+  const navigateur = await chromium.launch();
+  const largeurs = [390, 1280];
+  try {
+    for (const width of largeurs) {
+      const contexte = await navigateur.newContext({ viewport: { width, height: 900 } });
+      try {
+        const [nom, valeur] = cookies.get("editeur").split("=");
+        await contexte.addCookies([{ name: nom, value: valeur, domain: new URL(origine).hostname, path: "/", secure: true, httpOnly: true, sameSite: "Lax" }]);
+        const page = await contexte.newPage();
+        assert.equal((await page.goto(origine + liste)).status(), 200);
+        const fiche = page.getByRole("article").filter({ has: page.getByRole("heading", { name: "Établissement fictif 1", exact: true }) });
+        await fiche.getByRole("link", { name: "Comptes (1200)" }).press("Enter");
+        await fiche.getByText("banc.0001", { exact: true }).waitFor();
+        await fiche.getByRole("link", { name: "Suivante", exact: true }).press("Enter");
+        await fiche.getByText("banc.0051", { exact: true }).waitFor();
+        assert.equal(await fiche.getByText("banc.0001", { exact: true }).count(), 0);
+        await fiche.getByRole("link", { name: "État et accès", exact: true }).press("Enter");
+        await fiche.getByText("Créer un administrateur", { exact: true }).first().waitFor();
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        await page.getByRole("navigation", { name: "Pages des établissements" }).getByRole("link", { name: "Suivante" }).press("Enter");
+        await page.getByRole("heading", { name: "Établissement fictif 36", exact: true }).waitFor();
+      } finally { await contexte.close(); }
+    }
+    console.log(JSON.stringify({ mesure: "administration-navigateur", moteur: navigateur.version(), largeurs, navigationClavier: true, comptesPages: true, actionsEtablissement: true }));
+  } finally { await navigateur.close(); }
+}
+
 try {
   await db.connect();
   await terrain();
@@ -247,10 +303,10 @@ try {
       if (!pret) await pause(250);
     }
     assert.ok(pret, "Démarrage du build");
-    for (const [chemin, acteur, attendu] of trafic) {
+    for (const [chemin, acteur, attendu, interdit] of trafic) {
       const rep = await lire(origine, chemin, acteur);
       assert.equal(rep.statut, 200, `Échauffement ${chemin} ${acteur ?? ""}`);
-      assert.ok(rep.texte.includes(attendu), `Contenu attendu sur ${chemin} ${acteur ?? ""}`);
+      assert.ok(contenuConforme(rep.texte, attendu, interdit), `Contenu attendu sur ${chemin} ${acteur ?? ""}`);
     }
     appel.clear();
     const admin = await lire(origine, liste, "editeur");
@@ -263,9 +319,12 @@ try {
       assert.ok((await lire(origine, `${liste}?page=2`, "editeur")).texte.includes("Établissement fictif 36"));
       const comptes = await lire(origine, `${liste}?comptes=${org}&pageComptes=24`, "editeur");
       assert.ok(comptes.texte.includes("banc.1200") && !comptes.texte.includes("banc.0001"));
+      const etat = await lire(origine, `${liste}?etablissement=${org}`, "editeur");
+      assert.ok(etat.texte.includes("Créer un administrateur"), "Les actions d’établissement restent accessibles");
       const interdit = await lire(origine, liste, "eleve-a");
       assert.ok(!interdit.texte.includes("Établissement fictif"), "Pas de donnée administrative sous session élève");
     }
+    if (i === racines.length - 1 && process.env.BANC_VERIFIER_INTERFACE === "1") await verifierAdministrationNavigateur(origine);
     for (const utilisateurs of [100, 500, 1000]) {
       console.log(JSON.stringify({ build: i + 1, mesure: "charge", ...await palier(origine, utilisateurs) }));
       await pause(750);
@@ -293,7 +352,17 @@ try {
       panne = null;
       await pause(3_100);
       assert.equal((await lire(origine, "/api/v1/etat")).statut, 200);
+      const cours = trafic[1];
+      panne = "sessions";
+      const sessionDegradee = await lire(origine, cours[0], cours[1], 9_000);
+      assert.equal(sessionDegradee.statut, 307);
+      assert.ok(!sessionDegradee.texte.includes(cours[2]));
+      panne = null;
+      const sessionRetablie = await lire(origine, cours[0], cours[1]);
+      assert.equal(sessionRetablie.statut, 200);
+      assert.ok(contenuConforme(sessionRetablie.texte, cours[2], cours[3]));
       console.log(JSON.stringify({ mesure: "reprise", file503: true, repriseFile200: true, delaiSondePanneMs: Math.round(degrade.ms), repriseSonde200: true,
+        delaiSessionPanneMs: Math.round(sessionDegradee.ms), espacePriveFerme: true, sessionRetablie: true,
         ...await verifierPanneAuth(env), ...await verifierBail() }));
     }
     await arreter();
