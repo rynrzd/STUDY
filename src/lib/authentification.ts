@@ -257,9 +257,11 @@ export async function tenterConnexion(
 
   if (identite === null) {
     // Identifiant inconnu : on consomme le même travail qu'un cas réel.
-    await fournisseur
-      .verifierSecret(`inconnu-${options.codeEtablissement}`, options.secret)
-      .catch(() => undefined);
+    try {
+      await fournisseur.verifierSecret(`inconnu-${options.codeEtablissement}`, options.secret);
+    } catch {
+      return { reussi: false, motif: "service_indisponible" };
+    }
     await depot.enregistrerEchec(null, options.codeEtablissement);
     return REFUS_GENERIQUE;
   }

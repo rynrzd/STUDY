@@ -154,7 +154,7 @@ export class DepotSupabase implements DepotAuthentification {
   async lireSession(empreinte: Buffer): Promise<LigneSession | null> {
     const { data, error } = await this.client().rpc("auth_lire_session", {
       p_empreinte: enHexa(empreinte),
-    });
+    }).abortSignal(AbortSignal.timeout(3_000));
 
     if (error !== null) {
       journaliser("lecture_session", error.code);
@@ -309,7 +309,7 @@ function journaliser(contexte: string, code: string | undefined): void {
 export async function purgerTentatives(): Promise<number | null> {
   const { data, error } = await clientExploitation("purge_des_tentatives").rpc(
     "auth_purger_tentatives",
-  );
+  ).abortSignal(AbortSignal.timeout(2_000));
 
   if (error !== null) {
     journaliser("purge_tentatives", error.code);
