@@ -60,7 +60,7 @@ export default async function PageDevoirEleve({
   }
 
   const [cours, remise, commune, faits] = await Promise.all([
-    coursDeLEleve(jeton),
+    coursDeLEleve(jeton, leDevoir.cours),
     maRemise(jeton, identifiant),
     // Rend `null` avant publication : la politique RLS ne descend une
     // correction commune que publiée. L'élève n'apprend donc même pas qu'une

@@ -45,45 +45,27 @@ export default async function PageDevoirsEleve() {
   // Les états de remise en un seul aller-retour : une requête par devoir
   // multiplierait les allers-retours sans rien apporter.
   const client = clientUtilisateur(jeton);
-  const { data: copies } = await client
+  const { data: copies, error } = await client
     .from("submissions")
-    .select("assignment_id, state")
-    .in(
-      "assignment_id",
-      devoirs.map((d) => d.id),
-    );
+    .select("assignment_id, state, versions:submission_versions!submission_versions_submission_fk(retours:feedback!feedback_version_fk(published_at))")
+    .eq("profile_id", personne.profileId)
+    .in("assignment_id", devoirs.map((d) => d.id))
+    .not("versions.retours.published_at", "is", null);
+  if (error) throw new Error("Lecture des remises indisponible");
 
-  const parDevoir = new Map(
-    ((copies ?? []) as { assignment_id: string; state: EtatRemise }[]).map((c) => [
-      c.assignment_id,
-      c.state,
-    ]),
-  );
-
-  const { data: retours } = await client
-    .from("feedback")
-    .select("submission_version_id, published_at")
-    .not("published_at", "is", null);
-
-  const corriges = new Set(
-    ((retours ?? []) as { submission_version_id: string }[]).map((r) => r.submission_version_id),
-  );
-
-  const { data: versions } = await client
-    .from("submission_versions")
-    .select("id, submission_id")
-    .in("id", [...corriges]);
-
-  const copiesCorrigees = new Set(
-    ((versions ?? []) as { submission_id: string }[]).map((v) => v.submission_id),
-  );
-
-  const { data: sesCopies } = await client.from("submissions").select("id, assignment_id");
-  const devoirsCorriges = new Set(
-    ((sesCopies ?? []) as { id: string; assignment_id: string }[])
-      .filter((c) => copiesCorrigees.has(c.id))
-      .map((c) => c.assignment_id),
-  );
+  interface Copie {
+    assignment_id: string;
+    state: EtatRemise;
+    versions: { retours: { published_at: string } | { published_at: string }[] | null }[];
+  }
+  const parDevoir = new Map<string, EtatRemise>();
+  const devoirsCorriges = new Set<string>();
+  for (const copie of (copies ?? []) as unknown as Copie[]) {
+    parDevoir.set(copie.assignment_id, copie.state);
+    if (copie.versions.some(({ retours }) =>
+      Array.isArray(retours) ? retours.length > 0 : retours?.published_at != null
+    )) devoirsCorriges.add(copie.assignment_id);
+  }
 
   const lignes: Ligne[] = devoirs.map((devoir) => ({
     devoir,
