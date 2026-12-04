@@ -4,6 +4,7 @@ import { clientExploitation } from "./supabase-serveur.ts";
 
 const DELAI_MS = 2500;
 const CACHE_PUBLIC_MS = 15_000;
+const CACHE_PANNE_MS = 3_000;
 export const SEUIL_RETARD_MINUTES = 15;
 
 type EtatFile =
@@ -29,7 +30,7 @@ async function sonderBase(): Promise<boolean> {
 export async function etatPublic(): Promise<boolean> {
   if (cachePublic && Date.now() < cachePublic.expireLe) return cachePublic.ok;
   lectureEnCours ??= sonderBase().then((ok) => {
-    cachePublic = { ok, expireLe: Date.now() + CACHE_PUBLIC_MS };
+    cachePublic = { ok, expireLe: Date.now() + (ok ? CACHE_PUBLIC_MS : CACHE_PANNE_MS) };
     return ok;
   }).finally(() => { lectureEnCours = undefined; });
   return lectureEnCours;

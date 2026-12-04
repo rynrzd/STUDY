@@ -49,7 +49,7 @@ async function etablirTerrain() {
   const marque = randomBytes(6).toString("hex");
   const ecole = async (label, suffixe) => {
     const { id } = await ligne(`insert into study.organizations(slug,public_code,name,legal_kind,state)
-      values ($1,$2,$3,'public','actif') returning id`, [`restauration-${suffixe}-${marque}`, `RES${suffixe}${marque}`, label]);
+      values ($1,$2,$3,'public','actif') returning id`, [`restauration-${suffixe.toLowerCase()}-${marque}`, `RES${suffixe}${marque.toUpperCase()}`, label]);
     return id;
   };
   const id = await ecole("Lycée fictif à restaurer", "A");
