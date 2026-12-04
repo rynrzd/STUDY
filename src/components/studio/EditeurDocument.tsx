@@ -164,17 +164,22 @@ export function EditeurDocument({ initial }: { initial: DocumentInitial }) {
     <div className="flex w-full min-w-0 max-w-full min-h-[calc(100dvh-108px)] flex-col overflow-x-clip">
       {/* ---- Barre de titre ------------------------------------------- */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[color:var(--color-bordure)] pb-4">
-        <div className="min-w-0">
+        <div className="min-w-0 flex-[1_1_24rem]">
           <label className="sr-only" htmlFor="titre-document">
             Titre du cours
           </label>
-          <input
+          <textarea
             id="titre-document"
             value={document.titre}
+            rows={2}
+            maxLength={120}
+            onKeyDown={(evenement) => {
+              if (evenement.key === "Enter" && !evenement.nativeEvent.isComposing) evenement.preventDefault();
+            }}
             onChange={(evenement) =>
-              changerDocument({ ...document, titre: evenement.target.value.slice(0, 120) })
+              changerDocument({ ...document, titre: evenement.target.value.replace(/\r?\n/gu, " ") })
             }
-            className="w-full max-w-[34rem] border-0 bg-transparent p-0 text-[length:var(--text-h1-app)] font-bold leading-[var(--text-h1-app--line-height)] tracking-[-0.02em] outline-none focus-visible:underline"
+            className="block min-h-11 w-full resize-none border-0 bg-transparent p-0 text-[length:var(--text-h1-app)] font-bold leading-[var(--text-h1-app--line-height)] tracking-[-0.02em] [field-sizing:content]"
           />
           <p className="m-0 mt-1 text-[length:var(--text-aide)] text-[color:var(--color-encre-tres-faible)]">
             <Indicateur etat={sauvegarde} />
@@ -227,7 +232,7 @@ export function EditeurDocument({ initial }: { initial: DocumentInitial }) {
       ) : null}
 
       {/* ---- Onglets de repli, sous 1024 px ---------------------------- */}
-      {!comparaison ? <div role="tablist" aria-label="Panneaux" className="atelier-studio-onglets mt-4 flex gap-1 lg:hidden">
+      {!comparaison ? <div role="group" aria-label="Panneaux du Studio" className="atelier-studio-onglets mt-4 flex flex-wrap gap-1 lg:hidden">
         {(
           [
             ["resultat", "Nouveau rendu"],
@@ -238,10 +243,10 @@ export function EditeurDocument({ initial }: { initial: DocumentInitial }) {
           <button
             key={cle}
             type="button"
-            role="tab"
-            aria-selected={panneau === cle}
+            aria-pressed={panneau === cle}
+            aria-controls={`studio-panneau-${cle}`}
             onClick={() => setPanneau(cle)}
-            className={`min-h-9 rounded-[var(--radius-champ)] px-3.5 text-[length:var(--text-tableau)] ${
+            className={`min-h-11 rounded-[var(--radius-champ)] px-3.5 text-[length:var(--text-tableau)] ${
               panneau === cle
                 ? "bg-[color:var(--color-rose-clair)] font-semibold text-[color:var(--color-accent)]"
                 : "text-[color:var(--color-encre-faible)]"
@@ -271,6 +276,7 @@ export function EditeurDocument({ initial }: { initial: DocumentInitial }) {
       <div className={`mt-5 grid min-w-0 w-full flex-1 grid-cols-[minmax(0,1fr)] gap-6 lg:items-start ${comparaison ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]" : "lg:grid-cols-[220px_minmax(0,1fr)_240px]"}`}>
         {/* Original */}
         <aside
+          id="studio-panneau-original"
           ref={documentSource}
           tabIndex={-1}
           className={`min-w-0 max-w-full lg:sticky lg:top-24 lg:max-h-[calc(100dvh-160px)] lg:overflow-y-auto ${!comparaison && panneau !== "original" ? "max-lg:hidden" : ""}`}
@@ -304,7 +310,7 @@ export function EditeurDocument({ initial }: { initial: DocumentInitial }) {
         </aside>
 
         {/* Document mis en page */}
-        <div className={`min-w-0 ${!comparaison && panneau !== "resultat" ? "max-lg:hidden" : ""}`}>
+        <div id="studio-panneau-resultat" className={`min-w-0 ${!comparaison && panneau !== "resultat" ? "max-lg:hidden" : ""}`}>
           {comparaison ? <h2 className="titre-bloc m-0 mb-3 font-bold">Version AvecStudy · après</h2> : null}
           <div className="min-w-0 overflow-hidden rounded-[var(--radius-carte)] border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-3 shadow-[var(--shadow-flottant)] sm:p-7">
             <div key={reglages.modele} className="studio-apercu-entree">
@@ -317,6 +323,7 @@ export function EditeurDocument({ initial }: { initial: DocumentInitial }) {
 
         {/* Présentation */}
         <aside
+          id="studio-panneau-reglages"
           className={comparaison ? "hidden" : `lg:sticky lg:top-24 ${panneau !== "reglages" ? "max-lg:hidden" : ""}`}
         >
           <h2 className="titre-bloc m-0 font-bold">

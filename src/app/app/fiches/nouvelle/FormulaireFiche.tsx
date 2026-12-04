@@ -15,7 +15,7 @@ const FORMATS = [
 
 function Pastille({ n }: { n: number }) {
   return (
-    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[color:var(--color-accent)] text-[0.875rem] font-extrabold text-white" aria-hidden="true">
+    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[color:var(--color-accent)] text-[0.875rem] font-extrabold text-[color:var(--color-sur-accent)]" aria-hidden="true">
       {n}
     </span>
   );

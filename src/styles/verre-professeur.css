@@ -253,7 +253,7 @@
     white-space: normal;
     transition: background 240ms ease, color 240ms ease, box-shadow 260ms ease;
   }
-  .app-coque[data-espace="professeur"] .atelier-studio-onglets [aria-selected="true"] {
+  .app-coque[data-espace="professeur"] .atelier-studio-onglets [aria-pressed="true"] {
     background: var(--color-rose-clair);
     box-shadow: inset 0 1px #fff, 0 5px 14px -11px rgba(70,40,55,.3);
   }
@@ -426,5 +426,33 @@
   [data-effets="reduits"] .app-coque[data-espace="professeur"] .bouton::after,
   [data-effets="desactives"] .app-coque[data-espace="professeur"] .bouton::after {
     display: none;
+  }
+}
+
+@layer components {
+  @media screen and (prefers-color-scheme: dark) {
+    :root .app-coque[data-espace="professeur"] {
+      --verre-fond: var(--color-surface);
+      --verre-fond-rose: var(--color-surface-douce);
+      --verre-bord: var(--color-bordure);
+      --verre-ombre: var(--shadow-flottant);
+      background: var(--color-fond);
+    }
+
+    :root .app-coque[data-espace="professeur"] :is(
+      .atelier-hero,
+      .atelier-actions-mobile li:first-child .carte-chiffre,
+      .atelier-classes-navigation a[aria-current="page"],
+      .atelier-studio-chemin--accent,
+      .atelier-reglages-lien[aria-current="page"]
+    ) {
+      background: var(--color-surface-douce);
+      border-color: var(--color-bordure);
+      box-shadow: var(--verre-ombre);
+    }
+
+    :root .app-coque[data-espace="professeur"] .atelier-reglages-navigation {
+      background: var(--color-surface);
+    }
   }
 }

@@ -79,7 +79,7 @@ export const COMPLEMENTS_LA:readonly ComplementChapitre[]=[
 ["Traduis ‘Milites pugnantes videt’ ; miles = soldat.","Il voit les soldats qui combattent, ou les soldats combattant. Pugnantes s'accorde avec milites à l'accusatif pluriel.","Le verbe videt identifie ici l'objet."],
 ["Le participe présent exprime-t-il toujours le présent du moment où parle le narrateur ?","Non : il exprime généralement la simultanéité avec l'action principale. Dans un récit passé, il peut se traduire par une relative à l'imparfait.","Analyse le rapport temporel relatif."],
 ["Corrige l'accord dans ‘Puella cantantem venit’.","‘Puella cantans venit.’ Puella est nominatif singulier sujet ; le participe doit également être au nominatif singulier.","Accorde au nom qualifié, pas à une traduction française."],
-["Pourquoi traduire toujours un participe par ‘en ...ant’ peut-il être maladroit ?","Selon sa fonction, une relative ou une proposition circonstancielle rend mieux le sens. Il faut conserver accord, simultanéité et rapport logique sans traduction mécanique.","Compare plusieurs formulations françaises fidèles."],
+["Pourquoi traduire toujours un participe par ‘en ...ant’ peut-il être maladroit ?","Selon sa fonction, une relative ou une proposition circonstancielle rend mieux le sens. Il faut conserver accord, simultanéité et rapport logique sans traduction mécanique.","Compare plusieurs formulations françaises fidèles.","redaction",1],
 ]],
 ["la-1-datif",[
 ["Dans ‘Puella amico rosam dat’, identifie le destinataire.","Amico est datif singulier : la jeune fille donne une rose à un ami. Rosam est l'objet donné.","Distingue ce qui est donné et à qui."],

@@ -3,8 +3,23 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {createHash} from "node:crypto";
 import {RESSOURCES_BANQUE} from "../../src/lib/banque-informations.ts";
-import {PARCOURS_BANQUE} from "../../src/lib/banque-parcours.ts";
+import {PARCOURS_BANQUE, type ExerciceBanque} from "../../src/lib/banque-parcours.ts";
 const h=(x:unknown)=>createHash("sha256").update(JSON.stringify(x)).digest("hex");
+
+function empreinteHistorique(exercice: ExerciceBanque): string {
+  if (exercice.id === "maths-t-exponentielle-revision-signe-derivee-composee") {
+    assert.equal(exercice.partieId, "partie-1");
+    return h({ ...exercice, partieId: "partie-2" });
+  }
+  if (exercice.id === "svt-t-selection-revision-svt-replicats") {
+    const nouveau = "la fréquence d'un allèle augmente dans certains petits lots témoins et diminue dans d'autres. Dans des lots soumis au même milieu contraignant, elle augmente régulièrement.";
+    const ancien = "un allèle augmente dans des directions variables parmi plusieurs petits lots, mais augmente régulièrement sous un même milieu contraignant.";
+    assert.ok(exercice.enonce.includes(nouveau));
+    return h({ ...exercice, enonce: exercice.enonce.replace(nouveau, ancien) });
+  }
+  return h(exercice);
+}
+
 test("#105 conserve intégralement les 327 fiches, leçons et 1347 exercices de la tête #102",()=>{
  const socle=JSON.parse(readFileSync(new URL("../fixtures/pedagogie-adaptative/socle-1d950ec.json",import.meta.url),"utf8"));
  assert.equal(Object.keys(socle.exercices).length,1347);
@@ -15,7 +30,7 @@ test("#105 conserve intégralement les 327 fiches, leçons et 1347 exercices de 
  }
  for(const {exercices,...p} of PARCOURS_BANQUE){
   assert.equal(h(p),socle.lecons[p.ressourceId],p.ressourceId);
-  for(const e of exercices)if(socle.exercices[e.id])assert.equal(h(e),socle.exercices[e.id],e.id);
+  for(const e of exercices)if(socle.exercices[e.id])assert.equal(empreinteHistorique(e),socle.exercices[e.id],e.id);
  }
  const actuels=new Map(PARCOURS_BANQUE.flatMap(p=>p.exercices.map(e=>[e.id,e])));
  for(const id of Object.keys(socle.exercices))assert.ok(actuels.has(id),id);
@@ -102,5 +117,26 @@ test("l’intégration conserve les 327 fiches, leçons et 1689 activités de la
  for(const r of RESSOURCES_BANQUE)assert.equal(h(r),socle.fiches[r.id],r.id);
  const actuels=new Map(PARCOURS_BANQUE.flatMap(p=>p.exercices.map(e=>[e.id,e])));
  for(const parcours of PARCOURS_BANQUE){const {exercices: _exercices,...p}=parcours;assert.equal(h(p),socle.lecons[p.ressourceId],p.ressourceId); }
- for(const [id,empreinte] of Object.entries(socle.exercices)){assert.ok(actuels.has(id),id);assert.equal(h(actuels.get(id)),empreinte,id);}
+ for(const [id,empreinte] of Object.entries(socle.exercices)){const exercice=actuels.get(id);assert.ok(exercice,id);assert.equal(empreinteHistorique(exercice),empreinte,id);}
+});
+
+test("les activités corrigées renvoient à la partie qui traite la notion demandée", () => {
+  const passages = {
+    "es-t-conectores-argumentacion-revision-105-4": "partie-3",
+    "de-t-relative-saetze-revision-105-7": "partie-2",
+    "si-t-asservissement-erreur-revision-105-2": "partie-2",
+    "sti2d-t-reseau-fonctionnel-revision-105-4": "partie-3",
+    "sc-1-age-terre-revision-105-4": "partie-2",
+    "snt-2-droit-image-traces-revision-105-7": "partie-2",
+    "hlp-t-limites-humain-revision-105-4": "partie-2",
+    "ll-t-postcolonial-reading-revision-105-7": "partie-2",
+    "la-t-participe-present-revision-105-7": "partie-2",
+    "tech-maintenance-diagnostic-revision-105-7": "partie-2",
+    "management-t-changement-revision-105-4": "partie-2",
+    "itec-t-ergonomie-revision-105-4": "partie-2",
+  };
+  const exercices = new Map(PARCOURS_BANQUE.flatMap((p) => p.exercices.map((e) => [e.id, e])));
+  for (const [id, partie] of Object.entries(passages)) {
+    assert.equal(exercices.get(id)?.partieId, partie, id);
+  }
 });

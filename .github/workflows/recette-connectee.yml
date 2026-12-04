@@ -5,13 +5,19 @@ on:
   push:
     branches: [codex/qualite-lancement-v1, codex/integration-105-106]
   workflow_dispatch:
+    inputs:
+      reception_utilisateur:
+        description: Rejouer les parcours connectés et les régressions d’expérience
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
-  group: recette-connectee-${{ github.ref }}
+  group: recette-connectee-${{ github.ref }}-${{ inputs.reception_utilisateur && github.sha || 'standard' }}
   cancel-in-progress: true
 jobs:
   performance-locale:
+    if: ${{ !inputs.reception_utilisateur }}
     name: Budgets publics sur build de production
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -74,6 +80,7 @@ jobs:
       SITE_BASE: http://127.0.0.1:3102
       NAVIGATEUR_RECETTE: chromium
       STUDY_ENV_ISOLE: "1"
+      RECEPTION_UTILISATEUR: ${{ inputs.reception_utilisateur }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -94,7 +101,11 @@ jobs:
             sleep 2
           done
           curl --silent --fail "$SITE_BASE/connexion" > /dev/null
-          node --test --test-concurrency=1 "tests/navigateur/*.test.mjs" | tee tests/.tmp/navigateur/resultats.txt
+          if [ "$RECEPTION_UTILISATEUR" = true ]; then
+            node --test --test-concurrency=1 tests/navigateur/themes.test.mjs tests/navigateur/banque-passage.test.mjs | tee tests/.tmp/navigateur/resultats.txt
+          else
+            node --test --test-concurrency=1 "tests/navigateur/*.test.mjs" | tee tests/.tmp/navigateur/resultats.txt
+          fi
       - name: Rapport de la suite navigateur
         if: always()
         uses: actions/upload-artifact@v4
@@ -145,6 +156,7 @@ jobs:
             tests/.tmp/design/
           if-no-files-found: warn
   audit-dependances:
+    if: ${{ !inputs.reception_utilisateur }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -181,6 +193,7 @@ jobs:
     timeout-minutes: 90
     env:
       NEXT_TELEMETRY_DISABLED: "1"
+      RECEPTION_UTILISATEUR: ${{ inputs.reception_utilisateur }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -213,6 +226,7 @@ jobs:
           node scripts/recette-isolee/lancer.mjs -- node scripts/migrations.mjs --verifier | tee tests/.tmp/rapports/migrations-idempotence.txt
           node scripts/recette-isolee/lancer.mjs -- node scripts/provisionner-buckets.mjs --appliquer | tee tests/.tmp/rapports/buckets.txt
       - name: Auth et Storage réels, accès croisés et révocation
+        if: ${{ !inputs.reception_utilisateur }}
         run: |
           set -o pipefail
           node scripts/recette-isolee/lancer.mjs -- node --conditions=react-server scripts/recette-finale/auth-storage.mjs | tee tests/.tmp/rapports/auth-storage.txt
@@ -222,6 +236,7 @@ jobs:
           node node_modules/playwright-core/cli.js install --with-deps chromium
           node scripts/recette-isolee/lancer.mjs -- node node_modules/next/dist/bin/next build > tests/.tmp/rapports/build.txt 2>&1
       - name: Sauvegarde, perte et restauration Auth et Storage synthétiques
+        if: ${{ !inputs.reception_utilisateur }}
         run: |
           set -o pipefail
           node scripts/recette-isolee/lancer.mjs -- node scripts/recette-finale/restauration-locale.mjs | tee tests/.tmp/rapports/restauration.txt
@@ -244,7 +259,9 @@ jobs:
         if: ${{ !cancelled() && steps.serveur.outcome == 'success' }}
         run: |
           set -o pipefail
-          node scripts/recette-isolee/lancer.mjs -- node --conditions=react-server scripts/recette/connectee.mjs | tee tests/.tmp/rapports/connectee.txt
+          options=()
+          if [ "$RECEPTION_UTILISATEUR" = true ]; then options+=(--experience); fi
+          node scripts/recette-isolee/lancer.mjs -- node --conditions=react-server scripts/recette/connectee.mjs "${options[@]}" | tee tests/.tmp/rapports/connectee.txt
       - name: Parcours adaptatifs et compatibilité des remises
         timeout-minutes: 30
         if: ${{ !cancelled() && steps.serveur.outcome == 'success' }}
@@ -253,7 +270,7 @@ jobs:
           node scripts/recette-isolee/lancer.mjs -- node --conditions=react-server scripts/pedagogie-adaptative/connectee.mjs | tee tests/.tmp/rapports/adaptatif.txt
           node scripts/recette-isolee/lancer.mjs -- node --conditions=react-server scripts/pedagogie-adaptative/compatibilite-remises.mjs | tee tests/.tmp/rapports/compatibilite-remises.txt
       - name: Fidélité des exports Studio et limites documentaires
-        if: ${{ !cancelled() && steps.serveur.outcome == 'success' }}
+        if: ${{ !inputs.reception_utilisateur && !cancelled() && steps.serveur.outcome == 'success' }}
         run: |
           set -o pipefail
           node --conditions=react-server scripts/pedagogie-adaptative/studio.mjs | tee tests/.tmp/rapports/studio.txt

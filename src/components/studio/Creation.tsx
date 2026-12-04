@@ -67,7 +67,7 @@ export function NouvelleSeance({
         <button
           type="button"
           data-testid="ouvrir-nouvelle-seance"
-          className="group flex min-w-0 flex-row flex-wrap items-center gap-2 rounded-2xl motion-safe:transition-transform motion-safe:active:scale-[0.98] border border-[color:var(--color-accent)] bg-white p-4 text-left transition-colors hover:bg-[color:var(--color-rose-clair)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent)] sm:p-5"
+          className="group flex min-w-0 flex-row flex-wrap items-center gap-2 rounded-2xl motion-safe:transition-transform motion-safe:active:scale-[0.98] border border-[color:var(--color-accent)] bg-[color:var(--color-surface)] p-4 text-left transition-colors hover:bg-[color:var(--color-rose-clair)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent)] sm:p-5"
           onClick={() => { setMode("ecrire"); setOuvert(true); }}
         >
           <span className="grid size-10 place-items-center rounded-xl bg-[color:var(--color-rose-clair)] text-[color:var(--color-accent)]"><PenLine size={21} aria-hidden="true" /></span>
@@ -76,7 +76,7 @@ export function NouvelleSeance({
         </button>
         <button
           type="button"
-          className="flex min-w-0 flex-row flex-wrap items-center gap-2 rounded-2xl motion-safe:transition-transform motion-safe:active:scale-[0.98] border border-[color:var(--color-bordure)] bg-white p-4 text-left transition-colors hover:border-[color:var(--color-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent)] sm:p-5"
+          className="flex min-w-0 flex-row flex-wrap items-center gap-2 rounded-2xl motion-safe:transition-transform motion-safe:active:scale-[0.98] border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-4 text-left transition-colors hover:border-[color:var(--color-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent)] sm:p-5"
           onClick={() => { setMode("pdf"); setOuvert(true); }}
         >
           <span className="grid size-10 place-items-center rounded-xl bg-[color:var(--color-rose-clair)] text-[color:var(--color-accent)]"><FileText size={21} aria-hidden="true" /></span>
@@ -85,7 +85,7 @@ export function NouvelleSeance({
         </button>
         <Link
           href="/professeur/studio#depot"
-          className="flex min-w-0 flex-row flex-wrap items-center gap-2 rounded-2xl motion-safe:transition-transform motion-safe:active:scale-[0.98] border border-[color:var(--color-bordure)] bg-white p-4 text-left no-underline transition-colors hover:border-[color:var(--color-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent)] sm:p-5"
+          className="flex min-w-0 flex-row flex-wrap items-center gap-2 rounded-2xl motion-safe:transition-transform motion-safe:active:scale-[0.98] border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-4 text-left no-underline transition-colors hover:border-[color:var(--color-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent)] sm:p-5"
         >
           <span className="grid size-10 place-items-center rounded-xl bg-[color:var(--color-rose-clair)] text-[color:var(--color-accent)]"><FileUp size={21} aria-hidden="true" /></span>
           <span className="text-base font-bold">Transformer un document</span>
@@ -112,7 +112,7 @@ export function NouvelleSeance({
     <form
       action={action}
       data-testid="seance-nouvelle"
-      className="w-full min-w-0 rounded-2xl border border-[color:var(--color-bordure)] bg-white p-4 sm:p-6"
+      className="w-full min-w-0 rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-4 sm:p-6"
     >
       <input type="hidden" name="cours" value={cours} />
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
@@ -173,7 +173,7 @@ export function NouvelleSeance({
           {chapitreSuggere ? <button
             type="button"
             onClick={() => setChapitreChoisi(chapitreSuggere.id)}
-            className="mt-2 w-full rounded-xl border border-[color:var(--color-accent)] bg-white px-4 py-3 text-left text-sm font-medium text-[color:var(--color-accent)] transition-colors hover:bg-[color:var(--color-rose-clair)]"
+            className="mt-2 w-full rounded-xl border border-[color:var(--color-accent)] bg-[color:var(--color-surface)] px-4 py-3 text-left text-sm font-medium text-[color:var(--color-accent)] transition-colors hover:bg-[color:var(--color-rose-clair)]"
           >
             Ce chapitre existe déjà : « {chapitreSuggere.label} ». Le réutiliser
           </button> : null}
@@ -206,7 +206,7 @@ export function NouveauChapitre({ cours }: { cours: string }) {
     <form
       action={action}
       data-testid="chapitre-nouveau"
-      className="min-w-0 rounded-xl border border-[color:var(--color-bordure)] bg-white p-4"
+      className="min-w-0 rounded-xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-4"
     >
       <h2 className="titre-bloc m-0 font-bold">
         Nouveau chapitre

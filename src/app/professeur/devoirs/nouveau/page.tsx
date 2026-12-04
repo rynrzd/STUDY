@@ -53,7 +53,7 @@ export default async function NouveauDevoir({ searchParams }: { searchParams: Pr
           idempotenceCreation={randomUUID()}
         />
       ) : (
-        <p className="rounded-xl border border-[color:var(--color-bordure)] bg-white p-5">Tu n&apos;as pas encore de cours attribué. <Link href="/professeur/classes">Voir mes classes</Link>.</p>
+        <p className="rounded-xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-5">Tu n&apos;as pas encore de cours attribué. <Link href="/professeur/classes">Voir mes classes</Link>.</p>
       )}
     </div>
   );

@@ -114,6 +114,12 @@ try {
     }));
     verifier(`inscription/${largeur}: libellés classe et matière non tronqués`, libelles.every((champ) => champ.largeurTexte <= champ.disponible + 1), libelles);
     verifier(`inscription/${largeur}: STI2D2 technologique`, /programme technologique/u.test(await page.locator("main").innerText()));
+    if (largeur === 390) {
+      await page.locator("#classe-0").fill("Première professionnelle");
+      verifier("inscription/390: voie professionnelle reconnue",
+        await page.getByText("Mathématiques · Première professionnelle · voie professionnelle", { exact: true }).isVisible());
+      await page.locator("#classe-0").fill("Première STI2D2");
+    }
     const cibles = await page.locator('main button[aria-label^="Revenir"], main button[aria-label^="Retirer"], main button[aria-label^="Afficher"], main button').evaluateAll((elements) => elements.filter((e) => /Revenir|Retirer|Afficher|Ajouter/u.test(e.getAttribute("aria-label") ?? e.textContent)).filter((e) => e.getBoundingClientRect().width > 0 && !e.closest('[inert]')).map((e) => ({ nom: e.getAttribute("aria-label") ?? e.textContent.trim(), largeur: e.getBoundingClientRect().width, hauteur: e.getBoundingClientRect().height })));
     verifier(`inscription/${largeur}: cibles tactiles 44px`, cibles.every((e) => e.largeur >= 44 && e.hauteur >= 44), cibles);
     await page.screenshot({ path: fileURLToPath(new URL(`classes-${largeur}.png`, dossier)), fullPage: true });

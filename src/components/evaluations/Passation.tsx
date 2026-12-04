@@ -252,7 +252,7 @@ export function Passation({
             onClick={() => setIndex(i)}
             aria-current={i === index ? "step" : undefined}
             aria-label={`Question ${i + 1}${repondue(s, reponses[s.question_id]) ? ", répondue" : ", sans réponse"}`}
-            className={`grid h-10 w-10 place-items-center rounded-full border text-[0.875rem] font-bold ${i === index ? "border-[color:var(--color-accent)] bg-[color:var(--color-accent)] text-white" : repondue(s, reponses[s.question_id]) ? "border-[color:var(--color-accent)] bg-[color:var(--color-rose-clair)]" : "border-[color:var(--color-bordure-forte)] bg-[color:var(--color-surface)]"}`}
+            className={`grid h-10 w-10 place-items-center rounded-full border text-[0.875rem] font-bold ${i === index ? "border-[color:var(--color-accent)] bg-[color:var(--color-accent)] text-[color:var(--color-sur-accent)]" : repondue(s, reponses[s.question_id]) ? "border-[color:var(--color-accent)] bg-[color:var(--color-rose-clair)]" : "border-[color:var(--color-bordure-forte)] bg-[color:var(--color-surface)]"}`}
           >
             {i + 1}
           </button>
