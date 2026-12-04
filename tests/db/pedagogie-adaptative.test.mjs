@@ -97,3 +97,63 @@ test("#105 — agrégats : pas de faux échec, cinq participants requis, refus i
   mesure=(await mesurer(ACTEURS.profMartin)).find(m=>m.notion_id===notion);
   assert.equal(mesure.masque,true); assert.equal(mesure.participants,null);
 });
+
+test("#105 — historique par notion : 600 réponses ailleurs ne masquent ni difficulté ni rédaction non évaluée",async t=>{
+  const db=await baseDeTest();t.after(()=>db.close());
+  const rare=await preparerRevisionLina(db),frequente=await preparerRevisionLina(db);
+  // Chargement synthétique en propriétaire du banc : contourne uniquement le
+  // débit métier pour construire un historique représentatif de plusieurs mois.
+  await db.query(`insert into study.tentatives(organization_id,profile_id,exercice_version_id,client_attempt_id,reponse,correct,created_at)
+    select $1,$2,$3,gen_random_uuid(),'{"index":1}',true,now()-interval '2 days'`,[ACTEURS.lyceeA,ACTEURS.eleveA1Lina,rare.versions[0]]);
+  await db.query(`insert into study.tentatives(organization_id,profile_id,exercice_version_id,client_attempt_id,reponse,correct,created_at)
+    select $1,$2,$3,gen_random_uuid(),'{"index":0}',false,now()-s*interval '1 minute' from generate_series(1,600)s`,[ACTEURS.lyceeA,ACTEURS.eleveA1Lina,frequente.versions[0]]);
+  await db.query(`insert into study.tentatives(organization_id,profile_id,exercice_version_id,client_attempt_id,reponse,correct,created_at)
+    select $1,$2,$3,gen_random_uuid(),'{"texte":"rédaction"}',null,now()-s*interval '1 second' from generate_series(1,12)s`,[ACTEURS.lyceeA,ACTEURS.eleveA1Lina,frequente.versions[2]]);
+  const observer=qui=>lirePour(db,qui,"select * from study.pedagogie_observations($1::uuid[])",[[rare.notion,frequente.notion]]);
+  const lignes=await observer(ACTEURS.eleveA1Lina);
+  assert.equal(lignes.filter(l=>l.notion_id===rare.notion).length,1);
+  assert.equal(lignes.filter(l=>l.notion_id===frequente.notion&&l.correct===false).length,8);
+  assert.equal(lignes.filter(l=>l.correct===null).length,8);
+  assert.equal((await observer(ACTEURS.eleveA1Rayan)).length,0);
+  await db.query(`insert into study.tentatives(organization_id,profile_id,exercice_version_id,client_attempt_id,reponse,correct,created_at)
+    values($1,$2,$3,gen_random_uuid(),'{}',false,now()+interval '1 day')`,[ACTEURS.lyceeA,ACTEURS.eleveA1Lina,frequente.versions[0]]);
+  const activites=await lirePour(db,ACTEURS.eleveA1Lina,"select * from study.pedagogie_activites()");
+  const cible=activites.find(a=>a.version_id===frequente.versions[0]);
+  assert.equal(Number(cible.essais),600);assert.ok(cible.derniere);
+  await doitEchouer(()=>lirePour(db,ACTEURS.eleveA1Lina,"select * from study.pedagogie_observations($1::uuid[])",[Array(51).fill(rare.notion)]));
+  await doitEchouer(()=>lirePour(db,ACTEURS.eleveA1Lina,"select * from study.pedagogie_activites(null,101)"));
+  await lirePour(db,ACTEURS.profMartin,"update study.exercices set archived_at=now() where id=(select exercice_id from study.exercice_versions where id=$1)",[rare.versions[0]]);
+  assert.equal((await observer(ACTEURS.eleveA1Lina)).filter(l=>l.notion_id===rare.notion).length,0);
+  // La politique historique masque les métadonnées archivées même au RPC
+  // invoker ; l'événement réel reste conservé, sans réexposer le contenu.
+  assert.equal((await lirePour(db,ACTEURS.eleveA1Lina,"select * from study.pedagogie_observations($1::uuid[],false)",[[rare.notion]])).length,0);
+  assert.equal(Number((await db.query("select count(*) n from study.tentatives where profile_id=$1 and exercice_version_id=$2",[ACTEURS.eleveA1Lina,rare.versions[0]])).rows[0].n),1);
+  await db.query("update study.class_enrollments set ends_on=current_date-1 where profile_id=$1",[ACTEURS.eleveA1Lina]);
+  assert.equal((await observer(ACTEURS.eleveA1Lina)).length,0);
+  assert.equal((await lirePour(db,ACTEURS.eleveA1Lina,"select * from study.pedagogie_activites()")).length,0);
+});
+
+test("#105 — activités paginées : au-delà de cent, dernière version seulement et révocation immédiate",async t=>{
+ const db=await baseDeTest();t.after(()=>db.close());
+ const {notion,versions}=await preparerRevisionLina(db);
+ await db.query(`with nouveaux as (
+ insert into study.exercices(organization_id,teaching_space_id,notion_id,created_by)
+ select $1,$2,$3,$4 from generate_series(1,110) returning id)
+ insert into study.exercice_versions(organization_id,exercice_id,kind,enonce,choix,created_by,published_at)
+ select $1,id,'qcm','Question synthétique paginée','["A","B"]'::jsonb,$4,now() from nouveaux`,[ACTEURS.lyceeA,OBJETS.espaceMathsA1,notion,ACTEURS.profMartin]);
+ const ancienne=versions[0];
+ const nouvelle=(await db.query(`insert into study.exercice_versions(organization_id,exercice_id,version,kind,enonce,choix,created_by,published_at)
+ select organization_id,exercice_id,version+1,'qcm','Nouvelle version synthétique','["A","B"]'::jsonb,$2,now() from study.exercice_versions where id=$1 returning id`,[ancienne,ACTEURS.profMartin])).rows[0].id;
+ const ids=[],versionIds=[];let apres=null;
+ do{
+  const page=await lirePour(db,ACTEURS.eleveA1Lina,"select * from study.pedagogie_activites($1,25)",[apres]);
+  ids.push(...page.map(p=>p.exercice_id));versionIds.push(...page.map(p=>p.version_id));
+  if(page.length<25)break;
+  apres=page.at(-1).exercice_id;
+ }while(ids.length<200);
+ assert.equal(ids.length,113);assert.equal(new Set(ids).size,113);
+ assert.equal(versionIds.includes(ancienne),false);assert.equal(versionIds.includes(nouvelle),true);
+ assert.equal((await lirePour(db,ACTEURS.eleveB,"select * from study.pedagogie_activites()")).length,0);
+ await db.query("update study.organization_memberships set account_state='suspendu' where profile_id=$1",[ACTEURS.eleveA1Lina]);
+ assert.equal((await lirePour(db,ACTEURS.eleveA1Lina,"select * from study.pedagogie_activites()")).length,0);
+});

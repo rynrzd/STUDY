@@ -19,7 +19,7 @@ La reprise liste cinq séances inachevées au maximum. L'état de chaque questio
 
 ## Contrat SQL additif
 
-Migration préparée avec Supabase CLI : `20261203220223_pedagogie_adaptative.sql`. Aucun projet hébergé ni migration de production.
+Migrations additives préparées avec Supabase CLI : `20261203220223_pedagogie_adaptative.sql` et `20261204064922_pedagogie_observations_notions.sql`. Aucun projet hébergé ni migration de production.
 
 | Objet | Contrat |
 |---|---|
@@ -30,9 +30,11 @@ Migration préparée avec Supabase CLI : `20261203220223_pedagogie_adaptative.sq
 | `revision_tenter(...)` | Signature inchangée. Sérialisation par élève ; session/propriétaire/version vérifiés en base ; un événement par question de séance, même avec deux clés différentes. |
 | `pedagogie_classe(uuid)` | Professeur affecté seulement ; effectif actuel, fenêtre 90 jours, dénominateurs et masquage. Aucun nom ni réponse individuelle. |
 | `pedagogie_deriver(uuid,uuid,uuid,jsonb)` | Invoker : source privée courante, corps borné, création atomique d'un brouillon distinct. |
+| `pedagogie_observations(uuid[],boolean)` | Invoker, identité de session uniquement ; lots de 50 notions, huit évaluées et huit non évaluées par notion, dates non futures. |
+| `pedagogie_activites(uuid,integer)` | Invoker, cours/année courants, dernière version publiée, pages de 100 par curseur ; compte et dernier essai propres à la version. |
 | `studio_documents.pedagogie_cle` | Rejeu du geste de préparation sans double document. |
 
-Événements : `client_attempt_id` reste le contrat des tentatives ; `pedagogie_cle` identifie l'ouverture ou la dérivation. Les nouvelles actions ne changent pas les endpoints ni les contrats #103. Les champs supplémentaires TypeScript de `Suggestion` sont optionnels.
+Événements : `client_attempt_id` reste le contrat des tentatives ; `pedagogie_cle` identifie l'ouverture ou la dérivation. Les nouvelles actions ne changent pas les endpoints ni les contrats #103. Les champs supplémentaires TypeScript de `Suggestion` et les métadonnées `Activite.essais/derniereTentative` sont optionnels pour préserver les aperçus existants. Au bilan, recommencer ouvre une nouvelle séance volontaire sous la même validation SQL ; les événements historiques ne sont pas effacés.
 
 ## Coordination Codex 2
 

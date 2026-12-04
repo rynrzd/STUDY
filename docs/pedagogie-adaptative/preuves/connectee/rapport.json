@@ -1,13 +1,13 @@
 {
-  "date": "2026-12-03T23:14:11.267Z",
+  "date": "2026-12-04T08:20:46.955Z",
   "phase": "navigateur professeur et Studio",
   "erreur": null,
   "latences": [
     {
       "operation": "ouverture idempotente RPC HTTP",
       "n": 30,
-      "p50Ms": 5.141063999999915,
-      "p95Ms": 9.712378000000172,
+      "p50Ms": 5.038450000000012,
+      "p95Ms": 7.970526999999947,
       "budgetP95Ms": 200
     }
   ],
@@ -94,6 +94,18 @@
     },
     {
       "controle": "bilan : deux tentatives réelles, sans double compte",
+      "reussi": true
+    },
+    {
+      "controle": "recommencer : source inconnue refusée côté serveur",
+      "reussi": true
+    },
+    {
+      "controle": "recommencer : séance neuve sans tentative inventée",
+      "reussi": true
+    },
+    {
+      "controle": "recommencer : les deux tentatives et le bilan initial sont préservés",
       "reussi": true
     },
     {

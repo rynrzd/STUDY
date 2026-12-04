@@ -29,7 +29,12 @@ test("les nouvelles leçons sont utilisables par les professeurs et leurs élèv
     assert.ok(ressourcesPour(eleve).some((f) => f.id === fiche.id), fiche.id);
     assert.ok(chapitreValidePourDevoir(cours, fiche.id), fiche.id);
     assert.equal(chapitreValidePourDevoir({...cours, matiere:"Mathématiques"}, fiche.id), false);
-    assert.equal(parcoursPourRessource(fiche.id), parcours);
+    const disponible=parcoursPourRessource(fiche.id);
+    assert.ok(disponible,fiche.id);
+    // Le socle éditorial reste identique ; la banque lui ajoute ses activités #105.
+    assert.deepEqual({...disponible,exercices:parcours.exercices},parcours,fiche.id);
+    assert.deepEqual(disponible.exercices.slice(0,parcours.exercices.length),parcours.exercices,fiche.id);
+    assert.equal(disponible.exercices.length,10,fiche.id);
     assert.equal(parcours.exercices.length, 4);
     assert.equal(parcours.parties.length, 2);
     for (const exercice of parcours.exercices) {

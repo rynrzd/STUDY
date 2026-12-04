@@ -68,6 +68,21 @@ export async function lancerSeanceAdaptive(donnees: FormData): Promise<void> {
   redirect(`/app/entrainements/${String(resultat.data)}`);
 }
 
+/** Refaire volontairement une séance terminée crée un nouveau travail réel.
+ * Les anciennes réponses et leur bilan restent conservés. */
+export async function recommencerSeance(donnees:FormData):Promise<void>{
+  const source=uuid.safeParse(donnees.get("session")),cle=uuid.safeParse(donnees.get("cle"));
+  if(!source.success||!cle.success)redirect("/app/reviser?erreur=validation");
+  const ctx=await contexteApp(),client=clientUtilisateur(ctx.jeton);
+  const ancienne=await client.from("sessions_entrainement").select("titre,versions,pedagogie_duree,finished_at")
+    .eq("id",source.data).eq("owner_id",ctx.personne.profileId).maybeSingle();
+  if(ancienne.error||!ancienne.data?.finished_at||![5,10,20].includes(ancienne.data.pedagogie_duree))redirect("/app/reviser?erreur=NON_ACCESSIBLE");
+  // La base revalide le cours courant, la publication, la durée et les droits.
+  const r=await client.rpc("pedagogie_ouvrir",{p_titre:ancienne.data.titre,p_versions:ancienne.data.versions,p_cle:cle.data,p_duree:ancienne.data.pedagogie_duree});
+  if(r.error||!r.data)redirect("/app/reviser?erreur=indisponible");
+  redirect(`/app/entrainements/${String(r.data)}`);
+}
+
 export async function creerFiche(_p: EtatFormulaire, donnees: FormData): Promise<EtatFormulaire> {
   const lecons = donnees.getAll("seance").map(String).filter((s) => uuid.safeParse(s).success).slice(0, 8);
   const format = String(donnees.get("format") ?? "");

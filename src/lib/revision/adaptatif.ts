@@ -17,6 +17,8 @@ export interface Activite {
   notionId: string;
   difficulte: Difficulte;
   kind: string;
+  essais?: number;
+  derniereTentative?: string | null;
 }
 export interface Evidence {
   evaluees: number;
@@ -99,10 +101,10 @@ export function choisirActivites(activites: readonly Activite[], observations: r
   const scores = new Map<string, number>();
   for (const a of activites) {
     const essais = parVersion.get(a.versionId) ?? [];
-    const derniere = Math.max(...essais.map(o => Date.parse(o.date)));
+    const derniere = a.derniereTentative ? Date.parse(a.derniereTentative) : Math.max(...essais.map(o => Date.parse(o.date)));
     if (maintenant - derniere < 30 * 60_000) continue;
     const cible = preuves.get(a.notionId)?.difficulteConseillee ?? 1;
-    scores.set(a.versionId, Math.abs(a.difficulte - cible) * 10 + Math.min(essais.length, 5) * 2 + (a.kind === "texte" ? 0.5 : 0));
+    scores.set(a.versionId, Math.abs(a.difficulte - cible) * 10 + Math.min(a.essais ?? essais.length, 5) * 2 + (a.kind === "texte" ? 0.5 : 0));
   }
   const triees = activites.filter(a => scores.has(a.versionId)).sort((a, b) => scores.get(a.versionId)! - scores.get(b.versionId)! || a.versionId.localeCompare(b.versionId));
   const sortie: Activite[] = [], exercices = new Set<string>();

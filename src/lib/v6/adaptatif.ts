@@ -32,3 +32,9 @@ export async function coursCourtPourVersion(jeton: string, version: string) {
   const texte = textes.find(b => b.kind === "texte")?.contenu?.texte;
   return { id: String(lecon.data.id), titre: String(lecon.data.title), texte: typeof texte === "string" ? texte.slice(0, 900) : null };
 }
+
+export async function seanceRecommencable(jeton:string,moi:string,session:string):Promise<boolean>{
+  const r=await clientUtilisateur(jeton).from("sessions_entrainement").select("pedagogie_duree,finished_at")
+    .eq("id",session).eq("owner_id",moi).maybeSingle();
+  return !r.error&&Boolean(r.data?.finished_at)&&[5,10,20].includes(r.data?.pedagogie_duree);
+}

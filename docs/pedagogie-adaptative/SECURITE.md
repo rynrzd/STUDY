@@ -15,6 +15,9 @@ Les fonctions privilégiées ont un `search_path` figé, un contrôle de l'appel
 | Modification/archivage, changement de classe | Tests négatifs SQL sur l'ancienne ressource |
 | Support dérivé privé | Professeur B exclu via PostgREST ; original inchangé en base |
 | Statistiques professeur | Affectation requise ; élèves et autre professeur refusés |
+| Pagination/historiques longs | 600 évaluations ailleurs, réponses rédigées, date future, 113 exercices en pages, dernière version seule et révocation ; tests SQL |
+| Nouvelle séance volontaire | Source inconnue refusée par l’action, zéro tentative préremplie, ancien bilan conservé ; navigateur et base |
+| Copies officielles | Octets PDF réellement reçus par auteur/professeur ; 404 sans nom de fichier pour camarade et autre classe ; correction individuelle publiée/retirée |
 | Auth/Storage | 27 contrôles du harnais #102 rejoués sur services locaux réels |
 
 Les agrégats portent sur les élèves actuellement inscrits et les 90 derniers jours. Ils sont masqués sous cinq participants. Le nombre à revoir est lui-même masqué sous cinq. Aucun nom, copie ou réponse n'est retourné ; aucun drill-down individuel n'a été ajouté. Une absence d'évaluation reste distincte d'un échec.
@@ -22,6 +25,8 @@ Les agrégats portent sur les élèves actuellement inscrits et les 90 derniers 
 ## Limites et intégrité
 
 Tentative : objet JSON de 16 000 octets maximum, 60 nouveaux événements/minute/élève. Ouverture : 2/5/10 IDs selon durée, sans doublon/null, 10 nouvelles séances/minute. Dérivation : corps de 200 000 octets, 200 blocs, 10 créations/minute. Les rejeux autorisés ne créent pas de nouvel événement. Les verrouillages transactionnels couvrent aussi le premier état de notion, avant l'existence d'une ligne à verrouiller.
+
+Les deux RPC de lecture sont `security invoker`, n’acceptent aucun identifiant de profil et n’accordent aucun droit `anon`. Le curseur borne à cent activités ; les observations sont bornées par notion, sans charger tout l’historique.
 
 Les données personnelles ne sont pas dupliquées dans un nouveau profil. Les préférences sont supprimables par leur propriétaire et en cascade à la suppression du profil. Les tentatives historiques et les règles de conservation existantes sont conservées. Aucune nouvelle durée de conservation globale, conformité RGPD ou capacité d'effacement d'établissement n'est déclarée certifiée par ce lot.
 

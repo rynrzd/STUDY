@@ -57,3 +57,8 @@ test("propriétés déterministes sur des historiques synthétiques variés", ()
     }
   }
 });
+test("l'historique borné par notion conserve le cooldown et le compte exact par version",()=>{
+  const a=activite("ancien",{essais:9,derniereTentative:"2026-12-03T11:50:00Z"});
+  assert.deepEqual(choisirActivites([a],[],maintenant,5),[]);
+  assert.deepEqual(choisirActivites([{...a,derniereTentative:"2026-12-01T10:00:00Z"},activite("neuf")],[],maintenant,5).map(a=>a.versionId),["neuf","ancien"]);
+});

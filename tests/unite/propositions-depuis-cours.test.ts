@@ -240,3 +240,11 @@ test("toutes les propositions peuvent être enregistrées par le formulaire exis
     assert.equal(resultat.valide, true, `${p.kind}: ${JSON.stringify(resultat.champs)}`);
   }
 });
+
+test("un titre coupé au milieu d'un mot ou commençant par une mesure ne devient pas une notion",()=>{
+ const lot=proposerExercicesDepuisCours([{titre:"PAGE_001 — Température : 12,5 °C ; énergie : 2,4 kWh. L'indi",texte:"PAGE_006 — Température : 12,5 °C ; énergie : 2,4 kWh. L'indice et l'unité doivent rester fidèles.",origine:"page 6"}],{limite:6});
+ const redactions=lot.propositions.filter(p=>p.kind==="texte");
+ assert.ok(redactions.length>0);
+ assert.ok(redactions.some(p=>p.enonce.includes("sur « Température »")));
+ assert.ok(redactions.every(p=>!p.enonce.includes("sur « 2,4 kWh. L'indi »")));
+});

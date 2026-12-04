@@ -55,7 +55,7 @@ export function Progression({ matieres }: { matieres: readonly MatiereSuivie[] |
                       <span className="block font-semibold">{n.notion}</span>
                       <span className="meta block">
                       {n.tentativesRecentes > 0 ? `${n.reussitesRecentes} réussite${n.reussitesRecentes > 1 ? "s" : ""} sans aide sur ${n.tentativesRecentes} réponses évaluées récentes` : "Aucune réponse évaluée récente"}
-                      {n.nonEvaluees ? ` · ${n.nonEvaluees} réponse${n.nonEvaluees > 1 ? "s" : ""} rédigée${n.nonEvaluees > 1 ? "s" : ""} non évaluée${n.nonEvaluees > 1 ? "s" : ""}` : ""}
+                      {n.nonEvaluees ? ` · ${n.nonEvaluees} réponse${n.nonEvaluees > 1 ? "s" : ""} rédigée${n.nonEvaluees > 1 ? "s" : ""} non évaluée${n.nonEvaluees > 1 ? "s" : ""} récente${n.nonEvaluees > 1 ? "s" : ""} (8 dernières au plus)` : ""}
                       {!n.rappelsActifs
                           ? " · rappels coupés"
                           : n.prochaineRevision

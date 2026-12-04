@@ -4,7 +4,9 @@ import { etatEntrainement } from "@/lib/v6/fiches";
 import { maSemaine, notionsConsolidees } from "@/lib/v6/semaine";
 import { Entrainement } from "./Entrainement";
 import Link from "next/link";
-import { coursCourtPourVersion } from "@/lib/v6/adaptatif";
+import { randomUUID } from "node:crypto";
+import { recommencerSeance } from "@/app/app/reviser/actions";
+import { coursCourtPourVersion, seanceRecommencable } from "@/lib/v6/adaptatif";
 
 export const metadata = { title: "Entraînement" };
 export const dynamic = "force-dynamic";
@@ -21,6 +23,7 @@ export default async function PageEntrainement({ params }: { params: Promise<{ s
   if (etat === null) return <AccesIndisponible retour="/app/reviser" />;
   const versionCourante = etat.questions[etat.position]?.versionId;
   const cours = versionCourante ? await coursCourtPourVersion(ctx.jeton, versionCourante) : null;
+  const recommencable = etat.questions.length>0 && etat.position>=etat.questions.length && await seanceRecommencable(ctx.jeton,ctx.personne.profileId,session);
   return (
     <div className="mx-auto max-w-[760px]">
       <EnTetePage filAriane={[{ href: "/app/reviser", libelle: "Réviser" }]} sourcil="Entraînement" titre={etat.titre} />
@@ -34,6 +37,12 @@ export default async function PageEntrainement({ params }: { params: Promise<{ s
       ) : (
         <Entrainement key={`${session}-${etat.position}`} position={etat.position} session={session} questions={etat.questions} semaine={semaine} dejaConsolidees={consolidees} />
       )}
+      {recommencable ? <form action={recommencerSeance} className="panneau mt-4">
+        <p>Tu peux refaire cette séance. Tes réponses précédentes et leur bilan seront conservés.</p>
+        <input type="hidden" name="session" value={session}/>
+        <input type="hidden" name="cle" value={randomUUID()}/>
+        <button className="bouton bouton-secondaire" type="submit">Recommencer cette séance</button>
+      </form> : null}
     </div>
   );
 }
