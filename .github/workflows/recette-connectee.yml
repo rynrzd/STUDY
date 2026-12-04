@@ -159,6 +159,7 @@ jobs:
           node --conditions=react-server scripts/recette-finale/algorithmes-nsi.mjs
           node --conditions=react-server scripts/recette-finale/calculs-svt.mjs
           node --conditions=react-server scripts/recette-finale/calculs-ses.mjs
+          node --conditions=react-server scripts/pedagogie-adaptative/recherche.mjs
       - name: Audit complet
         run: |
           mkdir -p tests/.tmp/audits
@@ -174,6 +175,7 @@ jobs:
           path: |
             tests/.tmp/audits/
             docs/recette-finale/preuves/reprise/algorithmes-nsi.json
+            docs/pedagogie-adaptative/preuves/recherche-courant.json
   auth-storage-parcours:
     runs-on: ubuntu-latest
     timeout-minutes: 90

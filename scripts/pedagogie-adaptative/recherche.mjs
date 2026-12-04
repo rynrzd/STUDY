@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { RESSOURCES_BANQUE, affectationsDeLaBanque, ressourcesPour, cleMatiereBanque } from "../../src/lib/banque-informations.ts";
@@ -35,3 +36,9 @@ await mkdir("docs/pedagogie-adaptative/preuves", { recursive: true });
 await writeFile(`docs/pedagogie-adaptative/preuves/recherche-${phase}.json`, JSON.stringify(rapport, null, 2) + "\n");
 console.log(JSON.stringify({ ...rapport, resultats: undefined }));
 console.log("Erreurs :", resultats.filter(r => !r.top1).map(r => ({ id: r.id, q: r.requete, attendus: r.attendus, trouves: r.trouves })));
+
+// Budgets de réception sur le corpus gelé ; aucune modification des annotations.
+assert.ok(rapport.top1 >= 0.90, `top-1 insuffisant : ${rapport.top1}`);
+assert.ok(rapport.top3 >= 0.95, `top-3 insuffisant : ${rapport.top3}`);
+assert.equal(rapport.refusCorrects, rapport.refus, "les sujets absents restent refusés");
+assert.equal(rapport.horsMatiere, 0, "aucun résultat ne traverse les matières");

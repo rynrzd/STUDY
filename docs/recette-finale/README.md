@@ -1,3 +1,11 @@
+# Intégration de la mission #102
+
+La branche `codex/finaliser-mission-102` réunit #100, #107 et #108, sans fusion dans main. **327 chapitres, 3 270 activités corrigées, trois difficultés partout**, préservation des 1 689 activités de la tête finale #100. [Décisions, preuves et réception de cette intégration](INTEGRATION-102.md).
+
+La réception technique complète dépend du run de la tête exacte de la PR d’intégration. Aucun GO production ou validation professorale n’est déduit des tests automatisés.
+
+## État historique de la branche #100 avant intégration
+
 # Mission #102 — état de la reprise du 4 décembre 2026
 
 **Travail en cours ; mission ouverte et PR #100 en brouillon.** [Reprise technique du 4 décembre, contrôles et limites](FINALISATION-2026-12-04.md). Aucune mise en production ni aucune fusion. La mission #103 est confirmée en pause et son travail conservé ; le catalogue commun reste accessible par les mêmes exports, sans duplication.
