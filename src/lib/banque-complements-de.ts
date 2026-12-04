@@ -88,6 +88,6 @@ export const COMPLEMENTS_DE:readonly ComplementChapitre[]=[
 ["Relie : ‘Das ist der Schüler. Sein Fahrrad ist rot.’","‘Das ist der Schüler, dessen Fahrrad rot ist.’ Dessen exprime ici la possession liée à un antécédent masculin.","La relation porte sur le vélo du garçon."],
 ["Corrige : ‘Der Film, den ich mag er, ist lang.’","‘Der Film, den ich mag, ist lang.’ Den remplit déjà la fonction de complément ; er est superflu et incorrect ici.","Évite de doubler le relatif par un pronom."],
 ["Construis avec préposition : la ville dans laquelle j'habite.","‘die Stadt, in der ich wohne’. In prend ici le datif de localisation ; Stadt est féminin.","Conserve la préposition devant le relatif."],
-["Pourquoi le genre de l'antécédent ne suffit-il pas pour choisir le relatif ?","Il donne genre et nombre, mais le cas vient de la fonction dans la relative ou de la préposition : der Mann, dem ich helfe.","Sépare accord et fonction."],
+["Pourquoi le genre de l'antécédent ne suffit-il pas pour choisir le relatif ?","Il donne genre et nombre, mais le cas vient de la fonction dans la relative ou de la préposition : der Mann, dem ich helfe.","Sépare accord et fonction.","redaction",1],
 ]],
 ];

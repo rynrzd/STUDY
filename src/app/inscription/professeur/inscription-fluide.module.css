@@ -32,7 +32,7 @@
 .caseMatiere:focus-within { outline:2px solid var(--color-accent); outline-offset:2px; }
 .caseMatiere input { position:absolute; width:1px; height:1px; opacity:0; }
 .caseMatiere input:disabled + .caseCheck { opacity:.4; }
-.caseCheck { display:grid; flex:none; place-items:center; width:19px; height:19px; border:1.5px solid var(--color-bordure-forte); border-radius:5px; background:white; color:white; }
+.caseCheck { display:grid; flex:none; place-items:center; width:19px; height:19px; border:1.5px solid var(--color-bordure-forte); border-radius:5px; background:var(--color-surface); color:var(--color-sur-accent); }
 .caseMatiere[data-cochee] .caseCheck { border-color:var(--color-accent); background:var(--color-accent); }
 .autresMatieres { padding:4px 0; }
 .autresMatieres summary { width:fit-content; color:var(--color-accent-fonce); font-size:.86rem; font-weight:700; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
@@ -50,7 +50,7 @@
 .plusTard { display:flex; min-height:44px; align-items:center; gap:10px; font-size:.87rem; cursor:pointer; }
 .plusTard input { width:17px; height:17px; accent-color:var(--color-accent); }
 .actions { display:flex; justify-content:flex-end; gap:10px; margin-top:15px; }
-.continuer { flex:1; display:flex; justify-content:center; align-items:center; min-height:49px; padding:11px 16px; border:1px solid var(--color-accent-fonce); border-radius:12px; background:var(--color-accent-fonce); color:white; font-size:.97rem; font-weight:750; cursor:pointer; transition:transform 180ms ease, background-color 180ms ease, box-shadow 180ms ease; }
+.continuer { flex:1; display:flex; justify-content:center; align-items:center; min-height:49px; padding:11px 16px; border:1px solid var(--color-accent-fonce); border-radius:12px; background:var(--color-accent-fonce); color:var(--color-sur-accent); font-size:.97rem; font-weight:750; cursor:pointer; transition:transform 180ms ease, background-color 180ms ease, box-shadow 180ms ease; }
 .continuer:hover:not(:disabled) { transform:translateY(-1px); background:var(--color-accent); box-shadow:0 8px 20px -14px var(--color-accent-fonce); }
 .continuer:disabled { opacity:.6; cursor:wait; }
 .retour { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:49px; padding:11px 14px; border:1px solid var(--color-bordure-forte); border-radius:12px; background:var(--color-surface); color:var(--color-encre); font-weight:700; cursor:pointer; }

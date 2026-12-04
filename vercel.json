@@ -3,6 +3,7 @@
   "git": {
     "deploymentEnabled": {
       "codex/finaliser-mission-102": false,
+      "codex/reprise-reception-utilisateur": false,
       "codex/avecstudy-chatgpt-plugin": false,
       "codex/qualite-lancement-v1": false,
       "codex/multi-etablissements-resilience": false,

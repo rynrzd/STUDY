@@ -29,3 +29,14 @@ export function contexteDeClasse(classe: string | null): ContextePedagogique {
         : "inconnu";
   return { niveau, voie, serie };
 }
+
+const LIBELLES_INSCRIPTION: Record<VoieBanque, string> = {
+  generale: "programme général",
+  technologique: "programme technologique",
+  professionnelle: "voie professionnelle",
+  inconnue: "voie à préciser",
+};
+
+export function libelleVoieInscription(classe: string): string {
+  return LIBELLES_INSCRIPTION[contexteDeClasse(classe).voie];
+}

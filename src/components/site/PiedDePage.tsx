@@ -30,10 +30,12 @@ import { MotSymbole } from "./MotSymbole";
  * produit, ce qu'il engage, comment entrer.
  */
 const GROUPES: readonly {
+  readonly id: string;
   readonly titre: string;
   readonly liens: readonly (readonly [string, string])[];
 }[] = [
   {
+    id: "pied-produit",
     titre: "Le produit",
     liens: [
       ["/produit", "Produit"],
@@ -42,6 +44,7 @@ const GROUPES: readonly {
     ],
   },
   {
+    id: "pied-confiance",
     titre: "Confiance",
     liens: [
       ["/securite", "Sécurité et données"],
@@ -51,6 +54,7 @@ const GROUPES: readonly {
     ],
   },
   {
+    id: "pied-contact",
     titre: "Nous joindre",
     liens: [
       ["/contact", "Contact"],
@@ -75,11 +79,11 @@ export function PiedDePage() {
         </div>
         <nav aria-label="Liens de pied de page" className="grid grid-cols-2 gap-x-6 gap-y-6 md:grid-cols-3">
           {GROUPES.map((groupe) => (
-            <div key={groupe.titre}>
-              <p id={`pied-${groupe.titre}`} className="m-0 text-[0.75rem] font-bold uppercase tracking-[0.1em] text-[color:var(--color-encre-faible)]">
+            <div key={groupe.id}>
+              <p id={groupe.id} className="m-0 text-[0.75rem] font-bold uppercase tracking-[0.1em] text-[color:var(--color-encre-faible)]">
                 {groupe.titre}
               </p>
-              <ul aria-labelledby={`pied-${groupe.titre}`} className="m-0 mt-1 list-none p-0">
+              <ul aria-labelledby={groupe.id} className="m-0 mt-1 list-none p-0">
                 {groupe.liens.map(([href, libelle]) => (
                   <li key={href}>
                     <Link

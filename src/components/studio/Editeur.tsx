@@ -556,7 +556,7 @@ function ChampTexteCours({ identifiant, marque, valeurInitiale = "", obligatoire
   const [montrerApercu, setMontrerApercu] = useState(false);
 
   return (
-    <div className="min-w-0 overflow-hidden rounded-xl border border-[color:var(--color-bordure)] bg-white focus-within:border-[color:var(--color-accent)]">
+    <div className="min-w-0 overflow-hidden rounded-xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] focus-within:border-[color:var(--color-accent)]">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[color:var(--color-bordure)] px-3 py-3 sm:px-4">
         <label htmlFor={identifiant} className="text-sm font-semibold text-[color:var(--color-encre)]">Ton texte</label>
         <button
@@ -584,7 +584,7 @@ function ChampTexteCours({ identifiant, marque, valeurInitiale = "", obligatoire
         required={obligatoire}
         autoFocus={focus}
         placeholder="Écris ici ton explication. Sélectionne un passage pour le mettre en forme."
-        className="block min-h-[13rem] w-full resize-y border-0 bg-white px-4 py-3 text-base leading-relaxed text-[color:var(--color-encre)] outline-none placeholder:text-[color:var(--color-encre-tres-faible)]"
+        className="block min-h-[13rem] w-full resize-y border-0 bg-[color:var(--color-surface)] px-4 py-3 text-base leading-relaxed text-[color:var(--color-encre)] outline-none placeholder:text-[color:var(--color-encre-tres-faible)]"
       />
       <div id={`${identifiant}-apercu`}>
         {montrerApercu ? (
@@ -612,7 +612,7 @@ function BarreMiseEnForme({ onModification }: { onModification: (nouveauTexte: s
     { cle: "formule", label: "Formule", Icone: Sigma },
   ] as const;
   return (
-    <div className="flex flex-wrap gap-1 border-b border-[color:var(--color-bordure)] bg-white px-2 py-2" role="toolbar" aria-label="Mettre en forme le texte">
+    <div className="flex flex-wrap gap-1 border-b border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] px-2 py-2" role="toolbar" aria-label="Mettre en forme le texte">
       {outils.map(({ cle, label, Icone }) => (
         <button key={cle} type="button" aria-label={label}
           className="inline-flex min-h-10 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium text-[color:var(--color-encre)] transition-colors hover:bg-[color:var(--color-rose-clair)] focus-visible:outline-2 focus-visible:outline-[color:var(--color-accent)]"
@@ -739,7 +739,7 @@ function AjoutBloc({ seance, vide }: { seance: string; vide: boolean }) {
               type="button"
               data-testid={`ajouter-${entree.cle}`}
               onClick={() => setType(entree.cle)}
-              className="flex min-h-20 w-full min-w-0 flex-col items-start justify-center gap-2 rounded-xl border border-[color:var(--color-bordure)] bg-white p-3 text-left transition-colors hover:border-[color:var(--color-accent)] hover:bg-[color:var(--color-rose-clair)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent)]"
+              className="flex min-h-20 w-full min-w-0 flex-col items-start justify-center gap-2 rounded-xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-3 text-left transition-colors hover:border-[color:var(--color-accent)] hover:bg-[color:var(--color-rose-clair)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent)]"
             >
               <Icone size={20} className="text-[color:var(--color-accent)]" aria-hidden="true" />
               <span className="text-sm font-semibold leading-snug">{entree.libelle}</span>

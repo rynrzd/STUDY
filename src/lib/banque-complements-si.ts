@@ -83,7 +83,7 @@ export const COMPLEMENTS_SI:readonly ComplementChapitre[]=[
 ]],
 ["si-t-asservissement-erreur",[
 ["Consigne 5 V, retour 4,6 V : calcule e = consigne − retour.","e = 0,4 V. L'erreur reste exprimée dans l'unité de la comparaison.","Garde l'ordre de la différence.","calcul"],
-["Gain proportionnel 3 sans dimension, erreur 0,4 V : calcule la sortie du correcteur.","u = Kp e = 1,2 V dans ce modèle proportionnel.","Multiplie gain et erreur.","calcul"],
+["Gain proportionnel 3 sans dimension, erreur 0,4 V : calcule la sortie du correcteur.","u = Kp e = 1,2 V dans ce modèle proportionnel.","Multiplie gain et erreur.","calcul",1],
 ["La commande est limitée à 10 V ; le calcul produit 14 V. Quelle commande réelle dans un saturateur 0–10 V ?","10 V. La saturation borne la sortie, donc le modèle linéaire u = Kp e ne décrit plus seul la chaîne entière.","Applique la limite physique après le calcul.","calcul"],
 ["Un retour mesure 100 rad/s, la consigne est donnée en tr/min. Peut-on les soustraire directement ?","Non : il faut convertir dans la même unité avant de former l'erreur. 100 rad/s correspond à environ 955 tr/min.","Une différence exige des grandeurs comparables."],
 ["Augmenter Kp supprime-t-il toujours tout écart permanent ?","Non : cela dépend du système, des perturbations et des limites. Un correcteur proportionnel peut conserver une erreur statique.","Ne transforme pas une tendance en garantie universelle."],

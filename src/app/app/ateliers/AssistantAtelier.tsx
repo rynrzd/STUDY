@@ -48,7 +48,7 @@ export function AssistantAtelier({ etape, donnees, espaces }: { etape: number; d
 
   return (
     <div className="grid gap-6">
-      <div className="rounded-xl border border-[color:var(--color-bordure)] bg-white p-4 sm:hidden" role="status">
+      <div className="rounded-xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-4 sm:hidden" role="status">
         <p className="m-0 text-xs font-bold uppercase tracking-[0.12em] text-[color:var(--color-accent)]">Étape {etape} sur 4</p>
         <p className="m-0 mt-1 font-bold">{ETAPES[etape - 1]}</p>
         <div className="mt-3 grid grid-cols-4 gap-1.5" aria-hidden="true">
@@ -62,7 +62,7 @@ export function AssistantAtelier({ etape, donnees, espaces }: { etape: number; d
           const href = lienEtape(n);
           const contenu = (
             <>
-              <span className={`grid size-7 shrink-0 place-items-center rounded-full text-[0.8125rem] font-bold ${courant ? "bg-[color:var(--color-accent)] text-white" : n < etape ? "bg-[color:var(--color-rose-clair)] text-[color:var(--color-accent)]" : "border border-[color:var(--color-bordure)]"}`}>
+              <span className={`grid size-7 shrink-0 place-items-center rounded-full text-[0.8125rem] font-bold ${courant ? "bg-[color:var(--color-accent)] text-[color:var(--color-sur-accent)]" : n < etape ? "bg-[color:var(--color-rose-clair)] text-[color:var(--color-accent)]" : "border border-[color:var(--color-bordure)]"}`}>
                 {n}
               </span>
               <span className={courant ? "font-semibold" : ""}>{libelle}</span>

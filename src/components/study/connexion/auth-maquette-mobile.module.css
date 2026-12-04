@@ -358,3 +358,55 @@
   .tab, .tabLiquid, .tabTrail, .tabLiquid::before, .tabLiquid::after { transition: none; }
   .roleText, .roleIcon { animation: none; }
 }
+
+@media screen and (max-width: 767px) and (prefers-color-scheme: dark) {
+  .mobileScene.mobileScene {
+    background: var(--color-fond);
+    color: var(--color-encre);
+  }
+
+  .mobileScene .card,
+  .mobileScene .tabs {
+    background: var(--color-surface-douce);
+    border-color: var(--color-bordure);
+    box-shadow: var(--shadow-flottant);
+  }
+
+  .mobileScene :global(.etiquette),
+  .mobileScene :global(.champ-acces) {
+    color: var(--color-encre);
+  }
+
+  .mobileScene :global(.champ-acces) {
+    background: var(--color-surface);
+    border-color: var(--color-bordure-champ);
+  }
+
+  .mobileScene :global(.champ-acces)::placeholder { color: var(--color-encre-faible); }
+  .mobileScene :global(.champ-acces):focus-visible {
+    border-color: var(--color-accent);
+    outline-color: var(--color-focus);
+  }
+
+  .mobileScene :is(.inputIcon, .eyeButton, .mobileForgot) { color: var(--color-accent); }
+  .mobileScene :is(.tab, .steps, .classesLaterToggle, :global([data-connexion-partage])) {
+    color: var(--color-encre-faible);
+  }
+  .mobileScene .tab[data-active="true"] { color: #fff; }
+  .mobileScene :is(.step[data-active="true"], .step strong) {
+    color: var(--color-accent);
+  }
+  .mobileScene .step strong { background: var(--color-surface); }
+  .mobileScene .step[data-active="true"] strong {
+    background: var(--color-accent);
+    color: var(--color-sur-accent);
+  }
+  .mobileScene .stepLine { background: var(--color-bordure-forte); }
+
+  .mobileScene :global(button[data-testid="connexion-valider"]),
+  .mobileScene .signupForm :global(.bouton-primaire) {
+    color: var(--color-sur-accent);
+    background: var(--color-primaire);
+    border-color: var(--color-primaire);
+  }
+}
