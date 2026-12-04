@@ -1,5 +1,13 @@
 # Reprise #102 — sécurité et recette Auth/Storage
 
+## Annulation du flux après navigation — reproduction et correctif
+
+Le [run `2361ff1`, job 144934633203](https://github.com/rynrzd/STUDY/actions/runs/47301718989/job/144934633203) montre un transport POST terminé en 110 ms et marqué en échec, alors que le navigateur est sur `/activation`, avec une session active de portée activation et le message « Choisissez votre mot de passe ». Le blocage ne prouve donc pas un refus d'authentification : `Response.finished()` reste en attente après une annulation de transport. Les titres, états et comptes de facteurs sont enregistrés sans secret.
+
+Le [test avant](preuves/attente-navigation-avant.txt) rejoue exactement cette situation avec un serveur et un navigateur locaux : un AbortController coupe le flux après réception des en-têtes puis ouvre une page d'arrivée. Il est exécuté sur une copie du harnais commité `2361ff1`, sans réinitialiser les fichiers de travail. [Après correction](preuves/attente-navigation-apres.txt), **huit cas réussissent**. Le harnais suit `requestfinished` et `requestfailed` depuis le contexte, armés avant le clic et retirés dans finally. Il accepte `net::ERR_ABORTED` uniquement si un autre chemin a réellement chargé sans écran d'erreur. Une réponse coupée sur place et une réponse infinie restent rejetées. Les contrôles de contenu, d'état SQL et de droits des scénarios ne sont pas modifiés.
+
+Un premier prototype de test changeait de page sans interrompre explicitement le flux ; ses diagnostics indiquaient un transport toujours ouvert. Ce cas ne reproduisait pas la trace de CI et a été corrigé pour déclencher réellement l'annulation. Le succès local des huit cas ne remplace pas le prochain parcours complet contre Supabase.
+
 ## Particularité Chromium Linux et résultat sur `82fa384`
 
 Le [test synthétique du job UI 144928962897](https://github.com/rynrzd/STUDY/actions/runs/47300028307/job/144928962897) reproduit sur Chromium Linux un `finished()` bloqué sur une **vraie réponse 204 correctement ciblée**. Le même cas passe sur Edge local. Le harnais n'attend désormais pas de corps pour 204, puisque le protocole le termine aux en-têtes ; le réseau, la stabilisation et les assertions de résultat restent vérifiés. Ce cas est distinct du mauvais appariement avec le signal d'activité.

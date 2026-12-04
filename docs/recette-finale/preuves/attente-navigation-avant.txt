@@ -1,0 +1,16 @@
+{"scenario":"#sur-place","reussi":true,"dureeMs":1672}
+{"scenario":"#sans-corps","reussi":true,"dureeMs":1425}
+{"scenario":"#bruitee","reussi":true,"dureeMs":1535}
+{"scenario":"#navigation-fetch","reussi":true,"dureeMs":1439}
+{"scenario":"#navigation","reussi":true,"dureeMs":1572}
+{"diagnostic":"attente du corps d’action","action":"#redirect-abort","statut":200,"contenu":"text/plain","requete":"/abandon-navigation","finTransport":149.129,"transportEchoue":true,"viaServiceWorker":false,"chemin":"/arrivee"}
+file:///C:/Users/RAYAN/Documents/Codex/2026-12-02/reprends-int-gralement-la-mission-github/STUDY-102/tests/.tmp/harnais-avant/navigateur.mjs:153
+          attenteCorps = setTimeout(() => reject(new Error("La réponse à l'action n'est pas terminée dans le délai imparti. Action : " + selecteur + " ; statut HTTP : " + reponse.status())), delai);
+                                                 ^
+
+Error: La réponse à l'action n'est pas terminée dans le délai imparti. Action : #redirect-abort ; statut HTTP : 200
+    at Timeout.<anonymous> (file:///C:/Users/RAYAN/Documents/Codex/2026-12-02/reprends-int-gralement-la-mission-github/STUDY-102/tests/.tmp/harnais-avant/navigateur.mjs:153:50)
+    at listOnTimeout (node:internal/timers:605:17)
+    at process.processTimers (node:internal/timers:541:7)
+
+Node.js v24.15.0

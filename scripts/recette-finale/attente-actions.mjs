@@ -10,9 +10,10 @@ import { soumettre } from "../recette/navigateur.mjs";
 const serveur = createServer(async (requete, reponse) => {
   if (requete.method === "POST") {
     await new Promise((resolve) => setTimeout(resolve, 120));
-    if (requete.url === "/inachevee") {
+    if (["/inachevee", "/abandon-navigation", "/coupee"].includes(requete.url)) {
       reponse.writeHead(200, { "content-type": "text/plain" });
       reponse.write("réponse commencée mais jamais terminée");
+      if (requete.url === "/coupee") setTimeout(() => reponse.destroy(), 150);
       return;
     }
     if (["/sans-corps", "/activite"].includes(requete.url)) {
@@ -33,6 +34,8 @@ const serveur = createServer(async (requete, reponse) => {
     <output>En attente</output>
     <button id="sans-corps" onclick="fetch('/sans-corps',{method:'POST'}).then(r=>{if(r.status===204)document.querySelector('output').textContent='Action sans corps reçue'})">Action 204</button>
     <button id="bruitee" onclick="fetch('/activite',{method:'POST'}).then(()=>fetch('/action-bruitee',{method:'POST'})).then(r=>r.json()).then(r=>document.querySelector('output').textContent=r.texte)">Action avec activité de session</button>
+    <button id="redirect-abort" onclick="const arret=new AbortController();fetch('/abandon-navigation',{method:'POST',signal:arret.signal}).then(()=>{arret.abort();location.href='/arrivee'})">Navigation interrompant le flux</button>
+    <button id="coupee" onclick="fetch('/coupee',{method:'POST'}).then(r=>r.text()).catch(()=>{})">Réponse coupée sans navigation</button>
     <button id="navigation-fetch" onclick="fetch('/navigation-fetch',{method:'POST'}).then(r=>r.text()).then(html=>document.querySelector('output').textContent=new DOMParser().parseFromString(html,'text/html').body.innerText)">Naviguer par fetch</button>
     <button id="inachevee" onclick="fetch('/inachevee',{method:'POST'})">Action interrompue</button>
     <form method="post" action="/navigation"><button id="navigation">Continuer</button></form>`);
@@ -44,12 +47,12 @@ try {
   const origine = `http://127.0.0.1:${serveur.address().port}`;
   navigateur = await chromium.launch(process.platform === "win32" ? { channel: "msedge" } : {});
   const page = await navigateur.newPage();
-  for (const [selecteur, cheminAction, attendu] of [["#sur-place", "/action", "Action réellement reçue"], ["#sans-corps", "/sans-corps", "Action sans corps reçue"], ["#bruitee", "/action-bruitee", "Action réellement reçue"], ["#navigation-fetch", "/navigation-fetch", "Navigation réellement reçue"], ["#navigation", "/navigation", "Navigation réellement reçue"]]) {
+  for (const [selecteur, cheminAction, attendu] of [["#sur-place", "/action", "Action réellement reçue"], ["#sans-corps", "/sans-corps", "Action sans corps reçue"], ["#bruitee", "/action-bruitee", "Action réellement reçue"], ["#navigation-fetch", "/navigation-fetch", "Navigation réellement reçue"], ["#navigation", "/navigation", "Navigation réellement reçue"], ["#redirect-abort", "/abandon-navigation", "Navigation réellement reçue"]]) {
     await page.goto(origine);
     const debut = performance.now();
     const reponseAction = await soumettre(page, selecteur, { delai: 5000, ...(selecteur === "#navigation" ? {} : { cheminAction }) });
     const dureeMs = Math.round(performance.now() - debut);
-    const texte = await page.locator(selecteur === "#navigation" ? "main" : "output").innerText();
+    const texte = await page.locator(["#navigation", "#redirect-abort"].includes(selecteur) ? "main" : "output").innerText();
     try {
       assert.equal(texte, attendu, "le résultat serveur est présent avant de poursuivre");
       assert.equal(new URL(reponseAction.url()).pathname, cheminAction, "la réponse attendue appartient à l'action, pas au signal d'activité en arrière-plan");
@@ -60,6 +63,10 @@ try {
       console.log(JSON.stringify({ scenario: selecteur, reussi: false, dureeMs, erreur: erreur.message }));
     }
   }
+  await page.goto(origine);
+  await assert.rejects(soumettre(page, "#coupee", { delai: 2000, cheminAction: "/coupee" }), /été interrompue/iu);
+  assert.equal(new URL(page.url()).pathname, "/", "un transport cassé ne doit pas être accepté comme une navigation");
+  console.log(JSON.stringify({ scenario: "#coupee", reussi: true }));
   await page.goto(origine);
   let gardeFou;
   try {

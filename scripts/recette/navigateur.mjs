@@ -131,60 +131,85 @@ export async function soumettre(page, selecteur, { quitter = null, delai = 30_00
     return action && !action.startsWith("javascript:") ? new URL(action, location.href).href : location.href;
   });
   const cibleAction = new URL(actionFormulaire, page.url());
-  const [reponse] = await Promise.all([
-    page.waitForResponse((candidate) => {
-      const url = new URL(candidate.url());
-      return candidate.request().method() === "POST" && url.origin === origine && url.pathname === cibleAction.pathname;
-    },
-    { timeout: delai }),
-    page.click(selecteur),
-  ]);
-  // Les en-têtes peuvent arriver avant un corps RSC qui ne se termine jamais.
-  // Playwright ne borne pas Response.finished() avec le timeout de la page.
+  // Les événements sont armés AVANT le clic : un petit corps peut être
+  // terminé avant que waitForResponse rende sa réponse à l'appelant.
+  const terminaisons = new Map();
+  let requeteAttendue = null;
+  let notifierFin = null;
+  const noterFin = (requete, erreur) => {
+    if (requete.method() !== "POST" || new URL(requete.url()).origin !== origine) return;
+    terminaisons.set(requete, erreur);
+    if (requete === requeteAttendue) notifierFin?.(erreur);
+  };
+  const terminee = (requete) => noterFin(requete, null);
+  const echouee = (requete) => noterFin(requete, requete.failure()?.errorText ?? "échec de transport");
+  const contexteAction = page.context();
+  contexteAction.on("requestfinished", terminee);
+  contexteAction.on("requestfailed", echouee);
+  let reponse;
   let attenteCorps;
-  let interruption = null;
   try {
+    [reponse] = await Promise.all([
+      page.waitForResponse((candidate) => {
+        const url = new URL(candidate.url());
+        return candidate.request().method() === "POST" && url.origin === origine && url.pathname === cibleAction.pathname;
+      }, { timeout: delai }),
+      page.click(selecteur),
+    ]);
+    const requete = reponse.request();
+    let interruption = null;
     // RFC 9110 §15.3.5 : un 204 est terminé aux en-têtes et n'a pas de
-    // corps. Chromium Linux peut laisser finished() en attente sur ce cas.
+    // corps. Response.finished() peut aussi rester en attente après un
+    // requestfailed : on suit donc les deux événements du transport réel.
     if (reponse.status() !== 204) {
-      interruption = await Promise.race([
-        reponse.finished(),
-        new Promise((_, reject) => {
+      interruption = terminaisons.has(requete) ? terminaisons.get(requete) : await new Promise((resolve, reject) => {
+          requeteAttendue = requete;
+          notifierFin = resolve;
           attenteCorps = setTimeout(() => reject(new Error("La réponse à l'action n'est pas terminée dans le délai imparti. Action : " + selecteur + " ; statut HTTP : " + reponse.status())), delai);
-        }),
-      ]);
+        });
     }
+    clearTimeout(attenteCorps);
+    if (interruption !== null) {
+      // Une navigation peut annuler le flux RSC déjà reçu. On ne la confond
+      // pas avec un succès sur place : seul ERR_ABORTED avec une AUTRE page
+      // réellement chargée et sans écran d'erreur est accepté ici.
+      if (interruption !== "net::ERR_ABORTED") throw new Error("La réponse à l'action a été interrompue.");
+      await page.waitForLoadState("networkidle", { timeout: delai });
+      await attendreStabilisation(page);
+      if (new URL(page.url()).pathname === cibleAction.pathname || await verifierEcran(page, origine) !== null) {
+        throw new Error("La réponse à l'action a été interrompue sans navigation valide.");
+      }
+    }
+
+    if (quitter !== null) {
+      try {
+        await page.waitForURL((url) => new URL(url).pathname !== quitter, { timeout: delai });
+      } catch {
+        // Une validation peut refuser la navigation : le scénario contrôle
+        // son message et l'état effectif ; elle n'est pas un succès implicite.
+      }
+    }
+    await page.waitForLoadState("networkidle", { timeout: delai });
+    await attendreStabilisation(page);
+    return reponse;
   } catch (erreur) {
     // Uniquement des métadonnées de diagnostic, aucun corps, cookie ou champ.
     console.error(JSON.stringify({
       diagnostic: "attente du corps d’action",
       action: selecteur,
-      statut: reponse.status(),
-      contenu: reponse.headers()["content-type"] ?? null,
-      requete: new URL(reponse.url()).pathname,
-      finTransport: reponse.request().timing().responseEnd,
-      transportEchoue: reponse.request().failure() !== null,
-      viaServiceWorker: reponse.fromServiceWorker(),
+      statut: reponse?.status() ?? null,
+      contenu: reponse?.headers()["content-type"] ?? null,
+      requete: reponse ? new URL(reponse.url()).pathname : null,
+      finTransport: reponse?.request().timing().responseEnd ?? null,
+      transportEchoue: reponse ? reponse.request().failure() !== null : null,
       chemin: new URL(page.url()).pathname,
     }));
     throw erreur;
   } finally {
     clearTimeout(attenteCorps);
+    contexteAction.off("requestfinished", terminee);
+    contexteAction.off("requestfailed", echouee);
   }
-  if (interruption) throw new Error("La réponse à l'action a été interrompue.");
-
-  if (quitter !== null) {
-    try {
-      await page.waitForURL((url) => new URL(url).pathname !== quitter, { timeout: delai });
-    } catch {
-      // Une validation peut refuser la navigation : l'appelant contrôle alors
-      // le message d'erreur et l'état effectif, comme avant cette optimisation.
-    }
-  }
-
-  await page.waitForLoadState("networkidle", { timeout: delai });
-  await attendreStabilisation(page);
-  return reponse;
 }
 
 /**
