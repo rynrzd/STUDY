@@ -1,6 +1,6 @@
 # Objectif de dix exercices par chapitre
 
-Inventaire exécuté le 2026-12-04T08:28:42.712Z.
+Inventaire exécuté le 2026-12-04T09:00:47.278Z.
 
 Les comptes et l'unicité textuelle ne certifient ni la différence pédagogique ni l'exhaustivité des programmes. Relecture disciplinaire requise.
 
@@ -15,7 +15,7 @@ Les comptes et l'unicité textuelle ne certifient ni la différence pédagogique
 | SVT | 10 | 100 | 10 | 0 |
 | NSI | 10 | 100 | 10 | 0 |
 | SES | 10 | 100 | 10 | 0 |
-| Philosophie | 10 | 31 | 0 | 69 |
+| Philosophie | 10 | 100 | 10 | 0 |
 | Espagnol | 10 | 34 | 0 | 66 |
 | Allemand | 10 | 31 | 0 | 69 |
 | Sciences de l'ingénieur | 10 | 31 | 0 | 69 |
@@ -40,4 +40,4 @@ Les comptes et l'unicité textuelle ne certifient ni la différence pédagogique
 | Innovation technologique et éco-conception | 10 | 31 | 0 | 69 |
 | Systèmes d'information et numérique | 10 | 31 | 0 | 69 |
 
-Total : 1620 exercices ; 87/327 chapitres atteignent dix activités ; 1650 activités manquent encore au seuil quantitatif.
+Total : 1689 exercices ; 97/327 chapitres atteignent dix activités ; 1581 activités manquent encore au seuil quantitatif.

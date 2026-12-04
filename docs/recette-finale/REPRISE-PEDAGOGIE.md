@@ -1,5 +1,15 @@
 # Reprise pédagogique du 3 décembre 2026 — mission #102
 
+## Actualisation du 4 décembre — philosophie
+
+Les **69 activités originales de philosophie** portent le catalogue à **1 689 exercices, 97 chapitres à dix, 230 sous dix et 1 581 activités manquantes**. Les dix chapitres existants atteignent dix activités chacun : dissertation, liberté, vérité/preuve, justice/équité, conscience/inconscient, devoir, bonheur, art, technique et science/raison.
+
+Les exercices demandent analyse de notions, distinction de critères, contre-exemple, lecture de situations, objection et réponse, progression d'un plan et délimitation d'une thèse. Les corrigés exposent des raisonnements possibles avec leurs conditions ; ils ne sont pas des doctrines imposées ni des citations d'auteurs. Les textes brefs sont originaux. La séquence d'enrichissement est désormais une liste ordonnée de fonctions plutôt qu'une expression imbriquée ; mêmes exports, types et identifiants. Le test cryptographique vérifie toujours les 327 leçons et 1 028 activités d'origine.
+
+Après [l'échec initial](preuves/pedagogie-philosophie-avant.txt), **111/111 tests de banque passent** ([sortie complète](preuves/pedagogie-philosophie-apres.txt)). Cela vérifie les contraintes de structure, les filtres, les recherches et les liens ; la qualité philosophique ne se déduit pas de ces compteurs.
+
+Les [programmes en vigueur](https://eduscol.education.gouv.fr/5826/programmes-et-ressources-en-philosophie-voie-gt), consultés le 4 décembre, distinguent 17 notions en générale et 7 en technologique, à articuler entre elles et avec l'étude de textes. **Ce lot ne constitue pas un parcours complet de ces programmes** : nature, religion, État, langage, temps et travail ne disposent pas tous d'un chapitre propre dans ce catalogue, et l'étude suivie d'œuvres n'est pas ajoutée ici. Une méthode transversale ou un approfondissement ne vaut pas déclaration qu'une notion est obligatoire dans les deux voies. Les écarts de couverture restent à résoudre, sans notes artificiellement portées à 9/10.
+
 ## Actualisation du 4 décembre — SES
 
 Après intégration, la [suite ciblant tous les fichiers de tests de banque](preuves/pedagogie-banques-ses-complet.txt) termine avec **110/110 réussites**, sans exclusion ni échec. La CI code/compilation précédente sur `5857192` a aussi exécuté 12 310 tests unitaires avec zéro échec ; ce résultat antérieur ne certifie pas à lui seul le nouveau lot SES.

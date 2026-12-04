@@ -62,6 +62,7 @@ import { enrichirExercicesFrancais } from "./banque-exercices-francais.ts";
 import { enrichirExercicesAnglais } from "./banque-exercices-anglais.ts";
 import { enrichirExercicesSvt } from "./banque-exercices-svt.ts";
 import { enrichirExercicesSes } from "./banque-exercices-ses.ts";
+import { enrichirExercicesPhilosophie } from "./banque-exercices-philosophie.ts";
 export interface PartieLecon {
   readonly id: string;
   readonly titre: string;
@@ -91,7 +92,7 @@ export interface ParcoursBanque {
   readonly precisionSource: string;
 }
 
-export const PARCOURS_BANQUE: readonly ParcoursBanque[] = enrichirExercicesSes(enrichirExercicesSvt(enrichirExercicesAnglais(enrichirExercicesFrancais(enrichirExercicesNsi(enrichirExercicesGeographie(enrichirExercicesHistoire(enrichirExercicesPhysique(enrichirExercicesMaths([
+const PARCOURS_INITIAUX: readonly ParcoursBanque[] = [
   {
     ressourceId: "histoire-tech-1-1848",
     motsCles: ["1848", "Deuxième République", "Second Empire", "Napoléon III", "suffrage universel", "industrialisation", "chemin de fer", "Creusot"],
@@ -543,7 +544,16 @@ export const PARCOURS_BANQUE: readonly ParcoursBanque[] = enrichirExercicesSes(e
   ...DIX_SNT.map((entree) => entree.parcours),
   ...DIX_SI.map((entree) => entree.parcours),
   ...DIX_STI2D.map((entree) => entree.parcours),
-])))))))));
+];
+
+/** Enrichissements successifs du même catalogue ; aucun identifiant remplacé. */
+export const PARCOURS_BANQUE: readonly ParcoursBanque[] = [
+  enrichirExercicesMaths, enrichirExercicesPhysique,
+  enrichirExercicesHistoire, enrichirExercicesGeographie,
+  enrichirExercicesNsi, enrichirExercicesFrancais,
+  enrichirExercicesAnglais, enrichirExercicesSvt,
+  enrichirExercicesSes, enrichirExercicesPhilosophie,
+].reduce<readonly ParcoursBanque[]>((catalogue, enrichir) => enrichir(catalogue), PARCOURS_INITIAUX);
 
 export function parcoursPourRessource(id: string): ParcoursBanque | null {
   return PARCOURS_BANQUE.find((parcours) => parcours.ressourceId === id) ?? null;
