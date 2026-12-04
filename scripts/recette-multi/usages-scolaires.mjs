@@ -254,6 +254,11 @@ async function palier(modele, eleves) {
       octets: Buffer.byteLength(corps), ms: performance.now()-debut });
   };
   await sql.query("select extensions.pg_stat_statements_reset()");
+  const attentes = new Map();
+  const sonde = setInterval(async () => {
+    const {rows} = await sql.query(`select coalesce(wait_event, 'CPU') as attente, count(*) as n from pg_stat_activity where state='active' and pid <> pg_backend_pid() group by 1`);
+    for (const {attente,n} of rows) attentes.set(attente, Math.max(attentes.get(attente) || 0, Number(n)));
+  }, 800);
   await Promise.all(eleves.map(async (eleve, index) => {
     const h = Math.round(index * etalement / eleves.length);
     await pause(h);
@@ -269,8 +274,10 @@ async function palier(modele, eleves) {
       await lire(cheminDevoir(eleve) + "/preuve", "Preuve de remise", "preuve");
     }
   }));
+  clearInterval(sonde);
+  console.log(JSON.stringify({mesure: "attentes", valeurs: Object.fromEntries(attentes)}));
   const profil = await sql.query(`select substring(query from '(?:from|FROM|JOIN) "study"\\."([a-z_]+)"') as operation,
-    calls, round(total_exec_time::numeric) as total_ms, round(max_exec_time::numeric) as max_ms
+    calls, jit_functions, round((jit_generation_time+jit_inlining_time+jit_optimization_time+jit_emission_time)::numeric) as jit_ms, round(total_exec_time::numeric) as total_ms, round(max_exec_time::numeric) as max_ms
     from extensions.pg_stat_statements where query ilike '%"study".%' order by total_exec_time desc limit 12`);
   console.log(JSON.stringify({mesure: "profil-sql", palier: eleves.length, operations: profil.rows}));
   const detail = Object.fromEntries([...new Set(r.map(x => x.nom))].map(nom => {
