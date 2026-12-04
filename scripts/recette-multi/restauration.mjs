@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { performance } from "node:perf_hooks";
@@ -81,7 +81,7 @@ async function etablirTerrain() {
   const objets = [];
   for (const rang of [1, 2]) {
     const bucket = "course-materials";
-    const cle = `${id}/${prof.id}/restauration-${marque}-${rang}.pdf`;
+    const cle = `${id}/${seance.id}/${randomUUID()}`;
     const octets = Buffer.from(`%PDF-1.4\n% Support synthétique ${marque}/${rang}\n%%EOF\n`);
     const empreinteObjet = sha(octets);
     const resultat = await service.storage.from(bucket).upload(cle, octets, { contentType: "application/pdf" });

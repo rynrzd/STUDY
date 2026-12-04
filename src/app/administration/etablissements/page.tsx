@@ -19,7 +19,7 @@ function numeroPage(valeur: string | undefined) {
 }
 
 export default async function PageEtablissements({ searchParams }: {
-  searchParams: Promise<{ page?: string; comptes?: string; pageComptes?: string }>;
+  searchParams: Promise<{ page?: string; etablissement?: string; comptes?: string; pageComptes?: string }>;
 }) {
   await exigerExploitantPourLecture();
   const filtres = await searchParams;
@@ -60,6 +60,7 @@ export default async function PageEtablissements({ searchParams }: {
                     nombreComptes={entree.nombreComptes}
                     page={page}
                     pageComptes={pageComptes}
+                    afficherEtat={selection === undefined && filtres.etablissement === entree.etablissement.id}
                     afficherComptes={selection === entree}
                     comptes={selection === entree ? comptes : null}
                   />

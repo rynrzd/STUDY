@@ -74,21 +74,33 @@ export const contexteApp = cache(async (): Promise<ContexteApp> => {
   if (jeton === null) redirect(versConnexion(chemin, "expiree"));
 
   const client = clientUtilisateur(jeton);
-  const [contextesLus, notifications, salons, preferences] = await Promise.all([
-    client.rpc("mes_contextes"),
-    client.from("nouveautes").select("id", { count: "exact", head: true }).is("lu_le", null),
-    client.rpc("mes_salons"),
-    client.from("preferences_notifications").select("copies_locales").maybeSingle(),
-  ]);
+  type ClasseLue = { classe: string; libelle: string; annee: string; role: ContexteClasse["role"] };
+  const { data, error } = await client.rpc("contexte_navigation").abortSignal(AbortSignal.timeout(4_000));
+  let navigation = (data?.[0] ?? null) as { contextes: ClasseLue[]; notifications: number; messages: number; copies_locales: boolean } | null;
+  // Pendant un retour arrière ou le rechargement du schéma PostgREST, les
+  // clients restent compatibles avec la version antérieure de la base.
+  if (error?.code === "PGRST202") {
+    const delai = AbortSignal.timeout(4_000);
+    const [contextesLus, notifications, salons, preferences] = await Promise.all([
+      client.rpc("mes_contextes").abortSignal(delai),
+      client.from("nouveautes").select("id", { count: "exact", head: true }).is("lu_le", null).abortSignal(delai),
+      client.rpc("mes_salons").abortSignal(delai),
+      client.from("preferences_notifications").select("copies_locales").abortSignal(delai).maybeSingle(),
+    ]);
+    navigation = {
+      contextes: (contextesLus.data ?? []) as ClasseLue[],
+      notifications: notifications.count ?? 0,
+      messages: ((salons.data ?? []) as { non_lus: number }[]).reduce((n, s) => n + (s.non_lus ?? 0), 0),
+      copies_locales: preferences.data?.copies_locales === true,
+    };
+  }
 
-  const contextes = ((contextesLus.data ?? []) as { classe: string; libelle: string; annee: string; role: ContexteClasse["role"] }[]).map(
+  const contextes = (navigation?.contextes ?? []).map(
     (c) => ({ classe: c.classe, libelle: c.libelle, annee: c.annee, role: c.role }),
   );
 
   const prefere = (await cookies()).get(COOKIE_CLASSE)?.value ?? null;
   const classeActive = contextes.find((c) => c.classe === prefere) ?? contextes[0] ?? null;
-
-  const messages = ((salons.data ?? []) as { non_lus: number }[]).reduce((n, s) => n + (s.non_lus ?? 0), 0);
 
   return {
     personne,
@@ -101,8 +113,8 @@ export const contexteApp = cache(async (): Promise<ContexteApp> => {
       admin: estAdministrateur(personne) && !estExploitant(personne),
       exploitant: estExploitant(personne),
     },
-    nonLus: { notifications: notifications.count ?? 0, messages },
-    copiesLocales: (preferences.data as { copies_locales: boolean } | null)?.copies_locales === true && personne.appareil === "personnel",
+    nonLus: { notifications: navigation?.notifications ?? 0, messages: navigation?.messages ?? 0 },
+    copiesLocales: navigation?.copies_locales === true && personne.appareil === "personnel",
     chemin,
   };
 });

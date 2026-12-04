@@ -24,6 +24,7 @@ export function FicheEtablissement({
   nombreComptes,
   page,
   pageComptes,
+  afficherEtat,
   afficherComptes,
   comptes,
 }: {
@@ -31,6 +32,7 @@ export function FicheEtablissement({
   nombreComptes: number;
   page: number;
   pageComptes: number;
+  afficherEtat: boolean;
   afficherComptes: boolean;
   comptes: { membres: MembreEtablissement[]; suite: boolean } | null;
 }) {
@@ -56,16 +58,17 @@ export function FicheEtablissement({
       </div>
 
       <nav aria-label={`Sections · ${etablissement.name}`} className="mt-5 flex flex-wrap gap-2 border-b border-[color:var(--color-bordure)] pb-2">
-        <Link prefetch={false} href={`?page=${page}#${ancre}`} aria-current={!afficherComptes ? "page" : undefined} className="bouton bouton-secondaire">État et accès</Link>
+        <Link prefetch={false} href={`?page=${page}&etablissement=${etablissement.id}#${ancre}`} aria-current={afficherEtat ? "page" : undefined} className="bouton bouton-secondaire">État et accès</Link>
         <Link prefetch={false} href={lienComptes(1)} aria-current={afficherComptes ? "page" : undefined} className="bouton bouton-secondaire">Comptes ({nombreComptes})</Link>
       </nav>
 
-      {!afficherComptes ? (
+      {afficherEtat && (
         <div className="grid gap-6 pt-5 lg:grid-cols-2">
           <FormulaireEtat etablissement={etablissement} />
           <FormulaireAdministrateur etablissement={etablissement} />
         </div>
-      ) : comptes === null ? (
+      )}
+      {afficherComptes && (comptes === null ? (
         <p role="alert" className="mt-4">Les comptes sont temporairement indisponibles.</p>
       ) : (
         <>
@@ -77,7 +80,7 @@ export function FicheEtablissement({
             </nav>
           )}
         </>
-      )}
+      ))}
     </article>
   );
 }

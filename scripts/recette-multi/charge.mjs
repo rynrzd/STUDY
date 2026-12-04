@@ -1,0 +1,303 @@
+import assert from "node:assert/strict";
+import { createHash, createHmac, randomBytes } from "node:crypto";
+import { Agent, createServer, request } from "node:http";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { setTimeout as pause } from "node:timers/promises";
+import pg from "pg";
+import { chiffrer } from "../../src/lib/chiffrement.ts";
+
+const pgUrl = new URL(process.env.BANC_POSTGRES ?? "");
+const rest = new URL(process.env.BANC_POSTGREST ?? "");
+assert.equal(process.env.STUDY_ENV_ISOLE, "1");
+assert.equal(pgUrl.hostname, "127.0.0.1");
+assert.equal(pgUrl.protocol, "postgresql:");
+assert.equal(pgUrl.pathname, "/study_multi");
+assert.equal(rest.hostname, "127.0.0.1");
+assert.equal(rest.protocol, "http:");
+assert.equal(rest.pathname, "/");
+const jwtSecret = process.env.BANC_JWT_FICTIF;
+assert.ok(jwtSecret?.startsWith("study-fictif-"), "Clé du banc fictif requise");
+const racines = process.argv.slice(2).map((racine) => resolve(racine));
+assert.ok(racines.length >= 1 && racines.length <= 2, "Indiquer les dossiers des builds avant et après");
+
+const key = randomBytes(32);
+const cron = randomBytes(32).toString("hex");
+const jeton = (role, sub) => {
+  const b64 = (valeur) => Buffer.from(JSON.stringify(valeur)).toString("base64url");
+  const corps = `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ role, sub, exp: Math.floor(Date.now() / 1000) + 3600 })}`;
+  return `${corps}.${createHmac("sha256", jwtSecret).update(corps).digest("base64url")}`;
+};
+const appel = new Map();
+const agent = new Agent({ keepAlive: true, maxSockets: 32 });
+let panne = null;
+const passerelle = createServer((entree, sortie) => {
+  const url = new URL(entree.url, "http://127.0.0.1");
+  const chemin = url.pathname;
+  appel.set(chemin, (appel.get(chemin) ?? 0) + 1);
+  if (panne === "silence" && chemin.startsWith("/rest/v1/")) return;
+  if (panne === "travaux" && chemin === "/rest/v1/rpc/travaux_prendre") {
+    sortie.writeHead(503, { "content-type": "application/json" }).end('{"message":"indisponible"}');
+    return;
+  }
+  if (chemin.startsWith("/auth/v1/")) {
+    if (panne === "auth-silence") return;
+    const statut = panne === "auth" ? 503 : 400;
+    const contenu = panne === "auth" ? { message: "indisponible" } : { code: "invalid_credentials", message: "Invalid login credentials" };
+    sortie.writeHead(statut, { "content-type": "application/json" }).end(JSON.stringify(contenu));
+    return;
+  }
+  if (!chemin.startsWith("/rest/v1/")) {
+    sortie.writeHead(404).end();
+    return;
+  }
+  const amont = request(new URL(chemin.slice("/rest/v1".length) + url.search, rest), {
+    agent, method: entree.method, headers: { ...entree.headers, host: rest.host },
+  }, (reponse) => {
+    sortie.writeHead(reponse.statusCode, reponse.headers);
+    reponse.pipe(sortie);
+  });
+  amont.on("error", () => { if (!sortie.headersSent) sortie.writeHead(503); sortie.end(); });
+  sortie.on("close", () => amont.destroy());
+  entree.pipe(amont);
+});
+
+const db = new pg.Client({ connectionString: pgUrl.href, statement_timeout: 15_000 });
+const acteurs = [
+  ["editeur", "eeeeeeee-1111-4000-8000-000000000001", null],
+  ["eleve-a", "aaaaaaaa-2222-4000-8000-000000000001", "aaaaaaaa-0000-4000-8000-000000000001"],
+  ["eleve-b", "bbbbbbbb-2222-4000-8000-000000000001", "bbbbbbbb-0000-4000-8000-000000000001"],
+  ["professeur", "aaaaaaaa-1111-4000-8000-000000000002", "aaaaaaaa-0000-4000-8000-000000000001"],
+];
+const cookies = new Map();
+let enfant;
+
+async function terrain() {
+  const { rows } = await db.query("select slug from study.organizations where slug not like 'banc-multi-%' order by slug");
+  if (rows.length === 0) {
+    await db.query(await readFile(new URL("../../supabase/seed/seed_recette.sql", import.meta.url), "utf8"));
+  } else {
+    assert.deepEqual(rows.map(({ slug }) => slug), ["lycee-des-tests-a", "lycee-des-tests-b"]);
+  }
+  await db.query(`
+    update study_prive.editor_staff set capabilities = array['commercial','assistance','administration']
+      where profile_id = 'eeeeeeee-1111-4000-8000-000000000001';
+    insert into study.organizations (slug, public_code, name, legal_kind, state, created_at)
+      select 'banc-multi-' || i, 'BANCM' || i, 'Établissement fictif ' || i, 'public', 'actif',
+        '2030-01-01'::timestamptz - i * interval '1 minute'
+      from generate_series(1,36) i on conflict (slug) do nothing;
+    insert into study.profiles (id, first_name, last_name)
+      select md5('banc-multi-' || i)::uuid, 'Élève', 'Fictif ' || i
+      from generate_series(1,1200) i on conflict (id) do nothing;
+    insert into study.organization_memberships (organization_id, profile_id, roles, local_login, account_state)
+      select o.id, md5('banc-multi-' || i)::uuid, array['eleve']::study.role_type[], 'banc.' || lpad(i::text,4,'0'), 'actif'
+      from generate_series(1,1200) i join study.organizations o on o.slug = 'banc-multi-1'
+      on conflict do nothing;
+  `);
+  for (const [nom, profil, organisation] of acteurs) {
+    const cookie = randomBytes(32).toString("base64url");
+    const chiffre = chiffrer(JSON.stringify({ access: jeton("authenticated", profil), expire: new Date(Date.now() + 3600_000).toISOString() }), [{ version: 1, octets: key }]);
+    await db.query(`select study.auth_creer_session($1,$2,$3,$4,'personnel',$5,now()+interval '1 hour',now()+interval '2 hours',$6,1)`, [
+      profil, organisation, createHash("sha256").update(cookie).digest(), organisation ? "etablissement" : "editeur",
+      organisation ? "aal1" : "aal2", Buffer.from(chiffre),
+    ]);
+    cookies.set(nom, `__Host-avecstudy_session=${cookie}`);
+  }
+}
+
+async function lire(origine, chemin, acteur, delai = 30_000) {
+  const date = performance.now();
+  const response = await fetch(origine + chemin, {
+    headers: acteur ? { cookie: cookies.get(acteur) } : {}, redirect: "manual", signal: AbortSignal.timeout(delai),
+  });
+  const texte = await response.text();
+  return { statut: response.status, texte, octets: Buffer.byteLength(texte), ms: performance.now() - date };
+}
+
+const liste = "/administration/etablissements";
+const trafic = [
+  ["/", undefined, "AvecStudy"],
+  ["/app/cours", "eleve-a", "Mes cours"],
+  ["/app/cours", "eleve-b", "Mes cours"],
+  ["/professeur/classes", "professeur", "Classes"],
+  ["/app/devoirs", "eleve-a", "À faire"],
+  ["/connexion", undefined, "Connexion"],
+  [liste, "editeur", "Établissements"],
+  ["/api/v1/etat", undefined, '"etat":"ok"'],
+];
+const quantile = (valeurs, n) => Math.round(valeurs[Math.ceil(valeurs.length * n) - 1] ?? 0);
+
+async function palier(origine, utilisateurs) {
+  appel.clear();
+  const debut = performance.now();
+  let actifs = 0;
+  let pic = 0;
+  const resultats = await Promise.all(Array.from({ length: utilisateurs }, async (_, i) => {
+    const [chemin, acteur, attendu] = trafic[i % trafic.length];
+    const depart = performance.now();
+    actifs++;
+    pic = Math.max(pic, actifs);
+    try {
+      const rep = await lire(origine, chemin, acteur);
+      return { chemin, statut: rep.statut, conforme: rep.statut === 200 && rep.texte.includes(attendu), ms: rep.ms, octets: rep.octets };
+    } catch (error) {
+      return { chemin, statut: error?.name ?? "erreur", conforme: false, ms: performance.now() - depart, octets: 0 };
+    } finally { actifs--; }
+  }));
+  const durees = resultats.map((r) => r.ms).sort((a, b) => a - b);
+  const erreurs = Object.groupBy(resultats.filter((r) => !r.conforme), (r) => `${r.chemin} ${r.statut}`);
+  return {
+    utilisateurs, pic, requetes: resultats.length,
+    erreurs: Object.fromEntries(Object.entries(erreurs).map(([k, v]) => [k, v.length])),
+    p50Ms: quantile(durees, .5), p95Ms: quantile(durees, .95), p99Ms: quantile(durees, .99),
+    requetesSeconde: Math.round(utilisateurs * 1000 / (performance.now() - debut)),
+    octets: resultats.reduce((somme, r) => somme + r.octets, 0),
+    appelsPostgrest: [...appel].filter(([k]) => k.startsWith("/rest/v1/")).reduce((s, [, n]) => s + n, 0),
+    lecturesMembres: appel.get("/rest/v1/organization_memberships") ?? 0,
+    detail: Object.fromEntries(Object.entries(Object.groupBy(resultats, (r) => r.chemin)).map(([chemin, lignes]) => [
+      chemin, { p95Ms: quantile(lignes.map((r) => r.ms).sort((a, b) => a - b), .95), erreurs: lignes.filter((r) => !r.conforme).length },
+    ])),
+  };
+}
+
+async function arreter() {
+  if (enfant?.exitCode === null && enfant.signalCode === null) {
+    const fin = once(enfant, "exit");
+    enfant.kill();
+    await fin;
+  }
+}
+
+async function verifierPanneAuth(env) {
+  for (const nom of ["APP_ENV", "APP_ORIGIN", "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "SUPABASE_SECRET_KEY"]) {
+    process.env[nom] = env[nom];
+  }
+  const { FournisseurSupabase } = await import("../../src/lib/fournisseur-supabase.ts");
+  const { tenterConnexion } = await import("../../src/lib/authentification.ts");
+  let tentatives = 0;
+  const connu = { profileId: acteurs[1][1], alias: "compte-fictif@exemple.invalid", accountState: "actif", membershipState: "active" };
+  const depot = {
+    resoudreIdentifiant: async (_code, login) => login === "connu" ? connu : null,
+    compterEchecsRecents: async () => 0, compterBalayage: async () => 0,
+    enregistrerEchec: async () => { tentatives++; },
+  };
+  const verifier = (identifiant) => tenterConnexion({ codeEtablissement: "TESTA1", identifiant, secret: "incorrect-fictif" }, {
+    depot, fournisseur: new FournisseurSupabase(), chiffrer: () => { throw new Error("Une panne n'ouvre aucune session"); },
+  });
+  panne = "auth";
+  const indisponibles = await Promise.all([verifier("connu"), verifier("inconnu")]);
+  assert.ok(indisponibles.every((r) => r.motif === "service_indisponible"));
+  panne = "auth-silence";
+  const debut = performance.now();
+  assert.equal((await verifier("connu")).motif, "service_indisponible");
+  const delaiAuthMs = Math.round(performance.now() - debut);
+  assert.ok(delaiAuthMs < 8_000);
+  assert.equal(tentatives, 0);
+  panne = null;
+  assert.equal((await verifier("connu")).motif, "identifiants_invalides");
+  assert.equal(tentatives, 1);
+  return { delaiAuthMs, panneAuthSansPenalite: true, identifiantsInvalidesComptes: true };
+}
+
+async function verifierBail() {
+  const { rows: [{ id }] } = await db.query("insert into study_prive.jobs(kind, payload) values ('banc_reprise', '{}'::jsonb) returning id");
+  const prendre = async (nom) => (await db.query("select * from study.travaux_prendre(array['banc_reprise'], $1, 120)", [nom])).rows[0];
+  try {
+    const premier = await prendre("interrompu");
+    assert.equal(premier.id, id);
+    assert.ok(!(await prendre("trop-tot"))?.id);
+    await db.query("update study_prive.jobs set locked_until = now() - interval '1 second' where id=$1", [id]);
+    const second = await prendre("reprise");
+    assert.equal(second.id, id);
+    assert.notEqual(premier.lease_token, second.lease_token);
+    const terminer = async (bail) => (await db.query("select study.travaux_terminer($1,$2) as ok", [id, bail])).rows[0].ok;
+    assert.equal(await terminer(premier.lease_token), false);
+    assert.equal(await terminer(second.lease_token), true);
+    assert.ok(!(await prendre("apres-reprise"))?.id);
+  } finally { await db.query("delete from study_prive.jobs where id=$1", [id]); }
+  return { bailReprisUneFois: true, ancienneConfirmationRefusee: true };
+}
+try {
+  await db.connect();
+  await terrain();
+  const org = (await db.query("select id from study.organizations where slug='banc-multi-1'")).rows[0].id;
+  passerelle.listen(0, "127.0.0.1"); await once(passerelle, "listening");
+  for (const [i, racine] of racines.entries()) {
+    const port = 31491 + i;
+    const origine = `http://127.0.0.1:${port}`;
+    const env = {
+      PATH: process.env.PATH, APP_ENV: "recette", NEXT_TELEMETRY_DISABLED: "1",
+      APP_ORIGIN: origine, SITE_BASE: origine,
+      SUPABASE_URL: `http://127.0.0.1:${passerelle.address().port}`,
+      SUPABASE_PUBLISHABLE_KEY: jeton("anon"), SUPABASE_SECRET_KEY: jeton("service_role"),
+      SESSION_ENCRYPTION_KEY: key.toString("base64"), CRON_SECRET: cron,
+    };
+    enfant = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "--port", String(port)], {
+      cwd: racine, env, stdio: ["ignore", "ignore", "inherit"],
+    });
+    let pret = false;
+    for (let essai = 0; essai < 50 && !pret; essai++) {
+      if (enfant.exitCode !== null) throw new Error("Arrêt du build de recette");
+      pret = await lire(origine, "/", undefined, 1000).then((r) => r.statut === 200, () => false);
+      if (!pret) await pause(250);
+    }
+    assert.ok(pret, "Démarrage du build");
+    for (const [chemin, acteur, attendu] of trafic) {
+      const rep = await lire(origine, chemin, acteur);
+      assert.equal(rep.statut, 200, `Échauffement ${chemin} ${acteur ?? ""}`);
+      assert.ok(rep.texte.includes(attendu), `Contenu attendu sur ${chemin} ${acteur ?? ""}`);
+    }
+    appel.clear();
+    const admin = await lire(origine, liste, "editeur");
+    assert.ok(admin.texte.includes("Établissement fictif 1"));
+    console.log(JSON.stringify({ build: i + 1, mesure: "administration", octets: admin.octets,
+      lecturesMembres: appel.get("/rest/v1/organization_memberships") ?? 0, ms: Math.round(admin.ms) }));
+    if (i === racines.length - 1 && process.env.BANC_VERIFIER_CORRECTIFS === "1") {
+      assert.ok(admin.texte.includes("1200 comptes"), "Le total affiché couvre les 1 200 comptes");
+      assert.ok(!admin.texte.includes("banc.0001"), "Aucun compte sur l’index");
+      assert.ok((await lire(origine, `${liste}?page=2`, "editeur")).texte.includes("Établissement fictif 36"));
+      const comptes = await lire(origine, `${liste}?comptes=${org}&pageComptes=24`, "editeur");
+      assert.ok(comptes.texte.includes("banc.1200") && !comptes.texte.includes("banc.0001"));
+      const interdit = await lire(origine, liste, "eleve-a");
+      assert.ok(!interdit.texte.includes("Établissement fictif"), "Pas de donnée administrative sous session élève");
+    }
+    for (const utilisateurs of [100, 500, 1000]) {
+      console.log(JSON.stringify({ build: i + 1, mesure: "charge", ...await palier(origine, utilisateurs) }));
+      await pause(750);
+    }
+    if (i === racines.length - 1 && process.env.BANC_VERIFIER_CORRECTIFS === "1") {
+      const options = { method: "POST", headers: { authorization: `Bearer ${cron}` }, signal: AbortSignal.timeout(10_000) };
+      const url = `${origine}/api/v1/travaux?mode=file`;
+      panne = "travaux";
+      const KO = await fetch(url, options);
+      assert.equal(KO.status, 503);
+      assert.equal((await KO.json()).indisponible, true);
+      panne = null;
+      appel.clear();
+      assert.equal((await fetch(url, options)).status, 200);
+      assert.deepEqual([...appel.keys()], ["/rest/v1/rpc/travaux_prendre"], "Un réveil ne déclenche pas l’entretien");
+      panne = "silence";
+      const attente = await lire(origine, "/api/v1/etat", undefined, 6_000);
+      // Un bon résultat recent de disponibilité peut rester mémorisé quinze secondes.
+      if (attente.statut === 200) await pause(15_100);
+      const degrade = await lire(origine, "/api/v1/etat", undefined, 6_000);
+      assert.equal(degrade.statut, 503);
+      assert.equal(degrade.texte, '{"etat":"degrade"}');
+      panne = null;
+      await pause(3_100);
+      assert.equal((await lire(origine, "/api/v1/etat")).statut, 200);
+      console.log(JSON.stringify({ mesure: "reprise", file503: true, repriseFile200: true, delaiSondePanneMs: Math.round(degrade.ms), repriseSonde200: true,
+        ...await verifierPanneAuth(env), ...await verifierBail() }));
+    }
+    await arreter();
+    await pause(1500);
+  }
+} finally {
+  await arreter();
+  passerelle.closeAllConnections();
+  agent.destroy();
+  await new Promise((ok) => passerelle.close(ok));
+  await db.end();
+}
