@@ -110,6 +110,62 @@ async function terrain() {
   }
 }
 
+const devoirSuivi = "aaaaaaaa-6666-4000-8000-000000000001";
+const cheminSuivi = `/professeur/devoirs/${devoirSuivi}`;
+
+async function preparerSuivi() {
+  const contexte = `
+    from generate_series(1,30) i
+    cross join study.assignments a
+    join study.teaching_spaces ts on ts.id = a.teaching_space_id
+    where a.id = '${devoirSuivi}'
+  `;
+  await db.query(`
+    insert into study.profiles (id, first_name, last_name)
+      select md5('banc-suivi-profil-' || i)::uuid, 'Élève', 'Suivi ' || i ${contexte}
+      on conflict do nothing;
+    insert into study.organization_memberships (organization_id, profile_id, roles, local_login,
+        account_state, activated_at, must_change_password)
+      select a.organization_id, md5('banc-suivi-profil-' || i)::uuid, array['eleve']::study.role_type[],
+        'suivi.' || i, 'actif', now(), false ${contexte}
+      on conflict do nothing;
+    insert into study.class_enrollments (organization_id, class_id, profile_id, starts_on)
+      select a.organization_id, ts.class_id, md5('banc-suivi-profil-' || i)::uuid, current_date-1 ${contexte}
+      on conflict do nothing;
+    insert into study.submissions (id, organization_id, assignment_id, profile_id, state, submitted_count)
+      select md5('banc-suivi-copie-' || i)::uuid, a.organization_id, a.id,
+        md5('banc-suivi-profil-' || i)::uuid, 'remis', 1 ${contexte}
+      on conflict do nothing;
+    insert into study.submission_versions (id, organization_id, submission_id, version_number, body)
+      select md5('banc-suivi-version-' || i)::uuid, a.organization_id,
+        md5('banc-suivi-copie-' || i)::uuid, 1, '{}'::jsonb ${contexte}
+      on conflict do nothing;
+    insert into study.feedback (organization_id, submission_version_id, general_comment, created_by)
+      select a.organization_id, md5('banc-suivi-version-' || i)::uuid, 'Retour fictif ' || i, a.created_by ${contexte}
+      on conflict do nothing;
+  `);
+}
+
+async function mesurerSuivi(origine, build) {
+  const verifier = async () => {
+    const rep = await lire(origine, cheminSuivi, "professeur");
+    assert.equal(rep.statut, 200);
+    for (let i = 1; i <= 30; i++) {
+      assert.match(rep.texte, new RegExp(`Retour fictif ${i}[^0-9]`, "u"));
+    }
+    return rep.ms;
+  };
+  await verifier();
+  appel.clear();
+  const mesures = [];
+  for (let i = 0; i < 10; i++) mesures.push(await verifier());
+  mesures.sort((a, b) => a - b);
+  console.log(JSON.stringify({ build, mesure: "suivi-devoir", corrections: 30, passages: mesures.length,
+    p50Ms: quantile(mesures, .5), p95Ms: quantile(mesures, .95),
+    lecturesCorrections: appel.get("/rest/v1/feedback") ?? 0,
+    appelsPostgrest: [...appel].filter(([k]) => k.startsWith("/rest/v1/")).reduce((s, [, n]) => s + n, 0) }));
+}
+
 async function lire(origine, chemin, acteur, delai = 30_000) {
   const date = performance.now();
   const response = await fetch(origine + chemin, {
@@ -281,6 +337,7 @@ async function verifierAdministrationNavigateur(origine) {
 try {
   await db.connect();
   await terrain();
+  if (process.env.BANC_SUIVI === "1") await preparerSuivi();
   const org = (await db.query("select id from study.organizations where slug='banc-multi-1'")).rows[0].id;
   passerelle.listen(0, "127.0.0.1"); await once(passerelle, "listening");
   for (const [i, racine] of racines.entries()) {
@@ -324,6 +381,7 @@ try {
       const interdit = await lire(origine, liste, "eleve-a");
       assert.ok(!interdit.texte.includes("Établissement fictif"), "Pas de donnée administrative sous session élève");
     }
+    if (process.env.BANC_SUIVI === "1") await mesurerSuivi(origine, i + 1);
     if (i === racines.length - 1 && process.env.BANC_VERIFIER_INTERFACE === "1") await verifierAdministrationNavigateur(origine);
     for (const utilisateurs of [100, 500, 1000]) {
       console.log(JSON.stringify({ build: i + 1, mesure: "charge", ...await palier(origine, utilisateurs) }));

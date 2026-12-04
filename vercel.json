@@ -4,6 +4,7 @@
     "deploymentEnabled": {
       "codex/qualite-lancement-v1": false,
       "codex/multi-etablissements-resilience": false,
+      "codex/final-infrastructure": false,
       "codex/integration-105-106": false
     }
   },

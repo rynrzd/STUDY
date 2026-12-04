@@ -8,7 +8,7 @@ import {
   TAILLE_MAXIMALE_SUPPORT,
   type TypeReconnu,
 } from "./formats-documents.ts";
-import { clientExploitation, clientUtilisateur } from "./supabase-serveur.ts";
+import { clientExploitation, clientUtilisateur, telechargerObjetPrive } from "./supabase-serveur.ts";
 
 /**
  * Documents joints aux séances — cahier V2, §12.
@@ -223,16 +223,8 @@ export async function lireSupport(jeton: string, fileId: string): Promise<Suppor
 
   if (ligne.state !== "disponible") return null;
 
-  const { data: objet, error: erreurObjet } = await clientExploitation("stockage_des_supports")
-    .storage.from(BUCKET_SUPPORTS)
-    .download(ligne.storage_key);
-
-  if (erreurObjet !== null || objet === null) {
-    console.error(
-      JSON.stringify({ niveau: "erreur", contexte: "documents.lecture", message: erreurObjet?.message }),
-    );
-    return null;
-  }
+  const objet = await telechargerObjetPrive(clientExploitation("stockage_des_supports"), BUCKET_SUPPORTS, ligne.storage_key);
+  if (objet === null) return null;
 
   return {
     nom: ligne.display_name,

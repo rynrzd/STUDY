@@ -27,16 +27,22 @@ function lecteur({ versionVisible = true, proprietaire = auteur, referencePresen
     from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({
       data: { organization_id: organisation, owner_id: proprietaire }, error: null,
     }) }) }) }),
-    storage: { from: () => ({ download: async () => {
-      lectures += 1;
-      return { data: new Blob([png]), error: null };
-    } }) },
   };
   const dependances = {
     "server-only": {},
     "./document-cours.ts": { relireDocument: (valeur) => valeur },
     "./images-studio.ts": { analyserImageStudio, imageStudioAuthentique },
-    "./supabase-serveur.ts": { clientUtilisateur: () => utilisateur, clientExploitation: () => service },
+    "./supabase-serveur.ts": {
+      clientUtilisateur: () => utilisateur,
+      clientExploitation: () => service,
+      telechargerObjetPrive: async (client, bucket, cle) => {
+        assert.equal(client, service);
+        assert.equal(bucket, "course-materials");
+        assert.equal(cle, analyserImageStudio(reference).cle);
+        lectures += 1;
+        return new Blob([png]);
+      },
+    },
   };
   const source = readFileSync(new URL("../../src/lib/lecture-images-studio.ts", import.meta.url), "utf8");
   const { outputText } = ts.transpileModule(source, {
