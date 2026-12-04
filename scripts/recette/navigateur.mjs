@@ -196,7 +196,7 @@ export async function attendreStabilisation(page, { calme = 600, delai = 20_000 
  * **en mémoire seulement**, pour que l'appelant puisse se reconnecter. Elle
  * n'est jamais journalisée.
  */
-export async function connecter(page, base, identite) {
+export async function connecter(page, base, identite, { observerEtape = () => {} } = {}) {
   const { code, login, motDePasse, motDePasseFinal = null } = identite;
 
   // Connexion en deux temps (0058) : l’établissement d’abord, s’il n’est pas
@@ -205,6 +205,7 @@ export async function connecter(page, base, identite) {
   // La page par défaut attend désormais un e-mail personnel ; y saisir le
   // login scolaire n'envoie pas le formulaire et ne teste aucune connexion.
   const entree = code === "DIRECT" ? "/connexion" : "/connexion?historique=1";
+  observerEtape("ouverture du formulaire");
   await exigerPage(page, base, entree, { attendu: "/connexion", marqueur: "#identifiant, #code-etablissement" });
   const nomAffiche = await page.locator('[data-testid="etablissement-nom"]').count();
   if (nomAffiche > 0 && (await page.locator('input[name="code"][type="hidden"]').getAttribute("value")) !== code.toUpperCase()) {
@@ -212,6 +213,7 @@ export async function connecter(page, base, identite) {
     await page.waitForSelector("#code-etablissement");
   }
   if ((await page.locator("#code-etablissement").count()) > 0) {
+    observerEtape("choix de l’établissement");
     await page.fill("#code-etablissement", code);
     await page.click('[data-testid="etablissement-continuer"]');
     await page.waitForSelector("#identifiant", { timeout: 30_000 });
@@ -219,7 +221,9 @@ export async function connecter(page, base, identite) {
 
   await page.fill("#identifiant", login);
   await page.fill("#motDePasse", motDePasse);
+  observerEtape("soumission des identifiants");
   await soumettre(page, '[data-testid="connexion-valider"]', { quitter: "/connexion" });
+  observerEtape("réponse aux identifiants reçue");
 
   let secretTotp = identite.secretTotp ?? null;
   let motDePasseCourant = motDePasse;
@@ -259,6 +263,7 @@ export async function connecter(page, base, identite) {
   };
 
   for (let etape = 0; etape < 8; etape += 1) {
+    observerEtape("transition d’activation " + (etape + 1));
     // **On ne navigue pas si l'écran attendu est déjà là.**
     //
     // `preparerEnrolement` retire les facteurs non vérifiés avant d'en créer un
@@ -291,6 +296,7 @@ export async function connecter(page, base, identite) {
       .catch(() => {});
 
     if (await affiche("#nouveau")) {
+      observerEtape("choix du mot de passe définitif");
       const definitif = motDePasseFinal ?? `Definitif-${Math.random().toString(36).slice(2, 12)}!aA1`;
       await page.fill("#nouveau", definitif);
       await page.fill("#confirmation", definitif);
@@ -315,6 +321,7 @@ export async function connecter(page, base, identite) {
     }
 
     if (await affiche('[data-testid="totp-valider"]')) {
+      observerEtape("lecture du formulaire de second facteur");
       // Enrôlement si la clé n'est pas encore connue, simple vérification
       // sinon. La clé n'est lue qu'ici, et ne quitte pas la mémoire.
       //
@@ -340,7 +347,9 @@ export async function connecter(page, base, identite) {
       }
 
       await page.fill("#code", await codeStable(secretTotp));
+      observerEtape("soumission du second facteur");
       await soumettre(page, '[data-testid="totp-valider"]');
+      observerEtape("réponse au second facteur reçue");
 
       const continuer = page.locator('a:has-text("Continuer")');
       if ((await continuer.count()) > 0) {
@@ -443,5 +452,7 @@ export async function deconnecter(page, base) {
  */
 export async function contexteDe(navigateur) {
   const contexte = await navigateur.newContext({ viewport: { width: 1280, height: 900 } });
+  contexte.setDefaultTimeout(30_000);
+  contexte.setDefaultNavigationTimeout(30_000);
   return { contexte, page: await contexte.newPage() };
 }

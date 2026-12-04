@@ -141,7 +141,9 @@ try {
     activerAdministrateur: async (identite) => {
       const { contexte, page } = await contexteDe(navigateur);
       try {
-        const session = await connecter(page, BASE, identite);
+        const session = await connecter(page, BASE, identite, {
+          observerEtape: (etape) => console.log("       activation : " + etape),
+        });
         if (!session.destination.startsWith("/admin")) {
           const titre = await page.locator("h1").first().innerText().catch(() => "(aucun h1)");
           console.log(`       diagnostic : arrive sur ${session.destination} — « ${titre} »`);
