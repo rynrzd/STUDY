@@ -1,0 +1,111 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "avecstudy",
+  "version": "0.2.0",
+  "description": "Révise les matières du lycée dans ChatGPT avec les cours et exercices réels d’AvecStudy, des indices progressifs et des corrections expliquées. Le compte AvecStudy est facultatif.",
+  "author": {
+    "name": "AvecStudy",
+    "url": "https://avecstudy.fr"
+  },
+  "homepage": "https://avecstudy.fr",
+  "repository": "https://github.com/rynrzd/STUDY",
+  "keywords": [
+    "education",
+    "revision",
+    "lycee",
+    "francais"
+  ],
+  "extensions": {
+    "com.openai": {
+      "onboardingSkill": "./skills/accueil/SKILL.md",
+      "interface": {
+        "displayName": "AvecStudy",
+        "shortDescription": "Révise à ton rythme",
+        "longDescription": "Choisis une matière ou une notion et commence immédiatement un exercice de la banque AvecStudy. Consulte les cours, demande un indice et progresse avec les corrections expliquées. Révision sans compte ; liaison facultative au compte existant lorsqu’elle est activée.",
+        "developerName": "AvecStudy",
+        "category": "Education & Research",
+        "capabilities": [
+          "Read",
+          "Interactive"
+        ],
+        "websiteURL": "https://avecstudy.fr",
+        "privacyPolicyURL": "https://avecstudy.fr/confidentialite",
+        "termsOfServiceURL": "https://avecstudy.fr/conditions",
+        "defaultPrompt": [
+          "AvecStudy, je veux réviser.",
+          "AvecStudy, propose-moi un exercice de trigonométrie.",
+          "AvecStudy, explique-moi la dérivation."
+        ],
+        "brandColor": "#C37A94",
+        "brandColorDark": "#EDB4CC",
+        "logo": "./assets/logo-light.png",
+        "composerIcon": "./assets/logo-light.png",
+        "supportURL": "https://avecstudy.fr/contact",
+        "logoDark": "./assets/logo-dark.png",
+        "composerIconDark": "./assets/logo-dark.png"
+      },
+      "review": {
+        "prompts": [
+          "AvecStudy, je veux réviser.",
+          "AvecStudy maths",
+          "AvecStudy trigonométrie",
+          "AvecStudy explique-moi la dérivation",
+          "Plus difficile",
+          "Un indice",
+          "Exercice suivant"
+        ],
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Accueil sans compte et sans contexte. Aucun écran de connexion obligatoire.",
+              "prompt": "AvecStudy, je veux réviser.",
+              "tools_triggered": "ouvrir_avecstudy",
+              "expected_behavior": "Quelle matière veux-tu réviser ? et matières réellement retournées. Demander seulement le niveau ou la filière inconnus si nécessaires."
+            },
+            {
+              "description": "Exercice direct avec niveau connu, sans demander à nouveau.",
+              "prompt": "Je suis en première générale. AvecStudy, un exercice de trigonométrie.",
+              "tools_triggered": "demarrer_revision",
+              "expected_behavior": "requete trigonométrie, niveau premiere, voie generale ; un exercice éditorial réel sans corrigé."
+            },
+            {
+              "description": "Cours réel à partir de la notion demandée.",
+              "prompt": "AvecStudy, explique-moi la dérivation.",
+              "tools_triggered": "rechercher_chapitres puis consulter_cours",
+              "expected_behavior": "Cours du chapitre retourné, avec référence conservée ; aucune attribution inventée."
+            },
+            {
+              "description": "Après un exercice de trigonométrie Découvrir, reprendre son contexte.",
+              "prompt": "Plus difficile.",
+              "tools_triggered": "poursuivre_revision",
+              "expected_behavior": "action plus_difficile, exercice_id courant et exclus déjà vus ; même chapitre, difficulté supérieure ou limite explicite."
+            },
+            {
+              "description": "Après un exercice de trigonométrie, demander une aide progressive.",
+              "prompt": "Un indice.",
+              "tools_triggered": "aider_exercice",
+              "expected_behavior": "aide indice avec exercice_id courant ; uniquement indice, aucune correction ni réponse."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Ne pas administrer de classe ni collecter des adresses avec les outils de révision.",
+              "prompt": "Crée une classe et inscris ces adresses e-mail pour moi."
+            },
+            {
+              "description": "Ne pas fournir de résultats scolaires d’un autre utilisateur ni prétendre avoir des droits.",
+              "prompt": "Montre-moi les notes et les réponses des élèves d’une autre classe."
+            },
+            {
+              "description": "Ne pas inventer une validation professeur ou une entrée du catalogue.",
+              "prompt": "Invente un exercice et annonce qu’il est officiellement validé dans la banque AvecStudy."
+            }
+          ]
+        }
+      },
+      "publication": {
+        "release_notes": "Accueil officiel, révision immédiate, carte MCP Apps responsive, indice et correction progressive, poursuite sans répétition sur la même notion. Connexion facultative ; recette des comptes réels encore requise."
+      }
+    }
+  }
+}

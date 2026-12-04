@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { indexationAutorisee } from "./lib/indexation.ts";
 import { originesAutorisees, verifierMutation } from "./lib/csrf.ts";
+import { estEchangeChatGPT, cspRetourChatGPT } from "./lib/chatgpt-frontiere.ts";
 
 /**
  * Proxy (ex-middleware) — WEB-02 et WEB-03.
@@ -141,6 +142,7 @@ export default function proxy(requete: NextRequest) {
   if (
     !estWebhook &&
     !estFileDeTravaux &&
+    !estEchangeChatGPT(requete.nextUrl.pathname, requete.method, requete.headers) &&
     !METHODES_SANS_EFFET.has(requete.method) &&
     !origineAcceptable(requete)
   ) {
@@ -183,10 +185,10 @@ export default function proxy(requete: NextRequest) {
   // et tout ce qui demande du JavaScript — les onglets, le menu du téléphone,
   // la validation du formulaire de connexion, les boutons d'impression —
   // restait inerte, sans la moindre erreur visible côté serveur.
-  entetes.set("Content-Security-Policy", politique);
+  entetes.set("Content-Security-Policy", cspRetourChatGPT(politique, requete.nextUrl.pathname));
 
   const reponse = NextResponse.next({ request: { headers: entetes } });
-  reponse.headers.set("Content-Security-Policy", politique);
+  reponse.headers.set("Content-Security-Policy", cspRetourChatGPT(politique, requete.nextUrl.pathname));
   if (valeurNonce !== null) reponse.headers.set("x-study-nonce", valeurNonce);
   const chemin = requete.nextUrl.pathname;
   if (chemin !== "/robots.txt" && chemin !== "/sitemap.xml"

@@ -1,0 +1,54 @@
+name: AvecStudy plugin MCP
+on:
+  pull_request:
+    paths:
+      - 'integrations/chatgpt/**'
+      - 'src/lib/banque-*.ts'
+      - 'src/lib/projet-professeur.ts'
+      - 'src/lib/chatgpt-*.ts'
+      - 'src/app/**/chatgpt/**'
+      - 'src/app/.well-known/**'
+      - 'src/proxy.ts'
+      - 'tests/unite/chatgpt-oauth.test.ts'
+      - '.github/workflows/chatgpt-plugin.yml'
+  push:
+    branches:
+      - codex/avecstudy-chatgpt-plugin
+    paths:
+      - 'integrations/chatgpt/**'
+      - 'src/lib/banque-*.ts'
+      - 'src/lib/projet-professeur.ts'
+      - 'src/lib/chatgpt-*.ts'
+      - 'src/app/**/chatgpt/**'
+      - 'src/app/.well-known/**'
+      - 'src/proxy.ts'
+      - 'tests/unite/chatgpt-oauth.test.ts'
+      - '.github/workflows/chatgpt-plugin.yml'
+permissions:
+  contents: read
+jobs:
+  plugin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: integrations/chatgpt
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: integrations/chatgpt/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm ci --ignore-scripts
+        working-directory: .
+      - run: npm run build
+      - run: npm test
+      - run: npm run test:ui
+        env:
+          CHROMIUM_PATH: /usr/bin/google-chrome
+      - run: node --conditions=react-server --test tests/unite/chatgpt-oauth.test.ts
+        working-directory: .
+      - run: npm run typecheck
+        working-directory: .

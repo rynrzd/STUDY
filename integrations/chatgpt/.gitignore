@@ -1,0 +1,5 @@
+node_modules/
+.vercel/
+banque.generated.json
+ui.generated.html
+dist/

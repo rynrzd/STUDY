@@ -43,6 +43,7 @@ export default async function PageReviser({ searchParams }: { searchParams: Prom
       titre="Qu'est-ce que tu veux travailler ?"
       sousTitre="Choisis ta matière, puis avance avec les exercices de tes professeurs."
       actions={<>
+        {process.env.APP_ENV === "recette" && process.env.AVECSTUDY_CHATGPT_OAUTH === "1" ? <Link href="/app/integrations/chatgpt" className="bouton bouton-secondaire">Historique ChatGPT</Link> : null}
         <Link href="/app/erreurs" className="bouton bouton-secondaire"><NotebookText {...ICONE} /> Carnet d&apos;erreurs</Link>
         <Link href="/app/aide" className="bouton bouton-secondaire"><LifeBuoy {...ICONE} /> Besoin d&apos;aide</Link>
       </>}
