@@ -16,6 +16,7 @@ import {DepotSupabase} from '../../../../src/lib/depot-authentification.ts';
 import {chiffrer,lireCles} from '../../../../src/lib/chiffrement.ts';
 import {NOM_COOKIE_SESSION} from '../../../../src/lib/session.ts';
 import {aleaOAuth,challengePKCE,empreinteOAuth} from '../../../../src/lib/chatgpt-oauth.ts';
+import {maProgression} from '../../../../src/lib/v6/progression.ts';
 import {ACTEURS,OBJETS} from '../../../../tests/db/harness.mjs';
 const root=new URL('../../../../',import.meta.url),tmp=new URL('tests/.tmp/',root);
 const out=new URL('docs/chatgpt-plugin/preuves/recette-connectee/',root);mkdirSync(out,{recursive:true});
@@ -90,12 +91,12 @@ try{
   await page.screenshot({path:new URL(a.id===prof.id?'consentement-1366.png':'consentement-390.png',out).pathname});
   await page.getByRole('button',{name:refuser?'Refuser':'Autoriser et continuer',exact:true}).click();
   let timer;try{await Promise.race([completed,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Retour OAuth bloqué. '+csp.join(' ')+' Page : '+page.url().split('?')[0])),10000);})]);}catch(e){e.message+=' Texte : '+(await page.locator('body').innerText()).slice(0,1200);throw e;}finally{clearTimeout(timer);}
-  assert.ok(callback);assert.equal(callback.searchParams.get('state'),state);await context.close();
+  assert.ok(callback);assert.equal(callback.searchParams.get('state'),state);assert.equal(callback.searchParams.get('iss'),origin);await context.close();
   if(refuser){assert.equal(callback.searchParams.get('error'),'access_denied');return null;}
   const params=new URLSearchParams({grant_type:'authorization_code',client_id:process.env.CHATGPT_OAUTH_CLIENT_ID,redirect_uri:process.env.CHATGPT_OAUTH_REDIRECT_URI,resource,code:callback.searchParams.get('code'),code_verifier:verifier});
   const wrong=new URLSearchParams(params);wrong.set('code_verifier',aleaOAuth());
   assert.equal((await fetch(origin+'/api/chatgpt/token',{method:'POST',body:wrong})).status,400);
-  const token=await fetch(origin+'/api/chatgpt/token',{method:'POST',body:params});assert.equal(token.status,200);const data=await token.json();assert.ok(data.access_token);
+  const token=await fetch(origin+'/api/chatgpt/token',{method:'POST',body:params});assert.equal(token.status,200);const data=await token.json();assert.ok(data.access_token);assert.ok(data.expires_in>0);
   assert.equal((await fetch(origin+'/api/chatgpt/token',{method:'POST',body:params})).status,400);
   return data.access_token;
  }
@@ -112,6 +113,18 @@ try{
  const [a,b]=await Promise.all([call(token,'enregistrer_tentative',tentativa),call(token,'enregistrer_tentative',tentativa)]);
  ok('validation MCP réellement synchronisée, concurrence idempotente',a.structuredContent?.synchronise===true&&b.structuredContent?.synchronise===true);
  const after=(await sql.query('select count(*)::int as n from study_plugin.editorial_tentatives')).rows[0].n;ok('une seule tentative éditoriale réelle en base',after===before+1);
+ async function historique(acteur){
+  const contexte=await browser.newContext({ignoreHTTPSErrors:true});
+  try{
+   await contexte.addCookies([{name:NOM_COOKIE_SESSION,value:acteur.siteSession,url:origin,secure:true,httpOnly:true,sameSite:'Lax'}]);
+   const page=await contexte.newPage();
+   assert.equal((await page.goto(origin+'/app/integrations/chatgpt')).status(),200);
+   await page.getByRole('heading',{name:'Historique des exercices éditoriaux',exact:true}).waitFor();
+   return await page.locator('section').filter({has:page.getByRole('heading',{name:'Historique des exercices éditoriaux',exact:true})}).innerText();
+  }finally{await contexte.close();}
+ }
+ ok('tentative MCP retrouvée dans l’interface AvecStudy', (await historique(eleve)).includes(x.titre));
+ ok('historique éditorial invisible à l’autre élève', !(await historique(autre)).includes(x.titre));
  ok('portée lecture ne permet pas de synchroniser',(await api('tentative',lecture,tentativa)).status===401);
  ok('professeur ne peut pas enregistrer au nom d’un élève',(await api('tentative',tokenProf,tentativa)).status===403);
  const school=createClient(process.env.SUPABASE_URL,process.env.SUPABASE_PUBLISHABLE_KEY,{db:{schema:'study'},auth:{persistSession:false,autoRefreshToken:false},global:{headers:{Authorization:'Bearer '+prof.jwt}}});
@@ -120,6 +133,8 @@ try{
  const exercise=await insert('exercices',{organization_id:ACTEURS.lyceeA,teaching_space_id:OBJETS.espaceMathsA1,notion_id:notion,created_by:prof.id});
  const version=await insert('exercice_versions',{organization_id:ACTEURS.lyceeA,exercice_id:exercise,kind:'qcm',enonce:'Recette fictive : 2 + 2 ?',choix:['3','4'],created_by:prof.id});
  const correction=await school.from('exercice_corriges').insert({organization_id:ACTEURS.lyceeA,exercice_version_id:version,bonne_reponse:{index:1},explication:'2 + 2 = 4.',indice:'Additionne deux paires.'});assert.equal(correction.error,null);
+ const brouillon=await (await api('revisions',token)).json();
+ ok('brouillon du professeur absent des révisions de l’élève',!brouillon.resultats.some(e=>e.version_id===version));
  assert.equal((await school.rpc('exercice_publier',{p_version:version})).error,null);
  const revisions=await (await api('revisions',token)).json();ok('exercice scolaire publié accessible à sa classe',revisions.resultats.some(e=>e.version_id===version));
  const otherRevisions=await (await api('revisions',tokenAutre)).json();ok('aucune fuite dans les révisions d’une autre classe',!otherRevisions.resultats.some(e=>e.version_id===version));
@@ -128,6 +143,15 @@ try{
  const saved=await call(token,'enregistrer_tentative',tentative);ok('tentative scolaire synchronisée via RPC réelle',saved.structuredContent?.synchronise===true&&saved.structuredContent?.statut==='correct');
  const retry=await call(token,'enregistrer_tentative',tentative);ok('rejeu scolaire sans doublon',retry.structuredContent?.rejouee===true);
  const n=(await sql.query('select count(*)::int as n from study.tentatives where profile_id=$1 and client_attempt_id=$2',[eleve.id,tentative.client_id])).rows[0].n;ok('une seule tentative scolaire retrouvée en base',n===1);
+ const progression=await maProgression(eleve.jwt,eleve.id);
+ const suivi=progression?.flatMap(m=>m.notions).find(n=>n.id===notion);
+ ok('tentative MCP intégrée à la progression scolaire standard',suivi?.tentativesRecentes===1&&suivi.reussitesRecentes===1);
+ const avantExpiration=await api('profil',lecture);assert.equal(avantExpiration.status,200);
+ assert.equal((await sql.query("update study_plugin.oauth_tokens set expires_at=now()-interval '1 second' where hash=$1",[empreinteOAuth(lecture)])).rowCount,1);
+ ok('jeton OAuth expiré refusé, autre jeton de la session encore valide',(await api('profil',lecture)).status===401&&(await api('profil',token)).status===200);
+ assert.equal((await api('profil',tokenAutre)).status,200);
+ assert.equal((await sql.query("update study.sessions set idle_expires_at=now()-interval '1 second' where token_sha256=decode($1,'hex')",[empreinteOAuth(autre.siteSession)])).rowCount,1);
+ ok('session AvecStudy inactive expirée, jeton OAuth encore valide refusé',(await api('profil',tokenAutre)).status===401);
  await sql.query("update study.organization_memberships set account_state='suspendu' where profile_id=$1",[eleve.id]);ok('suspension relue immédiatement',(await api('profil',token)).status===401);
  await sql.query("update study.organization_memberships set account_state='actif' where profile_id=$1",[eleve.id]);
  await depot.revoquerSession(empreinteOAuth(eleve.siteSession),'recette-plugin');ok('révocation du site invalide OAuth',(await api('profil',token)).status===401);

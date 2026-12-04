@@ -2,7 +2,7 @@
 const scopes=['revision:read','revision:write'];
 const urlSure=(value)=>{const u=new URL(value);if(u.protocol!=='https:'||u.username||u.password||u.search||u.hash)throw Error('URL OAuth invalide');return u};
 export function configCompte(env=process.env){
-  if(env.AVECSTUDY_COMPTE_ACTIVE!=='1'||env.AVECSTUDY_ENV!=='recette')return null;
+  if(env.VERCEL_ENV==='production'||env.AVECSTUDY_COMPTE_ACTIVE!=='1'||env.AVECSTUDY_ENV!=='recette')return null;
   const resource=urlSure(env.AVECSTUDY_OAUTH_RESOURCE).href;
   const issuer=urlSure(env.AVECSTUDY_OAUTH_ISSUER).origin;
   // Do not accept client-supplied origins, endpoints or redirects.

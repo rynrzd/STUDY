@@ -1,4 +1,4 @@
-import { rechercherChapitres, enonce } from './banque.mjs';
+import { rechercherChapitres, enonce, idExercice } from './banque.mjs';
 
 export const difficultes = ['Découvrir', 'Appliquer', 'Approfondir'];
 
@@ -17,9 +17,10 @@ export function demarrer(banque, { requete, difficulte, exclus = [], ...filtres 
   const { resultats: chapitres } = rechercherChapitres(banque, { requete, ...filtres, limite: 20 });
   const vus = new Set(exclus);
   for (const c of chapitres) {
-    const exercices = c.exercices.filter(e => !difficulte || e.niveau === difficulte);
-    const exercice = exercices.map(e => enonce(c,e)).find(e => !vus.has(e.id));
-    if (exercice) return {
+    const candidat = c.exercices.find(e => (!difficulte || e.niveau === difficulte) && !vus.has(idExercice(c,e)));
+    if (!candidat) continue;
+    const exercice = enonce(c,candidat);
+    return {
       vue: 'exercice', catalogue: 'editorial', resultats: [exercice],
       contexte: { requete, ...filtres, chapitre_id: c.id, exercice_id: exercice.id, difficulte: exercice.difficulte, exclus: [...vus, exercice.id].slice(-100) },
     };
@@ -28,13 +29,13 @@ export function demarrer(banque, { requete, difficulte, exclus = [], ...filtres 
 }
 
 export function poursuivre(banque, { exercice_id, action, exclus = [], niveau: niveauConnu, voie, serie }) {
-  const c = banque.find(c => c.exercices.some(e => enonce(c,e).id === exercice_id));
-  const e = c?.exercices.find(e => enonce(c,e).id === exercice_id);
+  const c = banque.find(c => c.exercices.some(e => idExercice(c,e) === exercice_id));
+  const e = c?.exercices.find(e => idExercice(c,e) === exercice_id);
   if (!c || !e) return { vue: 'vide', resultats: [], message: 'Exercice public introuvable.' };
   const preferences=Object.fromEntries(Object.entries({niveau:niveauConnu,voie,serie}).filter(([,v])=>v));
   const vus = new Set([...exclus, exercice_id]);
   const niveau = difficultes.indexOf(e.niveau);
-  const candidats = c.exercices.filter(x => !vus.has(enonce(c,x).id) && (action !== 'plus_difficile' || difficultes.indexOf(x.niveau) > niveau));
+  const candidats = c.exercices.filter(x => !vus.has(idExercice(c,x)) && (action !== 'plus_difficile' || difficultes.indexOf(x.niveau) > niveau));
   candidats.sort((a,b) => action === 'plus_difficile'
     ? difficultes.indexOf(a.niveau) - difficultes.indexOf(b.niveau)
     : Number(b.niveau === e.niveau) - Number(a.niveau === e.niveau));

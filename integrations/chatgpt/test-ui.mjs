@@ -60,7 +60,7 @@ test('MCP App réel dans un hôte de test : mobile/PC, thèmes, indice, correcti
   const last=await page.evaluate(()=>window.calls.at(-1));assert.equal(last.name,'aider_exercice');assert.equal(last.arguments.aide,'indice');
   await f.getByRole('radio').first().check();
   await f.getByRole('button',{name:'Valider',exact:true}).click();
-  await page.waitForFunction(()=>window.calls.at(-1)?.name==='aider_exercice'&&window.calls.at(-1)?.arguments.aide==='corrige');
+  await page.waitForFunction(()=>window.calls.at(-1)?.name==='evaluer_reponse'&&window.calls.at(-1)?.arguments.avec_corrige===true);
   await f.locator('.feedback p').filter({hasText:/cosinus|sinus|tangente/i}).waitFor();
   assert.ok((await f.locator('.feedback').innerText()).length>40);
   await page.screenshot({path:new URL('exercice-'+width+'-'+theme+'.png',folder).pathname,fullPage:true});
