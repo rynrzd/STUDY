@@ -2,6 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
+      "codex/finaliser-mission-102": false,
+      "codex/avecstudy-chatgpt-plugin": false,
       "codex/qualite-lancement-v1": false,
       "codex/multi-etablissements-resilience": false,
       "codex/final-infrastructure": false,
@@ -9,11 +11,6 @@
     }
   },
   "regions": ["cdg1"],
-  "git": {
-    "deploymentEnabled": {
-      "codex/avecstudy-chatgpt-plugin": false
-    }
-  },
   "crons": [
     {
       "path": "/api/v1/travaux",
