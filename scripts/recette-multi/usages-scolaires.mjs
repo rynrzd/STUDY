@@ -245,6 +245,11 @@ async function palier(modele, eleves) {
     const debut = performance.now();
     const resultat = await action();
     const corps = await resultat.text();
+    if (resultat.status === 307) {
+      const cible = new URL(resultat.headers.get("location") ?? "/", origine);
+      console.log(JSON.stringify({ mesure: "redirection", usage: nom,
+        route: new URL(resultat.url).pathname, destination: cible.pathname }));
+    }
     r.push({ nom, ok: resultat.status === 200 && valide(corps), statut: resultat.status,
       octets: Buffer.byteLength(corps), ms: performance.now()-debut });
   };
