@@ -1,4 +1,5 @@
 // Real local Supabase + first-party OAuth + actual MCP transport. No mocked API.
+import {verifierConsentementEcriture} from './consentement-ecriture.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,mkdirSync,openSync,closeSync,rmSync} from 'node:fs';
 import {randomBytes,randomUUID} from 'node:crypto';
@@ -109,6 +110,10 @@ try{
  const guest=await call(null,'demarrer_revision',{requete:'trigonométrie'});ok('invité réel sans OAuth et sans stockage',guest.structuredContent.resultats[0].provenance==='editorial_avecstudy');
  const e=await call(token,'demarrer_revision',{requete:'pourcentages'});const x=e.structuredContent.resultats[0];assert.ok(x?.choix);
  const tentativa={origine:'editorial',client_id:randomUUID(),chapitre_id:x.chapitre_id,exercice_id:x.exercice_id_site,reponse:x.choix[0]};
+ const carte=await call(token,'ouvrir_carte_exercice',{exercice_id:x.id});
+ await verifierConsentementEcriture({browser,carte,call:(name,args)=>call(token,name,args),
+   compter:async()=>(await sql.query('select count(*)::int as n from study_plugin.editorial_tentatives where profile_id=$1',[eleve.id])).rows[0].n});
+ ok('carte connectée : zéro écriture avant validation, une seule après le clic explicite',true);
  const before=(await sql.query('select count(*)::int as n from study_plugin.editorial_tentatives')).rows[0].n;
  const [a,b]=await Promise.all([call(token,'enregistrer_tentative',tentativa),call(token,'enregistrer_tentative',tentativa)]);
  ok('validation MCP réellement synchronisée, concurrence idempotente',a.structuredContent?.synchronise===true&&b.structuredContent?.synchronise===true);
@@ -127,6 +132,12 @@ try{
  ok('historique éditorial invisible à l’autre élève', !(await historique(autre)).includes(x.titre));
  ok('portée lecture ne permet pas de synchroniser',(await api('tentative',lecture,tentativa)).status===401);
  ok('professeur ne peut pas enregistrer au nom d’un élève',(await api('tentative',tokenProf,tentativa)).status===403);
+ const retrait=await fetch(origin+'/app/integrations/chatgpt/gerer',{
+   method:'POST',redirect:'manual',headers:{Origin:origin,Cookie:NOM_COOKIE_SESSION+'='+prof.siteSession},
+   body:new URLSearchParams({decision:'revoquer'}),
+ });
+ assert.equal(retrait.status,303);
+ ok('retrait explicite du professeur limité à sa session',(await api('profil',tokenProf)).status===401&&(await api('profil',token)).status===200);
  const school=createClient(process.env.SUPABASE_URL,process.env.SUPABASE_PUBLISHABLE_KEY,{db:{schema:'study'},auth:{persistSession:false,autoRefreshToken:false},global:{headers:{Authorization:'Bearer '+prof.jwt}}});
  async function insert(table,data){const r=await school.from(table).insert(data).select('id').single();assert.equal(r.error,null,table);return r.data.id;}
  const notion=await insert('notions',{organization_id:ACTEURS.lyceeA,teaching_space_id:OBJETS.espaceMathsA1,label:'Recette plugin : proportion',created_by:prof.id});

@@ -13,6 +13,13 @@ const demande=lireDemande(c,p)!;
 test("configuration, PKCE, client, resource, redirect and signed consent",()=>{
   assert.equal(configChatGPT({...env,APP_ENV:"production"}),null);
   assert.throws(()=>configChatGPT({...env,APP_ORIGIN:"https://avecstudy.fr"}));
+  assert.equal(configChatGPT({...env,VERCEL_ENV:"production"}),null);
+  assert.throws(()=>configChatGPT({...env,CHATGPT_OAUTH_RESOURCE:"https://avecstudy.fr/mcp"}));
+  assert.throws(()=>configChatGPT({...env,CHATGPT_OAUTH_REDIRECT_URI:"https://chatgpt.com:8443/callback"}));
+  for (const name of ["state","code_challenge","resource","redirect_uri"]) {
+    const absent=new URLSearchParams(p);absent.delete(name);assert.equal(lireDemande(c,absent),null);
+    const repeated=new URLSearchParams(p);repeated.append(name,p.get(name)!);assert.equal(lireDemande(c,repeated),null);
+  }
   assert.equal(metadataOAuth(c).issuer,c.issuer);
   assert.deepEqual(demande.scopes,["revision:read","revision:write"]);
   for(const [k,v] of [["redirect_uri","https://evil.test"],["client_id","wrong"],["resource","https://evil.test/mcp"],["code_challenge_method","plain"],["scope","admin"]]){
@@ -31,7 +38,10 @@ test("atomic SQL grants, PKCE, replay, scope, expiry and revocation",async()=>{
     await assert.rejects(db.query("select * from study_plugin.oauth_codes"));
     await assert.rejects(db.query("select * from study_plugin.editorial_tentatives"));
     await db.exec("reset role; set role avecstudy_chatgpt;");
-    const depot=new DepotOAuthSQL({query:async(sql,params)=>({rows:(await db.query<Record<string,unknown>>(sql,params)).rows})});
+    const depot=new DepotOAuthSQL({
+      query:(sql,params)=>db.query<Record<string,unknown>>(sql,params),
+      transaction:action=>db.transaction(tx=>action({query:(sql,params)=>tx.query<Record<string,unknown>>(sql,params)})),
+    });
     const ticket=signerDemande(c,demande,session),url=await approuver(c,depot,ticket,session);assert.ok(url);
     assert.equal(url.searchParams.get("state"),demande.state);assert.equal(url.origin,"https://chatgpt.com");
     assert.equal(await approuver(c,depot,ticket,session),null);
@@ -42,7 +52,10 @@ test("atomic SQL grants, PKCE, replay, scope, expiry and revocation",async()=>{
     const hash=empreinteOAuth(token.access_token);assert.ok(await depot.lire(hash,c,new Date()));
     assert.equal(await depot.lire(hash,{...c,resource:"https://other.test/mcp"},new Date()),null);
     assert.equal(await depot.lire(hash,c,new Date(Date.now()+3601000)),null);
+    const pending=await approuver(c,depot,signerDemande(c,demande,session),session);
+    assert.ok(pending);
     await depot.revoquer(session);assert.equal(await depot.lire(hash,c,new Date()),null);
+    q.set("code",pending.searchParams.get("code")!);
     assert.equal(await echangerCode(c,depot,q),null);
   }finally{await db.close();}
 });

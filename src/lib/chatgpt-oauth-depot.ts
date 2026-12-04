@@ -2,8 +2,11 @@ import type { CodeOAuth, ConfigChatGPT, DepotOAuth, ScopeChatGPT, TokenOAuth } f
 
 /** Minimal query contract allows the same SQL to run on isolated PGlite.
  * This module has no connection string and cannot query school tables. */
-export interface ExecutantOAuth {
+export interface RequetesOAuth {
   query(sql:string,params:unknown[]):Promise<{rows:Record<string,unknown>[]}>;
+}
+export interface ExecutantOAuth extends RequetesOAuth {
+  transaction(action:(db:RequetesOAuth)=>Promise<void>):Promise<void>;
 }
 const convertir=(r:Record<string,unknown>):TokenOAuth=>({
   hash:String(r.hash),sessionHash:String(r.session_hash),scopes:r.scopes as ScopeChatGPT[],
@@ -39,10 +42,11 @@ export class DepotOAuthSQL implements DepotOAuth {
     return r.rows[0]?convertir(r.rows[0]):null;
   }
   async revoquer(sessionHash:string):Promise<void>{
-    // In one statement, invalidate both outstanding codes and active tokens.
-    await this.db.query(`with codes as (
-      update study_plugin.oauth_codes set consumed_at=now() where session_hash=$1 and consumed_at is null
-      returning hash
-    ) delete from study_plugin.oauth_tokens where session_hash=$1`,[sessionHash]);
+    // READ COMMITTED gives the delete a fresh snapshot after any in-flight
+    // exchange holding the code row has finished inserting its token.
+    await this.db.transaction(async db=>{
+      await db.query("update study_plugin.oauth_codes set consumed_at=now() where session_hash=$1 and consumed_at is null",[sessionHash]);
+      await db.query("delete from study_plugin.oauth_tokens where session_hash=$1",[sessionHash]);
+    });
   }
 }
