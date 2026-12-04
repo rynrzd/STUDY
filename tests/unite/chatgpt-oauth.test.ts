@@ -13,6 +13,13 @@ const demande=lireDemande(c,p)!;
 test("configuration, PKCE, client, resource, redirect and signed consent",()=>{
   assert.equal(configChatGPT({...env,APP_ENV:"production"}),null);
   assert.throws(()=>configChatGPT({...env,APP_ORIGIN:"https://avecstudy.fr"}));
+  assert.equal(configChatGPT({...env,VERCEL_ENV:"production"}),null);
+  assert.throws(()=>configChatGPT({...env,CHATGPT_OAUTH_RESOURCE:"https://avecstudy.fr/mcp"}));
+  assert.throws(()=>configChatGPT({...env,CHATGPT_OAUTH_REDIRECT_URI:"https://chatgpt.com:8443/callback"}));
+  for (const name of ["state","code_challenge","resource","redirect_uri"]) {
+    const absent=new URLSearchParams(p);absent.delete(name);assert.equal(lireDemande(c,absent),null);
+    const repeated=new URLSearchParams(p);repeated.append(name,p.get(name)!);assert.equal(lireDemande(c,repeated),null);
+  }
   assert.equal(metadataOAuth(c).issuer,c.issuer);
   assert.deepEqual(demande.scopes,["revision:read","revision:write"]);
   for(const [k,v] of [["redirect_uri","https://evil.test"],["client_id","wrong"],["resource","https://evil.test/mcp"],["code_challenge_method","plain"],["scope","admin"]]){

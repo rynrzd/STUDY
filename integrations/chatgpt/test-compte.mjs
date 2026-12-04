@@ -15,6 +15,14 @@ test('resource metadata, scope and disabled production',()=>{
 });
 test('private API uses only fixed HTTPS routes and propagates confirmed result',async()=>{
   assert.deepEqual(await appelerCompte(c,null,'profil'),{status:401});
+  let cancelled=false;
+  const oversized=new ReadableStream({
+    pull(controller){controller.enqueue(new Uint8Array(50001));},
+    cancel(){cancelled=true;}
+  });
+  await assert.rejects(appelerCompte(c,token,'profil',null,async()=>new Response(oversized)),/trop longue/);
+  assert.equal(cancelled,true);
+  await assert.rejects(appelerCompte(c,token,'constructor',null,()=>assert.fail()),/Action interdite/);
   const body={origine:'scolaire',client_id:'fictif',reponse:{index:1}};
   const r=await appelerCompte(c,token,'tentative',body,async(url,init)=>{
     assert.equal(url.href,'https://site.test/api/chatgpt/tentative');
@@ -54,6 +62,8 @@ test('real MCP transport: anonymous challenge, authenticated read and write, den
   const anonyme=new Client({name:'guest',version:'1'}),connecte=new Client({name:'student',version:'1'}),prof=new Client({name:'teacher',version:'1'});
   try{
     await anonyme.connect(new StreamableHTTPClientTransport(url));
+    const unknown=await anonyme.callTool({name:'ouvrir_avecstudy',arguments:{champ_inconnu:true}});
+    assert.equal(unknown.isError,true);
     const home=await anonyme.callTool({name:'ouvrir_avecstudy',arguments:{}});assert.equal(home.isError,undefined);assert.equal(home.structuredContent.vue,'accueil');
     const challenge=await anonyme.callTool({name:'connecter_compte',arguments:{}});
     assert.ok(challenge.isError);assert.ok(challenge._meta['mcp/www_authenticate']);

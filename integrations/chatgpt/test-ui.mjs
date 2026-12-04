@@ -86,7 +86,13 @@ test('MCP App réel dans un hôte de test : mobile/PC, thèmes, indice, correcti
  await direct.evaluate(()=>window.showResult({structuredContent:{connexion_compte:'connecte',roles:['eleve'],synchronisation:true}}));
  await df.getByRole('button',{name:'Valider et enregistrer',exact:true}).waitFor();
  assert.equal(await df.getByRole('textbox',{name:'Ta réponse'}).inputValue(),'Mon raisonnement déjà saisi');
- const continuation=await direct.evaluate(()=>window.calls.at(-1));assert.equal(continuation.arguments.niveau,'premiere');assert.equal(continuation.arguments.voie,'generale');await direct.close();
+ const continuation=await direct.evaluate(()=>window.calls.at(-1));assert.equal(continuation.arguments.niveau,'premiere');assert.equal(continuation.arguments.voie,'generale');
+ await direct.evaluate(()=>window.showResult({structuredContent:{vue:'exercice',resultats:[{id:'identifiant-scolaire-fictif',origine:'scolaire',question:'Question fictive',source:'https://example.test/'}]}}));
+ await df.getByText('Question fictive',{exact:true}).waitFor();
+ await df.getByRole('button',{name:'Valider',exact:true}).waitFor();
+ assert.equal(await df.locator('footer a').count(),0);
+ assert.equal(await direct.evaluate(()=>JSON.stringify(window.modelContexts).includes('identifiant-scolaire-fictif')),false);
+ await direct.close();
  const formule=await browser.newPage({viewport:{width:320,height:800},colorScheme:'dark'});
  await formule.goto('http://127.0.0.1:'+web.address().port+'/?direct&theme=dark');
  const ff=formule.frameLocator('iframe');await ff.locator('.question').waitFor();

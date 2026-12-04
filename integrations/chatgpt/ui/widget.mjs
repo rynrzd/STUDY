@@ -36,16 +36,22 @@ function theme(ctx) {
 }
 async function remember(data) {
   // Only public exercise identifiers and voluntarily selected learning filters.
-  const contexte={...data.contexte,...preferences};
+  const {chapitre_id,exercice_id,difficulte,exclus,niveau,voie,serie}=data.contexte;
+  const contexte={chapitre_id,exercice_id,difficulte,exclus,niveau,voie,serie};
   if(contexte.exercice_id)await app.updateModelContext({structuredContent:{avecstudy:contexte}}).catch(()=>{});
 }
 function source(data) {
   const f=$('footer');f.replaceChildren(node('span',data.provenance==='editorial_avecstudy'?'Banque AvecStudy · ':'AvecStudy · '));
-  try{const u=new URL(data.source);if(u.protocol==='https:'){const a=node('a','Référence du cours');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';f.append(a);}}catch{/* No fabricated reference. */}
+  try{const u=new URL(data.source);if(['https://eduscol.education.gouv.fr','https://avecstudy.fr'].includes(u.origin)&&!u.username&&!u.password){const a=node('a','Référence du cours');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';f.append(a);}}catch{/* No fabricated reference. */}
 }
 function render(data) {
   if(!data||typeof data!=='object')return;
   if(data.connexion_compte==='connecte') {
+    // A previous school card or a connected user's draft belongs to its session.
+    if(connected || current.catalogue==='scolaire'){
+      current={};preferences={};
+      $('content').replaceChildren();$('footer').replaceChildren();
+    }
     connected=true;sync=data.synchronisation===true;
     $('connect').textContent=sync?'Compte connecté · synchronisation':'Compte connecté · lecture seule';
     status(sync?'Tes réponses seront enregistrées quand tu choisiras « Valider et enregistrer ».':'Compte connecté.');
@@ -55,8 +61,11 @@ function render(data) {
       const validate=$('content').querySelector('button[type=submit]');
       if(validate&&!validate.dataset.saved)validate.textContent=sync?'Valider et enregistrer':'Valider';
     }
-    else if(data.matieres?.length)render({vue:'accueil',matieres:[...new Set(data.matieres.map(x=>x.matiere))],message:'Quelle matière veux-tu réviser ?'});
+    else render({vue:'accueil',compte:data,matieres:[...new Set((data.matieres??[]).map(x=>x.matiere))],message:'Quelle matière veux-tu réviser ?'});
     return;
+  }
+  if(data.vue && !data.compte){
+    connected=false;sync=false;$('connect').textContent='Connecter mon compte';
   }
   if(data.compte){
     connected=true;sync=data.compte.synchronisation===true;
@@ -153,7 +162,8 @@ function render(data) {
     const next=async action=>render(await call('poursuivre_revision',{...preferences,exercice_id:x.id,action,exclus:data.contexte?.exclus??[x.id]}));
     nav.append(button('Plus difficile',()=>next('plus_difficile')),button('Exercice suivant →',()=>next('suivant'),'next'));content.append(nav);
   }
-  source(x);void remember({...data,contexte:{...data.contexte,exercice_id:x.id,chapitre_id:x.chapitre_id}});
+  source(x);
+  if(x.provenance==='editorial_avecstudy')void remember({...data,contexte:{...data.contexte,exercice_id:x.id,chapitre_id:x.chapitre_id}});
 }
 $('connect').onclick=async()=>{if(busy)return;busy=true;try{render(await call('connecter_compte'));}catch(e){status(e.message);}finally{busy=false;}};
 app.ontoolresult=r=>render(r.structuredContent);
