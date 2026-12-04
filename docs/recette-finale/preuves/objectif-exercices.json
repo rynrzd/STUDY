@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-03T18:26:07.030Z",
+  "date": "2026-12-04T07:45:20.043Z",
   "note": "Les comptes et l'unicité textuelle ne certifient ni la différence pédagogique ni l'exhaustivité des programmes. Relecture disciplinaire requise.",
   "chapitres": 327,
-  "exercices": 1347,
-  "chapitresAvecDix": 47,
-  "chapitresSousDix": 280,
-  "manquePourDixPartout": 1923,
+  "exercices": 1416,
+  "chapitresAvecDix": 57,
+  "chapitresSousDix": 270,
+  "manquePourDixPartout": 1854,
   "chapitresSansTroisDifficultes": [],
   "matieres": [
     {
@@ -39,9 +39,9 @@
     {
       "matiere": "Français",
       "chapitres": 10,
-      "exercices": 31,
-      "chapitresAvecDix": 0,
-      "manquePourDixPartout": 69
+      "exercices": 100,
+      "chapitresAvecDix": 10,
+      "manquePourDixPartout": 0
     },
     {
       "matiere": "Anglais",
@@ -567,14 +567,14 @@
       "niveau": "premiere",
       "voie": "toutes",
       "serie": null,
-      "exercices": 3,
-      "manquePourDix": 7,
+      "exercices": 10,
+      "manquePourDix": 0,
       "difficultes": {
-        "Découvrir": 1,
-        "Appliquer": 1,
-        "Approfondir": 1
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
       },
-      "enoncesUniques": 3,
+      "enoncesUniques": 10,
       "partiesOrphelines": []
     },
     {
@@ -583,14 +583,14 @@
       "niveau": "premiere",
       "voie": "toutes",
       "serie": null,
-      "exercices": 3,
-      "manquePourDix": 7,
+      "exercices": 10,
+      "manquePourDix": 0,
       "difficultes": {
-        "Découvrir": 1,
-        "Appliquer": 1,
-        "Approfondir": 1
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
       },
-      "enoncesUniques": 3,
+      "enoncesUniques": 10,
       "partiesOrphelines": []
     },
     {
@@ -1015,14 +1015,14 @@
       "niveau": "seconde",
       "voie": "toutes",
       "serie": null,
-      "exercices": 3,
-      "manquePourDix": 7,
+      "exercices": 10,
+      "manquePourDix": 0,
       "difficultes": {
-        "Découvrir": 1,
-        "Appliquer": 1,
-        "Approfondir": 1
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
       },
-      "enoncesUniques": 3,
+      "enoncesUniques": 10,
       "partiesOrphelines": []
     },
     {
@@ -1031,14 +1031,14 @@
       "niveau": "premiere",
       "voie": "toutes",
       "serie": null,
-      "exercices": 3,
-      "manquePourDix": 7,
+      "exercices": 10,
+      "manquePourDix": 0,
       "difficultes": {
-        "Découvrir": 1,
-        "Appliquer": 1,
-        "Approfondir": 1
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
       },
-      "enoncesUniques": 3,
+      "enoncesUniques": 10,
       "partiesOrphelines": []
     },
     {
@@ -1911,14 +1911,14 @@
       "niveau": "premiere",
       "voie": "toutes",
       "serie": null,
-      "exercices": 3,
-      "manquePourDix": 7,
+      "exercices": 10,
+      "manquePourDix": 0,
       "difficultes": {
-        "Découvrir": 1,
-        "Appliquer": 1,
-        "Approfondir": 1
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
       },
-      "enoncesUniques": 3,
+      "enoncesUniques": 10,
       "partiesOrphelines": []
     },
     {
@@ -2807,14 +2807,14 @@
       "niveau": "seconde",
       "voie": "toutes",
       "serie": null,
-      "exercices": 4,
-      "manquePourDix": 6,
+      "exercices": 10,
+      "manquePourDix": 0,
       "difficultes": {
-        "Découvrir": 1,
-        "Appliquer": 2,
-        "Approfondir": 1
+        "Découvrir": 2,
+        "Appliquer": 5,
+        "Approfondir": 3
       },
-      "enoncesUniques": 4,
+      "enoncesUniques": 10,
       "partiesOrphelines": []
     },
     {
@@ -3973,16 +3973,16 @@
       "id": "fr-1-dissertation",
       "matiere": "Français",
       "niveau": "premiere",
-      "voie": "toutes",
+      "voie": "generale",
       "serie": null,
-      "exercices": 3,
-      "manquePourDix": 7,
+      "exercices": 10,
+      "manquePourDix": 0,
       "difficultes": {
-        "Découvrir": 1,
-        "Appliquer": 1,
-        "Approfondir": 1
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
       },
-      "enoncesUniques": 3,
+      "enoncesUniques": 10,
       "partiesOrphelines": []
     },
     {
@@ -3991,14 +3991,14 @@
       "niveau": "premiere",
       "voie": "toutes",
       "serie": null,
-      "exercices": 3,
-      "manquePourDix": 7,
+      "exercices": 10,
+      "manquePourDix": 0,
       "difficultes": {
-        "Découvrir": 1,
-        "Appliquer": 1,
-        "Approfondir": 1
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
       },
-      "enoncesUniques": 3,
+      "enoncesUniques": 10,
       "partiesOrphelines": []
     },
     {
@@ -4007,14 +4007,14 @@
       "niveau": "seconde",
       "voie": "toutes",
       "serie": null,
-      "exercices": 3,
-      "manquePourDix": 7,
+      "exercices": 10,
+      "manquePourDix": 0,
       "difficultes": {
-        "Découvrir": 1,
-        "Appliquer": 1,
-        "Approfondir": 1
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
       },
-      "enoncesUniques": 3,
+      "enoncesUniques": 10,
       "partiesOrphelines": []
     },
     {
@@ -4023,14 +4023,14 @@
       "niveau": "premiere",
       "voie": "toutes",
       "serie": null,
-      "exercices": 3,
-      "manquePourDix": 7,
+      "exercices": 10,
+      "manquePourDix": 0,
       "difficultes": {
-        "Découvrir": 1,
-        "Appliquer": 1,
-        "Approfondir": 1
+        "Découvrir": 3,
+        "Appliquer": 4,
+        "Approfondir": 3
       },
-      "enoncesUniques": 3,
+      "enoncesUniques": 10,
       "partiesOrphelines": []
     },
     {

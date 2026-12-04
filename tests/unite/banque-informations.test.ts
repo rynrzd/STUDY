@@ -231,9 +231,10 @@ test("le français en première générale ou technologique garde seulement les 
     assert.ok(banque);
     const fiches = ressourcesPour(banque);
     assert.ok(fiches.every(r => r.matiere === "Français" && (r.niveau === "premiere" || r.niveau === "tous")));
-    for (const id of ["francais-1-argumenter", "francais-1-commentaire", "francais-1-poesie", "francais-1-figures-styles", "fr-1-dissertation", "fr-1-oral-explication", "fr-1-grammaire-subordination"]) {
+    for (const id of ["francais-1-argumenter", "francais-1-commentaire", "francais-1-poesie", "francais-1-figures-styles", "fr-1-oral-explication", "fr-1-grammaire-subordination"]) {
       assert.ok(fiches.some(r => r.id === id), id);
     }
+    assert.equal(fiches.some(r => r.id === "fr-1-dissertation"), classe === "Première générale", "dissertation : épreuve de la voie générale");
   }
 });
 

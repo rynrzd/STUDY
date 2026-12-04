@@ -232,4 +232,6 @@ export const DIX_FR = lotEditorial({"matiere":"Français","voie":"toutes","type"
       ]
     ]
   ]
-]);
+]).map((entree) => entree.fiche.id === "fr-1-dissertation"
+  ? { ...entree, fiche: { ...entree.fiche, voie: "generale" as const } }
+  : entree);

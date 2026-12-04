@@ -58,6 +58,7 @@ import { enrichirExercicesPhysique } from "./banque-exercices-physique.ts";
 import { enrichirExercicesHistoire } from "./banque-exercices-histoire.ts";
 import { enrichirExercicesGeographie } from "./banque-exercices-geographie.ts";
 import { enrichirExercicesNsi } from "./banque-exercices-nsi.ts";
+import { enrichirExercicesFrancais } from "./banque-exercices-francais.ts";
 export interface PartieLecon {
   readonly id: string;
   readonly titre: string;
@@ -87,7 +88,7 @@ export interface ParcoursBanque {
   readonly precisionSource: string;
 }
 
-export const PARCOURS_BANQUE: readonly ParcoursBanque[] = enrichirExercicesNsi(enrichirExercicesGeographie(enrichirExercicesHistoire(enrichirExercicesPhysique(enrichirExercicesMaths([
+export const PARCOURS_BANQUE: readonly ParcoursBanque[] = enrichirExercicesFrancais(enrichirExercicesNsi(enrichirExercicesGeographie(enrichirExercicesHistoire(enrichirExercicesPhysique(enrichirExercicesMaths([
   {
     ressourceId: "histoire-tech-1-1848",
     motsCles: ["1848", "Deuxième République", "Second Empire", "Napoléon III", "suffrage universel", "industrialisation", "chemin de fer", "Creusot"],
@@ -539,7 +540,7 @@ export const PARCOURS_BANQUE: readonly ParcoursBanque[] = enrichirExercicesNsi(e
   ...DIX_SNT.map((entree) => entree.parcours),
   ...DIX_SI.map((entree) => entree.parcours),
   ...DIX_STI2D.map((entree) => entree.parcours),
-])))));
+]))))));
 
 export function parcoursPourRessource(id: string): ParcoursBanque | null {
   return PARCOURS_BANQUE.find((parcours) => parcours.ressourceId === id) ?? null;

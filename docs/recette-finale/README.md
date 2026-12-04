@@ -1,16 +1,16 @@
-# Mission #102 — état de la reprise du 3 décembre 2026
+# Mission #102 — état de la reprise du 4 décembre 2026
 
 **Travail en cours ; mission ouverte et PR #100 en brouillon.** Aucun déploiement ni aucune fusion. La mission #103 est confirmée en pause et son travail conservé ; le catalogue commun reste accessible par les mêmes exports, sans duplication.
 
-La reprise part de `90b59473b2c1e2ff9cf36b28369d241b1d19eae9`. Le lot éditorial validé conserve les 327 chapitres et 1 028 exercices historiques et ajoute 138 exercices originaux de mathématiques et physique-chimie. Les empreintes de préservation couvrent chaque ancienne leçon et activité. Un autre lot disciplinaire est en rédaction ; aucun contenu non vérifié n'est compté comme livré.
+La reprise du 4 décembre part de la tête vérifiée `1d950eca8d83e2720343a17281445609fa51ec6a` de la PR #100. Le catalogue conserve les 327 chapitres et 1 028 exercices historiques du SHA `90b5947`. Les ajouts cumulés en mathématiques, physique-chimie, histoire, géographie, NSI et français portent le total à 1 416 exercices. Les empreintes de préservation couvrent chaque ancienne leçon et activité.
 
 | Périmètre | Preuves acquises et limites |
 |---|---|
-| Contenus | 1 166 exercices, 20 chapitres à dix ; 307 sous dix, 2 104 activités encore nécessaires au minimum. [Rapport pédagogique](REPRISE-PEDAGOGIE.md), [inventaire calculé](preuves/objectif-exercices.json). Toutes les filières ne sont pas couvertes ; absence de relecture professorale indépendante. |
+| Contenus | 1 416 exercices, 57 chapitres à dix ; 270 sous dix, 1 854 activités encore nécessaires au minimum. [Rapport pédagogique](REPRISE-PEDAGOGIE.md), [inventaire calculé](preuves/objectif-exercices.json). Toutes les filières ne sont pas couvertes ; absence de relecture professorale indépendante. |
 | Auth/Storage | 27 contrôles HTTP réels sur Supabase local jetable : authentification, droits, fichiers, expiration d'URL signée, révocation de refresh token et nettoyage. [Rapport](REPRISE-SECURITE.md). Aucun test sur données scolaires réelles. |
 | Inscription | 31 contrôles, trois profils synthétiques ; OTP effectivement lu dans Mailpit. Ce succès ne certifie pas tous les parcours d'établissement et d'élève. |
-| Code | `a80af02` : 12 299 tests unitaires, lint, typecheck, frontière client et build réussis. SQL 421/422 : seul échec, assertion de trois exercices devenue obsolète ; corrigée avec maintien des trois difficultés et ajout du seuil de dix, en attente du résultat du nouveau SHA. |
-| Navigateur | Les défauts de focus sur titre caché, cibles tactiles, mouvement réduit, contraste et largeur Studio sont corrigés à partir des traces réelles. Les nouveaux résultats sont reliés au SHA avant toute certification. [Rapport UI](REPRISE-DESIGN.md). |
+| Code | `68fecbc` : job code/compilation réussi ; SQL 422/422 sur la tête initiale `1d950ec`. Typecheck et lint ciblé réussis après le lot français ; CI à revalider sur sa tête finale. |
+| Navigateur | `68fecbc` : 120/120 contrôles UI sur cinq largeurs et suite navigateur existante réussis. Sept régressions d'erreur persistante et champs tronqués corrigées. [Rapport UI](REPRISE-DESIGN.md). Les parcours connectés complets restent à confirmer. |
 | Dépendances | Huit vulnérabilités de développement corrigées par verrouillage ciblé ; audits complets et production à zéro, sur installation fraîche de CI. |
 | Performance | Six cas publics réussis sur `a80af02` : trois pages, deux profils, trois mesures chacun. LCP mobile médian 468–848 ms, CLS 0, JS 174–209 ko. [Mesures brutes](preuves/reprise/performance-a80af02.json). Mesure localhost, pas une mesure de terrain ni des écrans authentifiés. |
 | Restauration | Contrôle réel ciblé Auth et Storage ajouté au workflow. La réussite et sa portée doivent être établies par son rapport ; aucun PITR ou plan de reprise d'établissement complet certifié. |

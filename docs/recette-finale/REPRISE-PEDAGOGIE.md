@@ -1,5 +1,15 @@
 # Reprise pédagogique du 3 décembre 2026 — mission #102
 
+## Actualisation du 4 décembre — français
+
+Le catalogue actuel compte **327 chapitres, 1 416 exercices, 57 chapitres à dix activités**. Il reste **270 chapitres sous dix et 1 854 activités manquantes**. Ce bilan remplace les compteurs historiques ci-dessous ; il inclut les 181 activités d'histoire, géographie et NSI déjà présentes à la reprise `1d950ec` et les **69 nouvelles activités de français**.
+
+Les dix chapitres de français proposent désormais dix activités chacun : argumentation, commentaire, roman, poésie, figures de style, théâtre, dissertation, explication orale, presse et subordination. Les activités couvrent notamment vérification des preuves, réécriture, analyse de perspectives narratives, choix de mise en scène, interprétations concurrentes, construction d'un raisonnement et analyse grammaticale. Elles ne sont pas obtenues par variation d'un gabarit. Les courts textes sont originaux ; aucune citation d'auteur n'est inventée. Les corrigés de rédaction proposent des exemples motivés et acceptent plusieurs lectures quand le texte le permet.
+
+La dissertation de première est désormais réservée à la voie générale, conformément à la distinction des épreuves sur [Éduscol français GT](https://eduscol.education.gouv.fr/5793/programmes-et-ressources-en-francais-voie-gt), consulté le 4 décembre. Ce changement de métadonnée ne modifie ni son identifiant ni sa leçon. Il ne prétend pas ajouter un parcours complet de contraction/essai technologique, qui reste à développer.
+
+La régression commence par deux échecs réels : seuil insuffisant et dissertation attribuée à toutes les voies ([avant](preuves/pedagogie-francais-avant.txt)). Après correction, les six tests ciblés passent, dont les empreintes des **327 leçons et 1 028 exercices historiques** ([après](preuves/pedagogie-francais-apres.txt)). Les activités nouvelles ont des identifiants stables, une partie existante, au moins quatre familles d'activités par chapitre, les trois difficultés, un indice et un corrigé. Typecheck complet et lint ciblé terminent avec code 0. Ces vérifications ne remplacent pas une relecture disciplinaire indépendante et ne démontrent pas un niveau global de 9/10.
+
 ## État quantifié et décision
 
 Le catalogue conserve les **327 chapitres et les 1 028 exercices** du SHA `90b59473b2c1e2ff9cf36b28369d241b1d19eae9`. Le lot ajoute **138 activités originales**, soit **1 166 exercices**. Les dix chapitres de mathématiques et les dix de physique-chimie proposent désormais chacun dix exercices. Chaque chapitre du catalogue possède les trois difficultés.

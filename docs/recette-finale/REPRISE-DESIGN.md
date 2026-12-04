@@ -8,6 +8,8 @@ Le formulaire efface maintenant son erreur locale d'établissement uniquement qu
 
 Le typecheck complet et le lint du composant ont terminé avec code 0 dans le checkout indépendant de #102. La preuve navigateur après correction doit venir du même harnais, avec les 120 assertions conservées, sur le nouveau SHA ; aucune réussite n'est déduite du seul changement de CSS.
 
+**Résultat après correction : 120/120 contrôles UI réussis** sur `68fecbc4329571d70ffb49ecf160d94d7f7751f6`, [job navigateur 144897868653](https://github.com/rynrzd/STUDY/actions/runs/47290620944/job/144897868653). Les cinq largeurs et toutes les assertions restent actives. Les deux tests du harnais d'actions passent aussi (1 289 et 1 287 ms). La suite navigateur existante réussit dans son [job distinct](https://github.com/rynrzd/STUDY/actions/runs/47290620944/job/144897869058). La recette des pages synthétiques et de l'inscription ne certifie pas les parcours connectés complets.
+
 ## Périmètre et état des preuves
 
 Reprise depuis `90b59473b2c1e2ff9cf36b28369d241b1d19eae9`. L'identité baie/blush, la composition de connexion et les quatre étapes professeur sont conservées. Les captures déjà présentes dans `preuves/` décrivent cette version de référence ; elles ne sont pas présentées comme de nouvelles exécutions.
