@@ -13,6 +13,7 @@
 
 import { connecter, exigerPage } from "./navigateur.mjs";
 import { sondeContraste } from "./sonde-contraste.mjs";
+import { mkdir } from "node:fs/promises";
 
 /** Les écrans connectés qui portent des couleurs porteuses de sens. */
 const ECRANS = [
@@ -32,7 +33,7 @@ const ECRANS = [
  */
 const PLANCHER = 10;
 
-export async function scenarioContraste({ navigateur, base, terrain, verifier }) {
+export async function scenarioContraste({ navigateur, base, terrain, sql, verifier }) {
   console.log("\nCONTRASTE_01. Contraste des ecrans connectes");
 
   // **Un contexte par rôle, et non deux onglets d'un même contexte.** Les
@@ -86,6 +87,7 @@ export async function scenarioContraste({ navigateur, base, terrain, verifier })
         await exigerPage(page, base, adresse, {});
         for (const scheme of ["light", "dark"]) {
           await page.emulateMedia({ colorScheme: scheme });
+          await page.waitForFunction((attendu) => getComputedStyle(document.documentElement).colorScheme === attendu, scheme);
           resultats.push([scheme, await page.evaluate(sondeContraste)]);
         }
       } catch (erreur) {
@@ -129,7 +131,57 @@ export async function scenarioContraste({ navigateur, base, terrain, verifier })
       "CONTRASTE_01 — les mesures de contraste des ecrans connectes atteignent les seuils WCAG 2.2 AA",
       `${mesures} element(s) mesure(s), ${echecs} echec(s)`,
     );
+
+    await verifierBanqueProfessionnelle({ vues, base, terrain, sql, verifier });
   } finally {
     for (const contexte of contextes) await contexte.close().catch(() => {});
+  }
+}
+
+async function verifierBanqueProfessionnelle({ vues, base, terrain, sql, verifier }) {
+  const classe = terrain.classes.cible;
+  const cours = terrain.cours.cible;
+  const dossier = "tests/.tmp/rapports/banque-professionnelle";
+  await mkdir(dossier, { recursive: true });
+
+  const { rowCount } = await sql.query(
+    "update study.classes set label = $1 where id = $2 and organization_id = $3",
+    ["Première professionnelle", classe.id, terrain.organisation],
+  );
+  if (!verifier(rowCount === 1, "Banque : niveau professionnel appliqué à la classe synthétique")) return;
+
+  try {
+    const professeur = vues.get("professeur");
+    const eleve = vues.get("eleveA");
+    await exigerPage(professeur, base, "/app/prof/banque", {});
+    await professeur.getByRole("link", { name: /Première professionnelle/u }).click();
+    await professeur.getByText("Pas encore de fiche pour cette sélection.").waitFor();
+    verifier(await professeur.locator('a[href^="/app/prof/banque/chapitres/"]').count() === 0,
+      "Banque professeur : aucune fiche générale ou technologique en voie professionnelle");
+    verifier(await professeur.getByRole("heading", { name: "Déjà dans votre cours" }).isVisible(),
+      "Banque professeur : les séances publiées de la classe restent visibles");
+
+    await eleve.setViewportSize({ width: 390, height: 844 });
+    await exigerPage(eleve, base, `/app/banque?cours=${cours}&vue=revisions`, {});
+    await eleve.getByText("Aucune fiche correspondante pour le moment.").waitFor();
+    verifier(await eleve.getByText(/Les cours et devoirs de ton professeur restent accessibles/u).isVisible() &&
+      await eleve.locator('a[href^="/app/banque/chapitres/"]').count() === 0,
+    "Banque élève : limite de la banque annoncée et aucune fiche hors filière");
+
+    for (const [role, page] of [["professeur", professeur], ["eleve", eleve]]) {
+      await page.getByRole("main").screenshot({
+        path: `${dossier}/${role}.png`,
+        mask: [page.locator('input, textarea, code, a[href*="jeton="], a[href*="token="]')],
+        maskColor: "#29282e",
+      });
+    }
+
+    await exigerPage(eleve, base, `/app/banque?cours=${cours}&vue=cours`, {});
+    verifier(await eleve.getByText(`Seance classe RC${terrain.suffixe.toUpperCase()}`, { exact: true }).first().isVisible() &&
+      await eleve.getByRole("link", { name: "Lire la leçon" }).first().isVisible(),
+      "Banque élève : une leçon publiée reste visible en voie professionnelle");
+  } finally {
+    await sql.query("update study.classes set label = $1 where id = $2 and organization_id = $3",
+      [classe.libelle, classe.id, terrain.organisation]);
   }
 }

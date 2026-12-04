@@ -1,16 +1,16 @@
 /* Habillage de /connexion uniquement : aucun changement au parcours d'inscription. */
 .scolaire :global(.champ-acces) {
   min-height: 52px;
-  border: 1px solid #e5cfd9;
+  border: 1px solid var(--color-bordure-champ);
   border-radius: 14px;
-  background: #fff;
+  background: var(--color-surface);
   box-shadow: 0 2px 6px rgb(91 48 66 / 3%);
   transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
 .scolaire :global(.champ-acces):focus-visible {
-  border-color: #874b65;
-  outline: 3px solid #f0d8e2;
+  border-color: var(--color-accent);
+  outline: 3px solid var(--color-focus);
   outline-offset: 2px;
   box-shadow: 0 3px 10px rgb(91 48 66 / 8%);
 }
@@ -20,13 +20,13 @@
 }
 
 .scolaire :global([data-connexion-partage]) {
-  border-color: #ead9e1;
+  border-color: var(--color-bordure);
   border-radius: 14px;
-  background: #fcf7f9;
+  background: light-dark(#fcf7f9, var(--color-surface-douce));
 }
 
 .scolaire :global([data-connexion-partage]):focus-within {
-  outline: 2px solid #e5c1d0;
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
@@ -35,11 +35,4 @@
   border-radius: 14px;
   font-size: 1rem;
   font-weight: 750;
-}
-
-@media (max-width: 767px) {
-  .scolaire :global(.champ-acces) {
-    border-color: #e5cfd9;
-    border-radius: 14px;
-  }
 }
