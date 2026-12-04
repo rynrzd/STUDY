@@ -1,0 +1,29 @@
+{
+  "avant": "TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE\nImages          6         5         1.756GB   377.5MB (21%)\nContainers      5         4         87.45kB   0B (0%)\nLocal Volumes   1         1         81.95MB   0B (0%)\nBuild Cache     0         0         0B        0B",
+  "conteneurs_avant": "supabase_rest_avecstudy-plugin-103 Up 13 minutes\nsupabase_auth_avecstudy-plugin-103 Up 13 minutes (healthy)\nsupabase_kong_avecstudy-plugin-103 Up 13 minutes (healthy)\nsupabase_db_avecstudy-plugin-103 Up 13 minutes (healthy)\navecstudy-proxy-sonde-103 Exited (1) 16 minutes ago",
+  "image_postgres": {
+    "source": "public.ecr.aws/supabase/postgres:17.12.0.006@sha256:c90f14afa33a8e5f7c2c3be902446fec8b866be4e198abc535cf404e48a466aa",
+    "couches_origine": 28,
+    "couches_recette": 1,
+    "rootfs_octets": 1179492352,
+    "archive": "/workspace/scratch/avecstudy-image/postgres-compact.tar",
+    "configuration_conservee": true,
+    "registre_modifie": false
+  },
+  "operations": [
+    "Suppression du seul conteneur arrêté de sonde créé pour #103",
+    "Suppression sans force de l’image Realtime inutilisée par cette recette",
+    {
+      "archive_temporaire_supprimee": "/workspace/scratch/avecstudy-image/rootfs.tar",
+      "octets": 1179492352
+    },
+    {
+      "archive_temporaire_supprimee": "/workspace/scratch/avecstudy-image/postgres-compact.tar",
+      "octets": 1179504640
+    }
+  ],
+  "apres": "TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE\nImages          5         4         1.379GB   0B (0%)\nContainers      4         4         87.45kB   0B (0%)\nLocal Volumes   1         1         81.95MB   0B (0%)\nBuild Cache     0         0         0B        0B",
+  "conteneurs_apres": "supabase_rest_avecstudy-plugin-103 Up 13 minutes\nsupabase_auth_avecstudy-plugin-103 Up 13 minutes (healthy)\nsupabase_kong_avecstudy-plugin-103 Up 13 minutes (healthy)\nsupabase_db_avecstudy-plugin-103 Up 14 minutes (healthy)",
+  "volumes_supprimes": 0,
+  "donnees_conservees": "volume Supabase local de recette et comptes fictifs conservés ; aucune ressource distante modifiée"
+}

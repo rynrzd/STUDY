@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-04T07:26:43.136Z",
+  "environnement": "local, entièrement fictif",
+  "editorial": [
+    {
+      "client_id": "2f700697-7fc2-4386-b7bc-294695f2a341",
+      "chapitre_id": "maths-proportion",
+      "exercice_id": "prop-1",
+      "resultat": "incorrect",
+      "lignes": 1
+    },
+    {
+      "client_id": "965a878d-bbec-456e-99d1-11262fd49d93",
+      "chapitre_id": "maths-proportion",
+      "exercice_id": "prop-1",
+      "resultat": "incorrect",
+      "lignes": 1
+    }
+  ],
+  "scolaire": [
+    {
+      "client_attempt_id": "2c962cdd-73f2-47d3-990f-07649830a70e",
+      "exercice_version_id": "5f41f979-8244-48e8-a81b-55beb5bf5375",
+      "correct": true,
+      "lignes": 1
+    },
+    {
+      "client_attempt_id": "a6ff1e80-31bc-4556-a51b-db0c5ddf7b27",
+      "exercice_version_id": "c37f0292-989b-4b3d-b3e1-13378090b0d4",
+      "correct": true,
+      "lignes": 1
+    }
+  ],
+  "groupes_en_doublon": 0
+}

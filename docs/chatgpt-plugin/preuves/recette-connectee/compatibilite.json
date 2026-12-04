@@ -1,0 +1,31 @@
+{
+  "plugin": "9c9b434a3c12526d6f89db6394f47af8e053c42f",
+  "branche105": "f93df1ef8060da3360df56e9ee027b79f1731572",
+  "branche106": "13a2fef58624e7b105ab1fc4c5561f64347b50c2",
+  "arbre": "851d290891796f6d2bae26c0a0d0d476a2b8336e",
+  "snapshot": "3569899b95e1556ec89212a56343b14d71fc491c",
+  "fusion_sans_conflit": true,
+  "typescript": "tsc --noEmit : réussi dans le worktree combiné",
+  "export": {
+    "chapitres": 327,
+    "exercices": 1416,
+    "matieres": 32
+  },
+  "tests_mcp_banque_revision": {
+    "reussis": 5,
+    "echecs": 0
+  },
+  "migrations_locales": [
+    "20261203220223_pedagogie_adaptative.sql",
+    "20261203232000_supervision_travaux.sql"
+  ],
+  "recette_connectee_apres_migrations": {
+    "reussis": 20,
+    "echecs": 0,
+    "preuve": "rapport.json"
+  },
+  "branches_modifiees": [
+    "codex/avecstudy-chatgpt-plugin"
+  ],
+  "integration_effective": "aucune fusion dans main, #102 non intégrée dans le catalogue actif"
+}
