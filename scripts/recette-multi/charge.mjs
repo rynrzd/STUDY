@@ -388,6 +388,11 @@ try {
       await pause(750);
     }
     if (i === racines.length - 1 && process.env.BANC_VERIFIER_CORRECTIFS === "1") {
+      appel.clear();
+      assert.equal((await lire(origine, trafic[1][0], trafic[1][1])).statut, 200);
+      const lecturesSession = appel.get("/rest/v1/rpc/auth_lire_session");
+      assert.equal(lecturesSession, 1, "Une seule lecture de session par rendu privé");
+      console.log(JSON.stringify({ mesure: "session-par-rendu", lecturesSession }));
       const options = { method: "POST", headers: { authorization: `Bearer ${cron}` }, signal: AbortSignal.timeout(10_000) };
       const url = `${origine}/api/v1/travaux?mode=file`;
       panne = "travaux";
