@@ -17,11 +17,24 @@ export function bearer(req){const h=req.headers.authorization;return typeof h===
 export const security=scope=>({securitySchemes:[{type:'oauth2',scopes:scope.split(' ')}]});
 export async function appelerCompte(c,token,action,donnees,fetcher=fetch){
   if(!token)return {status:401};
-  const chemin={profil:'profil',revisions:'revisions',tentative:'tentative'}[action];
-  if(!chemin)throw Error('Action interdite');
+  const chemin=action;
+  if(!['profil','revisions','tentative'].includes(chemin))throw Error('Action interdite');
   const res=await fetcher(new URL(chemin,c.base),{method:action==='tentative'?'POST':'GET',headers:{Authorization:'Bearer '+token,Accept:'application/json',...(action==='tentative'?{'Content-Type':'application/json'}:{})},...(action==='tentative'?{body:JSON.stringify(donnees)}:{}),redirect:'error',cache:'no-store',signal:AbortSignal.timeout(8000)});
   if(!res.ok)return {status:res.status};
-  const body=await res.text();
-  if(body.length>100000)throw Error('Réponse trop longue');
-  return {status:200,data:JSON.parse(body)};
+  const reader=res.body.getReader();
+  const chunks=[];
+  let bytes=0;
+  try {
+    while (true) {
+      const {done,value}=await reader.read();
+      if(done)break;
+      bytes+=value.byteLength;
+      if(bytes>100000){
+        await reader.cancel();
+        throw Error('Réponse trop longue');
+      }
+      chunks.push(value);
+    }
+  } finally { reader.releaseLock(); }
+  return {status:200,data:JSON.parse(Buffer.concat(chunks).toString('utf8'))};
 }

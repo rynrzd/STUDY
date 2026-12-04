@@ -86,7 +86,13 @@ test('MCP App réel dans un hôte de test : mobile/PC, thèmes, indice, correcti
  await direct.evaluate(()=>window.showResult({structuredContent:{connexion_compte:'connecte',roles:['eleve'],synchronisation:true}}));
  await df.getByRole('button',{name:'Valider et enregistrer',exact:true}).waitFor();
  assert.equal(await df.getByRole('textbox',{name:'Ta réponse'}).inputValue(),'Mon raisonnement déjà saisi');
- const continuation=await direct.evaluate(()=>window.calls.at(-1));assert.equal(continuation.arguments.niveau,'premiere');assert.equal(continuation.arguments.voie,'generale');await direct.close();
+ const continuation=await direct.evaluate(()=>window.calls.at(-1));assert.equal(continuation.arguments.niveau,'premiere');assert.equal(continuation.arguments.voie,'generale');
+ await direct.evaluate(()=>window.showResult({structuredContent:{vue:'exercice',resultats:[{id:'identifiant-scolaire-fictif',origine:'scolaire',question:'Question fictive',source:'https://example.test/'}]}}));
+ await df.getByText('Question fictive',{exact:true}).waitFor();
+ await df.getByRole('button',{name:'Valider',exact:true}).waitFor();
+ assert.equal(await df.locator('footer a').count(),0);
+ assert.equal(await direct.evaluate(()=>JSON.stringify(window.modelContexts).includes('identifiant-scolaire-fictif')),false);
+ await direct.close();
  const formule=await browser.newPage({viewport:{width:320,height:800},colorScheme:'dark'});
  await formule.goto('http://127.0.0.1:'+web.address().port+'/?direct&theme=dark');
  const ff=formule.frameLocator('iframe');await ff.locator('.question').waitFor();
@@ -94,6 +100,15 @@ test('MCP App réel dans un hôte de test : mobile/PC, thèmes, indice, correcti
  await ff.locator('.question math').waitFor();
  assert.equal(await ff.locator('.question math mfrac').count(),1);
  await ff.getByRole('textbox',{name:'Ta réponse'}).waitFor();
+ const texte='<b>Expression littérale</b>';
+ await formule.evaluate(question=>window.showResult({structuredContent:{vue:'exercice',resultats:[{titre:'Texte',question}]}}),texte);
+ await ff.getByText(texte,{exact:true}).waitFor();
+ assert.equal(await ff.locator('.question b').count(),0);
+ await ff.locator('body').evaluate(async()=>{
+   window.postMessage({jsonrpc:'2.0',method:'ui/notifications/tool-result',params:{structuredContent:{vue:'accueil'}}},location.origin);
+   await new Promise(resolve=>window.addEventListener('message',()=>setTimeout(resolve,0),{once:true}));
+ });
+ assert.equal(await ff.locator('.question').innerText(),texte);
  await formule.close();
  const page=await browser.newPage();await page.goto('http://127.0.0.1:'+web.address().port);
  const f=page.frameLocator('iframe');await f.getByRole('heading',{name:'Quelle matière veux-tu réviser ?'}).waitFor();

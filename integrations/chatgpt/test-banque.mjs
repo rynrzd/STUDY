@@ -34,7 +34,15 @@ test('MCP : banque éditoriale réelle, cours, liste, évaluation et refus',asyn
   const client=new Client({name:'test-banque',version:'1.0.0'});
   t.after(async()=>{await client.close();await new Promise(r=>serveur.close(r))});
   await client.connect(new StreamableHTTPClientTransport(new URL('http://127.0.0.1:'+serveur.address().port+'/mcp')));
-  const call=(name,args)=>client.callTool({name,arguments:args});
+  const call=async(name,args)=>{
+    const params={name,arguments:args};
+    try{return await client.callTool(params);}
+    catch(error){
+      if(error.code!==429)throw error;
+      await new Promise(resolve=>setTimeout(resolve,1000));
+      return client.callTool(params);
+    }
+  };
   assert.equal((await call('ouvrir_avecstudy',{}))._meta?.catalogue_version,empreinteBanque(banque));
   const recherche=await call('rechercher_chapitres',{requete:'Rotterdam',matiere:'Histoire-géographie',niveau:'premiere',voie:'technologique'});
   assert.equal(recherche.structuredContent.resultats[0].id,'geo-tech-1-rotterdam');
@@ -50,6 +58,10 @@ test('MCP : banque éditoriale réelle, cours, liste, évaluation et refus',asyn
   assert.equal(evaluer.structuredContent.explication,undefined);
   const corrige=await call('aider_exercice',{exercice_id:e.id,aide:'corrige'});
   assert.equal(corrige.structuredContent.reponse,'Aux Pays-Bas');
+  const invalide=(await call('evaluer_reponse',{exercice_id:e.id,reponse:'Choix absent',avec_corrige:true})).structuredContent;
+  assert.equal(invalide.statut,'format_invalide');
+  assert.equal(invalide.explication,undefined);
+  assert.equal(invalide.reponse,undefined);
   const validation=(await call('evaluer_reponse',{exercice_id:e.id,reponse:'Aux Pays-Bas',avec_corrige:true})).structuredContent;
   assert.equal(validation.statut,'correct');
   assert.equal(validation.reponse,corrige.structuredContent.reponse);
