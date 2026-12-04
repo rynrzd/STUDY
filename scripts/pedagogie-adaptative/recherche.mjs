@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { RESSOURCES_BANQUE, affectationsDeLaBanque, ressourcesPour, cleMatiereBanque } from "../../src/lib/banque-informations.ts";
-const lignes = async nom => (await readFile(new URL(`../../tests/fixtures/pedagogie-adaptative/${nom}.tsv`, import.meta.url), "utf8")).trim().split("\n").map(l => l.split("|"));
+const lignes = async nom => (await readFile(new URL(`../../tests/fixtures/pedagogie-adaptative/${nom}.tsv`, import.meta.url), "utf8")).trim().split(/\r?\n/u).map(l => l.split("|"));
 const positifs = (await lignes("recherche")).flatMap(([id, classe, ...queries]) => {
   const fiche = RESSOURCES_BANQUE.find(r => r.id === id);
   if (!fiche) throw new Error(`Annotation inconnue : ${id}`);

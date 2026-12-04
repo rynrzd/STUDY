@@ -1,7 +1,7 @@
 name: Recette connectée isolée Supabase
 on:
   pull_request:
-    branches: [main, codex/enrichir-banque-2026-12-01]
+    branches: [main, codex/enrichir-banque-2026-12-01, codex/finaliser-mission-102]
   push:
     branches: [codex/qualite-lancement-v1, codex/integration-105-106]
   workflow_dispatch:
