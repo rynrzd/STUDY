@@ -21,11 +21,11 @@ test("les 32 matières enseignables ont chacune une véritable leçon et ses exe
   assert.equal(new Set(RESSOURCES_BANQUE.map((fiche) => fiche.id)).size, RESSOURCES_BANQUE.length);
   assert.equal(new Set(PARCOURS_BANQUE.map((chapitre) => chapitre.ressourceId)).size, PARCOURS_BANQUE.length);
   assert.equal(PARCOURS_BANQUE.length, RESSOURCES_BANQUE.length, "aucune fiche sans chapitre détaillé");
-  assert.ok(RESSOURCES_BANQUE.length >= 101, "la banque doit conserver les contenus ajoutés");
+  assert.ok(RESSOURCES_BANQUE.length >= 327, "la banque doit conserver les contenus ajoutés");
 
   for (const matiere of MATIERES_PROFESSEUR) {
     const disponibles = RESSOURCES_BANQUE.filter((fiche) => cleMatiereBanque(fiche.matiere) === cleMatiereBanque(matiere));
-    assert.ok(disponibles.length >= 2, `${matiere} doit disposer d'au moins deux chapitres distincts`);
+    assert.ok(disponibles.length >= 10, `${matiere} doit disposer d’au moins dix chapitres distincts`);
     assert.ok(disponibles.every((fiche) => parcoursPourRessource(fiche.id)), `${matiere} contient un résumé sans chapitre`);
   }
 });
@@ -66,7 +66,7 @@ test("chaque chapitre a un vrai corps de cours et trois niveaux d'exercices corr
       total++;
     }
   }
-  assert.ok(total >= 306, `seulement ${total} exercices`);
+  assert.ok(total >= 1028, `seulement ${total} exercices`);
 });
 
 test("chaque fiche est accessible dans son enseignement, sans ressources d'une autre discipline", () => {
@@ -179,6 +179,7 @@ test("12 nouvelles notions retrouvent automatiquement leur leçon depuis un devo
     assert.ok(chapitresDuCoursPourDevoir(cours).some((r) => r.id === attendu), `${matiere}: accès au chapitre`);
     assert.equal(trouverChapitreDeBanque(cours, { titre, chapitre: "", consigne: "Faire une activité sur le sujet étudié en classe." }), attendu, `${matiere}: ${titre}`);
     const contenu = parcoursPourRessource(attendu);
-    assert.ok(contenu && contenu.exercices.length === 3 && contenu.parties.length >= 2, attendu);
+    assert.ok(contenu && contenu.exercices.length >= 3 && contenu.parties.length >= 2, attendu);
+    if (attendu === "nsi-boucles-tests") assert.ok(contenu.exercices.length >= 10, attendu);
   }
 });

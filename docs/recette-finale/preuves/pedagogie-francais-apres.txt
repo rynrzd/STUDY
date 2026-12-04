@@ -1,0 +1,14 @@
+✔ 10 chapitres dans chacune des 32 matières, sans perte de l'existant (64.415ms)
+✔ 144 nouveaux cours et 432 activités distinctes, intégrés à la bonne discipline (641.3989ms)
+✔ les dix chapitres de français proposent dix activités distinctes, liées au cours (8.0087ms)
+✔ la préparation spécifique de dissertation n'est pas attribuée à l'épreuve technologique (6.8603ms)
+✔ l'enrichissement conserve les 327 leçons et chaque activité du SHA 90b5947 sans modification (64.9268ms)
+✔ chaque chapitre de mathématiques propose dix activités et les trois difficultés (3.2701ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5367.563

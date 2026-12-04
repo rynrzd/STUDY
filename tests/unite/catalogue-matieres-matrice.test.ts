@@ -71,10 +71,28 @@ test("le catalogue couvre plusieurs familles disciplinaires avec une source publ
     assert.ok(!ids.has(fiche.id), `identifiant dupliqué : ${fiche.id}`);
     ids.add(fiche.id);
     assert.ok(fiche.resume.length >= 35 && fiche.points.length >= 3);
-    assert.ok(fiche.points.every((p) => p.length >= 20));
+    assert.ok(fiche.points.every((p) => p.length >= 20),
+      `${fiche.id} : objectifs insuffisants ${JSON.stringify(fiche.points.filter((p) => p.length < 20))}`);
     assert.ok(fiche.question.length >= 15 && fiche.reponse.length >= 3, `question ou réponse insuffisante : ${fiche.id}`);
     assert.ok(new URL(fiche.source).hostname.endsWith("eduscol.education.gouv.fr"));
     assert.ok(fiche.sourceTitre.startsWith("Éduscol"));
+  }
+});
+
+test("les références SNT pointent vers la page institutionnelle du programme de seconde", () => {
+  for (const fiche of RESSOURCES_BANQUE.filter((r) => cleMatiereBanque(r.matiere) === "snt")) {
+    assert.equal(fiche.source, "https://eduscol.education.gouv.fr/5841/programmes-et-ressources-en-sciences-numeriques-et-technologie-voie-gt", fiche.id);
+  }
+});
+
+test("les enseignements spécifiques de STI2D restent rattachés à la terminale", () => {
+  for (const matiere of ["Architecture et construction", "Énergies et environnement", "Innovation technologique et éco-conception", "Systèmes d'information et numérique"]) {
+    const fiches = RESSOURCES_BANQUE.filter((r) => cleMatiereBanque(r.matiere) === cleMatiereBanque(matiere));
+    assert.ok(fiches.length >= 10);
+    assert.ok(fiches.every((r) => r.niveau === "terminale" && r.serie === "STI2D"), matiere);
+    const [premiere] = affectationsDeLaBanque([matiere], [], [{ matiere, classe: "Première STI2D" }]);
+    assert.ok(premiere);
+    assert.deepEqual(ressourcesPour(premiere), [], matiere);
   }
 });
 

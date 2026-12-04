@@ -1,0 +1,20 @@
+✔ quatre chapitres approfondis, 24 activités et cohérence professeur / élève (53.7189ms)
+✔ les sigles exacts ne sont pas des préfixes et le pluriel conserve la notion (0.4611ms)
+✔ les dix chapitres NSI offrent dix activités, trois difficultés et des corrections autonomes (3.6822ms)
+✔ les 32 matières enseignables ont chacune une véritable leçon et ses exercices (68.5941ms)
+✔ chaque chapitre a un vrai corps de cours et trois niveaux d'exercices corrigés (8.4875ms)
+✔ chaque fiche est accessible dans son enseignement, sans ressources d'une autre discipline (946.874ms)
+✔ les sources sont identifiées sans faire passer les contenus éditoriaux pour des extraits officiels (2.4764ms)
+✔ chercher en chinois ou en grec conserve les caractères et retrouve le bon chapitre (23.9078ms)
+✔ les recherches usuelles donnent un vrai chapitre sur la bonne matière et le bon niveau (83.989ms)
+✔ 14 titres rédigés naturellement par un professeur retrouvent le deuxième chapitre de chaque discipline (44.9709ms)
+✔ les titres sans chapitre identifié ne forcent pas une leçon sans rapport (3.5396ms)
+✔ 12 nouvelles notions retrouvent automatiquement leur leçon depuis un devoir libre (50.5786ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7535.0828

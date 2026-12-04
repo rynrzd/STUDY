@@ -1,11 +1,51 @@
 import { nomNormalise, type EnseignementSouhaite } from "./projet-professeur.ts";
-import { texteRechercheParcours } from "./banque-parcours.ts";
-import { termeRechercheBanque } from "./banque-recherche.ts";
+import { contexteDeClasse, type ContextePedagogique, type NiveauBanque, type VoieBanque } from "./contexte-classe.ts";
+export { contexteDeClasse, type ContextePedagogique, type NiveauBanque, type VoieBanque } from "./contexte-classe.ts";
+import { parcoursPourRessource, texteRechercheParcours } from "./banque-parcours.ts";
+import { indexerRechercheBanque, scoreRechercheBanque, termesRechercheBanque, type IndexRechercheBanque } from "./banque-recherche.ts";
 import { RESSOURCES_COMPLEMENTAIRES } from "./banque-contenus-etendus.ts";
 import { NOUVELLES_LANGUES } from "./banque-nouvelles-langues.ts";
 import { NOUVELLES_TECH } from "./banque-nouvelles-tech.ts";
 import { CHAPITRES_RENFORCES } from "./banque-chapitres-renforcement.ts";
 import { CHAPITRES_CIBLES } from "./banque-ajouts-cibles.ts";
+import { ENRICHISSEMENT_SCIENCES } from "./banque-enrichissement-sciences.ts";
+import { ENRICHISSEMENT_HUMANITES } from "./banque-enrichissement-humanites.ts";
+import { ENRICHISSEMENT_TECHNOLOGIES } from "./banque-enrichissement-technologies.ts";
+import { ENRICHISSEMENT_TRANSVERSAUX } from "./banque-enrichissement-transversaux.ts";
+import { ENRICHISSEMENT_CYCLE_TERMINAL } from "./banque-enrichissement-cycle-terminal.ts";
+import { ENRICHISSEMENT_DISCIPLINES } from "./banque-enrichissement-disciplines.ts";
+import { ENRICHISSEMENT_PROGRAMMES } from "./banque-enrichissement-programmes.ts";
+import { ENRICHISSEMENT_NIVEAUX } from "./banque-enrichissement-niveaux.ts";
+import { DIX_ECO } from "./banque-dix-eco.ts";
+import { DIX_MANAGEMENT } from "./banque-dix-management.ts";
+import { DIX_TECH } from "./banque-dix-tech.ts";
+import { DIX_EPS } from "./banque-dix-eps.ts";
+import { DIX_ETLV } from "./banque-dix-etlv.ts";
+import { DIX_HGGSP } from "./banque-dix-hggsp.ts";
+import { DIX_AR } from "./banque-dix-ar.ts";
+import { DIX_LL } from "./banque-dix-ll.ts";
+import { DIX_HLP } from "./banque-dix-hlp.ts";
+import { DIX_PH } from "./banque-dix-ph.ts";
+import { DIX_FR } from "./banque-dix-fr.ts";
+import { DIX_SC } from "./banque-dix-sc.ts";
+import { DIX_SES } from "./banque-dix-ses.ts";
+import { DIX_NSI } from "./banque-dix-nsi.ts";
+import { DIX_SVT } from "./banque-dix-svt.ts";
+import { DIX_PC } from "./banque-dix-pc.ts";
+import { DIX_SIN } from "./banque-dix-sin.ts";
+import { DIX_ITEC } from "./banque-dix-itec.ts";
+import { DIX_EE } from "./banque-dix-ee.ts";
+import { DIX_AC } from "./banque-dix-ac.ts";
+import { DIX_GR } from "./banque-dix-gr.ts";
+import { DIX_LA } from "./banque-dix-la.ts";
+import { DIX_ZH } from "./banque-dix-zh.ts";
+import { DIX_IT } from "./banque-dix-it.ts";
+import { DIX_DE } from "./banque-dix-de.ts";
+import { DIX_ES } from "./banque-dix-es.ts";
+import { DIX_EN } from "./banque-dix-en.ts";
+import { DIX_SNT } from "./banque-dix-snt.ts";
+import { DIX_SI } from "./banque-dix-si.ts";
+import { DIX_STI2D } from "./banque-dix-sti2d.ts";
 
 /**
  * Référentiel public : une matière ne se déduit jamais de la série STI2D.
@@ -13,15 +53,6 @@ import { CHAPITRES_CIBLES } from "./banque-ajouts-cibles.ts";
  * Les souhaits d'inscription personnalisent l'écran, mais ne confèrent AUCUN
  * droit sur des cours, élèves ou documents privés.
  */
-export type NiveauBanque = "seconde" | "premiere" | "terminale" | "inconnu";
-export type VoieBanque = "generale" | "technologique" | "inconnue";
-
-export interface ContextePedagogique {
-  readonly niveau: NiveauBanque;
-  readonly voie: VoieBanque;
-  readonly serie: string | null;
-}
-
 export interface AffectationBanque extends ContextePedagogique {
   readonly cle: string;
   readonly matiere: string;
@@ -64,24 +95,6 @@ export const SOURCE_ARTS = "https://eduscol.education.gouv.fr/5772/programmes-et
 export const SOURCE_ETLV = "https://eduscol.education.gouv.fr/5868/ressources-en-enseignement-technologique-en-langue-vivante-etlv-au-cycle-terminal-de-la-voie-technologique";
 export const SOURCE_HGGSP = "https://eduscol.education.gouv.fr/5802/programmes-et-ressources-en-histoire-geographie-geopolitique-et-sciences-politiques-voie-g";
 
-const SERIES_TECHNOLOGIQUES = ["sti2d", "stmg", "stl", "st2s", "std2a", "sthr", "s2tmd", "stav"];
-
-export function contexteDeClasse(classe: string | null): ContextePedagogique {
-  const cle = nomNormalise(classe ?? "");
-  const serie = SERIES_TECHNOLOGIQUES.find((s) => cle.includes(s))?.toUpperCase() ?? null;
-  const voie: VoieBanque = serie || cle.includes("technologique") ? "technologique"
-    : cle.includes("generale") || cle.includes("general") ? "generale" : "inconnue";
-  // Ne pas confondre « STI2D2 » (numéro de classe) avec « seconde ».
-  const niveau: NiveauBanque = /^(terminal|tale|tsti|tstmg|tstl)/u.test(cle) || cle.includes("terminale")
-    ? "terminale"
-    : /^(premiere|1ere|1re|1sti|1stmg|1stl)/u.test(cle)
-      ? "premiere"
-      : /^(seconde|2nde|2de)/u.test(cle)
-        ? "seconde"
-        : "inconnu";
-  return { niveau, voie, serie };
-}
-
 /** Associe « Histoire » et « Histoire-géographie » sans assimiler Français. */
 export function cleMatiereBanque(matiere: string): string {
   const cle = nomNormalise(matiere);
@@ -111,6 +124,7 @@ export function niveauDeBanque(
   affectation: AffectationBanque,
   preferences: ReadonlyMap<string, NiveauBanque>,
 ): AffectationBanque {
+  if (affectation.niveauCommun && affectation.niveau !== "inconnu") return affectation;
   const niveau = preferences.get(affectation.cle);
   return niveau && niveau !== "inconnu" ? { ...affectation, niveau } : affectation;
 }
@@ -173,22 +187,35 @@ export function banquesDesCoursSuivis(
   })), []);
 }
 
+// Catalogue éditorial immuable : une normalisation par fiche, pas une par frappe et par classe.
+const indexRecherche = new Map<string, IndexRechercheBanque>();
+
 /** Première sélection ciblée sans confondre les anciennes séries ni les voies. */
 export function ressourcesPour(affectation: AffectationBanque, recherche = ""): RessourceInformation[] {
-  const mots = recherche.trim().split(/\s+/u).map(termeRechercheBanque).filter(Boolean);
+  const mots = termesRechercheBanque(recherche);
+  const scores = new Map<string, number>();
+  if (recherche.trim() && mots.length === 0) return [];
   return RESSOURCES_BANQUE.filter((ressource) => {
     if (cleMatiereBanque(ressource.matiere) !== cleMatiereBanque(affectation.matiere)) return false;
     if (ressource.niveau !== "tous" && affectation.niveau !== "inconnu" && ressource.niveau !== affectation.niveau) return false;
+    // Une série technologique identifiée commence en première, même si le niveau est encore inconnu.
+    if (affectation.serie && affectation.niveau === "inconnu" && ressource.niveau === "seconde") return false;
     if (ressource.voie !== "toutes" && affectation.voie !== "inconnue" && ressource.voie !== affectation.voie) return false;
     if (ressource.serie && affectation.serie && ressource.serie !== affectation.serie) return false;
-    const texte = termeRechercheBanque([ressource.titre, ressource.resume, ...ressource.points, texteRechercheParcours(ressource.id)].join(" "));
-    return mots.every((mot) => texte.includes(mot));
+    if (!mots.length) return true;
+    let index = indexRecherche.get(ressource.id);
+    if (!index) {
+      index = indexerRechercheBanque(ressource.titre, ressource.resume,
+        parcoursPourRessource(ressource.id)?.motsCles ?? [],
+        [...ressource.points, texteRechercheParcours(ressource.id)].join(" "));
+      indexRecherche.set(ressource.id, index);
+    }
+    const score = scoreRechercheBanque(index, mots);
+    if (score === null) return false;
+    scores.set(ressource.id, score);
+    return true;
   }).sort((a, b) => {
-    if (!mots.length) return 0;
-    const poids = (ressource: RessourceInformation) => mots.reduce((score, mot) =>
-      score + (termeRechercheBanque(ressource.titre).includes(mot) ? 5 : 0)
-      + (termeRechercheBanque(ressource.resume).includes(mot) ? 2 : 0), 0);
-    return poids(b) - poids(a);
+    return (scores.get(b.id) ?? 0) - (scores.get(a.id) ?? 0);
   });
 }
 
@@ -587,4 +614,42 @@ export const RESSOURCES_BANQUE: readonly RessourceInformation[] = [
   ...NOUVELLES_TECH.map((entree) => entree.fiche),
   ...CHAPITRES_RENFORCES.map((entree) => entree.fiche),
   ...CHAPITRES_CIBLES.map((entree) => entree.fiche),
+  ...ENRICHISSEMENT_SCIENCES.map((entree) => entree.fiche),
+  ...ENRICHISSEMENT_HUMANITES.map((entree) => entree.fiche),
+  ...ENRICHISSEMENT_TECHNOLOGIES.map((entree) => entree.fiche),
+  ...ENRICHISSEMENT_TRANSVERSAUX.map((entree) => entree.fiche),
+  ...ENRICHISSEMENT_CYCLE_TERMINAL.map((entree) => entree.fiche),
+  ...ENRICHISSEMENT_DISCIPLINES.map((entree) => entree.fiche),
+  ...ENRICHISSEMENT_PROGRAMMES.map((entree) => entree.fiche),
+  ...ENRICHISSEMENT_NIVEAUX.map((entree) => entree.fiche),
+  ...DIX_ECO.map((entree) => entree.fiche),
+  ...DIX_MANAGEMENT.map((entree) => entree.fiche),
+  ...DIX_TECH.map((entree) => entree.fiche),
+  ...DIX_EPS.map((entree) => entree.fiche),
+  ...DIX_ETLV.map((entree) => entree.fiche),
+  ...DIX_HGGSP.map((entree) => entree.fiche),
+  ...DIX_AR.map((entree) => entree.fiche),
+  ...DIX_LL.map((entree) => entree.fiche),
+  ...DIX_HLP.map((entree) => entree.fiche),
+  ...DIX_PH.map((entree) => entree.fiche),
+  ...DIX_FR.map((entree) => entree.fiche),
+  ...DIX_SC.map((entree) => entree.fiche),
+  ...DIX_SES.map((entree) => entree.fiche),
+  ...DIX_NSI.map((entree) => entree.fiche),
+  ...DIX_SVT.map((entree) => entree.fiche),
+  ...DIX_PC.map((entree) => entree.fiche),
+  ...DIX_SIN.map((entree) => entree.fiche),
+  ...DIX_ITEC.map((entree) => entree.fiche),
+  ...DIX_EE.map((entree) => entree.fiche),
+  ...DIX_AC.map((entree) => entree.fiche),
+  ...DIX_GR.map((entree) => entree.fiche),
+  ...DIX_LA.map((entree) => entree.fiche),
+  ...DIX_ZH.map((entree) => entree.fiche),
+  ...DIX_IT.map((entree) => entree.fiche),
+  ...DIX_DE.map((entree) => entree.fiche),
+  ...DIX_ES.map((entree) => entree.fiche),
+  ...DIX_EN.map((entree) => entree.fiche),
+  ...DIX_SNT.map((entree) => entree.fiche),
+  ...DIX_SI.map((entree) => entree.fiche),
+  ...DIX_STI2D.map((entree) => entree.fiche),
 ] as const;

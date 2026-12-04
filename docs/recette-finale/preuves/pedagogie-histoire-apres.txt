@@ -1,0 +1,13 @@
+✔ les dix-sept chapitres d'histoire-géographie proposent dix exercices et trois difficultés (12.4289ms)
+✔ les nouvelles activités d'histoire-géographie nomment des capacités distinctes dans chaque chapitre (1.792ms)
+✔ l'enrichissement conserve les 327 leçons et chaque activité du SHA 90b5947 sans modification (42.0624ms)
+✔ chaque chapitre de mathématiques propose dix activités et les trois difficultés (3.5688ms)
+✔ chaque chapitre de physique-chimie propose dix activités liées et trois difficultés (6.0289ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5981.5128

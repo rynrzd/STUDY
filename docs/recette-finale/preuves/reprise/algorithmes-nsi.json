@@ -1,0 +1,701 @@
+{
+  "date": "2026-12-04T10:19:00.692Z",
+  "moteur": "3.12.14",
+  "sql": "3.53.1",
+  "controles": [
+    {
+      "exercice": "nsi-algorithmique-revision-nsi-affectations",
+      "observe": [
+        9,
+        6
+      ],
+      "attendu": [
+        9,
+        6
+      ],
+      "reussi": true
+    },
+    {
+      "exercice": "nsi-algorithmique-revision-nsi-branches",
+      "observe": 12,
+      "attendu": 12,
+      "reussi": true
+    },
+    {
+      "exercice": "nsi-algorithmique-revision-nsi-echange",
+      "observe": [
+        8,
+        3
+      ],
+      "attendu": [
+        8,
+        3
+      ],
+      "reussi": true
+    },
+    {
+      "exercice": "nsi-algorithmique-revision-nsi-maximum",
+      "observe": -3,
+      "attendu": -3,
+      "reussi": true
+    },
+    {
+      "exercice": "nsi-algorithmique-revision-nsi-specification",
+      "observe": 5,
+      "attendu": 5,
+      "reussi": true
+    },
+    {
+      "exercice": "nsi-structures-revision-nsi-mutation",
+      "observe": [
+        [
+          4,
+          5,
+          8
+        ],
+        3
+      ],
+      "attendu": [
+        [
+          4,
+          5,
+          8
+        ],
+        3
+      ],
+      "reussi": true
+    },
+    {
+      "exercice": "nsi-structures-revision-nsi-cles",
+      "observe": [
+        2,
+        2024
+      ],
+      "attendu": [
+        2,
+        2024
+      ],
+      "reussi": true
+    },
+    {
+      "exercice": "nsi-structures-revision-nsi-alias",
+      "observe": [
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "attendu": [
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "reussi": true
+    },
+    {
+      "exercice": "nsi-structures-revision-nsi-histogramme",
+      "observe": {
+        "bleu": 3,
+        "rouge": 2,
+        "vert": 1
+      },
+      "attendu": {
+        "bleu": 3,
+        "rouge": 2,
+        "vert": 1
+      },
+      "reussi": true
+    },
+    {
+      "exercice": "nsi-structures-revision-nsi-table",
+      "observe": [
+        "Lina",
+        "Sam"
+      ],
+      "attendu": [
+        "Lina",
+        "Sam"
+      ],
+      "reussi": true
+    },
+    {
+      "exercice": "nsi-structures-revision-nsi-fusion",
+      "observe": [
+        {
+          "vis": 7,
+          "ecrou": 2,
+          "rondelle": 5
+        },
+        {
+          "vis": 4,
+          "ecrou": 2
+        }
+      ],
+      "attendu": [
+        {
+          "vis": 7,
+          "ecrou": 2,
+          "rondelle": 5
+        },
+        {
+          "vis": 4,
+          "ecrou": 2
+        }
+      ],
+      "reussi": true
+    },
+    {
+      "exercice": "nsi-boucles-tests-revision-nsi-pas-range",
+      "observe": [
+        2,
+        5,
+        8
+      ],
+      "attendu": [
+        2,
+        5,
+        8
+      ],
+      "reussi": true
+    },
+    {
+      "exercice": "nsi-boucles-tests-revision-nsi-boucle-vide",
+      "observe": 7,
+      "attendu": 7,
+      "reussi": true
+    },
+    {
+      "exercice": "nsi-boucles-tests-revision-nsi-filtre-compteur",
+      "observe": 3,
+      "attendu": 3,
+      "reussi": true
+    },
+    {
+      "exercice": "nsi-boucles-tests-revision-nsi-seuil-while",
+      "observe": [
+        400,
+        2
+      ],
+      "attendu": [
+        400,
+        2
+      ],
+      "reussi": true
+    },
+    {
+      "exercice": "nsi-boucles-tests-revision-nsi-produit",
+      "observe": 24,
+      "attendu": 24,
+      "reussi": true
+    },
+    {
+      "exercice": "nsi-boucles-tests-revision-nsi-double-boucle",
+      "observe": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          3,
+          2
+        ]
+      ],
+      "attendu": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          3,
+          2
+        ]
+      ],
+      "reussi": true
+    },
+    {
+      "exercice": "nsi-t-recursivite-revision-nsi-pile-appels",
+      "observe": [
+        2,
+        1,
+        0,
+        0,
+        1,
+        2
+      ],
+      "attendu": [
+        2,
+        1,
+        0,
+        0,
+        1,
+        2
+      ],
+      "reussi": true
+    },
+    {
+      "exercice": "nsi-t-recursivite-revision-nsi-base-factorielle",
+      "observe": 6,
+      "attendu": 6,
+      "reussi": true
+    },
+    {
+      "exercice": "nsi-t-recursivite-revision-nsi-somme-liste",
+      "observe": 7,
+      "attendu": 7,
+      "reussi": true
+    },
+    {
+      "exercice": "nsi-t-recursivite-revision-nsi-pgcd",
+      "observe": [
+        6,
+        [
+          [
+            48,
+            18
+          ],
+          [
+            18,
+            12
+          ],
+          [
+            12,
+            6
+          ],
+          [
+            6,
+            0
+          ]
+        ]
+      ],
+      "attendu": [
+        6,
+        [
+          [
+            48,
+            18
+          ],
+          [
+            18,
+            12
+          ],
+          [
+            12,
+            6
+          ],
+          [
+            6,
+            0
+          ]
+        ]
+      ],
+      "reussi": true
+    },
+    {
+      "exercice": "nsi-t-recursivite-revision-nsi-fibonacci-cout",
+      "observe": 2,
+      "attendu": 2,
+      "reussi": true
+    },
+    {
+      "exercice": "nsi-1-tri-revision-nsi-contre-exemple",
+      "observe": [
+        2,
+        1,
+        3
+      ],
+      "attendu": [
+        2,
+        1,
+        3
+      ],
+      "reussi": true
+    },
+    {
+      "exercice": "nsi-1-tri-revision-nsi-comparaisons",
+      "observe": 10,
+      "attendu": 10,
+      "reussi": true
+    },
+    {
+      "exercice": "nsi-1-tri-revision-nsi-tri-cle",
+      "observe": [
+        "a",
+        "de",
+        "mer",
+        "chat"
+      ],
+      "attendu": [
+        "a",
+        "de",
+        "mer",
+        "chat"
+      ],
+      "reussi": true
+    },
+    {
+      "exercice": "nsi-1-representation-revision-nsi-capacite",
+      "observe": [
+        64,
+        63,
+        127
+      ],
+      "attendu": [
+        64,
+        63,
+        127
+      ],
+      "reussi": true
+    },
+    {
+      "exercice": "nsi-1-representation-revision-nsi-poids",
+      "observe": [
+        80,
+        40
+      ],
+      "attendu": [
+        80,
+        40
+      ],
+      "reussi": true
+    },
+    {
+      "exercice": "nsi-1-representation-revision-nsi-encoder-negatif",
+      "observe": "11111011",
+      "attendu": "11111011",
+      "reussi": true
+    },
+    {
+      "exercice": "nsi-1-representation-revision-nsi-addition-retenue",
+      "observe": [
+        18,
+        2
+      ],
+      "attendu": [
+        18,
+        2
+      ],
+      "reussi": true
+    },
+    {
+      "exercice": "nsi-1-representation-revision-nsi-debordement-signe",
+      "observe": [
+        9,
+        -7
+      ],
+      "attendu": [
+        9,
+        -7
+      ],
+      "reussi": true
+    },
+    {
+      "exercice": "nsi-t-graphes-parcours-revision-nsi-parents",
+      "observe": [
+        [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E"
+        ],
+        [
+          "A",
+          "B",
+          "D",
+          "E"
+        ]
+      ],
+      "attendu": [
+        [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E"
+        ],
+        [
+          "A",
+          "B",
+          "D",
+          "E"
+        ]
+      ],
+      "reussi": true
+    },
+    {
+      "exercice": "nsi-t-graphes-parcours-revision-nsi-matrice",
+      "observe": 2,
+      "attendu": 2,
+      "reussi": true
+    },
+    {
+      "exercice": "nsi-t-arbres-revision-nsi-suffixe",
+      "observe": [
+        "D",
+        "B",
+        "E",
+        "C",
+        "A"
+      ],
+      "attendu": [
+        "D",
+        "B",
+        "E",
+        "C",
+        "A"
+      ],
+      "reussi": true
+    },
+    {
+      "exercice": "nsi-t-arbres-revision-nsi-compter-recursif",
+      "observe": 3,
+      "attendu": 3,
+      "reussi": true
+    },
+    {
+      "exercice": "nsi-t-arbres-revision-nsi-borne-hauteur",
+      "observe": 7,
+      "attendu": 7,
+      "reussi": true
+    },
+    {
+      "exercice": "nsi-t-processus-revision-nsi-quantum",
+      "observe": [
+        [
+          "A",
+          0,
+          2
+        ],
+        [
+          "B",
+          2,
+          4
+        ],
+        [
+          "C",
+          4,
+          6
+        ],
+        [
+          "A",
+          6,
+          8
+        ],
+        [
+          "B",
+          8,
+          10
+        ],
+        [
+          "C",
+          10,
+          12
+        ]
+      ],
+      "attendu": [
+        [
+          "A",
+          0,
+          2
+        ],
+        [
+          "B",
+          2,
+          4
+        ],
+        [
+          "C",
+          4,
+          6
+        ],
+        [
+          "A",
+          6,
+          8
+        ],
+        [
+          "B",
+          8,
+          10
+        ],
+        [
+          "C",
+          10,
+          12
+        ]
+      ],
+      "reussi": true
+    },
+    {
+      "exercice": "nsi-t-processus-revision-nsi-course",
+      "observe": 1,
+      "attendu": 1,
+      "reussi": true
+    },
+    {
+      "exercice": "nsi-t-sql-relations-revision-nsi-projection",
+      "observe": [
+        [
+          "Atlas"
+        ],
+        [
+          "Récits"
+        ]
+      ],
+      "attendu": [
+        [
+          "Atlas"
+        ],
+        [
+          "Récits"
+        ]
+      ],
+      "reussi": true
+    },
+    {
+      "exercice": "nsi-t-sql-relations-revision-nsi-jointure",
+      "observe": [
+        [
+          "Lina",
+          "A"
+        ],
+        [
+          "Noé",
+          "B"
+        ]
+      ],
+      "attendu": [
+        [
+          "Lina",
+          "A"
+        ],
+        [
+          "Noé",
+          "B"
+        ]
+      ],
+      "reussi": true
+    },
+    {
+      "exercice": "nsi-t-sql-relations-revision-nsi-distinct",
+      "observe": [
+        [
+          2,
+          3
+        ]
+      ],
+      "attendu": [
+        [
+          2,
+          3
+        ]
+      ],
+      "reussi": true
+    },
+    {
+      "exercice": "nsi-t-sql-relations-revision-nsi-agregation",
+      "observe": [
+        [
+          1,
+          12
+        ]
+      ],
+      "attendu": [
+        [
+          1,
+          12
+        ]
+      ],
+      "reussi": true
+    },
+    {
+      "exercice": "nsi-t-sql-relations-revision-nsi-absence-note",
+      "observe": [
+        [
+          1,
+          12
+        ],
+        [
+          2,
+          null
+        ]
+      ],
+      "attendu": [
+        [
+          1,
+          12
+        ],
+        [
+          2,
+          null
+        ]
+      ],
+      "reussi": true
+    },
+    {
+      "exercice": "nsi-t-sql-relations-revision-nsi-cle-etrangere",
+      "observe": true,
+      "attendu": true,
+      "reussi": true
+    }
+  ],
+  "reussis": 43,
+  "echecs": 0,
+  "limites": [
+    "Échantillon de corrections seulement.",
+    "SQL standard sur SQLite ; les politiques applicatives restent testées sur PostgreSQL."
+  ]
+}

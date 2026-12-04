@@ -1,0 +1,7 @@
+{"scenario":"#sur-place","reussi":true,"dureeMs":1731}
+{"scenario":"#sans-corps","reussi":true,"dureeMs":1512}
+{"scenario":"#bruitee","reussi":true,"dureeMs":1657}
+{"scenario":"#navigation-fetch","reussi":true,"dureeMs":1501}
+{"scenario":"#navigation","reussi":true,"dureeMs":1763}
+{"diagnostic":"attente du corps d’action","action":"#inachevee","statut":200,"contenu":"text/plain","requete":"/inachevee","chemin":"/"}
+{"scenario":"#inachevee","reussi":true}

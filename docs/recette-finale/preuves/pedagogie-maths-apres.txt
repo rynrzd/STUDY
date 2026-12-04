@@ -1,0 +1,24 @@
+✔ l'enrichissement conserve les 327 leçons et chaque activité du SHA 90b5947 sans modification (464.7973ms)
+✔ chaque chapitre de mathématiques propose dix activités et les trois difficultés (9.4781ms)
+✔ 32 chapitres et 128 activités supplémentaires, disponibles dans leur vraie matière (1264.5668ms)
+✔ 24 chapitres éditoriaux supplémentaires et 72 exercices indépendants réellement écrits (9.836ms)
+✔ 24 recherches de professeurs conduisent au bon nouveau chapitre, dans la bonne classe (280.3631ms)
+✔ aucun chapitre enrichi n'est proposé à un enseignant d'une autre matière (102.1534ms)
+✔ la recherche ne promet pas d'exercices pour une notion absente de la banque (2.9124ms)
+✔ les 32 matières enseignables ont chacune une véritable leçon et ses exercices (116.1268ms)
+✔ chaque chapitre a un vrai corps de cours et trois niveaux d'exercices corrigés (15.1348ms)
+✔ chaque fiche est accessible dans son enseignement, sans ressources d'une autre discipline (6735.9305ms)
+✔ les sources sont identifiées sans faire passer les contenus éditoriaux pour des extraits officiels (4.662ms)
+✔ chercher en chinois ou en grec conserve les caractères et retrouve le bon chapitre (83.9687ms)
+✔ les recherches usuelles donnent un vrai chapitre sur la bonne matière et le bon niveau (766.029ms)
+✔ 14 titres rédigés naturellement par un professeur retrouvent le deuxième chapitre de chaque discipline (485.925ms)
+✔ les titres sans chapitre identifié ne forcent pas une leçon sans rapport (14.7268ms)
+✔ 12 nouvelles notions retrouvent automatiquement leur leçon depuis un devoir libre (135.8713ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 31726.1668

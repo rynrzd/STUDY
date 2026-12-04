@@ -12,7 +12,8 @@
 // décoratifs — ce sont eux qui prouvent qu'une copie ne fuit pas.
 // =============================================================================
 
-import { attendreEnBase, connecter, contexteDe, exigerPage, soumettre } from "./navigateur.mjs";
+import { lireDepuisPage, attendreEnBase, connecter, contexteDe, exigerPage, soumettre } from "./navigateur.mjs";
+import { creerBrouillonDevoir } from "./parcours-actuels.mjs";
 
 /** Un PDF minimal et authentique : c'est la signature qui compte. */
 function pdf(marque) {
@@ -64,24 +65,12 @@ export async function scenarioRemises({ navigateur, base, terrain, sql, verifier
     /* DEPOT_01 — le professeur crée un devoir en brouillon               */
     /* ------------------------------------------------------------------ */
 
-    await exigerPage(prof.page, base, "/professeur/devoirs", {
-      attendu: "/professeur/devoirs",
-      marqueur: '[data-testid="devoir-formulaire"]',
-    });
-
     // L'échéance : demain, pour que le devoir soit ouvert et non tardif.
     const demain = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
-
-    await prof.page.selectOption('[data-testid="devoir-cours"]', terrain.cours.cible);
-    await prof.page.click('[data-testid="devoir-suivant"]');
-    await prof.page.fill('[data-testid="devoir-titre-champ"]', `Devoir ${marque}`);
-    await prof.page.fill('[data-testid="devoir-consigne"]', `Consigne ${marque}`);
-    await prof.page.click('[data-testid="devoir-suivant"]');
-    await prof.page.check('[data-testid="mode-numerique"]');
-    await prof.page.getByText("Date de remise (facultatif)").click();
-    await prof.page.fill('[data-testid="devoir-date"]', demain);
-    await prof.page.fill('[data-testid="devoir-heure"]', "23:59");
-    await soumettre(prof.page, '[data-testid="devoir-valider"]');
+    await creerBrouillonDevoir(prof.page, base, {
+      cours: terrain.cours.cible, titre: `Devoir ${marque}`, consigne: `Consigne ${marque}`,
+      date: demain, heure: "23:59",
+    });
 
     const devoirs = await attendreEnBase(
       sql,
@@ -97,7 +86,7 @@ export async function scenarioRemises({ navigateur, base, terrain, sql, verifier
 
     /* DEPOT_02 — l'élève ne voit pas un brouillon --------------------------- */
 
-    await exigerPage(eleveA.page, base, "/eleve/devoirs", { attendu: "/eleve/devoirs" });
+    await exigerPage(eleveA.page, base, "/app/devoirs", { attendu: "/app/devoirs" });
     let vu = await eleveA.page.evaluate(() => document.body.innerText);
     verifier(!vu.includes(marque), "DEPOT_02 — un devoir en brouillon reste invisible");
 
@@ -107,7 +96,7 @@ export async function scenarioRemises({ navigateur, base, terrain, sql, verifier
     // peut répondre 200 en rendant sa page — mais qu'aucun contenu du devoir
     // n'apparaisse, et qu'aucune zone de dépôt ne s'offre.
     await eleveA.page
-      .goto(`${base}/eleve/devoirs/${devoir.id}`, { waitUntil: "networkidle" })
+      .goto(`${base}/app/devoirs/${devoir.id}`, { waitUntil: "networkidle" })
       .catch(() => null);
 
     const contenuDirect = await eleveA.page.evaluate(() => document.body.innerText);
@@ -136,18 +125,18 @@ export async function scenarioRemises({ navigateur, base, terrain, sql, verifier
 
     /* DEPOT_04 / DEPOT_05 — qui le voit ------------------------------------ */
 
-    await exigerPage(eleveA.page, base, "/eleve/devoirs", { attendu: "/eleve/devoirs" });
+    await exigerPage(eleveA.page, base, "/app/devoirs", { attendu: "/app/devoirs" });
     vu = await eleveA.page.evaluate(() => document.body.innerText);
     verifier(vu.includes(`Devoir ${marque}`), "DEPOT_04 — l eleve A voit le devoir publie");
 
-    await exigerPage(temoin.page, base, "/eleve/devoirs", { attendu: "/eleve/devoirs" });
+    await exigerPage(temoin.page, base, "/app/devoirs", { attendu: "/app/devoirs" });
     const vuTemoin = await temoin.page.evaluate(() => document.body.innerText);
     verifier(!vuTemoin.includes(marque), "DEPOT_05 — une autre classe ne le voit pas");
 
     /* DEPOT_06 — A remet une copie ----------------------------------------- */
 
-    await exigerPage(eleveA.page, base, `/eleve/devoirs/${devoir.id}`, {
-      attendu: `/eleve/devoirs/${devoir.id}`,
+    await exigerPage(eleveA.page, base, `/app/devoirs/${devoir.id}`, {
+      attendu: `/app/devoirs/${devoir.id}`,
       marqueur: '[data-testid="remise-formulaire"]',
     });
 
@@ -204,7 +193,7 @@ export async function scenarioRemises({ navigateur, base, terrain, sql, verifier
 
     /* DEPOT_08 — après rechargement, la copie est toujours là -------------- */
 
-    await exigerPage(eleveA.page, base, `/eleve/devoirs/${devoir.id}`, {
+    await exigerPage(eleveA.page, base, `/app/devoirs/${devoir.id}`, {
       marqueur: '[data-testid="mes-versions"]',
     });
     const apresRechargement = await eleveA.page.evaluate(() => document.body.innerText);
@@ -216,7 +205,7 @@ export async function scenarioRemises({ navigateur, base, terrain, sql, verifier
     const lien = eleveA.page.locator('[data-testid="telecharger-ma-copie"]').first();
     if ((await lien.count()) > 0) {
       const adresse = await lien.getAttribute("href");
-      const reponse = await eleveA.page.request.get(`${base}${adresse}`, { maxRedirects: 0 });
+      const reponse = await lireDepuisPage(eleveA.page, `${base}${adresse}`);
       verifier(
         reponse.status() === 200,
         "DEPOT_08 — l eleve retelecharge sa propre copie",
@@ -225,14 +214,14 @@ export async function scenarioRemises({ navigateur, base, terrain, sql, verifier
 
       /* DEPOT_09 — B ne peut pas la lire --------------------------------- */
 
-      const parB = await eleveB.page.request.get(`${base}${adresse}`, { maxRedirects: 0 });
+      const parB = await lireDepuisPage(eleveB.page, `${base}${adresse}`);
       verifier(
         parB.status() === 404,
         "DEPOT_09 — un camarade recoit « introuvable », pas la copie",
         `HTTP ${parB.status()}`,
       );
 
-      const parTemoin = await temoin.page.request.get(`${base}${adresse}`, { maxRedirects: 0 });
+      const parTemoin = await lireDepuisPage(temoin.page, `${base}${adresse}`);
       verifier(
         parTemoin.status() === 404,
         "DEPOT_09 — un eleve d une autre classe non plus",
@@ -315,14 +304,14 @@ export async function scenarioRemises({ navigateur, base, terrain, sql, verifier
 
     /* CORRECTION_02 — A le reçoit, B ne reçoit rien ------------------------ */
 
-    await exigerPage(eleveA.page, base, `/eleve/devoirs/${devoir.id}`, {});
+    await exigerPage(eleveA.page, base, `/app/devoirs/${devoir.id}`, {});
     const vuParA = await eleveA.page.evaluate(() => document.body.innerText);
     verifier(
       vuParA.includes(`Bon travail ${marque}`),
       "CORRECTION_02 — l eleve concerne lit son retour",
     );
 
-    await exigerPage(eleveB.page, base, `/eleve/devoirs/${devoir.id}`, {});
+    await exigerPage(eleveB.page, base, `/app/devoirs/${devoir.id}`, {});
     const vuParB = await eleveB.page.evaluate(() => document.body.innerText);
     verifier(
       !vuParB.includes(`Bon travail ${marque}`),
@@ -356,7 +345,7 @@ export async function scenarioRemises({ navigateur, base, terrain, sql, verifier
       "CORRECTION_03 — retirer la publication la rend invisible",
     );
 
-    await exigerPage(eleveA.page, base, `/eleve/devoirs/${devoir.id}`, {});
+    await exigerPage(eleveA.page, base, `/app/devoirs/${devoir.id}`, {});
     const apresRetrait = await eleveA.page.evaluate(() => document.body.innerText);
     verifier(
       !apresRetrait.includes(`Bon travail ${marque}`),
@@ -365,15 +354,9 @@ export async function scenarioRemises({ navigateur, base, terrain, sql, verifier
 
     /* DEPOT_12 — un devoir papier n affiche aucune zone de depot ----------- */
 
-    await exigerPage(prof.page, base, "/professeur/devoirs", {
-      marqueur: '[data-testid="devoir-formulaire"]',
+    await creerBrouillonDevoir(prof.page, base, {
+      cours: terrain.cours.cible, titre: `Papier ${marque}`, mode: "papier",
     });
-    await prof.page.selectOption('[data-testid="devoir-cours"]', terrain.cours.cible);
-    await prof.page.click('[data-testid="devoir-suivant"]');
-    await prof.page.fill('[data-testid="devoir-titre-champ"]', `Papier ${marque}`);
-    await prof.page.click('[data-testid="devoir-suivant"]');
-    await prof.page.check('[data-testid="mode-papier"]');
-    await soumettre(prof.page, '[data-testid="devoir-valider"]');
 
     const papiers = await attendreEnBase(
       sql,
@@ -396,7 +379,7 @@ export async function scenarioRemises({ navigateur, base, terrain, sql, verifier
         (lignes) => lignes[0]?.state === "publiee",
       );
 
-      await exigerPage(eleveA.page, base, `/eleve/devoirs/${papier}`, {});
+      await exigerPage(eleveA.page, base, `/app/devoirs/${papier}`, {});
       const sansDepot = await eleveA.page.locator('[data-testid="remise-formulaire"]').count();
       const mention = await eleveA.page.locator('[data-testid="remise-sans-fichier"]').count();
       verifier(
@@ -430,7 +413,7 @@ export async function scenarioRemises({ navigateur, base, terrain, sql, verifier
       );
       verifier(traces[0].n >= 1, "DEPOT_13 — le constat est journalise");
 
-      await exigerPage(eleveA.page, base, `/eleve/devoirs/${papier}`, {});
+      await exigerPage(eleveA.page, base, `/app/devoirs/${papier}`, {});
       const etatVuParEleve = await eleveA.page
         .locator('[data-testid="devoir-etat-remise"]')
         .getAttribute("data-etat");
@@ -445,7 +428,7 @@ export async function scenarioRemises({ navigateur, base, terrain, sql, verifier
       [devoir.id],
     );
 
-    await exigerPage(eleveB.page, base, `/eleve/devoirs/${devoir.id}`, {});
+    await exigerPage(eleveB.page, base, `/app/devoirs/${devoir.id}`, {});
     const ferme = await eleveB.page.evaluate(() => document.body.innerText);
     verifier(
       ferme.includes("remise est fermée"),

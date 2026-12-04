@@ -10,11 +10,59 @@ import { CHAPITRES_SCIENCES } from "./banque-chapitres-sciences.ts";
 import { CHAPITRES_HISTOIRE } from "./banque-chapitres-histoire.ts";
 import { CHAPITRES_LANGUES } from "./banque-chapitres-langues.ts";
 import { CHAPITRES_SOCIETE } from "./banque-chapitres-societe.ts";
-import { motsRechercheBanque } from "./banque-recherche.ts";
+import { contientRepereBanque, motsRechercheBanque, singulierPrudentBanque, SIGLES_PEDAGOGIQUES } from "./banque-recherche.ts";
 import { NOUVELLES_LANGUES } from "./banque-nouvelles-langues.ts";
 import { NOUVELLES_TECH } from "./banque-nouvelles-tech.ts";
 import { CHAPITRES_RENFORCES } from "./banque-chapitres-renforcement.ts";
 import { CHAPITRES_CIBLES } from "./banque-ajouts-cibles.ts";
+import { ENRICHISSEMENT_SCIENCES } from "./banque-enrichissement-sciences.ts";
+import { ENRICHISSEMENT_HUMANITES } from "./banque-enrichissement-humanites.ts";
+import { ENRICHISSEMENT_TECHNOLOGIES } from "./banque-enrichissement-technologies.ts";
+import { ENRICHISSEMENT_TRANSVERSAUX } from "./banque-enrichissement-transversaux.ts";
+import { ENRICHISSEMENT_CYCLE_TERMINAL } from "./banque-enrichissement-cycle-terminal.ts";
+import { ENRICHISSEMENT_DISCIPLINES } from "./banque-enrichissement-disciplines.ts";
+import { ENRICHISSEMENT_PROGRAMMES } from "./banque-enrichissement-programmes.ts";
+import { ENRICHISSEMENT_NIVEAUX } from "./banque-enrichissement-niveaux.ts";
+import { DIX_ECO } from "./banque-dix-eco.ts";
+import { DIX_MANAGEMENT } from "./banque-dix-management.ts";
+import { DIX_TECH } from "./banque-dix-tech.ts";
+import { DIX_EPS } from "./banque-dix-eps.ts";
+import { DIX_ETLV } from "./banque-dix-etlv.ts";
+import { DIX_HGGSP } from "./banque-dix-hggsp.ts";
+import { DIX_AR } from "./banque-dix-ar.ts";
+import { DIX_LL } from "./banque-dix-ll.ts";
+import { DIX_HLP } from "./banque-dix-hlp.ts";
+import { DIX_PH } from "./banque-dix-ph.ts";
+import { DIX_FR } from "./banque-dix-fr.ts";
+import { DIX_SC } from "./banque-dix-sc.ts";
+import { DIX_SES } from "./banque-dix-ses.ts";
+import { DIX_NSI } from "./banque-dix-nsi.ts";
+import { DIX_SVT } from "./banque-dix-svt.ts";
+import { DIX_PC } from "./banque-dix-pc.ts";
+import { DIX_SIN } from "./banque-dix-sin.ts";
+import { DIX_ITEC } from "./banque-dix-itec.ts";
+import { DIX_EE } from "./banque-dix-ee.ts";
+import { DIX_AC } from "./banque-dix-ac.ts";
+import { DIX_GR } from "./banque-dix-gr.ts";
+import { DIX_LA } from "./banque-dix-la.ts";
+import { DIX_ZH } from "./banque-dix-zh.ts";
+import { DIX_IT } from "./banque-dix-it.ts";
+import { DIX_DE } from "./banque-dix-de.ts";
+import { DIX_ES } from "./banque-dix-es.ts";
+import { DIX_EN } from "./banque-dix-en.ts";
+import { DIX_SNT } from "./banque-dix-snt.ts";
+import { DIX_SI } from "./banque-dix-si.ts";
+import { DIX_STI2D } from "./banque-dix-sti2d.ts";
+import { enrichirExercicesMaths } from "./banque-exercices-maths.ts";
+import { enrichirExercicesPhysique } from "./banque-exercices-physique.ts";
+import { enrichirExercicesHistoire } from "./banque-exercices-histoire.ts";
+import { enrichirExercicesGeographie } from "./banque-exercices-geographie.ts";
+import { enrichirExercicesNsi } from "./banque-exercices-nsi.ts";
+import { enrichirExercicesFrancais } from "./banque-exercices-francais.ts";
+import { enrichirExercicesAnglais } from "./banque-exercices-anglais.ts";
+import { enrichirExercicesSvt } from "./banque-exercices-svt.ts";
+import { enrichirExercicesSes } from "./banque-exercices-ses.ts";
+import { enrichirExercicesPhilosophie } from "./banque-exercices-philosophie.ts";
 export interface PartieLecon {
   readonly id: string;
   readonly titre: string;
@@ -44,7 +92,7 @@ export interface ParcoursBanque {
   readonly precisionSource: string;
 }
 
-export const PARCOURS_BANQUE: readonly ParcoursBanque[] = [
+const PARCOURS_INITIAUX: readonly ParcoursBanque[] = [
   {
     ressourceId: "histoire-tech-1-1848",
     motsCles: ["1848", "Deuxième République", "Second Empire", "Napoléon III", "suffrage universel", "industrialisation", "chemin de fer", "Creusot"],
@@ -458,7 +506,54 @@ export const PARCOURS_BANQUE: readonly ParcoursBanque[] = [
   ...NOUVELLES_TECH.map((entree) => entree.parcours),
   ...CHAPITRES_RENFORCES.map((entree) => entree.parcours),
   ...CHAPITRES_CIBLES.map((entree) => entree.parcours),
+  ...ENRICHISSEMENT_SCIENCES.map((entree) => entree.parcours),
+  ...ENRICHISSEMENT_HUMANITES.map((entree) => entree.parcours),
+  ...ENRICHISSEMENT_TECHNOLOGIES.map((entree) => entree.parcours),
+  ...ENRICHISSEMENT_TRANSVERSAUX.map((entree) => entree.parcours),
+  ...ENRICHISSEMENT_CYCLE_TERMINAL.map((entree) => entree.parcours),
+  ...ENRICHISSEMENT_DISCIPLINES.map((entree) => entree.parcours),
+  ...ENRICHISSEMENT_PROGRAMMES.map((entree) => entree.parcours),
+  ...ENRICHISSEMENT_NIVEAUX.map((entree) => entree.parcours),
+  ...DIX_ECO.map((entree) => entree.parcours),
+  ...DIX_MANAGEMENT.map((entree) => entree.parcours),
+  ...DIX_TECH.map((entree) => entree.parcours),
+  ...DIX_EPS.map((entree) => entree.parcours),
+  ...DIX_ETLV.map((entree) => entree.parcours),
+  ...DIX_HGGSP.map((entree) => entree.parcours),
+  ...DIX_AR.map((entree) => entree.parcours),
+  ...DIX_LL.map((entree) => entree.parcours),
+  ...DIX_HLP.map((entree) => entree.parcours),
+  ...DIX_PH.map((entree) => entree.parcours),
+  ...DIX_FR.map((entree) => entree.parcours),
+  ...DIX_SC.map((entree) => entree.parcours),
+  ...DIX_SES.map((entree) => entree.parcours),
+  ...DIX_NSI.map((entree) => entree.parcours),
+  ...DIX_SVT.map((entree) => entree.parcours),
+  ...DIX_PC.map((entree) => entree.parcours),
+  ...DIX_SIN.map((entree) => entree.parcours),
+  ...DIX_ITEC.map((entree) => entree.parcours),
+  ...DIX_EE.map((entree) => entree.parcours),
+  ...DIX_AC.map((entree) => entree.parcours),
+  ...DIX_GR.map((entree) => entree.parcours),
+  ...DIX_LA.map((entree) => entree.parcours),
+  ...DIX_ZH.map((entree) => entree.parcours),
+  ...DIX_IT.map((entree) => entree.parcours),
+  ...DIX_DE.map((entree) => entree.parcours),
+  ...DIX_ES.map((entree) => entree.parcours),
+  ...DIX_EN.map((entree) => entree.parcours),
+  ...DIX_SNT.map((entree) => entree.parcours),
+  ...DIX_SI.map((entree) => entree.parcours),
+  ...DIX_STI2D.map((entree) => entree.parcours),
 ];
+
+/** Enrichissements successifs du même catalogue ; aucun identifiant remplacé. */
+export const PARCOURS_BANQUE: readonly ParcoursBanque[] = [
+  enrichirExercicesMaths, enrichirExercicesPhysique,
+  enrichirExercicesHistoire, enrichirExercicesGeographie,
+  enrichirExercicesNsi, enrichirExercicesFrancais,
+  enrichirExercicesAnglais, enrichirExercicesSvt,
+  enrichirExercicesSes, enrichirExercicesPhilosophie,
+].reduce<readonly ParcoursBanque[]>((catalogue, enrichir) => enrichir(catalogue), PARCOURS_INITIAUX);
 
 export function parcoursPourRessource(id: string): ParcoursBanque | null {
   return PARCOURS_BANQUE.find((parcours) => parcours.ressourceId === id) ?? null;
@@ -485,8 +580,11 @@ export function idParcoursAssocie(
   const normalise = motsRechercheBanque;
   const indices = [titreSeance, chapitre ?? "", ...notions].map(normalise).filter(Boolean);
   if (indices.length === 0) return null;
-  const contientMot = (cle: string) => indices.some((indice) =>
-    ` ${indice} `.includes(` ${cle} `) || (/\p{Script=Han}/u.test(cle) && indice.includes(cle)));
+  // Une recherche naturelle contient souvent des pluriels (« panneaux
+  // photovoltaïques ») quand l'index est au singulier. Rapprocher les formes
+  // sans faire de correspondance partielle arbitraire entre mots différents.
+  const singulierPrudent = singulierPrudentBanque;
+  const contientMot = (cle: string) => indices.some((indice) => contientRepereBanque(indice, cle));
   // « Mondialisation » ne suffit pas à identifier Rotterdam, pas plus que
   // « moteur » à identifier une séquence sur le rendement : plusieurs
   // chapitres peuvent traiter ces grands thèmes. Le mot d'ancrage propre au
@@ -508,7 +606,6 @@ export function idParcoursAssocie(
     "projet", "analyse", "etude", "presenter", "expliquer", "methode",
     "pour", "avec", "dans", "entre", "sans", "plusieurs", "autres", "leurs",
   ]);
-  const singulierPrudent = (mot: string) => mot.length > 4 && mot.endsWith("s") && !mot.endsWith("ss") ? mot.slice(0, -1) : mot;
   const termesSaisis = new Set(indices.flatMap((indice) => indice.split(/\s+/u).map(singulierPrudent)));
   const expressionApprox = (cle: string) => {
     const termes = [...new Set(cle.split(/\s+/u).map(singulierPrudent))]
@@ -526,7 +623,7 @@ export function idParcoursAssocie(
       if (motsAmbigus.has(cle) && index !== 0) return total;
       return total + (index === 0 ? 6 : chinoisDistinctif ? 5
         : /\p{Script=Greek}/u.test(cle) && cle.length >= 4 ? 5
-          : cle.length >= 8 || /^(pwm|mli|zip)$/u.test(cle) ? 5 : cle.length >= 5 ? 3 : 2);
+          : cle.length >= 8 || SIGLES_PEDAGOGIQUES.has(cle) ? 5 : cle.length >= 5 ? 3 : 2);
     }, 0);
     return { id: p.ressourceId, score };
   }).sort((a, b) => b.score - a.score);

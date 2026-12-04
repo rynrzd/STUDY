@@ -1,0 +1,13 @@
+✔ une faute unique dans un mot long retrouve le chapitre sans changer de matière ni de niveau (134.7017ms)
+✔ la notion du titre prime sur une simple mention dans un exemple (44.1585ms)
+✔ les mots de liaison d'une question ne masquent pas la notion recherchée (4.8537ms)
+✔ un sigle ne correspond pas à un autre sigle plus long (9.5848ms)
+✔ l'introduction à la dérivation est disponible en première générale comme technologique (35.18ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8678.791

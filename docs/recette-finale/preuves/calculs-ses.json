@@ -1,0 +1,243 @@
+{
+  "date": "2026-12-04T10:19:02.001Z",
+  "portee": "17 recalculs sur les données du corpus ; ce contrôle ne certifie pas tous les raisonnements économiques et sociologiques.",
+  "resultats": [
+    {
+      "id": "ses-marche-revision-ses-equations",
+      "donnees": [
+        "100 − 2P",
+        "20 + 2P"
+      ],
+      "resultat": [
+        20,
+        60,
+        60
+      ],
+      "attendu": [
+        20,
+        60,
+        60
+      ],
+      "reussi": true
+    },
+    {
+      "id": "ses-marche-revision-ses-rationnement",
+      "donnees": [
+        "prix maximal de 15"
+      ],
+      "resultat": [
+        70,
+        50,
+        20
+      ],
+      "attendu": [
+        70,
+        50,
+        20
+      ],
+      "reussi": true
+    },
+    {
+      "id": "ses-financement-revision-ses-budget",
+      "donnees": [
+        "24 000",
+        "9 000"
+      ],
+      "resultat": 15000,
+      "attendu": 15000,
+      "reussi": true
+    },
+    {
+      "id": "ses-financement-revision-ses-cout",
+      "donnees": [
+        "10 000",
+        "4 %"
+      ],
+      "resultat": [
+        400,
+        10400
+      ],
+      "attendu": [
+        400,
+        10400
+      ],
+      "reussi": true
+    },
+    {
+      "id": "ses-financement-revision-ses-dilution",
+      "donnees": [
+        "100 actions",
+        "60",
+        "50 actions"
+      ],
+      "resultat": 0.4,
+      "attendu": 0.4,
+      "reussi": true
+    },
+    {
+      "id": "ses-1-elasticite-prix-revision-ses-calculbase",
+      "donnees": [
+        "20 à 22",
+        "200 à 180"
+      ],
+      "resultat": [
+        0.1,
+        -0.1,
+        -1
+      ],
+      "attendu": [
+        0.1,
+        -0.1,
+        -1
+      ],
+      "reussi": true
+    },
+    {
+      "id": "ses-1-elasticite-prix-revision-ses-recette",
+      "donnees": [
+        "10 à 11",
+        "100 à 95"
+      ],
+      "resultat": [
+        1000,
+        1045,
+        0.045
+      ],
+      "attendu": [
+        1000,
+        1045,
+        0.045
+      ],
+      "reussi": true
+    },
+    {
+      "id": "ses-t-chomage-indicateurs-revision-ses-denominateur",
+      "donnees": [
+        "50 chômeurs",
+        "500 actifs",
+        "1 000"
+      ],
+      "resultat": [
+        0.1,
+        0.05
+      ],
+      "attendu": [
+        0.1,
+        0.05
+      ],
+      "reussi": true
+    },
+    {
+      "id": "ses-t-croissance-productivite-revision-ses-valeurajoutee",
+      "donnees": [
+        "bois 40",
+        "meuble 100"
+      ],
+      "resultat": [
+        40,
+        60,
+        100
+      ],
+      "attendu": [
+        40,
+        60,
+        100
+      ],
+      "reussi": true
+    },
+    {
+      "id": "ses-t-croissance-productivite-revision-ses-cumul",
+      "donnees": [
+        "100",
+        "10 %"
+      ],
+      "resultat": 99,
+      "attendu": 99,
+      "reussi": true
+    },
+    {
+      "id": "ses-t-croissance-productivite-revision-ses-parhabitant",
+      "donnees": [
+        "100 à 110",
+        "50 à 55"
+      ],
+      "resultat": [
+        2,
+        2
+      ],
+      "attendu": [
+        2,
+        2
+      ],
+      "reussi": true
+    },
+    {
+      "id": "ses-1-defaillances-revision-ses-coutsocial",
+      "donnees": [
+        "coûte 8",
+        "évalué à 3"
+      ],
+      "resultat": 11,
+      "attendu": 11,
+      "reussi": true
+    },
+    {
+      "id": "ses-1-monnaie-revision-ses-prix",
+      "donnees": [
+        "100 à 125",
+        "reste à 100"
+      ],
+      "resultat": 0.8,
+      "attendu": 0.8,
+      "reussi": true
+    },
+    {
+      "id": "ses-t-commerce-international-revision-ses-frontiere",
+      "donnees": [
+        "4 outils",
+        "2 paniers",
+        "24 outils et 8 paniers"
+      ],
+      "resultat": 10,
+      "attendu": 10,
+      "reussi": true
+    },
+    {
+      "id": "ses-t-commerce-international-revision-ses-transport",
+      "donnees": [
+        "0,75 panier",
+        "0,4 panier"
+      ],
+      "resultat": 1.15,
+      "attendu": 1.15,
+      "reussi": true
+    },
+    {
+      "id": "ses-t-mobilite-sociale-revision-ses-axes",
+      "donnees": [
+        "12 individus",
+        "40 individus",
+        "60"
+      ],
+      "resultat": [
+        0.3,
+        0.2
+      ],
+      "attendu": [
+        0.3,
+        0.2
+      ],
+      "reussi": true
+    },
+    {
+      "id": "ses-t-mobilite-sociale-revision-ses-chances",
+      "donnees": [
+        "30 accès à X et 10 à Y",
+        "20 accès à X et 40 à Y"
+      ],
+      "resultat": 6,
+      "attendu": 6,
+      "reussi": true
+    }
+  ]
+}

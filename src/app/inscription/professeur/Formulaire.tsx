@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import Link from "next/link";
 import { Eye, EyeOff, LockKeyhole, Mail, Plus, UserRound, X } from "lucide-react";
 import rose from "@/components/study/connexion/auth-maquette-mobile.module.css";
-import { contexteDeClasse } from "@/lib/banque-informations";
+import { contexteDeClasse } from "@/lib/contexte-classe";
 import { MATIERES_PROFESSEUR, MAX_MATIERES_PROFESSEUR } from "@/lib/matieres-professeur";
 import { MAX_ENSEIGNEMENTS_SOUHAITES } from "@/lib/projet-professeur";
 import { DemandeLien, UtiliserCode } from "./AccesCourriel";

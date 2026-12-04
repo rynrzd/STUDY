@@ -61,8 +61,12 @@ export interface FournisseurIdentite {
   /** Crée un compte côté fournisseur. Opération serveur privilégiée (ch. 37). */
   creerCompte(identite: string, options: { motDePasseTemporaire: string }): Promise<string>;
 
-  /** Invalide toutes les sessions du fournisseur pour cette personne. */
-  revoquerSessions(identifiantFournisseur: string): Promise<void>;
+  /**
+   * Invalide les jetons de renouvellement de cette personne à partir de son
+   * JWT d'accès. Un UUID de compte ne permet pas cet appel chez le fournisseur.
+   * Les JWT d'accès déjà émis restent valides jusqu'à leur expiration.
+   */
+  revoquerSessions(jetons: JetonsFournisseur): Promise<void>;
 
   /** Renouvelle les jetons. Sérialisé par session côté appelant (ch. 37). */
   renouveler(refreshToken: string): Promise<JetonsFournisseur>;
@@ -129,7 +133,7 @@ export class FournisseurAbsent implements FournisseurIdentite {
     throw new FournisseurNonConfigure("creer un compte");
   }
 
-  async revoquerSessions(_identifiantFournisseur: string): Promise<void> {
+  async revoquerSessions(_jetons: JetonsFournisseur): Promise<void> {
     throw new FournisseurNonConfigure("revoquer les sessions");
   }
 

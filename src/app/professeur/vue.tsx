@@ -49,7 +49,7 @@ export function VueAccueilProfesseur({ prenom, organisation, cours = [], tableau
               {cours.libelle}
             </Link>
           ))}
-          <Link href="/professeur/classes" className="ml-1 text-sm font-bold text-[color:var(--color-accent)]">Gérer mes classes</Link>
+          <Link href="/professeur/classes" className="ml-1 inline-flex min-h-11 items-center text-sm font-bold text-[color:var(--color-accent)]">Gérer mes classes</Link>
         </section>
       ) : null}
 
@@ -100,9 +100,9 @@ export function VueAccueilProfesseur({ prenom, organisation, cours = [], tableau
         </ul>
         <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
           <span className="font-semibold text-[color:var(--color-encre-faible)]">Autres outils :</span>
-          <Link href="/professeur/studio" className="inline-flex items-center gap-1.5 font-semibold text-[color:var(--color-accent)]"><FileUp size={16} aria-hidden="true" /> Importer un document</Link>
-          <Link href="/professeur/devoirs" className="inline-flex items-center gap-1.5 font-semibold text-[color:var(--color-accent)]"><ClipboardCheck size={16} aria-hidden="true" /> Corriger les copies{tableau.copiesAEvaluer ? ` (${tableau.copiesAEvaluer})` : ""}</Link>
-          <Link href="/professeur/evaluations" className="inline-flex items-center gap-1.5 font-semibold text-[color:var(--color-accent)]"><ClipboardList size={16} aria-hidden="true" /> Évaluations</Link>
+          <Link href="/professeur/studio" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-[color:var(--color-accent)]"><FileUp size={16} aria-hidden="true" /> Importer un document</Link>
+          <Link href="/professeur/devoirs" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-[color:var(--color-accent)]"><ClipboardCheck size={16} aria-hidden="true" /> Corriger les copies{tableau.copiesAEvaluer ? ` (${tableau.copiesAEvaluer})` : ""}</Link>
+          <Link href="/professeur/evaluations" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-[color:var(--color-accent)]"><ClipboardList size={16} aria-hidden="true" /> Évaluations</Link>
         </div>
       </section>
 
@@ -123,7 +123,7 @@ export function VueAccueilProfesseur({ prenom, organisation, cours = [], tableau
         <section aria-labelledby="agenda" className="bento-carte lg-5 md-6">
           <h2 id="agenda" className="bento-titre">
             Mon agenda
-            <Link href="/app/agenda" className="text-[0.875rem] font-semibold text-[color:var(--color-accent)]">
+            <Link href="/app/agenda" className="inline-flex min-h-11 items-center text-[0.875rem] font-semibold text-[color:var(--color-accent)]">
               Voir tout
             </Link>
           </h2>

@@ -17,7 +17,8 @@ test("inscription : histoire-géographie + première STI2D ouvre l'histoire tech
   const ressources = ressourcesPour(banque);
   assert.ok(ressources.length >= 3);
   assert.ok(ressources.every((r) => r.matiere === "Histoire-géographie"));
-  assert.ok(ressources.every((r) => r.voie === "technologique"));
+  assert.ok(ressources.every((r) => r.voie === "technologique" || r.voie === "toutes"));
+  assert.ok(ressources.every((r) => r.niveau !== "seconde"), "une série technologique identifiée commence en première");
   assert.ok(ressources.every((r) => r.niveau === "premiere"));
   assert.equal(ressources.some((r) => r.titre.includes("Révolution")), true);
 });
@@ -173,11 +174,11 @@ test("la recherche reste confinée à la discipline et au programme sélectionn�
   assert.equal(ressourcesPour(banque, "hinterland port")[0]?.id, "geo-tech-1-rotterdam");
 });
 
-test("Rotterdam comporte une vraie leçon en plusieurs parties et six exercices corrigés", () => {
+test("Rotterdam comporte une vraie leçon en plusieurs parties et dix exercices corrigés", () => {
   const parcours = parcoursPourRessource("geo-tech-1-rotterdam");
   assert.ok(parcours);
   assert.equal(parcours.parties.length, 4);
-  assert.equal(parcours.exercices.length, 6);
+  assert.equal(parcours.exercices.length, 10);
   assert.ok(parcours.exercices.every((e) => parcours.parties.some((p) => p.id === e.partieId)));
   assert.ok(parcours.exercices.every((e) => e.correction.length > 35 && e.indice.length > 10));
   assert.ok(parcours.exercices.some((e) => e.type === "qcm"));
@@ -228,6 +229,31 @@ test("le français en première générale ou technologique garde seulement les 
   for (const classe of ["Première générale", "Première STI2D"]) {
     const [banque] = affectationsDeLaBanque(["Français"], [], [{ classe, matiere: "Français" }]);
     assert.ok(banque);
-    assert.deepEqual(ressourcesPour(banque).map((r) => r.id), ["francais-1-argumenter", "francais-1-commentaire", "francais-1-poesie", "francais-1-figures-styles"]);
+    const fiches = ressourcesPour(banque);
+    assert.ok(fiches.every(r => r.matiere === "Français" && (r.niveau === "premiere" || r.niveau === "tous")));
+    for (const id of ["francais-1-argumenter", "francais-1-commentaire", "francais-1-poesie", "francais-1-figures-styles", "fr-1-oral-explication", "fr-1-grammaire-subordination"]) {
+      assert.ok(fiches.some(r => r.id === id), id);
+    }
+    assert.equal(fiches.some(r => r.id === "fr-1-dissertation"), classe === "Première générale", "dissertation : épreuve de la voie générale");
+  }
+});
+
+test("les niveaux communs priment sur les préférences privées de la banque", () => {
+  const [initiale] = affectationsDeLaBanque(["Histoire-géographie"], [], [{ classe: "STI2D2", matiere: "Histoire-géographie" }]);
+  assert.ok(initiale);
+  const commun = { ...initiale, niveau: "premiere" as const, niveauCommun: true };
+  const retenu = niveauDeBanque(commun, new Map([[commun.cle, "terminale"]]));
+  assert.equal(retenu.niveau, "premiere");
+  assert.ok(ressourcesPour(retenu).some((r) => r.id === "geo-tech-1-rotterdam"));
+  assert.ok(ressourcesPour(retenu).every((r) => r.niveau !== "terminale"));
+});
+
+test("les classes abrégées générales et toutes les séries technologiques gardent leur niveau", () => {
+  assert.deepEqual(contexteDeClasse("1G2"), { niveau: "premiere", voie: "generale", serie: null });
+  assert.deepEqual(contexteDeClasse("TG1"), { niveau: "terminale", voie: "generale", serie: null });
+  for (const serie of ["STI2D", "STMG", "STL", "ST2S", "STD2A", "STHR", "S2TMD", "STAV"]) {
+    assert.equal(contexteDeClasse("1" + serie + "2").niveau, "premiere", serie);
+    assert.equal(contexteDeClasse("T" + serie + "2").niveau, "terminale", serie);
+    assert.equal(contexteDeClasse(serie + "2").niveau, "inconnu", serie);
   }
 });

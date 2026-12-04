@@ -69,6 +69,13 @@ if (recette === null) {
   if ((recette.get("SITE_BASE") ?? "") !== "" && !locale(recette.get("SITE_BASE"))) problemes.push("SITE_BASE doit viser le serveur local.");
   const hRecette = hote(recette.get("SUPABASE_URL") ?? "");
   if (hRecette === "") problemes.push("SUPABASE_URL illisible.");
+  if (hRecette === "gvqqywlqayzaefzarhot.supabase.co") problemes.push("SUPABASE_URL vise le projet historique de production : refus.");
+  if (locale(recette.get("SITE_BASE") ?? "") && locale(recette.get("APP_ORIGIN") ?? "") && new URL(recette.get("SITE_BASE")).origin !== new URL(recette.get("APP_ORIGIN")).origin) {
+    problemes.push("SITE_BASE doit correspondre exactement à APP_ORIGIN.");
+  }
+  for (const nom of ["SUPABASE_PUBLISHABLE_KEY", "SUPABASE_SECRET_KEY", "SESSION_ENCRYPTION_KEY", "WORKER_DATABASE_URL"]) {
+    if (!(recette.get(nom) ?? "").trim()) problemes.push(`${nom} vide : aucun repli sur la production n'est autorisé.`);
+  }
   if (hRecette !== "" && hRecette === hote(production.get("SUPABASE_URL") ?? "")) problemes.push("SUPABASE_URL vise le même projet que .env.local (production) : refus.");
   const base = (v) => hote((v ?? "").replace(/^postgres(ql)?:/u, "http:"));
   if ((recette.get("WORKER_DATABASE_URL") ?? "") !== "" && base(recette.get("WORKER_DATABASE_URL")) === base(production.get("WORKER_DATABASE_URL"))) {
@@ -89,6 +96,14 @@ console.log(`Recette isolée : configuration acceptée (${recette.size} variable
 if (args[0] === "--verifier" || args.length === 0) process.exit(0);
 
 const commande = args[0] === "--" ? args.slice(1) : args;
-const env = { ...process.env, ...Object.fromEntries(recette) };
-const enfant = spawn(commande[0], commande.slice(1), { cwd: RACINE, env, stdio: "inherit", shell: process.platform === "win32" });
+const env = { ...process.env, ...Object.fromEntries(recette), STUDY_ENV_ISOLE: "1" };
+// Ne pas concaténer une commande shell : les chemins Windows comportent des
+// espaces et les arguments peuvent contenir des métacaractères.
+const npm = process.platform === "win32" && /^(npm|npm\.cmd)$/iu.test(commande[0]);
+const executable = npm ? process.execPath : commande[0];
+const argumentsEnfant = npm
+  ? [path.resolve(path.dirname(process.execPath), "node_modules/npm/bin/npm-cli.js"), ...commande.slice(1)]
+  : commande.slice(1);
+const enfant = spawn(executable, argumentsEnfant, { cwd: RACINE, env, stdio: "inherit", shell: false });
+enfant.on("error", () => { console.error("Impossible de lancer la commande de recette."); process.exit(1); });
 enfant.on("exit", (code) => process.exit(code ?? 1));

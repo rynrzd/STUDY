@@ -1,0 +1,15 @@
+{"scenario":"#sur-place","reussi":true,"dureeMs":1534}
+{"scenario":".doublon","reussi":true,"dureeMs":1696}
+{"scenario":"#sans-corps","reussi":true,"dureeMs":1387}
+{"scenario":"#bruitee","reussi":true,"dureeMs":1465}
+{"scenario":"#navigation-fetch","reussi":true,"dureeMs":1584}
+{"scenario":"#navigation","reussi":true,"dureeMs":1453}
+{"scenario":"#redirect-abort","reussi":true,"dureeMs":2140}
+{"scenario":"#sur-place-abort","reussi":true,"dureeMs":2398}
+{"diagnostic":"attente du corps d’action","action":"#coupee","statut":200,"contenu":"text/plain","requete":"/coupee","finTransport":296,"transportEchoue":true,"chemin":"/"}
+{"scenario":"#coupee","reussi":true}
+{"diagnostic":"attente du corps d’action","action":"#abandon-sans-rendu","statut":200,"contenu":"text/plain","requete":"/abandon-sur-place","finTransport":176.127,"transportEchoue":true,"chemin":"/"}
+{"scenario":"#abandon-sans-rendu","reussi":true}
+{"scenario":"deux formulaires visibles refusés","reussi":true}
+{"diagnostic":"attente du corps d’action","action":"#inachevee","statut":200,"contenu":"text/plain","requete":"/inachevee","finTransport":-1,"transportEchoue":false,"chemin":"/"}
+{"scenario":"#inachevee","reussi":true}

@@ -1,0 +1,27 @@
+✔ REC-BANQUE-01 : prof et élèves fictifs, cours réel, exercices reliés, classes cloisonnées (24769.6491ms)
+✔ préférence de niveau : écriture du professeur, invisible à un autre compte (16891.9097ms)
+✔ les variantes Première STI2D 2 et 1STI2D2 empêchent un doublon de création libre (2695.6465ms)
+✔ niveau commun : admin le fixe, élèves et équipe le lisent, autre lycée isolé (5794.5679ms)
+✔ création libre : le professeur propriétaire fixe le niveau dès l'ouverture de sa classe (4728.5222ms)
+✔ PARCOURS-RLS — deux matières dans une classe, même matière dans deux classes : accès exact (24717.5079ms)
+✔ copie — le professeur du cours ouvre la copie de son eleve (20800.5636ms)
+✔ copie — et personne d autre ne l ouvre (3486.5442ms)
+✔ copie — remplacee, l ancienne n est plus servie a son auteur (3257.2523ms)
+✔ copie — le professeur, lui, garde acces aux versions anterieures (3061.6712ms)
+✔ copie — un fichier fraichement depose reste lisible avant d etre lie (5086.0172ms)
+✔ preuve — elle porte les sept elements exiges (3117.3508ms)
+✔ preuve — elle ne se lit pas pour la remise d un autre (2858.6577ms)
+✔ preuve — apres remplacement, elle designe la derniere version (2766.091ms)
+✔ preuve — la remise tardive est dite tardive (2686.6654ms)
+✔ mes remises — chaque version porte sa reference, et une seule est la derniere (2623.6193ms)
+✔ mes remises — celles d un camarade ne remontent pas (2436.823ms)
+✔ echeance — une remise a la seconde pres n est pas tardive (2502.1703ms)
+✔ echeance — l etat se calcule sur l heure de Paris, changement d heure compris (2450.3983ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 141741.1126

@@ -21,6 +21,7 @@ import {
   exigerPage,
   soumettre,
 } from "./navigateur.mjs";
+import { ouvrirAjoutBloc } from "./parcours-actuels.mjs";
 
 /** Ouvre une session élève et rend sa page. */
 async function ouvrirEleve(navigateur, base, terrain, cle) {
@@ -54,18 +55,12 @@ export async function scenarioClasse({ navigateur, base, terrain, sql, verifier 
     });
     terrain.comptes.professeur.motDePasse = session.motDePasse;
 
-    await exigerPage(prof.page, base, "/studio", { marqueur: '[data-testid="chapitre-nouveau"]' });
+    await exigerPage(prof.page, base, `/studio?cours=${terrain.cours.cible}`, { marqueur: '[data-testid="chapitre-nouveau"]' });
 
-    // « Ajouter une leçon » ouvre d'abord le choix du mode (TEACH-03).
-
-    const menuLecon = prof.page.locator('[data-testid="ajouter-lecon"]').first();
-
-    if ((await menuLecon.count()) > 0) await menuLecon.click();
-
-    const ouvrir = prof.page.locator('[data-testid="ouvrir-nouvelle-seance"]').first();
-    if ((await ouvrir.count()) > 0) await ouvrir.click();
-    await prof.page.fill('[data-testid="seance-titre"]', `Seance classe ${marque}`);
-    await soumettre(prof.page, '[data-testid="seance-valider"]');
+    // Le formulaire principal est distinct des raccourcis de chaque chapitre.
+    await prof.page.locator('#creer-une-seance [data-testid="ouvrir-nouvelle-seance"]').click();
+    await prof.page.fill('#creer-une-seance [data-testid="seance-titre"]', `Seance classe ${marque}`);
+    await soumettre(prof.page, '#creer-une-seance [data-testid="seance-valider"]');
 
     const seances = await attendreEnBase(
       sql,
@@ -90,7 +85,7 @@ export async function scenarioClasse({ navigateur, base, terrain, sql, verifier 
     // assez loin pour que la recette ne dépende pas de l'heure qu'il est.
     const demain = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
 
-    await prof.page.click('[data-testid="ajouter-devoir"]');
+    await ouvrirAjoutBloc(prof.page, "devoir");
     await prof.page.waitForSelector('[data-testid="bloc-nouveau"]');
     await prof.page.fill('[data-testid="champ-titre-devoir"]', `Devoir ${marque}`);
     await prof.page.fill('[data-testid="champ-consigne"]', `Consigne du devoir ${marque}`);
@@ -120,7 +115,7 @@ export async function scenarioClasse({ navigateur, base, terrain, sql, verifier 
     // Tant que la séance est en brouillon, aucun élève ne doit rien voir.
     const eleveAvant = await ouvrirEleve(navigateur, base, terrain, "eleveA");
     try {
-      await exigerPage(eleveAvant.page, base, "/eleve/devoirs", { attendu: "/eleve/devoirs" });
+      await exigerPage(eleveAvant.page, base, "/app/devoirs", { attendu: "/app/devoirs" });
       const vu = await eleveAvant.page.evaluate(() => document.body.innerText);
       verifier(!vu.includes(marque), "un devoir en brouillon reste invisible pour l eleve");
     } finally {
@@ -153,18 +148,18 @@ export async function scenarioClasse({ navigateur, base, terrain, sql, verifier 
   const temoin = await ouvrirEleve(navigateur, base, terrain, "eleveTemoin");
 
   try {
-    await exigerPage(eleveA.page, base, "/eleve/devoirs", { attendu: "/eleve/devoirs" });
+    await exigerPage(eleveA.page, base, "/app/devoirs", { attendu: "/app/devoirs" });
     const vuA = await eleveA.page.evaluate(() => document.body.innerText);
     verifier(vuA.includes(`Devoir ${marque}`), "l eleve A voit le devoir publie");
 
-    await exigerPage(temoin.page, base, "/eleve/devoirs", { attendu: "/eleve/devoirs" });
+    await exigerPage(temoin.page, base, "/app/devoirs", { attendu: "/app/devoirs" });
     const vuTemoin = await temoin.page.evaluate(() => document.body.innerText);
     verifier(!vuTemoin.includes(marque), "l eleve d une autre classe ne voit pas ce devoir");
 
     // L'accès direct par identifiant : la séance d'une autre classe ne s'ouvre
     // pas parce qu'on en connaît l'adresse.
     const refus = await temoin.page
-      .goto(`${base}/eleve/cours/${seance.id}`, { waitUntil: "networkidle" })
+      .goto(`${base}/app/seances/${seance.id}`, { waitUntil: "networkidle" })
       .then((r) => r?.status() ?? 0)
       .catch(() => 0);
     const contenuRefus = await temoin.page.evaluate(() => document.body.innerText);
@@ -193,7 +188,7 @@ export async function scenarioClasse({ navigateur, base, terrain, sql, verifier 
 
     // La case « fait » vit sur l accueil de l eleve, la ou sont les travaux du
     // jour — pas sur la liste complete.
-    await exigerPage(eleveA.page, base, "/eleve", { attendu: "/eleve" });
+    await exigerPage(eleveA.page, base, "/app", { attendu: "/app" });
     const caseA = eleveA.page.locator(`[data-testid="case-fait"][data-devoir="${devoir.id}"]`);
 
     if ((await caseA.count()) === 0) {
@@ -217,11 +212,13 @@ export async function scenarioClasse({ navigateur, base, terrain, sql, verifier 
       verifier(apres.length === 1, "FAIT_01 — cocher « fait » est enregistre en base");
 
       // Persistance : c'est l'état en base qui décide, pas l'écran.
-      await exigerPage(eleveA.page, base, "/eleve", { attendu: "/eleve" });
+      await exigerPage(eleveA.page, base, "/app", { attendu: "/app" });
+      verifier((await caseA.count()) === 0, "le devoir fait disparait des priorites");
+      await exigerPage(eleveA.page, base, `/app/devoirs/${devoir.id}`, { attendu: `/app/devoirs/${devoir.id}` });
       const caseApres = eleveA.page.locator(`[data-testid="case-fait"][data-devoir="${devoir.id}"]`);
       verifier(
         (await caseApres.getAttribute("data-fait")) === "oui",
-        "apres rechargement, la case reste cochee",
+        "dans le détail du devoir, la case reste cochee après rechargement",
       );
 
       // B n'a rien coché : son état est le sien.
@@ -230,7 +227,7 @@ export async function scenarioClasse({ navigateur, base, terrain, sql, verifier 
         "l etat de A ne deteint pas sur B",
       );
 
-      await exigerPage(eleveB.page, base, "/eleve", { attendu: "/eleve" });
+      await exigerPage(eleveB.page, base, "/app", { attendu: "/app" });
       const caseB = eleveB.page.locator(`[data-testid="case-fait"][data-devoir="${devoir.id}"]`);
       if ((await caseB.count()) > 0) {
         verifier(
@@ -257,8 +254,8 @@ export async function scenarioClasse({ navigateur, base, terrain, sql, verifier 
 
     console.log("\n§3. Entraide");
 
-    await exigerPage(eleveA.page, base, `/eleve/cours/${seance.id}`, {
-      attendu: `/eleve/cours/${seance.id}`,
+    await exigerPage(eleveA.page, base, `/app/seances/${seance.id}?onglet=questions`, {
+      attendu: `/app/seances/${seance.id}`,
     });
 
     const ouvrirQuestion = eleveA.page.locator('[data-testid="entraide-ouvrir"]').first();
@@ -270,7 +267,12 @@ export async function scenarioClasse({ navigateur, base, terrain, sql, verifier 
 
       // Un message vide doit être refusé : le produit ne crée pas de fil creux.
       await eleveA.page.fill('[data-testid="entraide-texte-question"]', "  ");
-      await soumettre(eleveA.page, '[data-testid="entraide-poser"]');
+      // Ce champ required/minLength est refusé avant tout POST. On éprouve
+      // explicitement le refus navigateur ; le contrôle SQL reste inchangé.
+      await eleveA.page.click('[data-testid="entraide-poser"]');
+      verifier(await eleveA.page.locator('[data-testid="entraide-texte-question"]').evaluate(
+        (champ) => !champ.validity.valid,
+      ), "la question trop courte est refusée au champ");
       const filsVides = await sql.query(
         "select count(*)::int n from study.fils_entraide where lesson_id = $1",
         [seance.id],
@@ -297,7 +299,7 @@ export async function scenarioClasse({ navigateur, base, terrain, sql, verifier 
         );
 
         // Le HTML doit apparaître **comme texte**, jamais comme balise.
-        await exigerPage(eleveA.page, base, `/eleve/cours/${seance.id}`, {});
+        await exigerPage(eleveA.page, base, `/app/seances/${seance.id}?onglet=questions`, {});
         const gras = await eleveA.page.locator("main b").count();
         const scripts = await eleveA.page.locator("main script").count();
         const texteVisible = await eleveA.page.evaluate(() => document.body.innerText);
@@ -318,7 +320,7 @@ export async function scenarioClasse({ navigateur, base, terrain, sql, verifier 
         verifier(texteVisible.includes("🙂"), "les emoji et accents survivent");
 
         // B répond : le fil est celui de la classe, pas celui d'une personne.
-        await exigerPage(eleveB.page, base, `/eleve/cours/${seance.id}`, {});
+        await exigerPage(eleveB.page, base, `/app/seances/${seance.id}?onglet=questions`, {});
         const reponse = eleveB.page.locator(`[data-testid="entraide-reponse"][data-fil="${fil.id}"]`);
         if ((await reponse.count()) === 0) {
           const vue = await eleveB.page
@@ -344,7 +346,7 @@ export async function scenarioClasse({ navigateur, base, terrain, sql, verifier 
 
         // Le témoin, lui, n'a rien à voir ici.
         await temoin.page
-          .goto(`${base}/eleve/cours/${seance.id}`, { waitUntil: "networkidle" })
+          .goto(`${base}/app/seances/${seance.id}?onglet=questions`, { waitUntil: "networkidle" })
           .catch(() => {});
         const vuParTemoin = await temoin.page.evaluate(() => document.body.innerText);
         verifier(

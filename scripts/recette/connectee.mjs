@@ -32,6 +32,12 @@ import { scenarioModeration } from "./scenario-moderation.mjs";
 import { scenarioRemisesIndividuelles } from "./scenario-remises-individuelles.mjs";
 import { scenarioContraste } from "./scenario-contraste.mjs";
 
+// Ce scénario crée et supprime des comptes : une exécution directe avec
+// .env.local ne doit jamais atteindre le projet historique.
+if (process.env.STUDY_ENV_ISOLE !== "1" || process.env.APP_ENV !== "recette") {
+  console.error("Recette connectée refusée : utiliser scripts/recette-isolee/lancer.mjs avec .env.recette.");
+  process.exit(1);
+}
 chargerEnv();
 
 const BASE = (process.env.SITE_BASE ?? "").replace(/\/+$/, "");
@@ -57,6 +63,14 @@ function service() {
   return createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SECRET_KEY, {
     auth: { autoRefreshToken: false, persistSession: false },
     db: { schema: "study" },
+    global: {
+      fetch: (url, options = {}) => fetch(url, {
+        ...options,
+        signal: options.signal
+          ? AbortSignal.any([options.signal, AbortSignal.timeout(20_000)])
+          : AbortSignal.timeout(20_000),
+      }),
+    },
   });
 }
 
@@ -64,6 +78,8 @@ function connexionSql() {
   return new pg.Client({
     ...connexionPostgresSecurisee(process.env.WORKER_DATABASE_URL),
     application_name: "recette-connectee",
+    connectionTimeoutMillis: 10_000,
+    query_timeout: 30_000,
   });
 }
 
@@ -113,6 +129,7 @@ try {
     exploitant: exploitants[0].profile_id,
     marqueur,
     lib,
+    observerEtape: (etape) => console.log("       terrain : " + etape),
     /**
      * L'activation de l'administrateur, jouée dans le navigateur.
      *
@@ -124,7 +141,9 @@ try {
     activerAdministrateur: async (identite) => {
       const { contexte, page } = await contexteDe(navigateur);
       try {
-        const session = await connecter(page, BASE, identite);
+        const session = await connecter(page, BASE, identite, {
+          observerEtape: (etape) => console.log("       activation : " + etape),
+        });
         if (!session.destination.startsWith("/admin")) {
           const titre = await page.locator("h1").first().innerText().catch(() => "(aucun h1)");
           console.log(`       diagnostic : arrive sur ${session.destination} — « ${titre} »`);
@@ -139,6 +158,21 @@ try {
           session.destination,
         );
         return session;
+      } catch (erreur) {
+        // Diagnostic sans valeur de cookie, mot de passe, JWT ou clé TOTP.
+        const cookies = await contexte.cookies();
+        console.log("       diagnostic cookies : " + JSON.stringify(cookies.map(({ name, secure, httpOnly, domain }) => ({ name, secure, httpOnly, domain }))));
+        console.log("       diagnostic route : " + new URL(page.url()).pathname);
+        const { rows } = await sql.query("select count(*)::int nombre from study_prive.sessions where profile_id = (select profile_id from study.organization_memberships where local_login = $1 limit 1)", [identite.login]);
+        console.log("       diagnostic sessions créées : " + rows[0].nombre);
+        const etatSessions = await sql.query("select scope, niveau_assurance, revoked_at is not null revoquee from study_prive.sessions where profile_id = (select profile_id from study.organization_memberships where local_login = $1 limit 1)", [identite.login]);
+        const etatFacteurs = await sql.query("select count(*) filter (where status = 'verified')::int verifies, count(*) filter (where status <> 'verified')::int non_verifies from auth.mfa_factors where user_id = (select profile_id from study.organization_memberships where local_login = $1 limit 1)", [identite.login]);
+        console.log("       diagnostic assurance : " + JSON.stringify({ sessions: etatSessions.rows, facteurs: etatFacteurs.rows[0] }));
+        console.log("       diagnostic écran MFA : " + JSON.stringify({
+          titres: await page.locator("h2").allTextContents(),
+          erreurs: await page.locator('[role="alert"]').allTextContents(),
+        }));
+        throw erreur;
       } finally {
         await contexte.close();
       }

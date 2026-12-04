@@ -1,0 +1,5 @@
+{"scenario":"#sur-place","reussi":true,"dureeMs":2107}
+{"scenario":"#navigation-fetch","reussi":true,"dureeMs":1394}
+{"scenario":"#navigation","reussi":true,"dureeMs":1511}
+{"diagnostic":"attente du corps d’action","action":"#inachevee","statut":200,"contenu":"text/plain","chemin":"/"}
+{"scenario":"#inachevee","reussi":true}

@@ -44,6 +44,9 @@ export function connexionPostgresSecurisee(url) {
 
 /** Charge .env.local puis .env, sans écraser l'environnement déjà posé. */
 export function chargerEnv() {
+  // Le lanceur isolé fournit chaque variable, y compris les valeurs vides.
+  // Une option vide ne doit jamais être complétée par un secret de production.
+  if (process.env.STUDY_ENV_ISOLE === "1") return;
   for (const fichier of [".env.local", ".env"]) {
     const chemin = path.join(RACINE, fichier);
     if (!existsSync(chemin)) continue;

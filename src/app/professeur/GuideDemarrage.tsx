@@ -98,7 +98,7 @@ export function BandeauPremiersPas({ aUneSeance }: { aUneSeance: boolean }) {
       <Link href="/studio" className="inline-flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-xl bg-[#75465a] px-4 py-3 text-center font-bold text-white no-underline hover:bg-[#5e3447] sm:col-start-2 sm:justify-self-start">
         {aUneSeance ? "Voir mes cours" : "Préparer ma séance"}<ArrowRight size={17} />
       </Link>
-      <Link href="/professeur/demarrage" className="inline-flex items-center gap-2 text-sm font-semibold text-[#75465a] sm:col-start-2"><CircleHelp size={16} /> Voir le guide</Link>
+      <Link href="/professeur/demarrage" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#75465a] sm:col-start-2"><CircleHelp size={16} /> Voir le guide</Link>
     </section>
   );
 }

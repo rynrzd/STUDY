@@ -80,13 +80,15 @@ export class FournisseurSupabase implements FournisseurIdentite {
     return data.user.id;
   }
 
-  async revoquerSessions(identifiantFournisseur: string): Promise<void> {
+  async revoquerSessions(jetons: JetonsFournisseur): Promise<void> {
     const client = clientExploitation("administration_des_comptes");
     // `signOut` global chez le fournisseur : les jetons d'accès déjà émis
     // cessent d'être renouvelables. La révocation qui compte immédiatement
     // reste la nôtre, dans study_prive.sessions, parce qu'un jeton d'accès
     // Supabase reste valide jusqu'à son expiration.
-    const { error } = await client.auth.admin.signOut(identifiantFournisseur, "global");
+    // L'API Auth attend un JWT d'accès, pas l'identifiant UUID du compte.
+    // Le contrat typé exige les jetons pour éviter cette confusion.
+    const { error } = await client.auth.admin.signOut(jetons.accessToken, "global");
     if (error !== null) {
       throw new Error(`Revocation refusee par le fournisseur (${error.code ?? "inconnu"})`);
     }
@@ -122,7 +124,9 @@ export class FournisseurSupabase implements FournisseurIdentite {
     const client = await clientDeLaSession(jetons);
     const { data, error } = await client.auth.mfa.listFactors();
 
-    if (error !== null || data === null) return [];
+    if (error !== null || data === null) {
+      throw new Error("Lecture des facteurs refusee");
+    }
 
     return (data.all ?? [])
       .filter((facteur) => facteur.factor_type === "totp")
@@ -192,7 +196,10 @@ export class FournisseurSupabase implements FournisseurIdentite {
 
   async retirerFacteur(jetons: JetonsFournisseur, facteurId: string): Promise<void> {
     const client = await clientDeLaSession(jetons);
-    await client.auth.mfa.unenroll({ factorId: facteurId });
+    const { error } = await client.auth.mfa.unenroll({ factorId: facteurId });
+    if (error !== null) {
+      throw new Error("Retrait du second facteur refuse");
+    }
   }
 
 }

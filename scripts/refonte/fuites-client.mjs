@@ -11,7 +11,9 @@ import { fileURLToPath } from "node:url";
 
 const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SRC = path.join(RACINE, "src");
-const SIGNES = [/from "node:crypto"/, /from "@supabase\/supabase-js"/, /import "server-only"/, /process\.env\.(SUPABASE_SECRET_KEY|SESSION_ENCRYPTION_KEY|CRON_SECRET|COLLAB_TICKET_KEY)/, /from "next\/headers"/];
+const SIGNES = [/from "node:crypto"/, /from "@supabase\/supabase-js"/, /import "server-only"/, /process\.env\.(SUPABASE_SECRET_KEY|SESSION_ENCRYPTION_KEY|CRON_SECRET|COLLAB_TICKET_KEY)/, /from "next\/headers"/,
+  // Le catalogue complet reste côté serveur, y compris via un petit utilitaire partagé.
+  /export const RESSOURCES_BANQUE\b/];
 
 function fichiers(d) {
   return readdirSync(d).flatMap((n) => {

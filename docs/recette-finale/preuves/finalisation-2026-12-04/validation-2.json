@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-04T10:46:28.790435+00:00",
+  "application_sha": "9726d6b",
+  "unitaires": {
+    "tests": 12315,
+    "pass": 12315,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "harnais": {
+    "reussis": 16,
+    "echecs": 0
+  },
+  "typecheck": "exit 0",
+  "lint": "exit 0",
+  "fuites_client": "aucun chemin serveur atteint",
+  "recette_connectee": "à vérifier sur la tête finale; aucun succès déduit du run interrompu",
+  "build": "exit 0"
+}

@@ -1,0 +1,6 @@
+320px : trois pages hydratées, sans débordement ; validations et retours réussis.
+390px : trois pages hydratées, sans débordement ; validations et retours réussis.
+768px : trois pages hydratées, sans débordement ; validations et retours réussis.
+1280px : trois pages hydratées, sans débordement ; validations et retours réussis.
+1440px : trois pages hydratées, sans débordement ; validations et retours réussis.
+20 contrôles navigateur réussis ; captures et mesures dans docs/recette-finale/preuves/.

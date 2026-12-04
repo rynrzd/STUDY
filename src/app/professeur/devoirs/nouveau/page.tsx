@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { FormulaireDevoir } from "@/components/professeur/FormulaireDevoir";
 import { chapitresDuCoursPourDevoir } from "@/lib/banque-devoir";
+import { coursAvecNiveauxDeBanque } from "@/lib/niveaux-banque-serveur";
 import { jetonAccesDe, sessionCourante } from "@/lib/session-serveur";
 import { chapitresDuCours, coursDuProfesseur, seancesDuCours } from "@/lib/studio";
 
@@ -25,9 +26,11 @@ export default async function NouveauDevoir({ searchParams }: { searchParams: Pr
     (await chapitresDuCours(jeton, unCours.id)).map((chapitre) => ({ cours: unCours.id, titre: chapitre.label })),
   ))).flat();
   const { cours: coursInitial, banque: banqueDemandee } = await searchParams;
-  const banquesParCours = cours.flatMap((unCours) => chapitresDuCoursPourDevoir({
+  const coursBanque = await coursAvecNiveauxDeBanque(jeton, cours.map((unCours) => ({
     id: unCours.id, matiere: unCours.matiere, classe: unCours.classe ?? unCours.groupe,
-  }).map((ressource) => ({ cours: unCours.id, id: ressource.id, titre: ressource.titre })));
+  })));
+  const banquesParCours = coursBanque.flatMap((unCours) => chapitresDuCoursPourDevoir(unCours)
+    .map((ressource) => ({ cours: unCours.id, id: ressource.id, titre: ressource.titre })));
   // Ne jamais accepter un chapitre non autorisé simplement parce que l'URL le demande.
   const banqueInitiale = banquesParCours.find((item) => item.cours === coursInitial && item.id === banqueDemandee) ?? null;
   const suggestionsChapitre = [...chapitresPrives, ...banquesParCours.map((b) => ({ cours: b.cours, titre: b.titre }))];

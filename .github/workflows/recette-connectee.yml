@@ -1,0 +1,243 @@
+name: Recette connectée isolée Supabase
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: recette-connectee-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  performance-locale:
+    name: Budgets publics sur build de production
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      APP_ENV: developpement
+      APP_ORIGIN: http://127.0.0.1:3103
+      SITE_BASE: http://127.0.0.1:3103
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: node node_modules/playwright-core/cli.js install --with-deps chromium
+      - run: npm run build
+      - name: Trois mesures par page et profil
+        run: |
+          set -euo pipefail
+          mkdir -p tests/.tmp/performance
+          node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3103 > tests/.tmp/performance/serveur.log 2>&1 &
+          serveur_pid=$!
+          trap 'kill "$serveur_pid" 2>/dev/null || true' EXIT
+          for tentative in $(seq 1 60); do
+            if curl --silent --fail "$SITE_BASE/connexion" > /dev/null; then break; fi
+            sleep 2
+          done
+          curl --silent --fail "$SITE_BASE/connexion" > /dev/null
+          node scripts/recette-finale/performance-locale.mjs | tee tests/.tmp/performance/mesures.txt
+      - name: Mesures brutes et budgets
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: performance-locale-${{ github.sha }}
+          path: tests/.tmp/performance/
+  regressions-navigateur:
+    name: Suite navigateur existante
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      APP_ENV: developpement
+      APP_ORIGIN: http://127.0.0.1:3102
+      SITE_BASE: http://127.0.0.1:3102
+      NAVIGATEUR_RECETTE: chromium
+      STUDY_ENV_ISOLE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: node node_modules/playwright-core/cli.js install --with-deps chromium
+      - name: Exécuter toutes les assertions navigateur existantes
+        run: |
+          set -euo pipefail
+          mkdir -p tests/.tmp/navigateur
+          node node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port 3102 > tests/.tmp/navigateur/serveur.log 2>&1 &
+          serveur_pid=$!
+          trap 'kill "$serveur_pid" 2>/dev/null || true' EXIT
+          for tentative in $(seq 1 60); do
+            if curl --silent --fail "$SITE_BASE/connexion" > /dev/null; then break; fi
+            sleep 2
+          done
+          curl --silent --fail "$SITE_BASE/connexion" > /dev/null
+          node --test --test-concurrency=1 "tests/navigateur/*.test.mjs" | tee tests/.tmp/navigateur/resultats.txt
+      - name: Rapport de la suite navigateur
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: regressions-navigateur-${{ github.sha }}
+          path: tests/.tmp/navigateur/
+  design-mobile:
+    name: Interface réelle, clavier et cinq largeurs
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      APP_ENV: developpement
+      APP_ORIGIN: http://127.0.0.1:3102
+      RECETTE_DESIGN_ORIGIN: http://127.0.0.1:3102
+      NAVIGATEUR_RECETTE: chromium
+      RECETTE_DESIGN_PHASE: apres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Navigateur Chromium réel
+        run: node node_modules/playwright-core/cli.js install --with-deps chromium
+      - name: Actions navigateur sur place et avec navigation
+        run: node scripts/recette-finale/attente-actions.mjs
+      - name: Aperçus synthétiques et inscription sans Supabase
+        run: |
+          set -euo pipefail
+          mkdir -p tests/.tmp/design
+          node node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port 3102 > tests/.tmp/design/serveur.log 2>&1 &
+          serveur_pid=$!
+          trap 'kill "$serveur_pid" 2>/dev/null || true' EXIT
+          for tentative in $(seq 1 60); do
+            if curl --silent --fail http://127.0.0.1:3102/connexion > /dev/null; then break; fi
+            sleep 3
+          done
+          curl --silent --fail http://127.0.0.1:3102/connexion > /dev/null
+          node scripts/recette-finale/design-mobile.mjs | tee tests/.tmp/design/navigateur.txt
+      - name: Captures et rapport UI, y compris en cas d'échec
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: recette-design-${{ github.sha }}
+          path: |
+            docs/recette-finale/preuves/reprise-design/
+            tests/.tmp/design/
+          if-no-files-found: warn
+  audit-dependances:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Exécuter les corrections NSI et recalculer les modèles SVT et SES
+        run: |
+          node --conditions=react-server scripts/recette-finale/algorithmes-nsi.mjs
+          node --conditions=react-server scripts/recette-finale/calculs-svt.mjs
+          node --conditions=react-server scripts/recette-finale/calculs-ses.mjs
+      - name: Audit complet
+        run: |
+          mkdir -p tests/.tmp/audits
+          npm audit --json > tests/.tmp/audits/complet.json
+      - name: Audit des dépendances de production
+        if: always()
+        run: npm audit --omit=dev --json > tests/.tmp/audits/production.json
+      - name: Rapports de vulnérabilités
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-dependances-${{ github.sha }}
+          path: |
+            tests/.tmp/audits/
+            docs/recette-finale/preuves/reprise/algorithmes-nsi.json
+  auth-storage-parcours:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.5.0
+      - name: Pile locale, sans projet hébergé
+        run: |
+          mkdir -p tests/.tmp/stack/supabase tests/.tmp/rapports
+          cp scripts/recette-isolee/supabase.toml tests/.tmp/stack/supabase/config.toml
+          cp -r scripts/recette-isolee/templates tests/.tmp/stack/supabase/templates
+          supabase --help > tests/.tmp/rapports/supabase-help.txt
+          supabase start --help > tests/.tmp/rapports/start-help.txt
+          docker network create -o 'com.docker.network.bridge.host_binding_ipv4=127.0.0.1' study-test-local
+          if ! supabase start --workdir tests/.tmp/stack --network-id study-test-local -x realtime,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor > tests/.tmp/supabase-start.log 2>&1; then
+            node scripts/recette-isolee/diagnostic-pile.mjs
+            exit 1
+          fi
+          supabase status --workdir tests/.tmp/stack -o json > tests/.tmp/stack-status.json
+          node scripts/recette-isolee/configurer-ci.mjs
+          node scripts/recette-isolee/lancer.mjs --verifier
+      - name: Migrations depuis une base vide et buckets privés
+        run: |
+          set -o pipefail
+          node scripts/recette-isolee/lancer.mjs -- node scripts/migrations.mjs --appliquer | tee tests/.tmp/rapports/migrations.txt
+          node scripts/recette-isolee/lancer.mjs -- node scripts/migrations.mjs --verifier | tee tests/.tmp/rapports/migrations-idempotence.txt
+          node scripts/recette-isolee/lancer.mjs -- node scripts/provisionner-buckets.mjs --appliquer | tee tests/.tmp/rapports/buckets.txt
+      - name: Auth et Storage réels, accès croisés et révocation
+        run: |
+          set -o pipefail
+          node scripts/recette-isolee/lancer.mjs -- node --conditions=react-server scripts/recette-finale/auth-storage.mjs | tee tests/.tmp/rapports/auth-storage.txt
+      - name: Comptes synthétiques, navigateur et compilation
+        run: |
+          node scripts/recette-isolee/lancer.mjs -- node scripts/bootstrap-editeur.mjs --prenom Recette --nom Synthetique
+          node node_modules/playwright-core/cli.js install --with-deps chromium
+          node scripts/recette-isolee/lancer.mjs -- node node_modules/next/dist/bin/next build > tests/.tmp/rapports/build.txt 2>&1
+      - name: Sauvegarde, perte et restauration Auth et Storage synthétiques
+        run: |
+          set -o pipefail
+          node scripts/recette-isolee/lancer.mjs -- node scripts/recette-finale/restauration-locale.mjs | tee tests/.tmp/rapports/restauration.txt
+      - name: Démarrage de l'application de recette
+        id: serveur
+        run: |
+          set -o pipefail
+          node scripts/recette-isolee/lancer.mjs -- node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3101 > tests/.tmp/serveur.log 2>&1 &
+          for tentative in $(seq 1 60); do
+            if curl --silent --fail http://127.0.0.1:3101/connexion > /dev/null; then break; fi
+            sleep 2
+          done
+          curl --silent --fail http://127.0.0.1:3101/connexion > /dev/null
+      - name: Inscription professeur complète avec OTP reçu dans Mailpit
+        run: |
+          set -o pipefail
+          node scripts/recette-isolee/lancer.mjs -- node --conditions=react-server scripts/recette-finale/inscription-connectee.mjs | tee tests/.tmp/rapports/inscription.txt
+      - name: Parcours connectés dans Chromium réel
+        if: ${{ !cancelled() && steps.serveur.outcome == 'success' }}
+        run: |
+          set -o pipefail
+          node scripts/recette-isolee/lancer.mjs -- node --conditions=react-server scripts/recette/connectee.mjs | tee tests/.tmp/rapports/connectee.txt
+      - name: Rapports sans secrets ni données réelles
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: recette-connectee-${{ github.sha }}
+          path: |
+            tests/.tmp/rapports/
+            docs/recette-finale/preuves/reprise/auth-storage.json
+            docs/recette-finale/preuves/reprise/inscription-connectee.json
+            docs/recette-finale/preuves/reprise/restauration-locale.json
+            docs/recette-finale/preuves/reprise-connectee/
+          if-no-files-found: warn
+      - name: Arrêt de la pile jetable
+        if: always()
+        run: supabase stop --workdir tests/.tmp/stack

@@ -1,0 +1,28 @@
+✖ dix chapitres SVT approfondis : dix activités autonomes, variées et reliées au cours (19.7654ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2141.1688
+
+✖ failing tests:
+
+test at tests\unite\banque-dix-exercices-svt.test.ts:6:1
+✖ dix chapitres SVT approfondis : dix activités autonomes, variées et reliées au cours (19.7654ms)
+  AssertionError [ERR_ASSERTION]: svt-1-enzymes : 3/10
+      at TestContext.<anonymous> (file:///C:/Users/RAYAN/Documents/Codex/2026-12-02/reprends-int-gralement-la-mission-github/STUDY-102/tests/unite/banque-dix-exercices-svt.test.ts:10:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.start (node:internal/test_runner/test:1096:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

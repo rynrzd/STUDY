@@ -4,7 +4,8 @@ import { BookOpen, Dumbbell } from "lucide-react";
 import { notFound, redirect } from "next/navigation";
 import { EntrainementAdapte } from "@/components/eleve/EntrainementAdapte";
 import { MethodeDeRevision } from "@/components/eleve/MethodeDeRevision";
-import { chapitresDuCoursPourDevoir, trouverChapitreDeBanque } from "@/lib/banque-devoir";
+import { chapitresDuCoursPourDevoir, chapitreDuDevoirActualise } from "@/lib/banque-devoir";
+import { coursAvecNiveauxDeBanque } from "@/lib/niveaux-banque-serveur";
 import { parcoursPourRessource } from "@/lib/banque-parcours";
 import { devoir as lireDevoir } from "@/lib/devoirs";
 import { coursDeLEleve, seancesPubliees } from "@/lib/espace-eleve";
@@ -59,10 +60,12 @@ export default async function ParcoursDuDevoir({ params }: { params: Promise<{ d
     { matiere: cours.matiere, limite: 8 },
   ).propositions;
 
-  const banqueId = leDevoir.banqueId ?? trouverChapitreDeBanque(cours, {
+  const [coursBanque] = await coursAvecNiveauxDeBanque(jeton, [cours]);
+  const contexteCours = coursBanque ?? cours;
+  const banqueId = chapitreDuDevoirActualise(contexteCours, leDevoir.banqueId ?? null, {
     chapitre: leDevoir.chapitreNom ?? "", titre: leDevoir.titre, consigne: leDevoir.consigne,
   });
-  const ressourcesAutorisees = chapitresDuCoursPourDevoir(cours);
+  const ressourcesAutorisees = chapitresDuCoursPourDevoir(contexteCours);
   const ressource = ressourcesAutorisees.find((r) => r.id === banqueId);
   const banque = ressource ? parcoursPourRessource(ressource.id) : null;
   const contexteBanque = `cours=${encodeURIComponent(cours.id)}`;

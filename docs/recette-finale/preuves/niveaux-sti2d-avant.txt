@@ -1,0 +1,28 @@
+✖ les enseignements spécifiques de STI2D restent rattachés à la terminale (26.9737ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1968.3677
+
+✖ failing tests:
+
+test at tests\unite\catalogue-matieres-matrice.test.ts:88:1
+✖ les enseignements spécifiques de STI2D restent rattachés à la terminale (26.9737ms)
+  AssertionError [ERR_ASSERTION]: Architecture et construction
+      at TestContext.<anonymous> (file:///C:/Users/RAYAN/Documents/Codex/2026-12-02/reprends-int-gralement-la-mission-github/STUDY/tests/unite/catalogue-matieres-matrice.test.ts:92:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.start (node:internal/test_runner/test:1096:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

@@ -1,0 +1,17 @@
+✔ les dix chapitres d'anglais ont dix activités contextualisées et trois difficultés (10.2408ms)
+✔ les dix chapitres de français proposent dix activités distinctes, liées au cours (6.1486ms)
+✔ la préparation spécifique de dissertation n'est pas attribuée à l'épreuve technologique (16.273ms)
+✔ l'enrichissement conserve les 327 leçons et chaque activité du SHA 90b5947 sans modification (43.5488ms)
+✔ chaque chapitre de mathématiques propose dix activités et les trois difficultés (4.569ms)
+✔ dix chapitres SVT approfondis : dix activités autonomes, variées et reliées au cours (5.624ms)
+✔ la banque dépasse trois chapitres dans chacune des 32 matières (65.3905ms)
+✔ les nouvelles leçons sont utilisables par les professeurs et leurs élèves (147.1863ms)
+✔ aucune des 32 matières ne possède moins de cinq chapitres (148.8765ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9357.4788
