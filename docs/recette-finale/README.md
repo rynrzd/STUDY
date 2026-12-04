@@ -2,11 +2,11 @@
 
 **Travail en cours ; mission ouverte et PR #100 en brouillon.** Aucun déploiement ni aucune fusion. La mission #103 est confirmée en pause et son travail conservé ; le catalogue commun reste accessible par les mêmes exports, sans duplication.
 
-La reprise du 4 décembre part de la tête vérifiée `1d950eca8d83e2720343a17281445609fa51ec6a` de la PR #100. Le catalogue conserve les 327 chapitres et 1 028 exercices historiques du SHA `90b5947`. Les ajouts cumulés en mathématiques, physique-chimie, histoire, géographie, NSI, français et anglais portent le total à 1 485 exercices. Les empreintes de préservation couvrent chaque ancienne leçon et activité.
+La reprise du 4 décembre part de la tête vérifiée `1d950eca8d83e2720343a17281445609fa51ec6a` de la PR #100. Le catalogue conserve les 327 chapitres et 1 028 exercices historiques du SHA `90b5947`. Les ajouts cumulés en mathématiques, physique-chimie, histoire, géographie, NSI, français, anglais et SVT portent le total à 1 554 exercices. Les empreintes de préservation couvrent chaque ancienne leçon et activité.
 
 | Périmètre | Preuves acquises et limites |
 |---|---|
-| Contenus | 1 485 exercices, 67 chapitres à dix ; 260 sous dix, 1 785 activités encore nécessaires au minimum. [Rapport pédagogique](REPRISE-PEDAGOGIE.md), [inventaire calculé](preuves/objectif-exercices.json). Toutes les filières ne sont pas couvertes ; absence de relecture professorale indépendante. |
+| Contenus | 1 554 exercices, 77 chapitres à dix ; 250 sous dix, 1 716 activités encore nécessaires au minimum. [Rapport pédagogique](REPRISE-PEDAGOGIE.md), [inventaire calculé](preuves/objectif-exercices.json). Toutes les filières ne sont pas couvertes ; absence de relecture professorale indépendante. |
 | Auth/Storage | 27 contrôles HTTP réels sur Supabase local jetable : authentification, droits, fichiers, expiration d'URL signée, révocation de refresh token et nettoyage. [Rapport](REPRISE-SECURITE.md). Aucun test sur données scolaires réelles. |
 | Inscription | 31 contrôles, trois profils synthétiques ; OTP effectivement lu dans Mailpit. Ce succès ne certifie pas tous les parcours d'établissement et d'élève. |
 | Code | `68fecbc` : job code/compilation réussi ; SQL 422/422 sur la tête initiale `1d950ec`. Typecheck et lint ciblé réussis après le lot français ; CI à revalider sur sa tête finale. |

@@ -1,0 +1,16 @@
+✔ 10 chapitres dans chacune des 32 matières, sans perte de l'existant (65.3264ms)
+✔ 144 nouveaux cours et 432 activités distinctes, intégrés à la bonne discipline (592.8235ms)
+✔ l'enrichissement conserve les 327 leçons et chaque activité du SHA 90b5947 sans modification (43.8204ms)
+✔ chaque chapitre de mathématiques propose dix activités et les trois difficultés (3.2732ms)
+✔ six chapitres SVT approfondis : dix activités autonomes, variées et reliées au cours (4.2261ms)
+✔ la banque dépasse trois chapitres dans chacune des 32 matières (67.6161ms)
+✔ les nouvelles leçons sont utilisables par les professeurs et leurs élèves (151.004ms)
+✔ aucune des 32 matières ne possède moins de cinq chapitres (148.8284ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7147.2549

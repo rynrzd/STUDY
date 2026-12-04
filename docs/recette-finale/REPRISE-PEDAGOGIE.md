@@ -1,5 +1,15 @@
 # Reprise pédagogique du 3 décembre 2026 — mission #102
 
+## Actualisation du 4 décembre — SVT et compatibilité
+
+Le bilan courant est de **1 554 exercices, 77 chapitres à dix, 250 sous dix et 1 716 activités manquantes**. Les **69 ajouts SVT** complètent les dix chapitres : cellules, biodiversité, ADN, climats passés, réplication/mitose, immunité adaptative, enzymes, photosynthèse, méiose et évolution. Les activités mobilisent mesures, schémas décrits, contrôles expérimentaux, modèles, interprétation de données et limites de conclusion. Toutes les valeurs de simulation sont annoncées comme telles ; aucune série fictive n'est attribuée à une étude réelle.
+
+Les [échecs initiaux](preuves/pedagogie-svt-avant.txt) puis [le complément encore insuffisant](preuves/pedagogie-svt-complement-avant.txt) précèdent les [neuf tests ciblés réussis](preuves/pedagogie-svt-complet-apres.txt). Les [onze recalculs exécutés](preuves/calculs-svt.json) vérifient notamment échelle microscopique, rapport surface/volume, capture-recapture, complémentarité orientée de l'ADN, datation, cinétique, flux nets, probabilités de fécondation et fréquences alléliques. Cela ne certifie pas tous les raisonnements ni la qualité en classe.
+
+La [référence Éduscol SVT GT](https://eduscol.education.gouv.fr/5835/programmes-et-ressources-en-sciences-de-la-vie-et-de-la-terre-voie-gt), consultée le 4 décembre, distingue la seconde GT de la spécialité de première/terminale générale. Ce lot approfondit les chapitres existants ; il ne revendique ni la couverture intégrale du programme, notamment géologique, ni son extension automatique à toutes les séries technologiques.
+
+La CI sur `2b2085c` a exécuté **12 309 tests unitaires, dont deux échecs** dus à l'identité mémoire exigée par les anciens tests anglais. Ces deux assertions comparent maintenant **la leçon entière et chaque exercice d'origine dans son ordre**, comme les autres lots enrichis ; elles ne réduisent aucun seuil. Les [six contrôles de compatibilité rejoués](preuves/pedagogie-anglais-compatibilite.txt) passent, ainsi que l'empreinte globale des contenus historiques. La suite complète doit être confirmée sur le prochain SHA.
+
 ## Actualisation du 4 décembre — anglais
 
 Après le français, **69 activités originales d'anglais** portent le catalogue à **1 485 exercices, 67 chapitres à dix, 260 sous dix et 1 785 activités encore manquantes**. Les dix chapitres d'anglais atteignent chacun dix activités : compréhension, présentation technique, argumentation, passif, discours indirect, present perfect, conditionnels, modaux, relatives et synthèse/reformulation.
