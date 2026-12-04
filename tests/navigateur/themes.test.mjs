@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import test, { after } from "node:test";
 import { BASE, fermerNavigateur, ouvrirNavigateur } from "./harness.mjs";
+import { sondeContraste } from "../../scripts/recette/sonde-contraste.mjs";
 
 after(fermerNavigateur);
 
@@ -46,11 +47,31 @@ test("les trois groupes de liens du pied de page portent leur nom accessible", a
   const navigateur = await ouvrirNavigateur();
   const onglet = await navigateur.newPage();
   try {
-    await onglet.goto(`${BASE}/inscription`, { waitUntil: "domcontentloaded" });
+    const reponse = await onglet.goto(`${BASE}/aide`, { waitUntil: "domcontentloaded" });
+    assert.ok(reponse?.ok(), "la page d’aide publique doit répondre");
     const navigation = onglet.getByRole("navigation", { name: "Liens de pied de page" });
     for (const nom of ["Le produit", "Confiance", "Nous joindre"]) {
       assert.equal(await navigation.getByRole("list", { name: nom, exact: true }).count(), 1);
     }
+  } finally {
+    await onglet.context().close();
+  }
+});
+
+test("le bouton d’inscription reste lisible sur sa couleur de fond en thème sombre", async () => {
+  const navigateur = await ouvrirNavigateur();
+  const onglet = await navigateur.newPage({
+    viewport: { width: 390, height: 844 },
+    colorScheme: "dark",
+    reducedMotion: "reduce",
+  });
+  try {
+    const reponse = await onglet.goto(`${BASE}/inscription/professeur`, { waitUntil: "networkidle" });
+    assert.ok(reponse?.ok(), "le formulaire d’inscription doit répondre");
+    const continuer = onglet.getByRole("button", { name: "Continuer", exact: true });
+    assert.equal(await continuer.isVisible(), true);
+    const { fautes } = await onglet.evaluate(sondeContraste);
+    assert.equal(fautes.find(({ extrait }) => extrait === "Continuer"), undefined);
   } finally {
     await onglet.context().close();
   }

@@ -53,7 +53,7 @@
 .etape[data-active="true"] .numero, .etape[data-complete="true"] .numero {
   border-color: var(--color-accent);
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-sur-accent);
 }
 
 .libelle { font-size: 12px; line-height: 1.25; }
