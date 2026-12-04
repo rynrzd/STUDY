@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import ts from 'typescript';
 import { z } from 'zod';
+import * as decompression from '../../src/lib/decompression-office.ts';
 import * as formats from '../../src/lib/formats-documents.ts';
 import { docx } from './fabriquer-documents.ts';
 import { formulaireBorne } from '../../src/lib/corps-borne.ts';
@@ -146,6 +147,7 @@ test("un envoi en attente reste lié à l’auteur affiché dans l’onglet", as
 test("un document Word de recette est refusé pour un message avant toute écriture", async () => {
   const { deposerPieceJointe } = charger("src/lib/documents.ts", {
     "node:crypto": {}, "server-only": {}, "./formats-documents.ts": formats,
+    "./decompression-office.ts": decompression,
     "./supabase-serveur.ts": {
       clientUtilisateur: () => assert.fail("réservation inattendue"),
       clientExploitation: () => assert.fail("écriture de stockage inattendue"),
