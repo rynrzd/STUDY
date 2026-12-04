@@ -4,7 +4,7 @@ import { useActionState, useEffect, useRef, useState, type FormEvent } from "rea
 import Link from "next/link";
 import { ArrowLeft, Check, Eye, EyeOff, Plus, X } from "lucide-react";
 import { MATIERES_PROFESSEUR, MAX_MATIERES_PROFESSEUR } from "@/lib/matieres-professeur";
-import { contexteDeClasse } from "@/lib/contexte-classe";
+import { libelleVoieInscription } from "@/lib/contexte-classe";
 import { MAX_ENSEIGNEMENTS_SOUHAITES, schemaEtablissementInscription } from "@/lib/projet-professeur";
 import type { EtablissementInscription } from "@/lib/annuaire-inscription-professeur";
 import { RenvoyerCode, UtiliserCode } from "./AccesCourriel";
@@ -286,7 +286,9 @@ export function FormulaireInscriptionEtapes({ etablissements }: { etablissements
               <div className="rounded-xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface-douce)] p-4" aria-live="polite">
                 <p className="m-0 text-sm font-bold text-[color:var(--color-accent)]">Ta future banque d&apos;informations</p>
                 {!classesPlusTard && enseignements.some((e) => e.classe.trim() && e.matiere) ? <ul className="mb-0 mt-2 grid list-disc gap-1 pl-5 text-sm leading-6">
-                  {enseignements.filter((e) => e.classe.trim() && e.matiere).map((enseignement) => { const contexte = contexteDeClasse(enseignement.classe); return <li key={enseignement.id}><strong>{enseignement.matiere}</strong> · {enseignement.classe}{contexte.voie === "technologique" ? " · programme technologique" : contexte.voie === "generale" ? " · programme général" : " · voie à préciser"}</li>; })}
+                  {enseignements.filter((e) => e.classe.trim() && e.matiere).map((enseignement) => (
+                    <li key={enseignement.id}><strong>{enseignement.matiere}</strong> · {enseignement.classe} · {libelleVoieInscription(enseignement.classe)}</li>
+                  ))}
                 </ul> : <p className="mb-0 mt-2 text-sm leading-6 text-[color:var(--color-encre-faible)]">Les ressources seront reliées à tes matières et à tes classes, sans mélange entre disciplines.</p>}
               </div>
             </>}
