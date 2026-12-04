@@ -93,14 +93,11 @@ export async function scenarioStudio({ navigateur, base, terrain, sql, verifier,
     if ((await ouvrir.count()) > 0) await ouvrir.click();
 
     await page.fill('[data-testid="seance-titre"]', `Seance ${marque}`);
-    const reponseCreation = await Promise.all([
-      page.waitForResponse((r) => r.request().method() === "POST" && r.url().startsWith(base)),
-      soumettre(page, '[data-testid="seance-valider"]'),
-    ]);
+    const reponseCreation = await soumettre(page, '[data-testid="seance-valider"]');
     verifier(
-      reponseCreation[0].status() < 400,
+      reponseCreation.status() < 400,
       "la creation de seance repond sans erreur reseau",
-      `HTTP ${reponseCreation[0].status()}`,
+      `HTTP ${reponseCreation.status()}`,
     );
 
     await page.waitForLoadState("networkidle");
@@ -132,10 +129,7 @@ export async function scenarioStudio({ navigateur, base, terrain, sql, verifier,
         await page.fill(`[data-testid="${champ}"]`, valeur);
       }
 
-      const [reponse] = await Promise.all([
-        page.waitForResponse((r) => r.request().method() === "POST" && r.url().startsWith(base)),
-        soumettre(page, '[data-testid="bloc-ajouter"]'),
-      ]);
+      const reponse = await soumettre(page, '[data-testid="bloc-ajouter"]');
 
       verifier(
         reponse.status() < 400,
