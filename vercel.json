@@ -3,6 +3,7 @@
   "git": {
     "deploymentEnabled": {
       "codex/qualite-lancement-v1": false,
+      "codex/multi-etablissements-resilience": false,
       "codex/integration-105-106": false
     }
   },

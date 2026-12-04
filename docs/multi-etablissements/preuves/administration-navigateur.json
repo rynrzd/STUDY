@@ -1,0 +1,11 @@
+{
+  "mesure": "administration-navigateur",
+  "moteur": "153.0.8010.12",
+  "largeurs": [
+    390,
+    1280
+  ],
+  "navigationClavier": true,
+  "comptesPages": true,
+  "actionsEtablissement": true
+}

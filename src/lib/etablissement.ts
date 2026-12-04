@@ -475,7 +475,8 @@ export async function fixerConservationJournal(acteur: string, mois: DureeConser
  * le dernier mot : une ligne encore due ne peut pas être effacée, même ici.
  */
 export async function purgerJournalAudit(): Promise<number | null> {
-  const { data, error } = await clientExploitation("tache_planifiee").rpc("purger_journal_audit");
+  const { data, error } = await clientExploitation("tache_planifiee").rpc("purger_journal_audit")
+    .abortSignal(AbortSignal.timeout(2_000));
   if (error !== null) {
     console.error(JSON.stringify({ niveau: "erreur", contexte: "purge_journal", code: error.code }));
     return null;

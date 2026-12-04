@@ -36,6 +36,11 @@ export class FournisseurSupabase implements FournisseurIdentite {
       password: secret,
     });
 
+    // Une panne du fournisseur ne doit pas compter comme un mauvais mot de passe.
+    if (error && (error.status === undefined || error.status === 0 || error.status >= 500 || error.status === 429)) {
+      throw new Error("Le fournisseur d’identité est temporairement indisponible.");
+    }
+
     // Un échec ne dit pas pourquoi : identité inconnue, mot de passe faux et
     // compte désactivé chez le fournisseur donnent le même résultat.
     if (error !== null || data.session === null || data.user === null) {

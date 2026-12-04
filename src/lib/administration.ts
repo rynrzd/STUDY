@@ -115,19 +115,34 @@ export interface Etablissement {
   readonly created_at: string;
 }
 
-export async function listerEtablissements(): Promise<Etablissement[]> {
+export const TAILLE_PAGE_ETABLISSEMENTS = 25;
+export const TAILLE_PAGE_COMPTES = 50;
+
+type EtablissementAvecComptes = Etablissement & { organization_memberships: { count: number }[] };
+
+export async function listerEtablissements(page: number) {
   const client = clientExploitation("administration_des_comptes");
+  const debut = (page - 1) * TAILLE_PAGE_ETABLISSEMENTS;
   const { data, error } = await client
     .from("organizations")
-    .select("id, name, public_code, slug, legal_kind, commune, state, created_at")
+    .select("id, name, public_code, slug, legal_kind, commune, state, created_at, organization_memberships(count)")
     .order("created_at", { ascending: false })
-    .limit(200);
+    .order("id", { ascending: false })
+    .range(debut, debut + TAILLE_PAGE_ETABLISSEMENTS)
+    .abortSignal(AbortSignal.timeout(5000));
 
   if (error !== null) {
     console.error(JSON.stringify({ niveau: "erreur", contexte: "etablissements.liste", code: error.code }));
-    return [];
+    return null;
   }
-  return (data ?? []) as unknown as Etablissement[];
+  const lignes = (data ?? []) as EtablissementAvecComptes[];
+  return {
+    suite: lignes.length > TAILLE_PAGE_ETABLISSEMENTS,
+    etablissements: lignes.slice(0, TAILLE_PAGE_ETABLISSEMENTS).map(({ organization_memberships, ...etablissement }) => ({
+      etablissement,
+      nombreComptes: organization_memberships[0]?.count ?? 0,
+    })),
+  };
 }
 
 export async function creerEtablissement(options: {
@@ -283,17 +298,24 @@ export interface MembreEtablissement {
   readonly state: string;
 }
 
-export async function listerMembres(organisation: string): Promise<MembreEtablissement[]> {
+export async function listerMembres(organisation: string, page: number) {
   const client = clientExploitation("administration_des_comptes");
+  const debut = (page - 1) * TAILLE_PAGE_COMPTES;
   const { data, error } = await client
     .from("organization_memberships")
     .select("profile_id, local_login, roles, account_state, state")
     .eq("organization_id", organisation)
     .order("local_login")
-    .limit(500);
+    .order("profile_id")
+    .range(debut, debut + TAILLE_PAGE_COMPTES)
+    .abortSignal(AbortSignal.timeout(5000));
 
-  if (error !== null) return [];
-  return (data ?? []) as unknown as MembreEtablissement[];
+  if (error !== null) {
+    console.error(JSON.stringify({ niveau: "erreur", contexte: "etablissements.comptes", code: error.code }));
+    return null;
+  }
+  const lignes = (data ?? []) as MembreEtablissement[];
+  return { membres: lignes.slice(0, TAILLE_PAGE_COMPTES), suite: lignes.length > TAILLE_PAGE_COMPTES };
 }
 
 /* -------------------------------------------------------------------------- */
