@@ -120,17 +120,31 @@ export async function verifierEcran(page, base, { attendu = null, marqueur = nul
  * `quitter` exige en plus un changement de chemin quand le parcours le prévoit.
  */
 export async function soumettre(page, selecteur, { quitter = null, delai = 30_000, cheminAction = null } = {}) {
-  const origine = new URL(page.url()).origin;
+  const depart = new URL(page.url());
+  const origine = depart.origin;
+  // Plusieurs cours peuvent rendre un formulaire identique, dont un masqué.
+  // On exige un unique bouton visible : deux formulaires visibles restent une erreur.
+  const bouton = page.locator(selecteur).filter({ visible: true });
   // Un pointerdown déclenche aussi le POST d'activité de session (204).
   // Attendre le premier POST de l'origine pouvait donc suivre ce signal à
   // la place de l'action. Le formulaire définit la destination attendue ;
   // une action React hydratée vise la page courante.
-  const actionFormulaire = cheminAction ?? await page.locator(selecteur).evaluate((element) => {
+  const actionFormulaire = cheminAction ?? await bouton.evaluate((element) => {
     const formulaire = element.form ?? element.closest("form");
     const action = element.getAttribute("formaction") ?? formulaire?.getAttribute("action");
     return action && !action.startsWith("javascript:") ? new URL(action, location.href).href : location.href;
   });
   const cibleAction = new URL(actionFormulaire, page.url());
+  const suivi = await bouton.evaluateHandle((element) => {
+    const etat = { attente: false, termine: false, observateur: null };
+    etat.observateur = new MutationObserver((mutations) => {
+      etat.attente ||= mutations.some((mutation) => mutation.attributeName === "disabled" && mutation.oldValue === null);
+      etat.termine ||= etat.attente && (!element.isConnected || !element.hasAttribute("disabled"));
+    });
+    etat.observateur.observe(element, { attributes: true, attributeFilter: ["disabled"], attributeOldValue: true });
+    etat.observateur.observe(document.body, { childList: true, subtree: true });
+    return etat;
+  });
   // Les événements sont armés AVANT le clic : un petit corps peut être
   // terminé avant que waitForResponse rende sa réponse à l'appelant.
   const terminaisons = new Map();
@@ -154,9 +168,10 @@ export async function soumettre(page, selecteur, { quitter = null, delai = 30_00
         const url = new URL(candidate.url());
         return candidate.request().method() === "POST" && url.origin === origine && url.pathname === cibleAction.pathname;
       }, { timeout: delai }),
-      page.click(selecteur),
+      bouton.click(),
     ]);
     const requete = reponse.request();
+    if (reponse.status() >= 400) throw new Error(`L'action a répondu HTTP ${reponse.status()}.`);
     let interruption = null;
     // RFC 9110 §15.3.5 : un 204 est terminé aux en-têtes et n'a pas de
     // corps. Response.finished() peut aussi rester en attente après un
@@ -170,13 +185,17 @@ export async function soumettre(page, selecteur, { quitter = null, delai = 30_00
     }
     clearTimeout(attenteCorps);
     if (interruption !== null) {
-      // Une navigation peut annuler le flux RSC déjà reçu. On ne la confond
-      // pas avec un succès sur place : seul ERR_ABORTED avec une AUTRE page
-      // réellement chargée et sans écran d'erreur est accepté ici.
+      // Next peut annuler son flux RSC après application d'une revalidation
+      // sur place. On exige alors la fin du cycle pending de CE bouton.
+      // Ce signal confirme le rendu, pas la réussite métier : chaque scénario
+      // conserve ses assertions UI et ses lectures en base.
       if (interruption !== "net::ERR_ABORTED") throw new Error("La réponse à l'action a été interrompue.");
       await page.waitForLoadState("networkidle", { timeout: delai });
       await attendreStabilisation(page);
-      if (new URL(page.url()).pathname === cibleAction.pathname || await verifierEcran(page, origine) !== null) {
+      if (new URL(page.url()).pathname === depart.pathname) {
+        await page.waitForFunction((etat) => etat.termine, suivi, { timeout: delai });
+      }
+      if (await verifierEcran(page, origine) !== null) {
         throw new Error("La réponse à l'action a été interrompue sans navigation valide.");
       }
     }
@@ -209,6 +228,8 @@ export async function soumettre(page, selecteur, { quitter = null, delai = 30_00
     clearTimeout(attenteCorps);
     contexteAction.off("requestfinished", terminee);
     contexteAction.off("requestfailed", echouee);
+    await suivi.evaluate((etat) => etat.observateur.disconnect()).catch(() => {});
+    await suivi.dispose();
   }
 }
 

@@ -95,7 +95,7 @@ export async function scenarioStudio({ navigateur, base, terrain, sql, verifier,
     await page.fill('[data-testid="seance-titre"]', `Seance ${marque}`);
     const reponseCreation = await Promise.all([
       page.waitForResponse((r) => r.request().method() === "POST" && r.url().startsWith(base)),
-      page.click('[data-testid="seance-valider"]'),
+      soumettre(page, '[data-testid="seance-valider"]'),
     ]);
     verifier(
       reponseCreation[0].status() < 400,

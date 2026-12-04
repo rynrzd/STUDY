@@ -10,7 +10,7 @@ import { soumettre } from "../recette/navigateur.mjs";
 const serveur = createServer(async (requete, reponse) => {
   if (requete.method === "POST") {
     await new Promise((resolve) => setTimeout(resolve, 120));
-    if (["/inachevee", "/abandon-navigation", "/coupee"].includes(requete.url)) {
+    if (["/inachevee", "/abandon-navigation", "/abandon-sur-place", "/coupee"].includes(requete.url)) {
       reponse.writeHead(200, { "content-type": "text/plain" });
       reponse.write("réponse commencée mais jamais terminée");
       if (requete.url === "/coupee") setTimeout(() => reponse.destroy(), 150);
@@ -35,6 +35,10 @@ const serveur = createServer(async (requete, reponse) => {
     <button id="sans-corps" onclick="fetch('/sans-corps',{method:'POST'}).then(r=>{if(r.status===204)document.querySelector('output').textContent='Action sans corps reçue'})">Action 204</button>
     <button id="bruitee" onclick="fetch('/activite',{method:'POST'}).then(()=>fetch('/action-bruitee',{method:'POST'})).then(r=>r.json()).then(r=>document.querySelector('output').textContent=r.texte)">Action avec activité de session</button>
     <button id="redirect-abort" onclick="const arret=new AbortController();fetch('/abandon-navigation',{method:'POST',signal:arret.signal}).then(()=>{arret.abort();location.href='/arrivee'})">Navigation interrompant le flux</button>
+    <button id="sur-place-abort" onclick="this.disabled=true;const arret=new AbortController();fetch('/abandon-sur-place',{method:'POST',signal:arret.signal}).then(r=>{r.text().catch(()=>{});setTimeout(()=>{arret.abort();setTimeout(()=>{document.querySelector('output').textContent='Revalidation réellement reçue';this.disabled=false},200)},50)})">Revalidation interrompant le flux</button>
+    <button id="abandon-sans-rendu" onclick="this.disabled=true;const arret=new AbortController();fetch('/abandon-sur-place',{method:'POST',signal:arret.signal}).then(r=>{r.text().catch(()=>{});setTimeout(()=>arret.abort(),50)})">Abandon sans rendu</button>
+    <button class="doublon" hidden>Formulaire masqué</button>
+    <button class="doublon" onclick="fetch('/action',{method:'POST'}).then(r=>r.json()).then(r=>document.querySelector('output').textContent=r.texte)">Formulaire visible</button>
     <button id="coupee" onclick="fetch('/coupee',{method:'POST'}).then(r=>r.text()).catch(()=>{})">Réponse coupée sans navigation</button>
     <button id="navigation-fetch" onclick="fetch('/navigation-fetch',{method:'POST'}).then(r=>r.text()).then(html=>document.querySelector('output').textContent=new DOMParser().parseFromString(html,'text/html').body.innerText)">Naviguer par fetch</button>
     <button id="inachevee" onclick="fetch('/inachevee',{method:'POST'})">Action interrompue</button>
@@ -47,7 +51,7 @@ try {
   const origine = `http://127.0.0.1:${serveur.address().port}`;
   navigateur = await chromium.launch(process.platform === "win32" ? { channel: "msedge" } : {});
   const page = await navigateur.newPage();
-  for (const [selecteur, cheminAction, attendu] of [["#sur-place", "/action", "Action réellement reçue"], ["#sans-corps", "/sans-corps", "Action sans corps reçue"], ["#bruitee", "/action-bruitee", "Action réellement reçue"], ["#navigation-fetch", "/navigation-fetch", "Navigation réellement reçue"], ["#navigation", "/navigation", "Navigation réellement reçue"], ["#redirect-abort", "/abandon-navigation", "Navigation réellement reçue"]]) {
+  for (const [selecteur, cheminAction, attendu] of [["#sur-place", "/action", "Action réellement reçue"], [".doublon", "/action", "Action réellement reçue"], ["#sans-corps", "/sans-corps", "Action sans corps reçue"], ["#bruitee", "/action-bruitee", "Action réellement reçue"], ["#navigation-fetch", "/navigation-fetch", "Navigation réellement reçue"], ["#navigation", "/navigation", "Navigation réellement reçue"], ["#redirect-abort", "/abandon-navigation", "Navigation réellement reçue"], ["#sur-place-abort", "/abandon-sur-place", "Revalidation réellement reçue"]]) {
     await page.goto(origine);
     const debut = performance.now();
     const reponseAction = await soumettre(page, selecteur, { delai: 5000, ...(selecteur === "#navigation" ? {} : { cheminAction }) });
@@ -55,6 +59,7 @@ try {
     const texte = await page.locator(["#navigation", "#redirect-abort"].includes(selecteur) ? "main" : "output").innerText();
     try {
       assert.equal(texte, attendu, "le résultat serveur est présent avant de poursuivre");
+      if (selecteur === "#sur-place-abort") assert.equal(reponseAction.request().failure()?.errorText, "net::ERR_ABORTED");
       assert.equal(new URL(reponseAction.url()).pathname, cheminAction, "la réponse attendue appartient à l'action, pas au signal d'activité en arrière-plan");
       assert.ok(dureeMs < 4500, `une action réussie ne doit pas consommer le délai de navigation (5000 ms), observé ${dureeMs} ms`);
       console.log(JSON.stringify({ scenario: selecteur, reussi: true, dureeMs }));
@@ -67,6 +72,14 @@ try {
   await assert.rejects(soumettre(page, "#coupee", { delai: 2000, cheminAction: "/coupee" }), /été interrompue/iu);
   assert.equal(new URL(page.url()).pathname, "/", "un transport cassé ne doit pas être accepté comme une navigation");
   console.log(JSON.stringify({ scenario: "#coupee", reussi: true }));
+  await page.goto(origine);
+  await assert.rejects(soumettre(page, "#abandon-sans-rendu", { delai: 800, cheminAction: "/abandon-sur-place" }), /Timeout/iu);
+  assert.equal(await page.locator("output").innerText(), "En attente");
+  console.log(JSON.stringify({ scenario: "#abandon-sans-rendu", reussi: true }));
+  await page.goto(origine);
+  await page.locator(".doublon[hidden]").evaluate((element) => element.removeAttribute("hidden"));
+  await assert.rejects(soumettre(page, ".doublon"), /strict mode violation/iu);
+  console.log(JSON.stringify({ scenario: "deux formulaires visibles refusés", reussi: true }));
   await page.goto(origine);
   let gardeFou;
   try {
