@@ -1,5 +1,13 @@
 # Reprise #102 — design, intuitivité et mobile
 
+## Reprise du 4 décembre : sept contrôles rouges supplémentaires
+
+La tête de départ est 1d950eca8d83e2720343a17281445609fa51ec6a. Le [job UI 144496030687](https://github.com/rynrzd/STUDY/actions/runs/47174352178/job/144496030687) exécute les 120 contrôles : cinq erreurs d'établissement toujours affichées après correction et deux troncatures de classe/matière à 320/390 px. Les anciens défauts de focus ne sont pas reproduits.
+
+Le formulaire efface maintenant son erreur locale d'établissement uniquement quand le nouveau nom satisfait le même schéma que la validation ; les autres erreurs ne sont pas supprimées. L'état aria-invalid reflète aussi cette erreur locale. Les champs d'enseignement passent sur une colonne sous 480 px ; les champs prénom/nom et la composition générale restent inchangés.
+
+Le typecheck complet et le lint du composant ont terminé avec code 0 dans le checkout indépendant de #102. La preuve navigateur après correction doit venir du même harnais, avec les 120 assertions conservées, sur le nouveau SHA ; aucune réussite n'est déduite du seul changement de CSS.
+
 ## Périmètre et état des preuves
 
 Reprise depuis `90b59473b2c1e2ff9cf36b28369d241b1d19eae9`. L'identité baie/blush, la composition de connexion et les quatre étapes professeur sont conservées. Les captures déjà présentes dans `preuves/` décrivent cette version de référence ; elles ne sont pas présentées comme de nouvelles exécutions.

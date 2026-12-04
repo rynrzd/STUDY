@@ -17,6 +17,7 @@ type Etape = 0 | 1 | 2 | 3;
 type Enseignement = { id: number; classe: string; matiere: string };
 const ETAPES = ["Compte", "Matières", "Lycée et classes", "Vérification"] as const;
 const INITIAL = { prenom: "", nom: "", email: "", motDePasse: "", confirmation: "" };
+const ERREUR_ETABLISSEMENT = "Indique le nom de ton lycée ou de ton établissement (au moins 2 caractères).";
 
 function Champ({ nom, label, valeur, changer, erreurs, type = "text", autoComplete }: {
   nom: NomChamp; label: string; valeur: string; changer: (valeur: string) => void;
@@ -116,7 +117,7 @@ export function FormulaireInscriptionEtapes({ etablissements }: { etablissements
       setErreur("Vérifie le code du collègue : 10 lettres ou chiffres."); return false;
     }
     if (!schemaEtablissementInscription.safeParse(etablissement).success) {
-      setErreur("Indique le nom de ton lycée ou de ton établissement (au moins 2 caractères).");
+      setErreur(ERREUR_ETABLISSEMENT);
       formulaire.current?.querySelector<HTMLInputElement>("#etablissement")?.focus();
       return false;
     }
@@ -244,7 +245,7 @@ export function FormulaireInscriptionEtapes({ etablissements }: { etablissements
               <div className={styles.enseignements}>
                 {enseignements.map((enseignement, index) => <div key={enseignement.id} className={styles.enseignement}>
                   <div className={styles.ligneEnseignement}><strong>Enseignement {index + 1}</strong><button type="button" className={styles.retirer} onClick={() => setEnseignements((actuels) => actuels.length === 1 ? [{ id: enseignement.id, classe: "", matiere: "" }] : actuels.filter((e) => e.id !== enseignement.id))} aria-label={`Retirer l'enseignement ${index + 1}`}><X size={17} /></button></div>
-                  <div className={styles.deuxColonnes}>
+                  <div className={[styles.deuxColonnes, styles.champsEnseignement].join(" ")}>
                     <div className={styles.champGroupe}><label className="etiquette" htmlFor={`classe-${enseignement.id}`}>Classe</label><select className={`champ ${styles.champ}`} id={`classe-${enseignement.id}`} name="classeIdSouhaitee" value={enseignement.classe} onChange={(e) => setEnseignements((actuels) => actuels.map((a) => a.id === enseignement.id ? { ...a, classe: e.target.value } : a))}><option value="">Choisir une classe</option>{ecole?.classes.map((classe) => <option key={classe.id} value={classe.id}>{classe.label}</option>)}</select></div>
                     <div className={styles.champGroupe}><label className="etiquette" htmlFor={`matiere-${enseignement.id}`}>Matière</label><select className={`champ ${styles.champ}`} id={`matiere-${enseignement.id}`} name="matiereSouhaitee" value={enseignement.matiere} onChange={(e) => setEnseignements((actuels) => actuels.map((a) => a.id === enseignement.id ? { ...a, matiere: e.target.value } : a))}><option value="">Choisir ma matière</option>{matieres.map((matiere) => <option key={matiere} value={matiere}>{matiere}</option>)}</select></div>
                   </div>
@@ -254,13 +255,17 @@ export function FormulaireInscriptionEtapes({ etablissements }: { etablissements
               {ecole && ecole.classes.length === 0 ? <p role="status" className={styles.note}>Aucune classe enregistrée. Choisis « Créer mon espace » pour commencer dès aujourd&apos;hui.</p> : null}
             </> : <>
               <div className={styles.champGroupe}><label className="etiquette" htmlFor="etablissement">Ton lycée ou établissement</label>
-                <input className={`champ champ-acces ${styles.champ}`} id="etablissement" name="etablissement" type="text" minLength={2} maxLength={120} value={etablissement} onChange={(e) => setEtablissement(e.target.value)} placeholder="Ex. Lycée Raoul-Follereau" autoComplete="organization" aria-invalid={Boolean(etat.champs?.etablissement) || undefined} />
+                <input className={`champ champ-acces ${styles.champ}`} id="etablissement" name="etablissement" type="text" minLength={2} maxLength={120} value={etablissement} onChange={(e) => {
+                  const valeur = e.target.value;
+                  setEtablissement(valeur);
+                  if (erreur === ERREUR_ETABLISSEMENT && schemaEtablissementInscription.safeParse(valeur).success) setErreur("");
+                }} placeholder="Ex. Lycée Raoul-Follereau" autoComplete="organization" aria-invalid={Boolean(etat.champs?.etablissement) || erreur === ERREUR_ETABLISSEMENT || undefined} />
                 {etat.champs?.etablissement ? <p role="alert" className={styles.erreurChamp}>{etat.champs.etablissement}</p> : null}</div>
               <p className={styles.note}>Tu peux publier tes propres cours sans attendre qu&apos;un établissement valide ta demande.</p>
               {!classesPlusTard ? <div className={styles.enseignements}>
                 {enseignements.map((enseignement, index) => <div key={enseignement.id} className={styles.enseignement}>
                   <div className={styles.ligneEnseignement}><strong>Classe {index + 1}</strong><button type="button" className={styles.retirer} onClick={() => setEnseignements((actuels) => actuels.length === 1 ? [{ id: enseignement.id, classe: "", matiere: "" }] : actuels.filter((e) => e.id !== enseignement.id))} aria-label={`Retirer la classe ${index + 1}`}><X size={17} /></button></div>
-                  <div className={styles.deuxColonnes}>
+                  <div className={[styles.deuxColonnes, styles.champsEnseignement].join(" ")}>
                     <div className={styles.champGroupe}><label className="etiquette" htmlFor={`classe-${enseignement.id}`}>Classe</label><input className={`champ ${styles.champ}`} id={`classe-${enseignement.id}`} name="classeSouhaitee" value={enseignement.classe} onChange={(e) => setEnseignements((actuels) => actuels.map((a) => a.id === enseignement.id ? { ...a, classe: e.target.value } : a))} maxLength={80} placeholder="Terminale STI2D" list="niveaux-enseignants" /></div>
                     <div className={styles.champGroupe}><label className="etiquette" htmlFor={`matiere-${enseignement.id}`}>Matière</label><select className={`champ ${styles.champ}`} id={`matiere-${enseignement.id}`} name="matiereSouhaitee" value={enseignement.matiere} onChange={(e) => setEnseignements((actuels) => actuels.map((a) => a.id === enseignement.id ? { ...a, matiere: e.target.value } : a))}><option value="">Choisir ma matière</option>{matieres.map((matiere) => <option key={matiere} value={matiere}>{matiere}</option>)}</select></div>
                   </div>

@@ -64,6 +64,7 @@
 .erreurLocale { text-align:center; }
 @keyframes etape-apparait { from { opacity:0; transform:translateX(35px); } to { opacity:1; transform:translateX(0); } }
 @media (max-width:480px) {
+  .champsEnseignement { grid-template-columns:minmax(0,1fr); }
   .enteteProgression { margin-bottom:18px; font-size:10px; }
   .progressionRetour { gap:7px; }
   .flecheRetour { width:44px; height:44px; }
