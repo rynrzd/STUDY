@@ -1,6 +1,7 @@
 import "server-only";
 
 import { cookies } from "next/headers";
+import { cache } from "react";
 import { DepotSupabase, type LigneSession } from "./depot-authentification.ts";
 import { chiffrer, dechiffrer, lireCles } from "./chiffrement.ts";
 import type { JetonsFournisseur } from "./identite.ts";
@@ -48,7 +49,7 @@ const depot = new DepotSupabase();
  * révoquée, session expirée. L'appelant n'a pas à connaître la différence, et
  * l'interface ne doit pas l'afficher.
  */
-export async function sessionCourante(): Promise<Personne | null> {
+export const sessionCourante = cache(async function sessionCourante(): Promise<Personne | null> {
   const magasin = await cookies();
   const jeton = magasin.get(NOM_COOKIE_SESSION)?.value;
   if (jeton === undefined || jeton === "") return null;
@@ -87,7 +88,7 @@ export async function sessionCourante(): Promise<Personne | null> {
     appareil: ligne.device_kind,
     empreinte,
   };
-}
+});
 
 /**
  * Prolonge la session sur activité réelle.

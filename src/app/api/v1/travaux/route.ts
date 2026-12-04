@@ -33,6 +33,10 @@ export const dynamic = "force-dynamic";
 // suffit ; rien d'autre ne change.
 
 export async function POST(requete: Request) {
+  return traiter(requete, new URL(requete.url).searchParams.get("mode") !== "file");
+}
+
+async function traiter(requete: Request, entretien: boolean) {
   if (!secretValide(requete.headers.get("authorization"))) {
     // Pas de détail : ni « secret absent », ni « secret faux ».
     return NextResponse.json({ erreur: "refuse" }, { status: 401 });
@@ -50,20 +54,16 @@ export async function POST(requete: Request) {
   // Elle est ici plutôt que dans la file : c'est une opération unique, brève et
   // idempotente, et la faire dépendre d'un travail à programmer ajouterait une
   // pièce qui peut elle-même tomber en panne sans bruit.
-  const purgees = await purgerTentatives();
-
-  // Le journal d'audit à échéance (0064, risque R-07) : même raison d'être ici
-  // plutôt que dans la file — une durée écrite doit être appliquée quelque part.
-  const journal = await purgerJournalAudit();
-  // Filet de sécurité : les séances programmées échues, si personne n'a
-  // ouvert l'application depuis leur heure.
-  const seancesPubliees = await publierSeancesEchues();
-
-  const bilan = await drainer({ budgetMs: 8_000, nom: "bff" });
+  const [bilan, maintenance] = await Promise.all([
+    drainer({ budgetMs: 8_000, nom: "bff" }),
+    entretien ? Promise.all([purgerTentatives(), purgerJournalAudit(), publierSeancesEchues()]) : null,
+  ]);
+  const [purgees, journal, seancesPubliees] = maintenance ?? [null, null, null];
+  const degrade = bilan.indisponible || Boolean(maintenance?.includes(null));
 
   return NextResponse.json(
     { ...bilan, tentatives_purgees: purgees, journal_purge: journal, seances_publiees: seancesPubliees },
-    { headers: { "cache-control": "private, no-store" } },
+    { status: degrade ? 503 : 200, headers: { "cache-control": "private, no-store" } },
   );
 }
 
@@ -73,5 +73,5 @@ export async function POST(requete: Request) {
  * Même porte, même secret : le verbe change, la vérification non.
  */
 export async function GET(requete: Request) {
-  return POST(requete);
+  return traiter(requete, true);
 }

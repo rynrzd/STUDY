@@ -91,8 +91,13 @@ export type MotifPrivilegie =
  */
 export function clientAuthentification() {
   const config = lireGroupe("donnees");
+  const delai = AbortSignal.timeout(5_000);
   return createClient(config.SUPABASE_URL!, config.SUPABASE_PUBLISHABLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    global: { fetch: (url, init) => fetch(url, {
+      ...init,
+      signal: init?.signal ? AbortSignal.any([delai, init.signal]) : delai,
+    }) },
   });
 }
 
