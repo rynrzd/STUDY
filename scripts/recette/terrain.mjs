@@ -35,13 +35,14 @@ export function marqueurUnique() {
  * l'appelant : ce fichier ne peut pas les importer lui-même, elles exigent la
  * condition `react-server`.
  */
-export async function preparerTerrain({ service, exploitant, marqueur, lib, activerAdministrateur }) {
+export async function preparerTerrain({ service, exploitant, marqueur, lib, activerAdministrateur, observerEtape = () => {} }) {
   const suffixe = marqueur.slice(-6);
   const code = `RECETTE-${suffixe.toUpperCase()}`;
   const domaine = process.env.STUDENT_ALIAS_DOMAIN ?? "exemple.invalid";
 
   /* --- L'établissement ----------------------------------------------------- */
 
+  observerEtape("création de l’établissement");
   const { data: organisation, error: erreurOrg } = await service.rpc("admin_creer_etablissement", {
     p_acteur: exploitant,
     p_nom: `Lycee de recette ${suffixe}`,
@@ -52,18 +53,21 @@ export async function preparerTerrain({ service, exploitant, marqueur, lib, acti
   });
   if (erreurOrg !== null) throw new Error(`etablissement : ${erreurOrg.message}`);
 
-  await service.rpc("admin_changer_etat_etablissement", {
+  observerEtape("activation de l’établissement");
+  const activation = await service.rpc("admin_changer_etat_etablissement", {
     p_acteur: exploitant,
     p_organisation: organisation,
     p_etat: "actif",
     p_motif: "Ouverture pour la recette automatisee",
   });
+  if (activation.error !== null) throw new Error("activation établissement refusée");
 
   /* --- L'administrateur ---------------------------------------------------- */
 
   const courrielAdmin = `admin.${suffixe}@exemple.invalid`;
   const motDePasseAdmin = `Temporaire-${randomBytes(9).toString("hex")}`;
 
+  observerEtape("création du compte administrateur synthétique");
   const creationAdmin = await service.auth.admin.createUser({
     email: courrielAdmin,
     password: motDePasseAdmin,
@@ -73,6 +77,7 @@ export async function preparerTerrain({ service, exploitant, marqueur, lib, acti
   const administrateur = creationAdmin.data.user.id;
 
   const loginAdmin = `a.recette${suffixe}`;
+  observerEtape("rattachement de l’administrateur");
   const { error: erreurAdmin } = await service.rpc("admin_creer_administrateur", {
     p_acteur: exploitant,
     p_organisation: organisation,
@@ -92,6 +97,7 @@ export async function preparerTerrain({ service, exploitant, marqueur, lib, acti
   // La faire jouer par le navigateur plutôt que par une écriture directe
   // coûte quelques secondes et couvre, à chaque exécution, l'activation et
   // l'enrôlement du second facteur d'un administrateur.
+  observerEtape("activation navigateur et second facteur");
   const acces = await activerAdministrateur({
     code,
     login: loginAdmin,
@@ -100,6 +106,7 @@ export async function preparerTerrain({ service, exploitant, marqueur, lib, acti
 
   /* --- L'année, les classes, la matière ------------------------------------ */
 
+  observerEtape("année et classes");
   const annee = await lib.assurerAnnee(administrateur);
   if (annee === null) throw new Error("annee scolaire non preparee");
 
@@ -118,6 +125,7 @@ export async function preparerTerrain({ service, exploitant, marqueur, lib, acti
 
   /* --- Le professeur et les élèves ----------------------------------------- */
 
+  observerEtape("professeur et élèves synthétiques");
   const comptes = {};
 
   const professeur = await lib.creerCompte({
@@ -164,6 +172,7 @@ export async function preparerTerrain({ service, exploitant, marqueur, lib, acti
 
   /* --- Les cours : le professeur enseigne dans les deux classes ------------ */
 
+  observerEtape("affectations aux deux classes");
   const cours = {};
   for (const cle of ["cible", "temoin"]) {
     const fait = await lib.affecterProfesseur({

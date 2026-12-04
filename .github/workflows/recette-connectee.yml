@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: recette-connectee-${{ github.ref }}-${{ github.sha }}
+  group: recette-connectee-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   performance-locale:

@@ -63,6 +63,14 @@ function service() {
   return createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SECRET_KEY, {
     auth: { autoRefreshToken: false, persistSession: false },
     db: { schema: "study" },
+    global: {
+      fetch: (url, options = {}) => fetch(url, {
+        ...options,
+        signal: options.signal
+          ? AbortSignal.any([options.signal, AbortSignal.timeout(20_000)])
+          : AbortSignal.timeout(20_000),
+      }),
+    },
   });
 }
 
@@ -70,6 +78,8 @@ function connexionSql() {
   return new pg.Client({
     ...connexionPostgresSecurisee(process.env.WORKER_DATABASE_URL),
     application_name: "recette-connectee",
+    connectionTimeoutMillis: 10_000,
+    query_timeout: 30_000,
   });
 }
 
@@ -119,6 +129,7 @@ try {
     exploitant: exploitants[0].profile_id,
     marqueur,
     lib,
+    observerEtape: (etape) => console.log("       terrain : " + etape),
     /**
      * L'activation de l'administrateur, jouée dans le navigateur.
      *
