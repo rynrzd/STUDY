@@ -690,11 +690,11 @@ export async function remettre(options: {
   fichier: string;
   idempotence: string;
 }): Promise<
-  | { ok: true; reference: string; remisLe: string; enRetard: boolean; numero: number }
-  | { ok: false; message: string }
+  | { ok: true; reference: string; remisLe: string; enRetard: boolean; numero: number; fichier: string | null }
+  | { ok: false; message: string; refusConfirme: boolean }
 > {
   const { data, error } = await clientExploitation("administration_des_comptes").rpc(
-    "devoir_remettre",
+    "devoir_remettre_avec_fichier",
     {
       p_eleve: options.eleve,
       p_assignment: options.devoir,
@@ -705,11 +705,13 @@ export async function remettre(options: {
 
   if (error !== null) {
     journaliser("devoirs.remettre", error.code);
-    return { ok: false, message: messageDeRefus(error.message) };
+    // En cas de panne réseau, la transaction peut déjà avoir été validée.
+    const refusConfirme = ["P0001", "23505", "23514"].includes(error.code);
+    return { ok: false, message: messageDeRefus(error.message), refusConfirme };
   }
 
-  const ligne = Array.isArray(data) ? data[0] : null;
-  if (ligne === null) return { ok: false, message: "La remise n'a pas pu être enregistrée." };
+  const ligne = Array.isArray(data) ? data[0] ?? null : null;
+  if (ligne === null) return { ok: false, message: "La remise n'a pas pu être vérifiée.", refusConfirme: false };
 
   return {
     ok: true,
@@ -717,6 +719,7 @@ export async function remettre(options: {
     remisLe: String(ligne.remis_le),
     enRetard: ligne.en_retard === true,
     numero: Number(ligne.numero),
+    fichier: typeof ligne.fichier_id === "string" ? ligne.fichier_id : null,
   };
 }
 

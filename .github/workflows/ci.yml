@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main, codex/enrichir-banque-2026-12-01]
   push:
-    branches: [main, codex/qualite-lancement-v1, codex/integration-105-106, codex/multi-etablissements-resilience]
+    branches: [main, codex/qualite-lancement-v1, codex/integration-105-106, codex/multi-etablissements-resilience, codex/final-infrastructure]
   workflow_dispatch:
 
 permissions:

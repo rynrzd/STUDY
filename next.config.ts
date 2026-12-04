@@ -1,4 +1,7 @@
 import type { NextConfig } from "next";
+import { verifierApercuVercel } from "./src/lib/vercel-environnement.ts";
+
+verifierApercuVercel();
 
 /**
  * En-tetes statiques (WEB-01 / WEB-02 du cahier des charges).
