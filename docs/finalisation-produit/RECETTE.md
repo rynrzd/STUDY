@@ -24,6 +24,8 @@ Sur `ddfe39a`, le [journal de recette](https://github.com/rynrzd/STUDY/actions/r
 
 Le [journal de recette intermédiaire sur 11e0750](https://github.com/rynrzd/STUDY/actions/runs/47228185675/job/144687925811) montre le changement de compte dans le même navigateur, la suppression des copies du compte précédent, le marquage et l’annulation de « Fait » et la création des cinq comptes d’import. La suite enchaîne plus de trente connexions sur une seule adresse locale. Pour les sessions de test isolées, le harnais conserve la préférence publique d’établissement créée par un premier parcours réussi. Chaque profil ouvre sa propre session via la connexion, avec les contrôles MFA et les limites de débit applicatives en place.
 
+Le [journal de f3337bb](https://github.com/rynrzd/STUDY/actions/runs/47230823265/job/144697139369) confirme aussi le réimport sans nouveau compte, le téléchargement par les personnes habilitées, le refus après dépublication et le refus du corrigé en brouillon. La comparaison du PDF publié s’arrêtait à la lecture du corps HTTP par le harnais. Le commit `6253ef5` lit le corps complet dans Chromium en quinze secondes au maximum et conserve la comparaison des octets. La même passe relève un dernier lien d’agenda sous 24 px sur la vue professeur, agrandi sur la tête suivante.
+
 ## Décision de réception
 
 **NO-GO production.** La preuve d’une CI code verte ne remplace ni la recette connectée complète ni le pilote. Le 9/10 ne peut être retenu pour les critères dont les parcours ou mesures manquent. Les détails et les commits des anomalies sont dans [SECURITE](SECURITE.md), [UX-PWA](UX-PWA.md) et [PERFORMANCES](PERFORMANCES.md).
