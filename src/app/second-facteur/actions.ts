@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { activerSecondFacteurVolontaire, verifierCode } from "@/lib/second-facteur";
-import { sessionCourante } from "@/lib/session-serveur";
+import { sessionIdentification } from "@/lib/session-serveur";
 
 import type { EtatSecondFacteur } from "./etats";
 
@@ -20,8 +20,9 @@ export async function verifierSecondFacteur(
   _precedent: EtatSecondFacteur,
   donnees: FormData,
 ): Promise<EtatSecondFacteur> {
-  const personne = await sessionCourante();
+  const personne = await sessionIdentification();
   if (personne === null) redirect("/connexion");
+  if (personne.activationRequise) redirect("/activation");
 
   const facteur = String(donnees.get("facteur") ?? "");
   const code = String(donnees.get("code") ?? "");

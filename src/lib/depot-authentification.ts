@@ -153,7 +153,7 @@ export class DepotSupabase implements DepotAuthentification {
 
   async lireSession(empreinte: Buffer): Promise<LigneSession | null> {
     const delai = AbortSignal.timeout(6_000);
-    const { data, error } = await this.client().rpc("auth_lire_session", {
+    const { data, error } = await this.client().rpc("auth_lire_session_v2", {
       p_empreinte: enHexa(empreinte),
     }).abortSignal(delai);
 
@@ -261,6 +261,7 @@ export class DepotSupabaseDirect extends DepotSupabase {
 }
 
 export interface LigneSession {
+  readonly mfa_obligatoire: boolean;
   readonly id: string;
   readonly profile_id: string;
   readonly organization_id: string | null;

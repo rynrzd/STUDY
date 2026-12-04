@@ -118,7 +118,7 @@ export function Salon({
   // --- Relecture régulière ------------------------------------------------
   const relire = useCallback(async () => {
     try {
-      const reponse = await fetch(`/api/v6/salons/${salon.id}/messages`, { cache: "no-store" });
+      const reponse = await fetch(`/api/v6/salons/${salon.id}/messages`, { cache: "no-store", headers: { "x-study-profil": moi.id } });
       if (reponse.status === 403) {
         setAcces("retire");
         setMessages([]);
@@ -149,7 +149,7 @@ export function Salon({
     } catch {
       // Hors ligne : on garde l'affichage, le bandeau réseau le dit.
     }
-  }, [salon.id]);
+  }, [salon.id, moi.id]);
 
   useEffect(() => {
     void lu(salon.id).catch(() => undefined);
@@ -180,6 +180,7 @@ export function Salon({
       let r: ResultatAction;
       try {
         r = await envoyerMessage({
+          auteurAttendu: moi.id,
           salon: salon.id,
           corps: item.corps,
           clientId: item.clientId,
@@ -196,7 +197,7 @@ export function Salon({
       if (r.ok) {
         setAttente((a) => a.filter((x) => x.clientId !== item.clientId));
         try {
-          window.sessionStorage.removeItem(`study-brouillon-${salon.id}-${item.parent ?? "racine"}`);
+          window.sessionStorage.removeItem(`study-brouillon-v2:${moi.id}:${salon.id}-${item.parent ?? "racine"}`);
         } catch {
           /* ignoré */
         }
@@ -208,7 +209,7 @@ export function Salon({
         setAttente((a) => a.map((x) => (x.clientId === item.clientId ? { ...x, etat: "echec", erreur: r.message } : x)));
       }
     },
-    [relire, salon.id],
+    [relire, salon.id, moi.id],
   );
 
   // Au retour du réseau, ce qui attendait repart — sous le même identifiant.
@@ -236,7 +237,7 @@ export function Salon({
   const chargerPlusAnciens = async () => {
     if (!suivant || !liste.current) return;
     const hauteurAvant = liste.current.scrollHeight;
-    const reponse = await fetch(`/api/v6/salons/${salon.id}/messages?avant=${encodeURIComponent(suivant)}`, { cache: "no-store" });
+    const reponse = await fetch(`/api/v6/salons/${salon.id}/messages?avant=${encodeURIComponent(suivant)}`, { cache: "no-store", headers: { "x-study-profil": moi.id } });
     if (!reponse.ok) return;
     const page = (await reponse.json()) as PageMessages;
     enBas.current = false;
@@ -363,8 +364,8 @@ export function Salon({
 
         <div className="composeur border-t border-[color:var(--color-bordure)] p-3">
           {peutEcrire ? (
-            <Composeur
-              cle={`study-brouillon-${salon.id}-racine`}
+            <Composeur key={`${moi.id}:${salon.id}`}
+              cle={`study-brouillon-v2:${moi.id}:${salon.id}-racine`}
               animateur={animateur}
               mode={mode}
               seanceCitee={seanceCitee}
@@ -812,7 +813,10 @@ function Composeur({
     try {
       const b = window.sessionStorage.getItem(cle);
       // Lecture asynchrone d'un système externe : le brouillon ne réécrit pas le rendu en cours.
-      if (b && !citation) window.setTimeout(() => setTexte(b), 0);
+      if (b && !citation) {
+        const delai = window.setTimeout(() => setTexte(b), 0);
+        return () => window.clearTimeout(delai);
+      }
     } catch {
       /* ignoré */
     }
@@ -926,7 +930,7 @@ function Fil({
   const [erreur, setErreur] = useState(false);
   const charger = useCallback(async () => {
     try {
-      const r = await fetch(`/api/v6/salons/${salon}/messages?fil=${racine}`, { cache: "no-store" });
+      const r = await fetch(`/api/v6/salons/${salon}/messages?fil=${racine}`, { cache: "no-store", headers: { "x-study-profil": moi.id } });
       if (!r.ok) {
         setErreur(true);
         return;
@@ -935,7 +939,7 @@ function Fil({
     } catch {
       setErreur(true);
     }
-  }, [salon, racine]);
+  }, [salon, racine, moi.id]);
   useEffect(() => {
     const premier = window.setTimeout(() => void charger(), 0);
     const t = window.setInterval(() => void charger(), INTERVALLE_MS);
@@ -973,7 +977,7 @@ function Fil({
       </div>
       <div className="border-t border-[color:var(--color-bordure)] p-3 pb-[calc(12px+env(safe-area-inset-bottom))]">
         {peutRepondre ? (
-          <Composeur cle={`study-brouillon-${salon}-${racine}`} animateur={false} mode="discussion" envoyer={(c) => envoyer(c)} etiquette="Répondre dans le fil" />
+          <Composeur key={`${moi.id}:${salon}:${racine}`} cle={`study-brouillon-v2:${moi.id}:${salon}-${racine}`} animateur={false} mode="discussion" envoyer={(c) => envoyer(c)} etiquette="Répondre dans le fil" />
         ) : (
           <p className="meta m-0">Les annonces ne reçoivent pas de réponse dans le salon.</p>
         )}

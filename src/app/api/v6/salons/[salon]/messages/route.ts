@@ -18,7 +18,8 @@ const ENTETES = { "cache-control": "private, no-store" };
 export async function GET(requete: Request, { params }: { params: Promise<{ salon: string }> }) {
   const requestId = idRequete();
   const personne = await sessionCourante();
-  if (personne === null || personne.activationRequise) {
+  const attendu = requete.headers.get("x-study-profil");
+  if (personne === null || personne.activationRequise || (attendu !== null && attendu !== personne.profileId)) {
     return NextResponse.json({ error: { code: "UNAUTHENTICATED", message: "Session terminée.", requestId } }, { status: 401, headers: ENTETES });
   }
   const jeton = await jetonAccesDe(personne);

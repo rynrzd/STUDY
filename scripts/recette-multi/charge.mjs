@@ -40,7 +40,7 @@ const passerelle = createServer((entree, sortie) => {
   const chemin = url.pathname;
   appel.set(chemin, (appel.get(chemin) ?? 0) + 1);
   if (panne === "silence" && chemin.startsWith("/rest/v1/")) return;
-  if (panne === "sessions" && chemin === "/rest/v1/rpc/auth_lire_session") return;
+  if (panne === "sessions" && chemin === "/rest/v1/rpc/auth_lire_session_v2") return;
   if (panne === "travaux" && chemin === "/rest/v1/rpc/travaux_prendre") {
     sortie.writeHead(503, { "content-type": "application/json" }).end('{"message":"indisponible"}');
     return;
@@ -390,7 +390,7 @@ try {
     if (i === racines.length - 1 && process.env.BANC_VERIFIER_CORRECTIFS === "1") {
       appel.clear();
       assert.equal((await lire(origine, trafic[1][0], trafic[1][1])).statut, 200);
-      const lecturesSession = appel.get("/rest/v1/rpc/auth_lire_session");
+      const lecturesSession = appel.get("/rest/v1/rpc/auth_lire_session_v2");
       assert.equal(lecturesSession, 1, "Une seule lecture de session par rendu privé");
       console.log(JSON.stringify({ mesure: "session-par-rendu", lecturesSession }));
       const options = { method: "POST", headers: { authorization: `Bearer ${cron}` }, signal: AbortSignal.timeout(10_000) };

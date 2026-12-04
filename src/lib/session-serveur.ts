@@ -35,6 +35,7 @@ export interface Personne {
   readonly portee: "etablissement" | "editeur" | "activation";
   readonly niveauAssurance: "aal1" | "aal2";
   readonly activationRequise: boolean;
+  readonly mfaObligatoire: boolean;
   readonly appareil: "personnel" | "partage";
   /** Empreinte du jeton : sert à révoquer ou prolonger cette session-ci. */
   readonly empreinte: Buffer;
@@ -53,7 +54,7 @@ const lireSessionPourRendu = cache((empreinte: Buffer) => depot.lireSession(empr
  * révoquée, session expirée. L'appelant n'a pas à connaître la différence, et
  * l'interface ne doit pas l'afficher.
  */
-export const sessionCourante = cache(async function sessionCourante(): Promise<Personne | null> {
+export const sessionIdentification = cache(async function sessionIdentification(): Promise<Personne | null> {
   const magasin = await cookies();
   const jeton = magasin.get(NOM_COOKIE_SESSION)?.value;
   if (jeton === undefined || jeton === "") return null;
@@ -89,9 +90,17 @@ export const sessionCourante = cache(async function sessionCourante(): Promise<P
     // Une session d'activation est, par construction, une session dont le mot
     // de passe doit encore être choisi.
     activationRequise: ligne.scope === "activation" || ligne.must_change_password === true,
+    mfaObligatoire: ligne.mfa_obligatoire !== false,
     appareil: ligne.device_kind,
     empreinte,
   };
+});
+
+/** Identité autorisée à ouvrir les espaces scolaires et à lancer leurs actions. */
+export const sessionCourante = cache(async function sessionCourante(): Promise<Personne | null> {
+  const personne = await sessionIdentification();
+  if (!personne || personne.activationRequise || (personne.mfaObligatoire && personne.niveauAssurance !== "aal2")) return null;
+  return personne;
 });
 
 /**
@@ -138,6 +147,15 @@ export async function marquerActivite(personne: Personne): Promise<void> {
 const MARGE_RENOUVELLEMENT_MS = 2 * 60 * 1000;
 
 export const jetonAccesDe = cache(async function jetonAccesDe(personne: Personne): Promise<string | null> {
+  if (personne.activationRequise || (personne.mfaObligatoire && personne.niveauAssurance !== "aal2")) return null;
+  return lireJetonAcces(personne);
+});
+
+export async function jetonActivationDe(personne: Personne): Promise<string | null> {
+  return personne.activationRequise ? lireJetonAcces(personne) : null;
+}
+
+const lireJetonAcces = cache(async function lireJetonAcces(personne: Personne): Promise<string | null> {
   const ligne = await lireSessionPourRendu(personne.empreinte);
   if (ligne === null || ligne.provider_tokens_chiffres === null) return null;
 

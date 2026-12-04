@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { FormulaireActivation } from "@/components/site/FormulaireActivation";
 import { MARQUE } from "@/lib/identite-legale";
-import { destinationApresConnexion, sessionCourante } from "@/lib/session-serveur";
+import { destinationApresConnexion, sessionIdentification } from "@/lib/session-serveur";
 
 export const metadata: Metadata = {
   title: "Choisir votre mot de passe",
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function PageActivation() {
-  const personne = await sessionCourante();
+  const personne = await sessionIdentification();
   if (personne === null) redirect("/connexion");
 
   // Un compte déjà activé n'a rien à faire ici.

@@ -46,7 +46,7 @@ async function personneOAuth(hash:string):Promise<Personne|null>{
   if(empreinte.length!==32)return null;
   const l=await depotAuthentification.lireSession(empreinte);
   if(!l||!sessionUtilisable({revokedAt:l.revoked_at?new Date(l.revoked_at):null,idleExpiresAt:new Date(l.idle_expires_at),absoluteExpiresAt:new Date(l.absolute_expires_at)}))return null;
-  const p:Personne={profileId:l.profile_id,organizationId:l.organization_id,prenom:l.prenom,nom:l.nom,organisation:l.organisation,roles:l.roles??[],portee:l.scope,niveauAssurance:l.niveau_assurance,activationRequise:l.must_change_password||l.scope==="activation",appareil:l.device_kind,empreinte};
+  const p:Personne={profileId:l.profile_id,organizationId:l.organization_id,prenom:l.prenom,nom:l.nom,organisation:l.organisation,roles:l.roles??[],portee:l.scope,niveauAssurance:l.niveau_assurance,mfaObligatoire:l.mfa_obligatoire!==false,activationRequise:l.must_change_password||l.scope==="activation",appareil:l.device_kind,empreinte};
   return personneEligible(p)?p:null;
 }
 export async function contexteChatGPT(c:ConfigChatGPT,requete:Request,scope:ScopeChatGPT){

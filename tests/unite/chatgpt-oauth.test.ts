@@ -81,3 +81,10 @@ test("consent form may redirect only to ChatGPT, only on the enabled recipe rout
   assert.equal(cspRetourChatGPT(policy,path,{...env,APP_ENV:"production"}),policy);
   assert.equal(cspRetourChatGPT(policy,path,{...env,AVECSTUDY_CHATGPT_OAUTH:"0"}),policy);
 });
+
+test("une production Vercel ferme les trois points d'entrée même avec les variables de recette", () => {
+  const production = { ...env, VERCEL_ENV: "production" };
+  assert.equal(configChatGPT(production), null);
+  assert.equal(estEchangeChatGPT("/api/chatgpt/token", "POST", new Headers(), production), false);
+  assert.equal(cspRetourChatGPT("form-action 'self'", "/app/integrations/chatgpt/autoriser", production), "form-action 'self'");
+});
