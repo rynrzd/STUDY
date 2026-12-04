@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync, readdirSync } f
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { uri } from '../ui.mjs';
+import { empreinteBanque, lireBanque } from '../banque.mjs';
 const root=new URL('../',import.meta.url),dist=new URL('dist/',root),out=new URL('avecstudy/',dist);
 const endpoint=process.env.AVECSTUDY_PACKAGE_MCP_URL;
 if(!endpoint)throw Error('AVECSTUDY_PACKAGE_MCP_URL requis : URL HTTPS du déploiement plugin vérifié.');
@@ -22,6 +23,8 @@ try{
  const home=await client.callTool({name:'ouvrir_avecstudy',arguments:{}});
  if(home.structuredContent?.message!=='Quelle matière veux-tu réviser ?')throw Error('Accueil déployé non conforme.');
  if(home.structuredContent.connexion_disponible)throw Error('Le package invité exige un déploiement public sans comptes activés. Préparer une configuration OAuth de recette séparée.');
+ const banque=lireBanque();
+ if(!banque.length||home._meta?.catalogue_version!==empreinteBanque(banque))throw Error('La banque déployée diffère du build local ou sa version est absente.');
 }finally{await client.close();}
 rmSync(out,{recursive:true,force:true});mkdirSync(out,{recursive:true});
 for(const p of ['plugin.json','skills','assets','api','server.mjs','ui.mjs','ui.generated.html','banque.mjs','banque.generated.json','revision.mjs','compte.mjs','catalogue.json','package-lock.json','vercel.json'])cpSync(new URL(p,root),new URL(p,out),{recursive:true});

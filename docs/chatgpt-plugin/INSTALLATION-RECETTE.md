@@ -26,9 +26,30 @@ Utiliser le projet existant `avecstudy-chatgpt-preview`, racine `integrations/ch
 AVECSTUDY_PACKAGE_MCP_URL=https://<deployment-plugin-verifie>/mcp npm run package
 ```
 
-Cette commande vérifie par MCP le déploiement, les outils de révision, le texte d’accueil et l’égalité exacte de la carte compilée avec le build local. Elle refuse un ancien déploiement ou une URL non HTTPS et produit `dist/avecstudy-0.2.0.zip` : manifeste, `mcp.json`, skills, logo, serveur, banque générée et composant. Aucun secret ni `node_modules`. Le package invité indique `auth: none` ; il n’annonce pas un OAuth activé. Pour la recette OAuth, utiliser une configuration distincte `mixed`, le client public préenregistré réel et la procédure du README ; ne pas inventer d’identifiant client ou de callback.
+Cette commande vérifie par MCP le déploiement, les outils de révision, le texte d’accueil, la carte compilée et l’empreinte SHA‑256 de la banque générée. Exécuter la commande depuis le commit vérifié avec un arbre de sources propre. Elle produit `dist/avecstudy-0.2.0.zip` avec le manifeste, `mcp.json`, les skills, les logos, le serveur, la banque générée et le composant. Le package invité indique `auth: none`. Pour la recette OAuth, utiliser une configuration distincte `mixed` et le client public préenregistré dans la session de test. Le callback local des fixtures est réservé au harnais.
 
-Installer le package dans un client compatible Agent Plugins, ou l’exposer dans un marketplace local ChatGPT Desktop. La création d’un MCP personnalisé seul ne charge pas les skills. Dans ChatGPT, installer l’ensemble puis choisir Configurer pour l’accueil officiel. Les disponibilités des marketplaces et de l’import varient selon le client ; vérifier ce qui est proposé dans la session réelle.
+## Installer dans ChatGPT
+
+1. Sur ChatGPT Work web, ouvrir **Plugins → + → Add custom MCP server**. Utiliser l’URL HTTPS `/mcp` de la preview dédiée et le mode invité pour vérifier les outils et la carte. Vérifier si AvecStudy existe déjà et réutiliser sa connexion de recette. [Connexion d’un serveur MCP](https://developers.openai.com/api/docs/guides/custom-mcp-server)
+2. Sur ChatGPT Desktop, décompresser l’archive dans un dossier de recette, par exemple `plugins/avecstudy/` sous la racine d’un dépôt de recette. Créer `.agents/plugins/marketplace.json` à la racine de ce dépôt avec l’entrée ci-dessous. Ouvrir ce dépôt dans ChatGPT Desktop, installer AvecStudy depuis **Plugins**, démarrer une conversation et choisir **Configurer** pour tester l’accueil et les deux skills. La disponibilité dépend du client et des permissions du compte. [Marketplace local](https://developers.openai.com/plugins/build/plugins#marketplace-metadata)
+3. Vérifier le commit source dans `CONTENU.json`, puis enregistrer les résultats des parcours ci-dessous. Tester depuis ChatGPT sur un téléphone si le plugin de recette est visible sur le même compte. [Recette officielle](https://developers.openai.com/plugins/deploy/connect-chatgpt)
+
+```json
+{
+  "name": "avecstudy-recette-locale",
+  "interface": { "displayName": "AvecStudy recette locale" },
+  "plugins": [{
+    "name": "avecstudy",
+    "source": { "source": "local", "path": "./plugins/avecstudy" },
+    "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+    "category": "Education & Research"
+  }]
+}
+```
+
+## Lier les comptes fictifs après autorisation
+
+Utiliser une instance AvecStudy de recette et une base contenant uniquement des données fictives. Relever dans ChatGPT le `client_id`, le mode d’enregistrement proposé et le callback exact avant de préparer la configuration. Le fournisseur AvecStudy actuel utilise un client préenregistré, PKCE `S256` et un échange de jeton public (`none`). Il annonce et renvoie `iss` conformément à RFC 9207. La documentation OpenAI indique le callback stable `https://chatgpt.com/connector_platform_oauth_redirect` pour les serveurs et clients éligibles, et un callback propre à la connexion dans les autres cas. La valeur réellement observée dans la session fait foi. `resource` doit correspondre exactement à l’URL MCP installée, alias inclus. Vérifier le consentement, le refus, la durée de vie du jeton et la révocation avant toute demande d’ouverture. [OAuth OpenAI](https://developers.openai.com/plugins/build/auth)
 
 ## Recette native finale à réaliser sur compte de test
 

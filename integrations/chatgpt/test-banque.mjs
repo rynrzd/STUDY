@@ -3,7 +3,7 @@ import { once } from 'node:events';
 import { test } from 'node:test';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
-import { lireBanque, rechercherChapitres, idExercice, enonce } from './banque.mjs';
+import { lireBanque, empreinteBanque, rechercherChapitres, idExercice, enonce } from './banque.mjs';
 import { creerServeur } from './server.mjs';
 const banque=lireBanque();
 test('export réel, identifiants stables, exercices sans corrigé et filtres',()=>{
@@ -35,6 +35,7 @@ test('MCP : banque éditoriale réelle, cours, liste, évaluation et refus',asyn
   t.after(async()=>{await client.close();await new Promise(r=>serveur.close(r))});
   await client.connect(new StreamableHTTPClientTransport(new URL('http://127.0.0.1:'+serveur.address().port+'/mcp')));
   const call=(name,args)=>client.callTool({name,arguments:args});
+  assert.equal((await call('ouvrir_avecstudy',{}))._meta?.catalogue_version,empreinteBanque(banque));
   const recherche=await call('rechercher_chapitres',{requete:'Rotterdam',matiere:'Histoire-géographie',niveau:'premiere',voie:'technologique'});
   assert.equal(recherche.structuredContent.resultats[0].id,'geo-tech-1-rotterdam');
   const cours=await call('consulter_cours',{chapitre_id:'geo-tech-1-rotterdam'});
@@ -46,8 +47,13 @@ test('MCP : banque éditoriale réelle, cours, liste, évaluation et refus',asyn
   assert.ok(indice.structuredContent.indice);assert.equal(indice.structuredContent.reponse,undefined);
   const evaluer=await call('evaluer_reponse',{exercice_id:e.id,reponse:'Aux Pays-Bas'});
   assert.equal(evaluer.structuredContent.statut,'correct');
+  assert.equal(evaluer.structuredContent.explication,undefined);
   const corrige=await call('aider_exercice',{exercice_id:e.id,aide:'corrige'});
   assert.equal(corrige.structuredContent.reponse,'Aux Pays-Bas');
+  const validation=(await call('evaluer_reponse',{exercice_id:e.id,reponse:'Aux Pays-Bas',avec_corrige:true})).structuredContent;
+  assert.equal(validation.statut,'correct');
+  assert.equal(validation.reponse,corrige.structuredContent.reponse);
+  assert.equal(validation.explication,corrige.structuredContent.explication);
   for(const [requete,matiere] of [['pourcentages','Mathématiques'],['puissance','Physique-chimie']]){
     const v=(await call('chercher_exercices',{requete,matiere,limite:3})).structuredContent;
     assert.ok(v.resultats.length,requete);
@@ -56,6 +62,33 @@ test('MCP : banque éditoriale réelle, cours, liste, évaluation et refus',asyn
   }
   const mauvais=(await call('chercher_exercices',{requete:'probabilités',matiere:'Physique-chimie'})).structuredContent;
   assert.equal(mauvais.resultats.length,0);
+  const filtres={requete:'mathématiques',matiere:'Mathématiques',difficulte:'Appliquer'};
+  const rechercheExercices=async args=>(await call('chercher_exercices',{...filtres,...args})).structuredContent;
+  const ensemble=await rechercheExercices({limite:4});
+  const page=await rechercheExercices({limite:2});
+  const suivante=await rechercheExercices({limite:2,curseur:page.prochain_curseur});
+  assert.equal(page.prochain_curseur,2);
+  assert.equal(page.total,suivante.total);
+  assert.deepEqual([...page.resultats,...suivante.resultats],ensemble.resultats);
+  assert.equal(new Set(ensemble.resultats.map(e=>e.id)).size,4);
+  assert.ok(ensemble.resultats.every(e=>e.difficulte==='Appliquer'&&!('correction' in e)));
+  const fin=await rechercheExercices({curseur:page.total});
+  assert.deepEqual(fin.resultats,[]);
+  assert.equal(fin.prochain_curseur,null);
   const refus=await call('consulter_cours',{chapitre_id:'classe-privee-fictive'});
   assert.ok(refus.isError);
+  assert.ok((await call('aider_exercice',{exercice_id:'mathematiques--probabilites',aide:'indice'})).isError);
+  const qcm=banque.flatMap(c=>c.exercices.filter(e=>e.type==='qcm').map(e=>({id:idExercice(c,e),e})));
+  for(let i=0;i<qcm.length;i+=8){
+    await Promise.all(qcm.slice(i,i+8).map(async ({id,e})=>{
+      const bonne=e.choix[e.bonneReponse];
+      const mauvaise=e.choix.find(v=>v!==bonne);
+      const [correct,incorrect]=await Promise.all([bonne,mauvaise].map(reponse=>call('evaluer_reponse',{exercice_id:id,reponse})));
+      assert.equal(correct.structuredContent.statut,'correct',id);
+      assert.equal(incorrect.structuredContent.statut,'incorrect',id);
+      assert.equal(correct.structuredContent.reponse,undefined,id);
+      assert.equal(incorrect.structuredContent.explication,undefined,id);
+    }));
+  }
+  t.diagnostic(`${qcm.length} QCM contrôlés avec une réponse correcte et une réponse incorrecte`);
 });

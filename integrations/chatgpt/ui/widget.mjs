@@ -124,12 +124,11 @@ function render(data) {
         done=true;
       }else{
         if(x.origine==='scolaire')throw Error('Connecte ton compte pour valider cet exercice scolaire.');
-        r=await call('evaluer_reponse',{exercice_id:x.id,reponse:answer});
+        r=await call('evaluer_reponse',{exercice_id:x.id,reponse:answer,avec_corrige:true});
       }
       feedback.replaceChildren(node('strong',({correct:'Bonne réponse !',incorrect:'Pas encore, reprenons ensemble.',non_evaluable:'Compare ton raisonnement au corrigé.'})[r.statut]??'Vérifie ta réponse.'));
       if(r.synchronise)feedback.append(node('p','Tentative enregistrée dans AvecStudy.'));
-      if(r.explication)feedback.append(node('p',r.explication));
-      else if(x.origine!=='scolaire'){const c=await call('aider_exercice',{exercice_id:x.id,aide:'corrige'});feedback.append(node('p',[c.reponse,c.explication].filter(Boolean).join(' — ')));}
+      if(r.explication)feedback.append(node('p',[r.reponse,r.explication].filter(Boolean).join(' — ')));
       if(done)validate.dataset.saved='true';
       validate.textContent=done?'Enregistré':validate.textContent;
     }catch(err){feedback.textContent=err.message;}finally{busy=false;validate.disabled=done;}

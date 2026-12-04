@@ -6,8 +6,9 @@ import catalogue from '../catalogue.json' with { type: 'json' };
 import { accueil, demarrer, poursuivre } from '../revision.mjs';
 import { uri, html } from '../ui.mjs';
 import { configCompte, bearer, authChallenge, security, appelerCompte } from '../compte.mjs';
-import { lireBanque, rechercherChapitres, idExercice, fiche, enonce, cours } from '../banque.mjs';
+import { lireBanque, empreinteBanque, rechercherChapitres, idExercice, fiche, enonce, cours } from '../banque.mjs';
 const banque = lireBanque();
+const catalogueVersion = empreinteBanque(banque);
 const chapitresParId = new Map(banque.map(c=>[c.id,c]));
 const exercicesBanque = new Map(banque.flatMap(c=>c.exercices.map(e=>[idExercice(c,e),{c,e}])));
 const source = 'https://avecstudy.fr/';
@@ -46,13 +47,23 @@ const filtresBanque = {
   serie:z.string().trim().min(1).max(20).optional(),
 };
 const difficulteBanque=z.enum(['Découvrir','Appliquer','Approfondir']);
+const curseurExercices=z.number().int().min(0).max(10000).default(0);
 function rechercher(requete,limite,filtres={}) {
   if(!banque.length) return rechercherDemo(requete,limite);
-  const r=rechercherChapitres(banque,{requete,...filtres,limite:20});
-  const groupes=r.resultats.map(c=>c.exercices.filter(e=>!filtres.difficulte||e.niveau===filtres.difficulte).map(e=>enonce(c,e)));
+  const {curseur=0,difficulte,...criteres}=filtres;
+  const r=rechercherChapitres(banque,{requete,...criteres,limite:banque.length});
+  const groupes=r.resultats.map(chapitre=>({chapitre,exercices:difficulte
+    ? chapitre.exercices.filter(e=>e.niveau===difficulte) : chapitre.exercices}));
+  const total=groupes.reduce((n,g)=>n+g.exercices.length,0);
+  const profondeur=groupes.reduce((n,g)=>Math.max(n,g.exercices.length),0);
   const resultats=[];
-  for(let i=0;i<Math.max(0,...groupes.map(g=>g.length))&&resultats.length<limite;i++){
-    for(const g of groupes){if(g[i])resultats.push(g[i]);if(resultats.length>=limite)break;}
+  let position=0;
+  for(let i=0;i<profondeur&&resultats.length<limite;i++){
+    for(const {chapitre,exercices} of groupes){
+      const exercice=exercices[i];
+      if(exercice&&position++>=curseur)resultats.push(enonce(chapitre,exercice));
+      if(resultats.length===limite)break;
+    }
   }
   // Preserve the explicitly labelled historical exercises for notions absent
   // from the editorial bank, never pretending their level is verified.
@@ -66,7 +77,9 @@ function rechercher(requete,limite,filtres={}) {
     }).slice(0,limite);
     if(alternatifs.length)return {resultats:alternatifs,catalogue:'demonstration',niveau_verifie:false,message:'Exercices publics de démonstration : notion absente de la banque éditoriale actuelle ; niveau et filière non vérifiés.'};
   }
-  return {resultats,catalogue:'editorial',niveau_verifie:!!filtres.niveau,...(!resultats.length?{message:'Aucun exercice correspondant dans la banque éditoriale.'}:{})};
+  const suivant=curseur+resultats.length;
+  return {resultats,catalogue:'editorial',niveau_verifie:!!filtres.niveau,total,prochain_curseur:suivant<total?suivant:null,
+    ...(!resultats.length?{message:total?'Fin des résultats.':'Aucun exercice correspondant dans la banque éditoriale.'}:{})};
 }
 function nombre(s) {
   const v = s.trim().replaceAll(',', '.');
@@ -115,7 +128,7 @@ function construire(token) {
   serveur.registerTool('ouvrir_avecstudy', {
     title:'Réviser avec AvecStudy',description:'Accueil immédiat : Quelle matière veux-tu réviser ? Propose les matières du catalogue adaptées aux filtres connus. Aucune connexion requise.',
     inputSchema:{...filtresBanque},annotations:lecture,_meta:interfaceMeta,
-  },args=>sortiePersonnalisee({...accueil(banque,args),connexion_disponible:!!compte}));
+  },async args=>({...(await sortiePersonnalisee(accueil(banque,args))),_meta:{catalogue_version:catalogueVersion}}));
   serveur.registerTool('demarrer_revision', {
     title:'Commencer un exercice',description:'Affiche directement un exercice réel correspondant à la matière ou notion demandée. Utiliser les préférences déjà connues ; ne pas reposer de question. Aucun corrigé ni enregistrement.',
     inputSchema:{requete:z.string().trim().min(1).max(120),...filtresBanque,difficulte:difficulteBanque.optional(),exclus:z.array(id).max(100).default([])},annotations:lecture,_meta:interfaceMeta,
@@ -149,8 +162,8 @@ function construire(token) {
   });
   serveur.registerTool('chercher_exercices', {
     title: 'Chercher des exercices AvecStudy',
-    description: 'Cherche dans les exercices publics du lycée par matière ou notion. Retourne des énoncés sans révéler les réponses. Ne cherche pas dans les comptes ou les classes.',
-    inputSchema: { requete: z.string().trim().min(1).max(120), limite: z.number().int().min(1).max(5).default(3), ...filtresBanque, difficulte:difficulteBanque.optional() },
+    description: 'Cherche des énoncés publics sans réponses. Pour la page suivante, reprendre prochain_curseur avec les mêmes filtres et requête. Aucun accès aux classes.',
+    inputSchema: { requete: z.string().trim().min(1).max(120), limite: z.number().int().min(1).max(5).default(3), curseur:curseurExercices, ...filtresBanque, difficulte:difficulteBanque.optional() },
     annotations: lecture, _meta:interfaceMeta,
   }, ({ requete, limite, ...filtres }) => {
     return sortiePersonnalisee(rechercher(requete, limite, filtres));
@@ -163,7 +176,7 @@ function construire(token) {
   }, ({ exercice_id, aide }) => {
     const editorial=exercicesBanque.get(exercice_id);
     if(editorial){const {c,e}=editorial;return sortie({id:exercice_id,titre:c.titre,source:c.source,...(aide==='indice'?{indice:e.indice}:{...(e.type==='qcm'?{reponse:e.choix[e.bonneReponse]}:{}),explication:e.correction})});}
-    const x = index.get(exercice_id);
+    const x = banque.length ? undefined : index.get(exercice_id);
     if (!x) return { ...sortie({ message: 'Exercice introuvable dans le catalogue public.' }), isError: true };
     return sortie({ id: x.id, titre: x.titre, source, ...(aide === 'indice' ? { indice: x.indice }
       : { reponse: x.reponse, explication: x.explication }) });
@@ -179,18 +192,19 @@ function construire(token) {
   });
   serveur.registerTool('evaluer_reponse', {
     title:'Vérifier une réponse à un exercice public',
-    description:'Évalue une tentative explicite sur un QCM, un calcul ou un ordre de mots. Ne donne pas le corrigé et ne stocke aucune réponse. Fournir l’unité séparément si nécessaire.',
-    inputSchema:{exercice_id:id,reponse:z.string().trim().min(1).max(500),unite:z.string().trim().max(20).optional()},
+    description:'Évalue une tentative explicite sans la stocker. Corrigé uniquement avec avec_corrige=true après validation de la réponse. Fournir l’unité séparément si nécessaire.',
+    inputSchema:{exercice_id:id,reponse:z.string().trim().min(1).max(500),unite:z.string().trim().max(20).optional(),avec_corrige:z.boolean().default(false)},
     annotations:lecture,_meta:{...noauth,ui:{visibility:['model','app']},'openai/widgetAccessible':true},
-  }, ({exercice_id,reponse,unite})=>{
+  }, ({exercice_id,reponse,unite,avec_corrige})=>{
     const editorial=exercicesBanque.get(exercice_id);
     if(editorial){const {e}=editorial;
-      const resultat=e.type==='qcm'?evaluer({format:'choix',choix:e.choix,reponse:e.choix[e.bonneReponse]},reponse,unite):{statut:'non_evaluable'};
-      return sortie({id:exercice_id,...resultat});
+      const attendue=e.type==='qcm'?e.choix[e.bonneReponse]:undefined;
+      const resultat=attendue===undefined?{statut:'non_evaluable'}:evaluer({format:'choix',choix:e.choix,reponse:attendue},reponse,unite);
+      return sortie({id:exercice_id,...resultat,...(avec_corrige?{reponse:attendue,explication:e.correction}:{})});
     }
-    const x=index.get(exercice_id);
+    const x=banque.length ? undefined : index.get(exercice_id);
     if (!x) return {...sortie({message:'Exercice public introuvable.'}),isError:true};
-    return sortie({id:x.id,...evaluer(x,reponse,unite)});
+    return sortie({id:x.id,...evaluer(x,reponse,unite),...(avec_corrige?{reponse:x.reponse,explication:x.explication}:{})});
   });
   if(banque.length){
     serveur.registerTool('rechercher_chapitres',{

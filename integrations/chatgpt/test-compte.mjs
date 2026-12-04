@@ -5,6 +5,7 @@ const env={AVECSTUDY_ENV:'recette',AVECSTUDY_COMPTE_ACTIVE:'1',AVECSTUDY_OAUTH_R
 const c=configCompte(env), token='a'.repeat(43);
 test('resource metadata, scope and disabled production',()=>{
   assert.equal(configCompte({...env,AVECSTUDY_ENV:'production'}),null);
+  assert.equal(configCompte({...env,VERCEL_ENV:'production'}),null);
   assert.throws(()=>configCompte({...env,AVECSTUDY_OAUTH_ISSUER:'https://avecstudy.fr'}));
   assert.equal(protectedMetadata(c).resource,env.AVECSTUDY_OAUTH_RESOURCE);
   assert.deepEqual(security('revision:read revision:write').securitySchemes[0].scopes,['revision:read','revision:write']);
