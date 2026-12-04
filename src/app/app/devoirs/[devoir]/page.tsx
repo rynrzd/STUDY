@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { RemiseCopie } from "@/components/eleve/RemiseCopie";
+import { CaseFaite } from "@/components/app/CaseFaite";
 import { ApercuDevoirEleve } from "@/components/devoirs/ApercuDevoirEleve";
 import { correctionCommune, devoir as lireDevoir, maRemise } from "@/lib/devoirs";
 import { coursDeLEleve } from "@/lib/espace-eleve";
 import { instantLisible, jourLisible } from "@/lib/horodatage";
 import { pagePrivee } from "@/lib/metadonnees";
+import { travauxFaits } from "@/lib/parcours-eleve";
 import { jetonAccesDe, sessionCourante } from "@/lib/session-serveur";
 
 export const metadata: Metadata = pagePrivee({
@@ -57,13 +59,14 @@ export default async function PageDevoirEleve({
     notFound();
   }
 
-  const [cours, remise, commune] = await Promise.all([
+  const [cours, remise, commune, faits] = await Promise.all([
     coursDeLEleve(jeton),
     maRemise(jeton, identifiant),
     // Rend `null` avant publication : la politique RLS ne descend une
     // correction commune que publiée. L'élève n'apprend donc même pas qu'une
     // correction est en cours d'écriture.
     correctionCommune(jeton, identifiant),
+    travauxFaits(jeton, identifiant),
   ]);
   const coursDuDevoir = cours.find((unCours) => unCours.id === leDevoir.cours) ?? null;
   if (!coursDuDevoir) notFound();
@@ -94,6 +97,10 @@ export default async function PageDevoirEleve({
         codeEtat={remise?.etat ?? "non_commence"}
         echeancePassee={echu && leDevoir.etat === "publie_en_retard"}
       />
+
+      <div className="mt-4 print:hidden">
+        <CaseFaite devoir={identifiant} fait={faits.has(identifiant)} libelle={leDevoir.titre} />
+      </div>
 
       <section className="mt-7 rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-5 print:hidden sm:p-6" aria-labelledby="parcours-devoir-banque">
         <p className="m-0 text-xs font-bold uppercase tracking-wider text-[color:var(--color-accent)]">Pour réussir ce devoir</p>
