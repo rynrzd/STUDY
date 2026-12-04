@@ -81,50 +81,52 @@ export async function scenarioContraste({ navigateur, base, terrain, verifier })
       //
       // Chaque écran est donc mesuré pour lui-même. Celui qui n'a pas répondu
       // est compté en échec, nommément, et les autres sont mesurés quand même.
-      let resultat;
+      const resultats = [];
       try {
         await exigerPage(page, base, adresse, {});
-        resultat = await page.evaluate(sondeContraste);
+        for (const scheme of ["light", "dark"]) {
+          await page.emulateMedia({ colorScheme: scheme });
+          resultats.push([scheme, await page.evaluate(sondeContraste)]);
+        }
       } catch (erreur) {
         echecs += 1;
         verifier(false, `CONTRASTE_01 — ${adresse} n a pas repondu`, erreur.message.split("\n")[0]);
         continue;
       }
 
-      mesures += resultat.mesures;
+      for (const [scheme, resultat] of resultats) {
+        const ecran = `${adresse} (${scheme})`;
+        mesures += resultat.mesures;
 
-      if (resultat.mesures < PLANCHER) {
-        echecs += 1;
-        verifier(
-          false,
-          `CONTRASTE_01 — ${adresse} n a pas ete rendu en entier`,
-          `${resultat.mesures} element(s)`,
-        );
-        continue;
-      }
+        if (resultat.mesures < PLANCHER) {
+          echecs += 1;
+          verifier(false, `CONTRASTE_01 — ${ecran} n a pas ete rendu en entier`, `${resultat.mesures} element(s)`);
+          continue;
+        }
 
-      if (resultat.fautes.length === 0) {
-        verifier(true, `CONTRASTE_01 — ${adresse}`, `${resultat.mesures} element(s) mesure(s)`);
-        continue;
-      }
+        if (resultat.fautes.length === 0) {
+          verifier(true, `CONTRASTE_01 — ${ecran}`, `${resultat.mesures} element(s) mesure(s)`);
+          continue;
+        }
 
-      echecs += resultat.fautes.length;
-      for (const faute of resultat.fautes.slice(0, 5)) {
-        verifier(
-          false,
-          `CONTRASTE_01 — ${adresse} : ${faute.mesure}:1 < ${faute.exige}:1`,
-          `${faute.genre} ${faute.ou} — ${faute.avant} sur ${faute.arriere}` +
-            (faute.extrait ? ` « ${faute.extrait} »` : ""),
-        );
-      }
-      if (resultat.fautes.length > 5) {
-        console.log(`       (+${resultat.fautes.length - 5} autre(s) sur ${adresse})`);
+        echecs += resultat.fautes.length;
+        for (const faute of resultat.fautes.slice(0, 5)) {
+          verifier(
+            false,
+            `CONTRASTE_01 — ${ecran} : ${faute.mesure}:1 < ${faute.exige}:1`,
+            `${faute.genre} ${faute.ou} — ${faute.avant} sur ${faute.arriere}` +
+              (faute.extrait ? ` « ${faute.extrait} »` : ""),
+          );
+        }
+        if (resultat.fautes.length > 5) {
+          console.log(`       (+${resultat.fautes.length - 5} autre(s) sur ${ecran})`);
+        }
       }
     }
 
     verifier(
       echecs === 0,
-      "CONTRASTE_01 — les ecrans connectes tiennent WCAG 2.2 AA",
+      "CONTRASTE_01 — les mesures de contraste des ecrans connectes atteignent les seuils WCAG 2.2 AA",
       `${mesures} element(s) mesure(s), ${echecs} echec(s)`,
     );
   } finally {

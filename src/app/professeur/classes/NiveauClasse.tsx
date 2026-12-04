@@ -14,7 +14,7 @@ export function NiveauClasse({ classe, libelle, actuel, responsable }: {
     {responsable ? <form action={action} className="mt-4 flex flex-wrap items-end gap-2">
       <input type="hidden" name="classe" value={classe} />
       <label className="min-w-[170px] flex-1 text-sm font-bold">Niveau actuel
-        <select className="champ mt-1.5 w-full bg-white" name="niveau" defaultValue={actuel ?? ""} required><option value="" disabled>Choisir</option><option value="seconde">Seconde</option><option value="premiere">Première</option><option value="terminale">Terminale</option></select>
+        <select className="champ mt-1.5 w-full bg-[color:var(--color-surface)]" name="niveau" defaultValue={actuel ?? ""} required><option value="" disabled>Choisir</option><option value="seconde">Seconde</option><option value="premiere">Première</option><option value="terminale">Terminale</option></select>
       </label>
       <button className="bouton bouton-primaire" disabled={attente}>{attente ? "Enregistrement…" : "Mettre à jour"}</button>
       {etat.message ? <p role={etat.ok ? "status" : "alert"} className="m-0 w-full text-sm text-[#78435c]">{etat.message}</p> : null}

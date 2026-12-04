@@ -84,7 +84,7 @@ function Case({ n, titre, texte, children }: { n: number; titre: string; texte: 
   return (
     <section aria-labelledby={`case-${n}`}>
       <div className="mb-4 flex items-start gap-3">
-        <span className="grid h-9 w-9 shrink-0 place-items-center bg-[color:var(--color-accent)] font-extrabold text-white">{n}</span>
+        <span className="grid h-9 w-9 shrink-0 place-items-center bg-[color:var(--color-accent)] font-extrabold text-[color:var(--color-sur-accent)]">{n}</span>
         <div>
           <h2 id={`case-${n}`} className="m-0 text-[1.0625rem] font-extrabold">
             {titre}

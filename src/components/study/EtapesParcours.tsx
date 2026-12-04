@@ -19,7 +19,7 @@ export function EtapesParcours({
           return (
             <li key={`${index}-${libelle}`} aria-current={courante ? "step" : undefined} className="min-w-0">
               <div className="flex items-center gap-2">
-                <span aria-hidden="true" className={`grid size-8 shrink-0 place-items-center rounded-full text-sm font-bold ${courante ? "bg-[color:var(--color-accent)] text-white" : faite ? "bg-[color:var(--color-rose-clair)] text-[color:var(--color-accent)]" : "border border-[color:var(--color-bordure)] bg-white text-[color:var(--color-encre-faible)]"}`}>
+                <span aria-hidden="true" className={`grid size-8 shrink-0 place-items-center rounded-full text-sm font-bold ${courante ? "bg-[color:var(--color-accent)] text-[color:var(--color-sur-accent)]" : faite ? "bg-[color:var(--color-rose-clair)] text-[color:var(--color-accent)]" : "border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] text-[color:var(--color-encre-faible)]"}`}>
                   {faite ? "✓" : index + 1}
                 </span>
                 <span className={`hidden min-w-0 text-sm sm:inline ${courante ? "font-bold text-[color:var(--color-accent)]" : "text-[color:var(--color-encre-faible)]"}`}>{libelle}</span>
@@ -50,7 +50,7 @@ export function EtapesParcours({
             }`}
           >
             <span aria-hidden="true" className={`flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-              courante ? "bg-[color:var(--color-accent)] text-white" : faite ? "bg-[color:var(--color-succes-fond)] text-[color:var(--color-succes)]" : "bg-[color:var(--color-survol)]"
+              courante ? "bg-[color:var(--color-accent)] text-[color:var(--color-sur-accent)]" : faite ? "bg-[color:var(--color-succes-fond)] text-[color:var(--color-succes)]" : "bg-[color:var(--color-survol)]"
             }`}>
               {faite ? "✓" : index + 1}
             </span>

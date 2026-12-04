@@ -12,7 +12,7 @@ export default async function ApercuRefonte({ searchParams }: {
   const id = sujet === "histoire" ? "geo-tech-1-rotterdam" : sujet === "francais" ? "francais-1-figures-styles" : "maths-fonctions-affines";
   const ressource = RESSOURCES_BANQUE.find((r) => r.id === id);
   if (!ressource) return null;
-  return <main className="min-h-screen bg-[#faf7f9] px-4 py-8 sm:px-8">
+  return <main id="contenu" tabIndex={-1} className="min-h-screen bg-[color:var(--color-fond)] px-4 py-8 sm:px-8">
     <nav className="mx-auto mb-4 flex max-w-6xl flex-wrap gap-3 text-sm">
       <Link href="/apercu/refonte?sujet=maths">Mathématiques</Link>
       <Link href="/apercu/refonte?sujet=histoire">Histoire-géographie</Link>

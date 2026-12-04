@@ -106,7 +106,7 @@ export default async function PageClasses({
 
         {classes.length > 1 ? <nav aria-label="Changer de classe" className="mt-5 flex gap-2 overflow-x-auto pb-1">
           {classes.map((classe) => <Link key={classe.id} href={`/professeur/classes?classe=${classe.id}`} aria-current={classe.id === choisie.id ? "page" : undefined}
-            className={`inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-sm font-semibold no-underline ${classe.id === choisie.id ? "border-[color:var(--color-accent)] bg-[color:var(--color-accent)] text-white" : "border-[color:var(--color-bordure)] bg-white text-[color:var(--color-encre)]"}`}>{classe.label}</Link>)}
+            className={`inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-sm font-semibold no-underline ${classe.id === choisie.id ? "border-[color:var(--color-accent)] bg-[color:var(--color-accent)] text-[color:var(--color-sur-accent)]" : "border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] text-[color:var(--color-encre)]"}`}>{classe.label}</Link>)}
         </nav> : null}
 
         <div className="mt-6 grid grid-cols-2 gap-3">
@@ -115,7 +115,7 @@ export default async function PageClasses({
             { titre: "Nouvelle séance", href: enseignementUnique ? `/studio?cours=${enseignementUnique.id}#creer-une-seance` : "#enseignements-classe", Icone: BookOpenText },
             { titre: "Ajouter un élève", href: `/professeur/classes/importer?classe=${choisie.id}`, Icone: UserRoundPlus },
             { titre: "Inviter un collègue", href: `/app/classes/${choisie.id}/membres#code`, Icone: Mail },
-          ].map(({ titre, href, Icone }) => <Link key={titre} href={href} className="flex min-h-28 min-w-0 flex-col items-start justify-between rounded-2xl border border-[color:var(--color-bordure)] bg-white p-4 text-[color:var(--color-encre)] no-underline shadow-sm transition-colors hover:border-[color:var(--color-accent)] hover:bg-[color:var(--color-rose-clair)]">
+          ].map(({ titre, href, Icone }) => <Link key={titre} href={href} className="flex min-h-28 min-w-0 flex-col items-start justify-between rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-4 text-[color:var(--color-encre)] no-underline shadow-sm transition-colors hover:border-[color:var(--color-accent)] hover:bg-[color:var(--color-rose-clair)]">
             <Icone size={23} className="text-[color:var(--color-accent)]" aria-hidden="true" />
             <span className="text-sm font-bold leading-snug">{titre}</span>
           </Link>)}
@@ -124,7 +124,7 @@ export default async function PageClasses({
         <div className="mt-5 rounded-2xl bg-[color:var(--color-rose-clair)] p-4">
           <p className="m-0 text-base font-bold">Ta classe en un coup d’œil</p>
           <p className="mb-0 mt-2 text-sm">{eleves.length} élèves · {choisie.enseignements.length} matière{choisie.enseignements.length > 1 ? "s" : ""} enseignée{choisie.enseignements.length > 1 ? "s" : ""}</p>
-          <Link href={`/app/classes/${choisie.id}/membres`} className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[color:var(--color-accent)] px-3 text-sm font-semibold text-white no-underline">Voir les élèves et les invitations</Link>
+          <Link href={`/app/classes/${choisie.id}/membres`} className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[color:var(--color-accent)] px-3 text-sm font-semibold text-[color:var(--color-sur-accent)] no-underline">Voir les élèves et les invitations</Link>
         </div>
       </section>
 

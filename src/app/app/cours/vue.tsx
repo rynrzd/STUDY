@@ -46,7 +46,7 @@ export function VueCours({ classes, filtre, visibles, listeAteliers }: {
                 key={id || "toutes"}
                 href={id ? `/app/cours?classe=${id}` : "/app/cours"}
                 aria-current={actif ? "page" : undefined}
-                className={`inline-flex min-h-[40px] items-center rounded-full border px-4 text-[0.9375rem] font-bold no-underline ${actif ? "border-[color:var(--color-accent)] bg-[color:var(--color-accent)] text-white" : "border-[color:var(--color-bordure-forte)] bg-[color:var(--color-surface)] text-[color:var(--color-encre)]"}`}
+                className={`inline-flex min-h-[40px] items-center rounded-full border px-4 text-[0.9375rem] font-bold no-underline ${actif ? "border-[color:var(--color-accent)] bg-[color:var(--color-accent)] text-[color:var(--color-sur-accent)]" : "border-[color:var(--color-bordure-forte)] bg-[color:var(--color-surface)] text-[color:var(--color-encre)]"}`}
               >
                 {libelle}
               </Link>

@@ -55,7 +55,7 @@ const MODELES = {
     encadre: "bg-[color:var(--color-rose-clair)] rounded-[var(--radius-carte)] p-6",
   },
   synthese: {
-    police: "var(--font-texte)", titre: "bg-[color:var(--color-accent-fonce)] text-white p-5 text-3xl",
+    police: "var(--font-texte)", titre: "bg-[color:var(--color-accent-fonce)] text-[color:var(--color-sur-accent)] p-5 text-3xl",
     sousTitre: "border-b border-[color:var(--color-rose-decor)] pb-2 text-xl",
     espace: "space-y-5", encadre: "border-y border-[color:var(--color-rose-decor)] py-3",
   },
