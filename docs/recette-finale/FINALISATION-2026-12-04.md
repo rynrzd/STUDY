@@ -27,6 +27,23 @@ La recette Auth/Storage complète de cette reprise n’est **pas certifiée par 
 
 La première exécution unitaire dans le sandbox échouait sur les processus enfants et ne donnait que des résultats par fichier. Le rejeu avec le runner Node réel hors de cette restriction a effectivement exécuté les 12 312 tests. Aucune assertion n'a été modifiée pour ce problème d'environnement.
 
+## Correctifs supplémentaires révélés par le premier rejeu connecté
+
+Le journal du run [47316364353](https://github.com/rynrzd/STUDY/actions/runs/47316364353/job/144984356547), interrompu par la publication documentaire suivante, a été relu. Il ne vaut pas une recette réussie. Les contrôles auparavant inaccessibles ont révélé les anomalies suivantes :
+
+| Anomalie | Cause / correction | Preuve et portée |
+|---|---|---|
+| Plusieurs formulaires de leçon visibles | Le clic sur le conteneur de choix ouvrait un mode, puis un deuxième raccourci de chapitre. Les scénarios ciblent maintenant `#creer-une-seance` dans le cours explicitement choisi. Le chapitre sélectionné est aussi vérifié en base. | `9726d6b` ; les sélecteurs génériques ambigus restent refusés. |
+| Téléchargements 307 ou faux 200 de connexion | APIRequestContext ne transmet pas le cookie Secure loopback comme Chromium. Les lectures passent par fetch depuis la page, avec cookie réel, redirection manuelle et vérification de l’origine. Aucun refus 404 n’est converti en succès ; la correction commune publiée vérifie aussi les octets exacts. | 16 régressions du harnais, dont cookie Secure, octets binaires exacts, redirection anonyme et refus 404/hors origine. |
+| Notifications absentes après publication/correction | La lecture V6 n’appelait plus le RPC de rattrapage. Réemploi ciblé du correctif de #107 sur l’accueil et la page Notifications, avec le jeton de l’élève et ses RLS. | `93d0b31` ; trois tests de transport vérifient ordre RPC/lecture, filtres, jeton utilisateur et maintien de la lecture si le rattrapage est refusé. |
+| Case « fait » inaccessible pour revenir en arrière | L’action supprime le devoir des priorités. La fiche du devoir affiche désormais sa case personnelle et charge son état exact, même au-delà de 500 autres devoirs faits. | `66aee98`, correctif compatible repris de #107 ; assertions SQL et accès croisés conservés. |
+| Soumission de correction sans état d’attente | Les boutons de correction restaient actifs pendant la Server Action. Ils sont désactivés pendant `useActionState` ; le cycle de rendu devient observable et les doubles envois sont bloqués. | `c067c80` ; publication/remise et preuves en base à réceptionner dans le run final. |
+| Marqueurs de notifications/modération périmés et bouton papier ambigu | Parcours vers les vrais onglets et le bouton de la ligne du bon élève ; contrôles métier inchangés. | `9726d6b`, réemploi du harnais correspondant de #107 sans modifier sa branche. |
+
+**12 315 tests unitaires**, typecheck, lint, contrôle client et **16 régressions de harnais** passent sur les sources de `9726d6b`. Le build de production local passe également. La recette connectée finale est contrôlée séparément. Les 31 tests navigateur, 120 contrôles UI, 422 SQL/RLS et six budgets du premier lot restent des preuves de ce premier lot ; ils ne sont pas automatiquement attribués aux nouveaux correctifs applicatifs.
+
+[Régressions HTTP et actions](preuves/finalisation-2026-12-04/attente-actions-2.txt). Les emprunts à #107 sont limités aux défauts effectivement reproduits ; aucune fusion de branche ni intégration de #108 n’a eu lieu.
+
 ## Pile locale
 
 Le driver Docker `vfs` saturait le disque en matérialisant les 28 couches de `public.ecr.aws/supabase/postgres:17.12.0.006`. L'image a été exportée avec crane 0.20.7 pour linux/amd64, puis rechargée avec une seule couche. Rootfs : 1 179 492 352 octets, SHA-256 `9dcfb17c51944121fa8ffeba76fddee99dd9326f0922c69251a52221694e5398`. La configuration d'exécution originale est conservée. Aucun registre, daemon ou réglage global de sécurité n'est modifié. Les deux archives temporaires créées ici sont supprimées après chargement ; aucun volume de données n'est supprimé.
