@@ -150,7 +150,7 @@ try{
  assert.equal((await sql.query("update study_plugin.oauth_tokens set expires_at=now()-interval '1 second' where hash=$1",[empreinteOAuth(lecture)])).rowCount,1);
  ok('jeton OAuth expiré refusé, autre jeton de la session encore valide',(await api('profil',lecture)).status===401&&(await api('profil',token)).status===200);
  assert.equal((await api('profil',tokenAutre)).status,200);
- assert.equal((await sql.query("update study.sessions set idle_expires_at=now()-interval '1 second' where token_sha256=decode($1,'hex')",[empreinteOAuth(autre.siteSession)])).rowCount,1);
+ assert.equal((await sql.query("update study_prive.sessions set idle_expires_at=now()-interval '1 second' where token_sha256=decode($1,'hex')",[empreinteOAuth(autre.siteSession)])).rowCount,1);
  ok('session AvecStudy inactive expirée, jeton OAuth encore valide refusé',(await api('profil',tokenAutre)).status===401);
  await sql.query("update study.organization_memberships set account_state='suspendu' where profile_id=$1",[eleve.id]);ok('suspension relue immédiatement',(await api('profil',token)).status===401);
  await sql.query("update study.organization_memberships set account_state='actif' where profile_id=$1",[eleve.id]);
