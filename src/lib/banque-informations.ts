@@ -192,6 +192,8 @@ const indexRecherche = new Map<string, IndexRechercheBanque>();
 
 /** Première sélection ciblée sans confondre les anciennes séries ni les voies. */
 export function ressourcesPour(affectation: AffectationBanque, recherche = ""): RessourceInformation[] {
+  // Le catalogue actuel n'est pas validé pour la voie professionnelle.
+  if (affectation.voie === "professionnelle") return [];
   const mots = termesRechercheBanque(recherche);
   const scores = new Map<string, number>();
   if (recherche.trim() && mots.length === 0) return [];

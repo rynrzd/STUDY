@@ -5,6 +5,10 @@ import { connecter, contexteDe, exigerPage } from "./navigateur.mjs";
 
 // Ne manipule que les documents synthétiques versionnés et le terrain jetable.
 export async function scenarioStudioDocuments({ navigateur, base, terrain, verifier }) {
+  const origine = new URL(base);
+  assert.ok(process.env.APP_ENV === "recette" && process.env.STUDY_ENV_ISOLE === "1" &&
+    origine.protocol === "http:" && ["127.0.0.1", "localhost", "[::1]"].includes(origine.hostname),
+  "captures et import refusés hors de la pile locale isolée");
   const { contexte, page } = await contexteDe(navigateur);
   const dossier = "tests/.tmp/rapports/studio-interface";
   await mkdir(dossier, { recursive: true });
@@ -17,12 +21,22 @@ export async function scenarioStudioDocuments({ navigateur, base, terrain, verif
     compte.motDePasse = session.motDePasse;
     for (const [type, fichier] of [["pdf", "source-trois-pages.pdf"], ["docx", "source-tableau-image.docx"]]) {
       await exigerPage(page, base, "/professeur/studio", { attendu: "/professeur/studio", marqueur: 'input[type="file"]' });
-      await page.screenshot({ path: `${dossier}/${type}-avant.png`, fullPage: true });
+      const secrets = page.locator('input, textarea, select, code, pre, canvas, [data-testid*="invitation"], [data-testid*="code"], a[href*="token="], a[href*="jeton="]');
+      await page.screenshot({ path: `${dossier}/${type}-avant.png`, fullPage: true, mask: [secrets], maskColor: "#29282e" });
       await page.locator('input[type="file"]').setInputFiles(`docs/recette-finale/preuves/studio/${fichier}`);
       await page.waitForURL(/\/professeur\/studio\/[0-9a-f-]{36}/u, { timeout: 120_000 });
       await page.locator("#titre-document").waitFor({ state: "visible", timeout: 180_000 });
+      if (type === "pdf") {
+        const titre = page.locator('[data-testid="studio-manuel-scolaire"]').getByRole("heading", { name: "Partie 3", exact: true });
+        verifier((await titre.locator("..").innerText()).trim() === "Partie 3", "PDF : aucun numéro ajouté au titre dans l'aperçu manuel");
+        await page.screenshot({ path: `${dossier}/pdf-manuel-apres.png`, fullPage: true, mask: [secrets], maskColor: "#29282e" });
+      }
+      const modele = page.getByRole("button", { name: "Fiche de révision", exact: true });
+      await modele.click();
+      verifier(await modele.getAttribute("aria-pressed") === "true", `${type} : modèle de présentation choisi`);
+      await page.waitForFunction(() => document.querySelector('a[href*="/apercu?mode=a4"]')?.getAttribute("aria-disabled") === "false", null, { timeout: 60_000 });
       await page.getByRole("button", { name: "Comparer avant / après" }).click();
-      await page.screenshot({ path: `${dossier}/${type}-apres.png`, fullPage: true });
+      await page.screenshot({ path: `${dossier}/${type}-apres.png`, fullPage: true, mask: [secrets], maskColor: "#29282e" });
       verifier((await page.locator("body").innerText()).includes("12 W pendant 5 s donnent 60 J."), `${type} : texte reconnu visible dans le Studio`);
       await page.getByRole("link", { name: "Aperçu", exact: true }).click();
       const telechargement = page.waitForEvent("download", { timeout: 60_000 });

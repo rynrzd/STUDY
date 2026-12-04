@@ -9,6 +9,15 @@ function chercher(matiere: string, classe: string, requete: string) {
   return ressourcesPour(banque, requete).map((r) => r.id);
 }
 
+test("une classe professionnelle explicite ne reçoit pas des contenus GT non validés pour sa voie", () => {
+  assert.deepEqual(chercher("NSI", "Première professionnelle", "algorithme"), []);
+  assert.deepEqual(chercher("Philosophie", "Terminale professionnelle", "liberté"), []);
+  assert.deepEqual(chercher("Mathématiques", "Seconde professionnelle", "proportion"), []);
+  assert.deepEqual(chercher("NSI", "1re pro", "algorithme"), []);
+  assert.deepEqual(chercher("Philosophie", "Terminale pro", "liberté"), []);
+  assert.ok(chercher("NSI", "Première générale", "algorithme").length > 0);
+});
+
 test("une faute unique dans un mot long retrouve le chapitre sans changer de matière ni de niveau", () => {
   assert.equal(chercher("Histoire-géographie", "1STI2D2", "Roterdam")[0], "geo-tech-1-rotterdam");
   assert.deepEqual(chercher("Mathématiques", "1STI2D2", "Roterdam"), []);
