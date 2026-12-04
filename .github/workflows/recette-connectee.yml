@@ -138,10 +138,11 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - name: Exécuter les corrections NSI et recalculer les modèles SVT
+      - name: Exécuter les corrections NSI et recalculer les modèles SVT et SES
         run: |
           node --conditions=react-server scripts/recette-finale/algorithmes-nsi.mjs
           node --conditions=react-server scripts/recette-finale/calculs-svt.mjs
+          node --conditions=react-server scripts/recette-finale/calculs-ses.mjs
       - name: Audit complet
         run: |
           mkdir -p tests/.tmp/audits

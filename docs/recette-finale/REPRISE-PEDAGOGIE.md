@@ -1,5 +1,15 @@
 # Reprise pédagogique du 3 décembre 2026 — mission #102
 
+## Actualisation du 4 décembre — SES
+
+Le catalogue atteint **1 620 exercices, 87 chapitres à dix, 240 sous dix et 1 650 activités encore nécessaires**. Les **66 ajouts SES** complètent les dix chapitres : marché, socialisation, financement, élasticité, chômage, croissance/productivité, défaillances, monnaie, commerce et mobilité sociale.
+
+Les activités distinguent observation et causalité, stocks et flux, quantités et variations relatives, modèles et situations réelles, tendances statistiques et parcours individuels. Elles comprennent construction de protocoles, critique d'indicateurs, lecture de bilans, tableaux de mobilité, calculs et explications argumentées. Les montants et tableaux sont fictifs et ne sont pas présentés comme des séries empiriques ni comme des recommandations financières.
+
+Le [test initial en échec](preuves/pedagogie-ses-avant.txt) précède [26 contrôles ciblés réussis](preuves/pedagogie-ses-apres.txt), dont préservation historique et filtres disciplinaires. Les [17 recalculs exécutés](preuves/calculs-ses.json) vérifient les données numériques du corpus : équilibres, besoins de financement, dilution, élasticité, chiffre d'affaires, valeur ajoutée, croissance composée, taux, pouvoir d'achat, échanges et mobilité. Le typecheck complet et le lint ciblé terminent sans erreur.
+
+La [référence Éduscol SES](https://eduscol.education.gouv.fr/5838/programmes-et-ressources-en-sciences-economiques-et-sociales-voie-gt), consultée le 4 décembre, est un repère de programme, pas une validation des énoncés. La banque ne couvre pas encore intégralement tous les thèmes, notamment de science politique ; ces dix chapitres et leurs exercices ne justifient pas un score global de 9/10.
+
 ## Actualisation du 4 décembre — SVT et compatibilité
 
 Le bilan courant est de **1 554 exercices, 77 chapitres à dix, 250 sous dix et 1 716 activités manquantes**. Les **69 ajouts SVT** complètent les dix chapitres : cellules, biodiversité, ADN, climats passés, réplication/mitose, immunité adaptative, enzymes, photosynthèse, méiose et évolution. Les activités mobilisent mesures, schémas décrits, contrôles expérimentaux, modèles, interprétation de données et limites de conclusion. Toutes les valeurs de simulation sont annoncées comme telles ; aucune série fictive n'est attribuée à une étude réelle.
