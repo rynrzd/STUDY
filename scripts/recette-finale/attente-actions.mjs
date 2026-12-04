@@ -18,7 +18,10 @@ const serveur = createServer(async (requete, reponse) => {
       reponse.writeHead(307, { location: "/session" }).end();
       return;
     }
-    reponse.writeHead(200, { "content-type": "application/pdf" }).end("%PDF-recette");
+    reponse.writeHead(200, { "content-type": "application/pdf" });
+    reponse.write("%PDF-");
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    reponse.end("recette");
     return;
   }
   if (requete.method === "POST") {
