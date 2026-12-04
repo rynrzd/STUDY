@@ -75,7 +75,10 @@ export const contexteApp = cache(async (): Promise<ContexteApp> => {
 
   const client = clientUtilisateur(jeton);
   type ClasseLue = { classe: string; libelle: string; annee: string; role: ContexteClasse["role"] };
-  const { data, error } = await client.rpc("contexte_navigation").abortSignal(AbortSignal.timeout(4_000));
+  const debut = performance.now();
+  const delaiNavigation = AbortSignal.timeout(4_000);
+  const { data, error } = await client.rpc("contexte_navigation").abortSignal(delaiNavigation);
+  if (error) console.error(JSON.stringify({mesure: "rpc-navigation", code: error.code, delai: delaiNavigation.aborted, ms: Math.round(performance.now()-debut)}));
   let navigation = (data?.[0] ?? null) as { contextes: ClasseLue[]; notifications: number; messages: number; copies_locales: boolean } | null;
   // Pendant un retour arrière ou le rechargement du schéma PostgREST, les
   // clients restent compatibles avec la version antérieure de la base.

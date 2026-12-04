@@ -77,6 +77,10 @@ jobs:
           paliers=(--ci)
           if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then paliers=(); fi
           node scripts/recette-isolee/lancer.mjs -- node --no-warnings --conditions=react-server scripts/recette-multi/usages-scolaires.mjs "${paliers[@]}" | tee tests/.tmp/rapports/usages-scolaires.jsonl
+      - name: Relever les délais de navigation de la pile fictive
+        if: always()
+        run: |
+          rg '"mesure":"rpc-navigation"|"contexte":"lecture_session"' tests/.tmp/serveur-scolaire.log || true
       - name: Nettoyer la pile et la copie sensible
         if: always()
         run: |
