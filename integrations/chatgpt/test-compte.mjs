@@ -93,11 +93,25 @@ test('real MCP transport: anonymous challenge, authenticated read and write, den
     assert.deepEqual(lectureProf.structuredContent.compte.roles,['professeur']);
     const interdit=await prof.callTool({name:'enregistrer_tentative',arguments:{origine:'editorial',chapitre_id:'maths-proportion',exercice_id:'prop-1',client_id:'00000000-0000-4000-8000-000000000003',reponse:'40 %'}});
     assert.equal(interdit.isError,true);assert.equal(writes,1);
-    const tools=await connecte.listTools();assert.equal(tools.tools.find(t=>t.name==='enregistrer_tentative').annotations.readOnlyHint,false);
+    const tools=await connecte.listTools();
+    const write=tools.tools.find(t=>t.name==='enregistrer_tentative');
+    assert.deepEqual(write._meta.ui.visibility,['app']);
+    assert.equal(write._meta['openai/visibility'],'private');
+    assert.equal(tools.tools.find(t=>t.name==='enregistrer_tentative').annotations.readOnlyHint,false);
     assert.equal(JSON.stringify(compte).includes(token),false);
   }finally{
     await Promise.all([anonyme.close(),connecte.close(),prof.close()]);await new Promise(r=>serveur.close(r));
     globalThis.fetch=fetchOriginal;
     for(const [k,v] of Object.entries(ancien))if(v===undefined)delete process.env[k];else process.env[k]=v;
   }
+});
+
+test('budget du serveur borné et renouvelé avec le temps',async()=>{
+  const {budgetRequetes}=await import('./api/mcp.mjs');
+  let now=0;
+  const admettre=budgetRequetes(2,1,()=>now);
+  assert.deepEqual([admettre(),admettre(),admettre()],[true,true,false]);
+  now=999;assert.equal(admettre(),false);
+  now=1000;assert.equal(admettre(),true);
+  now=10000;assert.deepEqual([admettre(),admettre(),admettre()],[true,true,false]);
 });

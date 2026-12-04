@@ -178,7 +178,7 @@ function construire(token) {
       title:'Valider et enregistrer ma réponse',description:'Enregistre uniquement une réponse effectivement donnée et explicitement validée par l’élève. Réutilise le même client_id lors d’une relance. Jamais de tentative fictive.',
       inputSchema:z.strictObject({origine:z.enum(['scolaire','editorial']),client_id:z.string().uuid(),version:z.string().uuid().optional(),chapitre_id:id.optional(),exercice_id:id.optional(),reponse:z.union([schemaReponse,z.string().trim().min(1).max(500)])}),
       annotations:{readOnlyHint:false,destructiveHint:false,idempotentHint:true,openWorldHint:false},
-      _meta:{...security('revision:write'),ui:{visibility:['model','app']},'openai/widgetAccessible':true},
+      _meta:{...security('revision:write'),ui:{visibility:['app']},'openai/visibility':'private','openai/widgetAccessible':true},
     },args=>distant('tentative','revision:write',args));
   }
   serveur.registerTool('revision_invite', {
@@ -252,6 +252,20 @@ function construire(token) {
   return serveur;
 }
 
+// Per-instance ceiling for the public entry point, including anonymous calls.
+export function budgetRequetes(capacite,parSeconde,horloge=()=>performance.now()){
+  let disponible=capacite, precedent=horloge();
+  return ()=>{
+    const maintenant=horloge();
+    disponible=Math.min(capacite,disponible+(maintenant-precedent)*parSeconde/1000);
+    precedent=maintenant;
+    if(disponible<1)return false;
+    disponible-=1;
+    return true;
+  };
+}
+const admettreRequete=budgetRequetes(120,20);
+
 export default async function handler(req, res) {
   const origin = req.headers.origin;
   if (origin !== undefined) {
@@ -260,8 +274,9 @@ export default async function handler(req, res) {
   }
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.writeHead(405, { Allow: 'POST' }).end();
+  if (!admettreRequete()) return res.writeHead(429, {'Retry-After':'1'}).end();
   const serveur = construire(bearer(req));
-  const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
+  const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true, maxRequestBodySize: 128 * 1024 });
   res.on('close', () => { void serveur.close(); });
   try {
     await serveur.connect(transport);
