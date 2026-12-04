@@ -10,6 +10,11 @@ import { soumettre } from "../recette/navigateur.mjs";
 const serveur = createServer(async (requete, reponse) => {
   if (requete.method === "POST") {
     await new Promise((resolve) => setTimeout(resolve, 120));
+    if (requete.url === "/inachevee") {
+      reponse.writeHead(200, { "content-type": "text/plain" });
+      reponse.write("réponse commencée mais jamais terminée");
+      return;
+    }
     if (requete.url === "/navigation") {
       reponse.writeHead(303, { location: "/arrivee" }); reponse.end();
     } else {
@@ -22,6 +27,7 @@ const serveur = createServer(async (requete, reponse) => {
   reponse.end(requete.url === "/arrivee" ? "<main>Navigation réellement reçue</main>" : `<!doctype html>
     <button id="sur-place" onclick="fetch('/action',{method:'POST'}).then(r=>r.json()).then(r=>document.querySelector('output').textContent=r.texte)">Enregistrer</button>
     <output>En attente</output>
+    <button id="inachevee" onclick="fetch('/inachevee',{method:'POST'})">Action interrompue</button>
     <form method="post" action="/navigation"><button id="navigation">Continuer</button></form>`);
 });
 let navigateur;
@@ -46,8 +52,23 @@ try {
       console.log(JSON.stringify({ scenario: selecteur, reussi: false, dureeMs, erreur: erreur.message }));
     }
   }
+  await page.goto(origine);
+  let gardeFou;
+  try {
+    await assert.rejects(Promise.race([
+      soumettre(page, "#inachevee", { delai: 800 }),
+      new Promise((_, reject) => { gardeFou = setTimeout(() => reject(new Error("Garde-fou du test atteint sans délai du harnais")), 3000); }),
+    ]), /réponse.*délai/iu);
+    console.log(JSON.stringify({ scenario: "#inachevee", reussi: true }));
+  } catch (erreur) {
+    echecs += 1;
+    console.log(JSON.stringify({ scenario: "#inachevee", reussi: false, erreur: erreur.message }));
+  } finally {
+    clearTimeout(gardeFou);
+  }
 } finally {
   await navigateur?.close();
+  serveur.closeAllConnections();
   await new Promise((resolve) => serveur.close(resolve));
 }
 process.exitCode = echecs ? 1 : 0;

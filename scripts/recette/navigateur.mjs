@@ -127,7 +127,20 @@ export async function soumettre(page, selecteur, { quitter = null, delai = 30_00
     { timeout: delai }),
     page.click(selecteur),
   ]);
-  const interruption = await reponse.finished();
+  // Les en-têtes peuvent arriver avant un corps RSC qui ne se termine jamais.
+  // Playwright ne borne pas Response.finished() avec le timeout de la page.
+  let attenteCorps;
+  let interruption;
+  try {
+    interruption = await Promise.race([
+      reponse.finished(),
+      new Promise((_, reject) => {
+        attenteCorps = setTimeout(() => reject(new Error("La réponse à l'action n'est pas terminée dans le délai imparti.")), delai);
+      }),
+    ]);
+  } finally {
+    clearTimeout(attenteCorps);
+  }
   if (interruption) throw new Error("La réponse à l'action a été interrompue.");
 
   if (quitter !== null) {

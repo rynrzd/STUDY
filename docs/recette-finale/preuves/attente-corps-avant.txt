@@ -1,0 +1,3 @@
+{"scenario":"#sur-place","reussi":true,"dureeMs":1386}
+{"scenario":"#navigation","reussi":true,"dureeMs":1626}
+{"scenario":"#inachevee","reussi":false,"erreur":"The input did not match the regular expression /réponse.*délai/iu. Input:\n\n'Error: Garde-fou du test atteint sans délai du harnais'\n"}

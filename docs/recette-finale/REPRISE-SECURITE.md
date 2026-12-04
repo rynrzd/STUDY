@@ -1,5 +1,11 @@
 # Reprise #102 — sécurité et recette Auth/Storage
 
+## Reprise du 4 décembre — attente infinie du harnais
+
+La recette sur `1d950ec` avait terminé Auth/Storage, restauration et inscription OTP avant de rester silencieuse sur le terrain jusqu'au timeout global. `68fecbc` ajoute des étapes nommées sans secrets et borne les transports HTTP/SQL. Sa recette complète reste à examiner : ces diagnostics ne prouvent pas encore la cause du blocage.
+
+Un défaut précis du harnais est maintenant reproduit avec Chromium/Edge et un serveur HTTP synthétique : si les en-têtes POST arrivent mais que le corps reste ouvert, `Response.finished()` attend sans limite, indépendamment du timeout Playwright de la page. Le [test avant](preuves/attente-corps-avant.txt) atteint le garde-fou de trois secondes ; le [test après](preuves/attente-corps-apres.txt) vérifie que le harnais refuse la réponse inachevée dans son délai et conserve les deux actions normales. Le timer est libéré sur succès comme sur erreur. Ce correctif rend l'échec observable ; il ne valide pas les parcours qu'une panne applicative pourrait interrompre.
+
 ## Portée
 
 Reprise depuis `90b59473b2c1e2ff9cf36b28369d241b1d19eae9`, dans un clone indépendant de la branche du plugin #103. Aucun accès en écriture au projet Supabase historique. Les contrôles SQL locaux et les tests unitaires ne certifient pas GoTrue, PostgREST ou Storage.
