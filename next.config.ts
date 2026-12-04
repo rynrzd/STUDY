@@ -35,11 +35,9 @@ const productionOnlyHeaders = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  // CSS en ligne dans le <head> : supprime la requête bloquante du premier
-  // affichage (~14 Ko compressés, Tailwind). Mesuré sur la landing :
-  // docs/study-v7-mapping.md, section « Performance ». La CSP autorise déjà
-  // style-src 'unsafe-inline'.
-  experimental: { inlineCss: true, serverActions: { bodySizeLimit: 4_200_000 } },
+  // Les feuilles de style versionnées sont réutilisables par le navigateur
+  // entre les pages. Le HTML et les données de session gardent leurs propres règles.
+  experimental: { serverActions: { bodySizeLimit: 4_200_000 } },
   poweredByHeader: false,
   // Les images distantes ne sont pas autorisees : tout support vient du stockage prive via le BFF.
   images: { remotePatterns: [] },

@@ -1,0 +1,68 @@
+name: Restauration d’un établissement isolé
+on:
+  push:
+    branches: [codex/multi-etablissements-resilience]
+    paths:
+      - ".github/workflows/recette-multi.yml"
+      - "scripts/recette-multi/**"
+      - "scripts/recette-isolee/**"
+      - "scripts/sauvegarde-donnees.mjs"
+      - "supabase/migrations/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: restauration-multi-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  restauration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.5.0
+      - name: Préparer les deux passages locaux
+        run: |
+          mkdir -p tests/.tmp/stack/supabase tests/.tmp/rapports
+          cp scripts/recette-isolee/supabase.toml tests/.tmp/stack/supabase/config.toml
+          cp -r scripts/recette-isolee/templates tests/.tmp/stack/supabase/templates
+          docker network create -o 'com.docker.network.bridge.host_binding_ipv4=127.0.0.1' study-multi-recette
+          cat > tests/.tmp/demarrer-pile.sh <<'SH'
+          set -euo pipefail
+          supabase start --workdir tests/.tmp/stack --network-id study-multi-recette -x realtime,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor > tests/.tmp/multi-start.log 2>&1
+          supabase status --workdir tests/.tmp/stack -o json > tests/.tmp/stack-status.json
+          node scripts/recette-isolee/configurer-ci.mjs
+          node scripts/recette-isolee/lancer.mjs -- node scripts/migrations.mjs --appliquer
+          node scripts/recette-isolee/lancer.mjs -- node scripts/provisionner-buckets.mjs --appliquer
+          SH
+      - name: Capturer l’établissement fictif depuis la pile source
+        run: |
+          bash tests/.tmp/demarrer-pile.sh
+          node scripts/recette-isolee/lancer.mjs -- node scripts/recette-multi/restauration.mjs capturer
+      - name: Détruire la source et installer une cible neuve
+        run: |
+          supabase stop --workdir tests/.tmp/stack --no-backup
+          bash tests/.tmp/demarrer-pile.sh
+      - name: Reprendre les données et vérifier les accès réels
+        run: node scripts/recette-isolee/lancer.mjs -- node scripts/recette-multi/restauration.mjs restaurer
+      - name: Nettoyer la pile et la copie sensible
+        if: always()
+        run: |
+          rm -rf tests/.tmp/coffre-etablissement
+          supabase stop --workdir tests/.tmp/stack --no-backup
+      - name: Publier le rapport sans identités ni secrets
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: restauration-etablissement-${{ github.sha }}
+          path: tests/.tmp/rapports/restauration-etablissement.json

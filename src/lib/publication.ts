@@ -157,6 +157,8 @@ export async function annulerProgrammation(acteur: string, seance: string): Prom
 // l'application la déclenche, la requête est indexée et presque toujours vide.
 const INTERVALLE_BASCULE_MS = 30_000;
 let derniereBascule = 0;
+let basculeEnCours: Promise<number | null> | undefined;
+let dernierEchec = false;
 
 /**
  * Fait passer en « publiée » les séances dont l'heure programmée est venue.
@@ -165,12 +167,20 @@ let derniereBascule = 0;
  */
 export async function publierSeancesEchues(): Promise<number | null> {
   const maintenant = Date.now();
-  if (maintenant - derniereBascule < INTERVALLE_BASCULE_MS) return 0;
-  derniereBascule = maintenant;
-  const { data, error } = await clientExploitation("tache_planifiee").rpc("publier_seances_echues");
-  if (error !== null) {
-    journaliser("bascule", error.code);
+  if (basculeEnCours) return basculeEnCours;
+  if (maintenant - derniereBascule < (dernierEchec ? 2_000 : INTERVALLE_BASCULE_MS)) return dernierEchec ? null : 0;
+  basculeEnCours = Promise.resolve().then(async () => {
+    const { data, error } = await clientExploitation("tache_planifiee").rpc("publier_seances_echues")
+      .abortSignal(AbortSignal.timeout(2_000));
+    if (error !== null) journaliser("bascule", error.code);
+    return error === null && typeof data === "number" ? data : null;
+  }).catch(() => {
+    journaliser("bascule", undefined);
     return null;
-  }
-  return typeof data === "number" ? data : null;
+  }).then((nombre) => {
+    dernierEchec = nombre === null;
+    derniereBascule = Date.now();
+    return nombre;
+  }).finally(() => { basculeEnCours = undefined; });
+  return basculeEnCours;
 }

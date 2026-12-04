@@ -99,6 +99,7 @@ export interface Bilan {
   readonly termines: number;
   readonly refuses: number;
   readonly echoues: number;
+  readonly indisponible: boolean;
   /** Vrai si la file n'était pas vide quand on a rendu la main. */
   readonly reste: boolean;
 }
@@ -124,6 +125,7 @@ export async function drainer(options: { budgetMs?: number; nom?: string } = {})
   let refuses = 0;
   let echoues = 0;
   let reste = false;
+  let indisponible = false;
 
   // On ne démarre un travail que s'il reste de quoi en faire un. La durée
   // mesurée d'une conversion est de l'ordre de 300 ms ; deux secondes de marge
@@ -136,10 +138,11 @@ export async function drainer(options: { budgetMs?: number; nom?: string } = {})
       p_types: [...TYPES_TRAITES],
       p_worker: nom,
       p_bail_secondes: BAIL_SECONDES,
-    });
+    }).abortSignal(AbortSignal.timeout(1_500));
 
     if (error !== null) {
       console.error(JSON.stringify({ niveau: "erreur", contexte: "travaux.prendre", code: error.code }));
+      indisponible = true;
       break;
     }
 
@@ -151,6 +154,7 @@ export async function drainer(options: { budgetMs?: number; nom?: string } = {})
     if (ligne == null || ligne.id == null) break;
     if (!ligne.lease_token) {
       console.error(JSON.stringify({ niveau: "erreur", contexte: "travaux.bail_absent" }));
+      indisponible = true;
       break;
     }
 
@@ -170,14 +174,15 @@ export async function drainer(options: { budgetMs?: number; nom?: string } = {})
         p_job: travail.id,
         p_bail: ligne.lease_token,
         p_motif: `type de travail inconnu : ${travail.kind}`,
-      });
+      }).abortSignal(AbortSignal.timeout(1_500));
       echoues += 1;
       continue;
     }
 
     try {
       const resultat = await gestionnaire(travail);
-      const fin = await client.rpc("travaux_terminer", { p_job: travail.id, p_bail: ligne.lease_token });
+      const fin = await client.rpc("travaux_terminer", { p_job: travail.id, p_bail: ligne.lease_token })
+        .abortSignal(AbortSignal.timeout(1_500));
       if (fin.error !== null || fin.data !== true) throw new Error("Bail expiré ou repris par un autre worker.");
 
       if (resultat.ok) {
@@ -191,10 +196,11 @@ export async function drainer(options: { budgetMs?: number; nom?: string } = {})
           JSON.stringify({ niveau: "info", contexte: "travaux.refus", kind: travail.kind }),
         );
       }
-    } catch (erreur) {
+    } catch {
       echoues += 1;
-      const motif = erreur instanceof Error ? erreur.message : "erreur inconnue";
-      await client.rpc("travaux_echouer", { p_job: travail.id, p_bail: ligne.lease_token, p_motif: motif });
+      const echec = await client.rpc("travaux_echouer", { p_job: travail.id, p_bail: ligne.lease_token, p_motif: "Échec du traitement ou de sa confirmation." })
+        .abortSignal(AbortSignal.timeout(1_500));
+      if (echec.error !== null) indisponible = true;
       console.error(
         JSON.stringify({ niveau: "erreur", contexte: "travaux.execution", kind: travail.kind }),
       );
@@ -205,7 +211,7 @@ export async function drainer(options: { budgetMs?: number; nom?: string } = {})
   // tâche planifiée suivante le prendra, et la supervision voit la file monter.
   if (Date.now() + MARGE_MS >= echeance) reste = true;
 
-  return { pris, termines, refuses, echoues, reste };
+  return { pris, termines, refuses, echoues, reste: reste || indisponible, indisponible };
 }
 
 /**
@@ -221,10 +227,11 @@ export function reveiller(): void {
   const secret = (process.env.CRON_SECRET ?? "").trim();
   if (origine === "" || secret === "") return;
 
-  void fetch(new URL("/api/v1/travaux", origine), {
+  void fetch(new URL("/api/v1/travaux?mode=file", origine), {
     method: "POST",
     headers: { authorization: `Bearer ${secret}` },
     // On ne veut pas de la réponse : seulement que le traitement démarre.
     keepalive: true,
+    signal: AbortSignal.timeout(9_000),
   }).catch(() => undefined);
 }
