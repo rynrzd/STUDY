@@ -29,7 +29,10 @@ test("les nouvelles leçons sont utilisables par les professeurs et leurs élèv
     assert.ok(ressourcesPour(eleve).some((f) => f.id === fiche.id), fiche.id);
     assert.ok(chapitreValidePourDevoir(cours, fiche.id), fiche.id);
     assert.equal(chapitreValidePourDevoir({...cours, matiere:"Mathématiques"}, fiche.id), false);
-    assert.equal(parcoursPourRessource(fiche.id), parcours);
+    const enrichi = parcoursPourRessource(fiche.id);
+    assert.ok(enrichi);
+    assert.deepEqual({ ...enrichi, exercices: parcours.exercices }, parcours);
+    assert.deepEqual(enrichi.exercices.slice(0, parcours.exercices.length), parcours.exercices);
     assert.equal(parcours.exercices.length, 4);
     assert.equal(parcours.parties.length, 2);
     for (const exercice of parcours.exercices) {

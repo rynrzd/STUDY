@@ -1,0 +1,14 @@
+✔ les dix chapitres d'anglais ont dix activités contextualisées et trois difficultés (12.6737ms)
+✔ l'enrichissement conserve les 327 leçons et chaque activité du SHA 90b5947 sans modification (42.0543ms)
+✔ chaque chapitre de mathématiques propose dix activités et les trois difficultés (3.4175ms)
+✔ la banque dépasse trois chapitres dans chacune des 32 matières (63.233ms)
+✔ les nouvelles leçons sont utilisables par les professeurs et leurs élèves (140.9904ms)
+✔ aucune des 32 matières ne possède moins de cinq chapitres (147.6337ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5817.8523
