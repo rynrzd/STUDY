@@ -88,6 +88,6 @@ export const COMPLEMENTS_SNT:readonly ComplementChapitre[]=[
 ["Pourquoi retirer des métadonnées de localisation avant un partage public peut-il être utile ?","Elles peuvent révéler un lieu privé ou un déplacement sans être visibles dans l'image. Le partage doit porter sur les informations voulues.","Examine les données annexes."],
 ["Flouter un visage suffit-il toujours à anonymiser une photo ?","Non : vêtements, lieu, contexte ou autres indices peuvent permettre une identification. Il faut évaluer l'ensemble de la scène et de la légende.","L'identification peut être indirecte."],
 ["Une autorisation pour un journal interne vaut-elle nécessairement pour une publication publique sur un autre site ?","Non : périmètre, finalité et durée doivent être vérifiés. Un nouvel usage peut nécessiter un accord adapté.","Respecte les limites de l'autorisation donnée."],
-["Pourquoi conserver une preuve de licence et sa date de consultation ?","Elle documente les conditions appliquées lors de la réutilisation et facilite la vérification ultérieure de l'origine et des obligations.","La traçabilité accompagne le contenu partagé."],
+["Pourquoi conserver une preuve de licence et sa date de consultation ?","Elle documente les conditions appliquées lors de la réutilisation et facilite la vérification ultérieure de l'origine et des obligations.","La traçabilité accompagne le contenu partagé.","redaction",1],
 ]],
 ];

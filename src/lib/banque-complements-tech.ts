@@ -88,6 +88,6 @@ export const COMPLEMENTS_TECH:readonly ComplementChapitre[]=[
 ["Pourquoi ne changer qu'un élément à la fois lors d'un diagnostic comparatif ?","Cela permet d'attribuer l'effet observé. Plusieurs changements simultanés peuvent masquer la vraie cause.","Rends chaque essai interprétable."],
 ["Un appareil repart après redémarrage. La cause est-elle nécessairement identifiée ?","Non : le redémarrage peut seulement effacer un état temporaire. Il faut conserver traces et contexte pour comprendre une réapparition.","Distingue rétablissement du service et diagnostic."],
 ["Pourquoi vérifier le fonctionnement après remontage plutôt que s'arrêter au remplacement d'une pièce ?","Une connexion oubliée ou un défaut de montage peut persister. L'essai valide la réparation dans le système complet.","Contrôle le résultat final du travail."],
-["Comment conserver une fiche de maintenance utile ?","Décrire symptôme, hypothèses, contrôles, cause confirmée, intervention et essai final, avec date et référence du matériel sans données inutiles.","Relie chaque conclusion à une preuve."],
+["Comment conserver une fiche de maintenance utile ?","Décrire symptôme, hypothèses, contrôles, cause confirmée, intervention et essai final, avec date et référence du matériel sans données inutiles.","Relie chaque conclusion à une preuve.","redaction",1],
 ]],
 ];

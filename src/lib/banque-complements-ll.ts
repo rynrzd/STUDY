@@ -89,6 +89,6 @@ export const COMPLEMENTS_LL:readonly ComplementChapitre[]=[
 ["How can renaming a place become an issue of power?","Names can assert authority, commemorate selected histories or displace existing references. Analyse who names, which language is used and whose memory is recognised.","Le nom organise une relation au territoire."],
 ["Does a shared language imply that all speakers share the same history and interests?","No. A language circulates across diverse communities and can be appropriated in different ways. Common language does not erase unequal positions.","Évite une communauté supposée homogène."],
 ["Why should a critical reading avoid replacing one uniform image of a group with another?","Both can erase internal diversity and agency. The aim is to examine situated voices and structures rather than impose a new stereotype.","Rends visibles variations et contradictions."],
-["How can historical context support a reading without replacing textual evidence?","Context explains references and power relations, while words, voice and form show how the work engages them. Neither a context summary nor isolated quotation is sufficient alone.","Articule histoire et analyse de la forme."],
+["How can historical context support a reading without replacing textual evidence?","Context explains references and power relations, while words, voice and form show how the work engages them. Neither a context summary nor isolated quotation is sufficient alone.","Articule histoire et analyse de la forme.","redaction",1],
 ]],
 ];
