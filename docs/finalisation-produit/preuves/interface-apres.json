@@ -1,0 +1,1360 @@
+{
+  "date": "2026-12-03T22:28:53.915Z",
+  "statut": "reussi",
+  "interruption": null,
+  "phase": "apres",
+  "navigateur": "chromium",
+  "cible": "http://127.0.0.1:3104",
+  "resultats": [
+    {
+      "nom": "connexion/320: HTTP et titre",
+      "reussi": true
+    },
+    {
+      "nom": "connexion/320: sans débordement",
+      "reussi": true,
+      "detail": {
+        "largeur": 320,
+        "contenu": 320
+      }
+    },
+    {
+      "nom": "connexion/320: temps de navigation développement",
+      "ms": 25147,
+      "limite": "Inclut compilation à froid et networkidle ; aucun score Web Vitals ou production."
+    },
+    {
+      "nom": "inscription/320: HTTP et titre",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/320: sans débordement",
+      "reussi": true,
+      "detail": {
+        "largeur": 320,
+        "contenu": 320
+      }
+    },
+    {
+      "nom": "inscription/320: temps de navigation développement",
+      "ms": 13134,
+      "limite": "Inclut compilation à froid et networkidle ; aucun score Web Vitals ou production."
+    },
+    {
+      "nom": "lecon/320: HTTP et titre",
+      "reussi": true
+    },
+    {
+      "nom": "lecon/320: sans débordement",
+      "reussi": true,
+      "detail": {
+        "largeur": 320,
+        "contenu": 320
+      }
+    },
+    {
+      "nom": "lecon/320: temps de navigation développement",
+      "ms": 14964,
+      "limite": "Inclut compilation à froid et networkidle ; aucun score Web Vitals ou production."
+    },
+    {
+      "nom": "lecon/320: réponse obligatoire",
+      "reussi": true
+    },
+    {
+      "nom": "lecon/320: indice progressif",
+      "reussi": true
+    },
+    {
+      "nom": "lecon/320: progression après correction",
+      "reussi": true
+    },
+    {
+      "nom": "lecon/320: nouvelle tentative",
+      "reussi": true
+    },
+    {
+      "nom": "lecon/320: retour à la leçon",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/320: focus étape matières",
+      "reussi": true,
+      "detail": {
+        "actif": "titre-matieres",
+        "appels": [
+          {
+            "cible": "titre-matieres",
+            "actif": "titre-matieres",
+            "inert": false,
+            "visible": "visible",
+            "tabIndex": -1
+          }
+        ]
+      }
+    },
+    {
+      "nom": "inscription/320: matière obligatoire",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/320: focus étape établissement",
+      "reussi": true,
+      "detail": {
+        "actif": "titre-classes",
+        "appels": [
+          {
+            "cible": "titre-matieres",
+            "actif": "titre-matieres",
+            "inert": false,
+            "visible": "visible",
+            "tabIndex": -1
+          },
+          {
+            "cible": "titre-classes",
+            "actif": "titre-classes",
+            "inert": false,
+            "visible": "visible",
+            "tabIndex": -1
+          }
+        ]
+      }
+    },
+    {
+      "nom": "inscription/320: établissement obligatoire et focus",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/320: erreur reliée au champ",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/320: erreur établissement levée après correction",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/320: libellés classe et matière non tronqués",
+      "reussi": true,
+      "detail": [
+        {
+          "id": "classe-0",
+          "largeurTexte": 125.66424560546875,
+          "disponible": 202
+        },
+        {
+          "id": "matiere-0",
+          "largeurTexte": 118.43223571777344,
+          "disponible": 202
+        }
+      ]
+    },
+    {
+      "nom": "inscription/320: STI2D2 technologique",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/320: cibles tactiles 44px",
+      "reussi": true,
+      "detail": [
+        {
+          "nom": "Revenir à l'étape précédente",
+          "largeur": 44,
+          "hauteur": 44
+        },
+        {
+          "nom": "Retirer la classe 1",
+          "largeur": 44,
+          "hauteur": 44
+        },
+        {
+          "nom": "Ajouter une classe",
+          "largeur": 152.28125,
+          "hauteur": 44
+        }
+      ]
+    },
+    {
+      "nom": "inscription/320: matière conservée",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/320: compte conservé",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/320: réduction mouvement",
+      "reussi": true,
+      "detail": {
+        "animation": "none",
+        "transition": "0s"
+      }
+    },
+    {
+      "nom": "inscription/320: quatre étapes",
+      "reussi": true
+    },
+    {
+      "nom": "navigateur/320: aucune erreur JS",
+      "reussi": true,
+      "detail": []
+    },
+    {
+      "nom": "connexion/375: HTTP et titre",
+      "reussi": true
+    },
+    {
+      "nom": "connexion/375: sans débordement",
+      "reussi": true,
+      "detail": {
+        "largeur": 375,
+        "contenu": 375
+      }
+    },
+    {
+      "nom": "connexion/375: temps de navigation développement",
+      "ms": 5744,
+      "limite": "Inclut compilation à froid et networkidle ; aucun score Web Vitals ou production."
+    },
+    {
+      "nom": "inscription/375: HTTP et titre",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/375: sans débordement",
+      "reussi": true,
+      "detail": {
+        "largeur": 375,
+        "contenu": 375
+      }
+    },
+    {
+      "nom": "inscription/375: temps de navigation développement",
+      "ms": 4042,
+      "limite": "Inclut compilation à froid et networkidle ; aucun score Web Vitals ou production."
+    },
+    {
+      "nom": "lecon/375: HTTP et titre",
+      "reussi": true
+    },
+    {
+      "nom": "lecon/375: sans débordement",
+      "reussi": true,
+      "detail": {
+        "largeur": 375,
+        "contenu": 375
+      }
+    },
+    {
+      "nom": "lecon/375: temps de navigation développement",
+      "ms": 3540,
+      "limite": "Inclut compilation à froid et networkidle ; aucun score Web Vitals ou production."
+    },
+    {
+      "nom": "lecon/375: réponse obligatoire",
+      "reussi": true
+    },
+    {
+      "nom": "lecon/375: indice progressif",
+      "reussi": true
+    },
+    {
+      "nom": "lecon/375: progression après correction",
+      "reussi": true
+    },
+    {
+      "nom": "lecon/375: nouvelle tentative",
+      "reussi": true
+    },
+    {
+      "nom": "lecon/375: retour à la leçon",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/375: focus étape matières",
+      "reussi": true,
+      "detail": {
+        "actif": "titre-matieres",
+        "appels": [
+          {
+            "cible": "titre-matieres",
+            "actif": "titre-matieres",
+            "inert": false,
+            "visible": "visible",
+            "tabIndex": -1
+          }
+        ]
+      }
+    },
+    {
+      "nom": "inscription/375: matière obligatoire",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/375: focus étape établissement",
+      "reussi": true,
+      "detail": {
+        "actif": "titre-classes",
+        "appels": [
+          {
+            "cible": "titre-matieres",
+            "actif": "titre-matieres",
+            "inert": false,
+            "visible": "visible",
+            "tabIndex": -1
+          },
+          {
+            "cible": "titre-classes",
+            "actif": "titre-classes",
+            "inert": false,
+            "visible": "visible",
+            "tabIndex": -1
+          }
+        ]
+      }
+    },
+    {
+      "nom": "inscription/375: établissement obligatoire et focus",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/375: erreur reliée au champ",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/375: erreur établissement levée après correction",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/375: libellés classe et matière non tronqués",
+      "reussi": true,
+      "detail": [
+        {
+          "id": "classe-0",
+          "largeurTexte": 125.66424560546875,
+          "disponible": 257
+        },
+        {
+          "id": "matiere-0",
+          "largeurTexte": 118.43223571777344,
+          "disponible": 257
+        }
+      ]
+    },
+    {
+      "nom": "inscription/375: STI2D2 technologique",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/375: cibles tactiles 44px",
+      "reussi": true,
+      "detail": [
+        {
+          "nom": "Revenir à l'étape précédente",
+          "largeur": 44,
+          "hauteur": 44
+        },
+        {
+          "nom": "Retirer la classe 1",
+          "largeur": 44,
+          "hauteur": 44
+        },
+        {
+          "nom": "Ajouter une classe",
+          "largeur": 152.28125,
+          "hauteur": 44
+        }
+      ]
+    },
+    {
+      "nom": "inscription/375: matière conservée",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/375: compte conservé",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/375: réduction mouvement",
+      "reussi": true,
+      "detail": {
+        "animation": "none",
+        "transition": "0s"
+      }
+    },
+    {
+      "nom": "inscription/375: quatre étapes",
+      "reussi": true
+    },
+    {
+      "nom": "navigateur/375: aucune erreur JS",
+      "reussi": true,
+      "detail": []
+    },
+    {
+      "nom": "connexion/390: HTTP et titre",
+      "reussi": true
+    },
+    {
+      "nom": "connexion/390: sans débordement",
+      "reussi": true,
+      "detail": {
+        "largeur": 390,
+        "contenu": 390
+      }
+    },
+    {
+      "nom": "connexion/390: temps de navigation développement",
+      "ms": 1648,
+      "limite": "Inclut compilation à froid et networkidle ; aucun score Web Vitals ou production."
+    },
+    {
+      "nom": "inscription/390: HTTP et titre",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/390: sans débordement",
+      "reussi": true,
+      "detail": {
+        "largeur": 390,
+        "contenu": 390
+      }
+    },
+    {
+      "nom": "inscription/390: temps de navigation développement",
+      "ms": 1880,
+      "limite": "Inclut compilation à froid et networkidle ; aucun score Web Vitals ou production."
+    },
+    {
+      "nom": "lecon/390: HTTP et titre",
+      "reussi": true
+    },
+    {
+      "nom": "lecon/390: sans débordement",
+      "reussi": true,
+      "detail": {
+        "largeur": 390,
+        "contenu": 390
+      }
+    },
+    {
+      "nom": "lecon/390: temps de navigation développement",
+      "ms": 1684,
+      "limite": "Inclut compilation à froid et networkidle ; aucun score Web Vitals ou production."
+    },
+    {
+      "nom": "lecon/390: réponse obligatoire",
+      "reussi": true
+    },
+    {
+      "nom": "lecon/390: indice progressif",
+      "reussi": true
+    },
+    {
+      "nom": "lecon/390: progression après correction",
+      "reussi": true
+    },
+    {
+      "nom": "lecon/390: nouvelle tentative",
+      "reussi": true
+    },
+    {
+      "nom": "lecon/390: retour à la leçon",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/390: focus étape matières",
+      "reussi": true,
+      "detail": {
+        "actif": "titre-matieres",
+        "appels": [
+          {
+            "cible": "titre-matieres",
+            "actif": "titre-matieres",
+            "inert": false,
+            "visible": "visible",
+            "tabIndex": -1
+          }
+        ]
+      }
+    },
+    {
+      "nom": "inscription/390: matière obligatoire",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/390: focus étape établissement",
+      "reussi": true,
+      "detail": {
+        "actif": "titre-classes",
+        "appels": [
+          {
+            "cible": "titre-matieres",
+            "actif": "titre-matieres",
+            "inert": false,
+            "visible": "visible",
+            "tabIndex": -1
+          },
+          {
+            "cible": "titre-classes",
+            "actif": "titre-classes",
+            "inert": false,
+            "visible": "visible",
+            "tabIndex": -1
+          }
+        ]
+      }
+    },
+    {
+      "nom": "inscription/390: établissement obligatoire et focus",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/390: erreur reliée au champ",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/390: erreur établissement levée après correction",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/390: libellés classe et matière non tronqués",
+      "reussi": true,
+      "detail": [
+        {
+          "id": "classe-0",
+          "largeurTexte": 125.66424560546875,
+          "disponible": 272
+        },
+        {
+          "id": "matiere-0",
+          "largeurTexte": 118.43223571777344,
+          "disponible": 272
+        }
+      ]
+    },
+    {
+      "nom": "inscription/390: STI2D2 technologique",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/390: cibles tactiles 44px",
+      "reussi": true,
+      "detail": [
+        {
+          "nom": "Revenir à l'étape précédente",
+          "largeur": 44,
+          "hauteur": 44
+        },
+        {
+          "nom": "Retirer la classe 1",
+          "largeur": 44,
+          "hauteur": 44
+        },
+        {
+          "nom": "Ajouter une classe",
+          "largeur": 152.28125,
+          "hauteur": 44
+        }
+      ]
+    },
+    {
+      "nom": "inscription/390: matière conservée",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/390: compte conservé",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/390: réduction mouvement",
+      "reussi": true,
+      "detail": {
+        "animation": "none",
+        "transition": "0s"
+      }
+    },
+    {
+      "nom": "inscription/390: quatre étapes",
+      "reussi": true
+    },
+    {
+      "nom": "navigateur/390: aucune erreur JS",
+      "reussi": true,
+      "detail": []
+    },
+    {
+      "nom": "connexion/430: HTTP et titre",
+      "reussi": true
+    },
+    {
+      "nom": "connexion/430: sans débordement",
+      "reussi": true,
+      "detail": {
+        "largeur": 430,
+        "contenu": 430
+      }
+    },
+    {
+      "nom": "connexion/430: temps de navigation développement",
+      "ms": 1502,
+      "limite": "Inclut compilation à froid et networkidle ; aucun score Web Vitals ou production."
+    },
+    {
+      "nom": "inscription/430: HTTP et titre",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/430: sans débordement",
+      "reussi": true,
+      "detail": {
+        "largeur": 430,
+        "contenu": 430
+      }
+    },
+    {
+      "nom": "inscription/430: temps de navigation développement",
+      "ms": 1479,
+      "limite": "Inclut compilation à froid et networkidle ; aucun score Web Vitals ou production."
+    },
+    {
+      "nom": "lecon/430: HTTP et titre",
+      "reussi": true
+    },
+    {
+      "nom": "lecon/430: sans débordement",
+      "reussi": true,
+      "detail": {
+        "largeur": 430,
+        "contenu": 430
+      }
+    },
+    {
+      "nom": "lecon/430: temps de navigation développement",
+      "ms": 1472,
+      "limite": "Inclut compilation à froid et networkidle ; aucun score Web Vitals ou production."
+    },
+    {
+      "nom": "lecon/430: réponse obligatoire",
+      "reussi": true
+    },
+    {
+      "nom": "lecon/430: indice progressif",
+      "reussi": true
+    },
+    {
+      "nom": "lecon/430: progression après correction",
+      "reussi": true
+    },
+    {
+      "nom": "lecon/430: nouvelle tentative",
+      "reussi": true
+    },
+    {
+      "nom": "lecon/430: retour à la leçon",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/430: focus étape matières",
+      "reussi": true,
+      "detail": {
+        "actif": "titre-matieres",
+        "appels": [
+          {
+            "cible": "titre-matieres",
+            "actif": "titre-matieres",
+            "inert": false,
+            "visible": "visible",
+            "tabIndex": -1
+          }
+        ]
+      }
+    },
+    {
+      "nom": "inscription/430: matière obligatoire",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/430: focus étape établissement",
+      "reussi": true,
+      "detail": {
+        "actif": "titre-classes",
+        "appels": [
+          {
+            "cible": "titre-matieres",
+            "actif": "titre-matieres",
+            "inert": false,
+            "visible": "visible",
+            "tabIndex": -1
+          },
+          {
+            "cible": "titre-classes",
+            "actif": "titre-classes",
+            "inert": false,
+            "visible": "visible",
+            "tabIndex": -1
+          }
+        ]
+      }
+    },
+    {
+      "nom": "inscription/430: établissement obligatoire et focus",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/430: erreur reliée au champ",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/430: erreur établissement levée après correction",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/430: libellés classe et matière non tronqués",
+      "reussi": true,
+      "detail": [
+        {
+          "id": "classe-0",
+          "largeurTexte": 125.66424560546875,
+          "disponible": 312
+        },
+        {
+          "id": "matiere-0",
+          "largeurTexte": 118.43223571777344,
+          "disponible": 312
+        }
+      ]
+    },
+    {
+      "nom": "inscription/430: STI2D2 technologique",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/430: cibles tactiles 44px",
+      "reussi": true,
+      "detail": [
+        {
+          "nom": "Revenir à l'étape précédente",
+          "largeur": 44,
+          "hauteur": 44
+        },
+        {
+          "nom": "Retirer la classe 1",
+          "largeur": 44,
+          "hauteur": 44
+        },
+        {
+          "nom": "Ajouter une classe",
+          "largeur": 152.28125,
+          "hauteur": 44
+        }
+      ]
+    },
+    {
+      "nom": "inscription/430: matière conservée",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/430: compte conservé",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/430: réduction mouvement",
+      "reussi": true,
+      "detail": {
+        "animation": "none",
+        "transition": "0s"
+      }
+    },
+    {
+      "nom": "inscription/430: quatre étapes",
+      "reussi": true
+    },
+    {
+      "nom": "navigateur/430: aucune erreur JS",
+      "reussi": true,
+      "detail": []
+    },
+    {
+      "nom": "connexion/768: HTTP et titre",
+      "reussi": true
+    },
+    {
+      "nom": "connexion/768: sans débordement",
+      "reussi": true,
+      "detail": {
+        "largeur": 768,
+        "contenu": 768
+      }
+    },
+    {
+      "nom": "connexion/768: temps de navigation développement",
+      "ms": 1486,
+      "limite": "Inclut compilation à froid et networkidle ; aucun score Web Vitals ou production."
+    },
+    {
+      "nom": "inscription/768: HTTP et titre",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/768: sans débordement",
+      "reussi": true,
+      "detail": {
+        "largeur": 768,
+        "contenu": 768
+      }
+    },
+    {
+      "nom": "inscription/768: temps de navigation développement",
+      "ms": 1406,
+      "limite": "Inclut compilation à froid et networkidle ; aucun score Web Vitals ou production."
+    },
+    {
+      "nom": "lecon/768: HTTP et titre",
+      "reussi": true
+    },
+    {
+      "nom": "lecon/768: sans débordement",
+      "reussi": true,
+      "detail": {
+        "largeur": 768,
+        "contenu": 768
+      }
+    },
+    {
+      "nom": "lecon/768: temps de navigation développement",
+      "ms": 1719,
+      "limite": "Inclut compilation à froid et networkidle ; aucun score Web Vitals ou production."
+    },
+    {
+      "nom": "lecon/768: réponse obligatoire",
+      "reussi": true
+    },
+    {
+      "nom": "lecon/768: indice progressif",
+      "reussi": true
+    },
+    {
+      "nom": "lecon/768: progression après correction",
+      "reussi": true
+    },
+    {
+      "nom": "lecon/768: nouvelle tentative",
+      "reussi": true
+    },
+    {
+      "nom": "lecon/768: retour à la leçon",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/768: focus étape matières",
+      "reussi": true,
+      "detail": {
+        "actif": "titre-matieres",
+        "appels": [
+          {
+            "cible": "titre-matieres",
+            "actif": "titre-matieres",
+            "inert": false,
+            "visible": "visible",
+            "tabIndex": -1
+          }
+        ]
+      }
+    },
+    {
+      "nom": "inscription/768: matière obligatoire",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/768: focus étape établissement",
+      "reussi": true,
+      "detail": {
+        "actif": "titre-classes",
+        "appels": [
+          {
+            "cible": "titre-matieres",
+            "actif": "titre-matieres",
+            "inert": false,
+            "visible": "visible",
+            "tabIndex": -1
+          },
+          {
+            "cible": "titre-classes",
+            "actif": "titre-classes",
+            "inert": false,
+            "visible": "visible",
+            "tabIndex": -1
+          }
+        ]
+      }
+    },
+    {
+      "nom": "inscription/768: établissement obligatoire et focus",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/768: erreur reliée au champ",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/768: erreur établissement levée après correction",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/768: libellés classe et matière non tronqués",
+      "reussi": true,
+      "detail": [
+        {
+          "id": "classe-0",
+          "largeurTexte": 125.66424560546875,
+          "disponible": 386
+        },
+        {
+          "id": "matiere-0",
+          "largeurTexte": 118.43223571777344,
+          "disponible": 386
+        }
+      ]
+    },
+    {
+      "nom": "inscription/768: STI2D2 technologique",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/768: cibles tactiles 44px",
+      "reussi": true,
+      "detail": [
+        {
+          "nom": "Revenir à l'étape précédente",
+          "largeur": 44,
+          "hauteur": 44
+        },
+        {
+          "nom": "Retirer la classe 1",
+          "largeur": 44,
+          "hauteur": 44
+        },
+        {
+          "nom": "Ajouter une classe",
+          "largeur": 152.28125,
+          "hauteur": 44
+        }
+      ]
+    },
+    {
+      "nom": "inscription/768: matière conservée",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/768: compte conservé",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/768: réduction mouvement",
+      "reussi": true,
+      "detail": {
+        "animation": "none",
+        "transition": "0s"
+      }
+    },
+    {
+      "nom": "inscription/768: quatre étapes",
+      "reussi": true
+    },
+    {
+      "nom": "navigateur/768: aucune erreur JS",
+      "reussi": true,
+      "detail": []
+    },
+    {
+      "nom": "connexion/1280: HTTP et titre",
+      "reussi": true
+    },
+    {
+      "nom": "connexion/1280: sans débordement",
+      "reussi": true,
+      "detail": {
+        "largeur": 1280,
+        "contenu": 1280
+      }
+    },
+    {
+      "nom": "connexion/1280: temps de navigation développement",
+      "ms": 1376,
+      "limite": "Inclut compilation à froid et networkidle ; aucun score Web Vitals ou production."
+    },
+    {
+      "nom": "inscription/1280: HTTP et titre",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/1280: sans débordement",
+      "reussi": true,
+      "detail": {
+        "largeur": 1280,
+        "contenu": 1280
+      }
+    },
+    {
+      "nom": "inscription/1280: temps de navigation développement",
+      "ms": 1675,
+      "limite": "Inclut compilation à froid et networkidle ; aucun score Web Vitals ou production."
+    },
+    {
+      "nom": "lecon/1280: HTTP et titre",
+      "reussi": true
+    },
+    {
+      "nom": "lecon/1280: sans débordement",
+      "reussi": true,
+      "detail": {
+        "largeur": 1280,
+        "contenu": 1280
+      }
+    },
+    {
+      "nom": "lecon/1280: temps de navigation développement",
+      "ms": 1635,
+      "limite": "Inclut compilation à froid et networkidle ; aucun score Web Vitals ou production."
+    },
+    {
+      "nom": "lecon/1280: réponse obligatoire",
+      "reussi": true
+    },
+    {
+      "nom": "lecon/1280: indice progressif",
+      "reussi": true
+    },
+    {
+      "nom": "lecon/1280: progression après correction",
+      "reussi": true
+    },
+    {
+      "nom": "lecon/1280: nouvelle tentative",
+      "reussi": true
+    },
+    {
+      "nom": "lecon/1280: retour à la leçon",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/1280: focus étape matières",
+      "reussi": true,
+      "detail": {
+        "actif": "titre-matieres",
+        "appels": [
+          {
+            "cible": "titre-matieres",
+            "actif": "titre-matieres",
+            "inert": false,
+            "visible": "visible",
+            "tabIndex": -1
+          }
+        ]
+      }
+    },
+    {
+      "nom": "inscription/1280: matière obligatoire",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/1280: focus étape établissement",
+      "reussi": true,
+      "detail": {
+        "actif": "titre-classes",
+        "appels": [
+          {
+            "cible": "titre-matieres",
+            "actif": "titre-matieres",
+            "inert": false,
+            "visible": "visible",
+            "tabIndex": -1
+          },
+          {
+            "cible": "titre-classes",
+            "actif": "titre-classes",
+            "inert": false,
+            "visible": "visible",
+            "tabIndex": -1
+          }
+        ]
+      }
+    },
+    {
+      "nom": "inscription/1280: établissement obligatoire et focus",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/1280: erreur reliée au champ",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/1280: erreur établissement levée après correction",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/1280: libellés classe et matière non tronqués",
+      "reussi": true,
+      "detail": [
+        {
+          "id": "classe-0",
+          "largeurTexte": 125.66424560546875,
+          "disponible": 320
+        },
+        {
+          "id": "matiere-0",
+          "largeurTexte": 118.43223571777344,
+          "disponible": 320
+        }
+      ]
+    },
+    {
+      "nom": "inscription/1280: STI2D2 technologique",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/1280: cibles tactiles 44px",
+      "reussi": true,
+      "detail": [
+        {
+          "nom": "Revenir à l'étape précédente",
+          "largeur": 44,
+          "hauteur": 44
+        },
+        {
+          "nom": "Retirer la classe 1",
+          "largeur": 44,
+          "hauteur": 44
+        },
+        {
+          "nom": "Ajouter une classe",
+          "largeur": 152.28125,
+          "hauteur": 44
+        }
+      ]
+    },
+    {
+      "nom": "inscription/1280: matière conservée",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/1280: compte conservé",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/1280: réduction mouvement",
+      "reussi": true,
+      "detail": {
+        "animation": "none",
+        "transition": "0s"
+      }
+    },
+    {
+      "nom": "inscription/1280: quatre étapes",
+      "reussi": true
+    },
+    {
+      "nom": "navigateur/1280: aucune erreur JS",
+      "reussi": true,
+      "detail": []
+    },
+    {
+      "nom": "connexion/1440: HTTP et titre",
+      "reussi": true
+    },
+    {
+      "nom": "connexion/1440: sans débordement",
+      "reussi": true,
+      "detail": {
+        "largeur": 1440,
+        "contenu": 1440
+      }
+    },
+    {
+      "nom": "connexion/1440: temps de navigation développement",
+      "ms": 1776,
+      "limite": "Inclut compilation à froid et networkidle ; aucun score Web Vitals ou production."
+    },
+    {
+      "nom": "inscription/1440: HTTP et titre",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/1440: sans débordement",
+      "reussi": true,
+      "detail": {
+        "largeur": 1440,
+        "contenu": 1440
+      }
+    },
+    {
+      "nom": "inscription/1440: temps de navigation développement",
+      "ms": 1543,
+      "limite": "Inclut compilation à froid et networkidle ; aucun score Web Vitals ou production."
+    },
+    {
+      "nom": "lecon/1440: HTTP et titre",
+      "reussi": true
+    },
+    {
+      "nom": "lecon/1440: sans débordement",
+      "reussi": true,
+      "detail": {
+        "largeur": 1440,
+        "contenu": 1440
+      }
+    },
+    {
+      "nom": "lecon/1440: temps de navigation développement",
+      "ms": 1329,
+      "limite": "Inclut compilation à froid et networkidle ; aucun score Web Vitals ou production."
+    },
+    {
+      "nom": "lecon/1440: réponse obligatoire",
+      "reussi": true
+    },
+    {
+      "nom": "lecon/1440: indice progressif",
+      "reussi": true
+    },
+    {
+      "nom": "lecon/1440: progression après correction",
+      "reussi": true
+    },
+    {
+      "nom": "lecon/1440: nouvelle tentative",
+      "reussi": true
+    },
+    {
+      "nom": "lecon/1440: retour à la leçon",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/1440: focus étape matières",
+      "reussi": true,
+      "detail": {
+        "actif": "titre-matieres",
+        "appels": [
+          {
+            "cible": "titre-matieres",
+            "actif": "titre-matieres",
+            "inert": false,
+            "visible": "visible",
+            "tabIndex": -1
+          }
+        ]
+      }
+    },
+    {
+      "nom": "inscription/1440: matière obligatoire",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/1440: focus étape établissement",
+      "reussi": true,
+      "detail": {
+        "actif": "titre-classes",
+        "appels": [
+          {
+            "cible": "titre-matieres",
+            "actif": "titre-matieres",
+            "inert": false,
+            "visible": "visible",
+            "tabIndex": -1
+          },
+          {
+            "cible": "titre-classes",
+            "actif": "titre-classes",
+            "inert": false,
+            "visible": "visible",
+            "tabIndex": -1
+          }
+        ]
+      }
+    },
+    {
+      "nom": "inscription/1440: établissement obligatoire et focus",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/1440: erreur reliée au champ",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/1440: erreur établissement levée après correction",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/1440: libellés classe et matière non tronqués",
+      "reussi": true,
+      "detail": [
+        {
+          "id": "classe-0",
+          "largeurTexte": 125.66424560546875,
+          "disponible": 320
+        },
+        {
+          "id": "matiere-0",
+          "largeurTexte": 118.43223571777344,
+          "disponible": 320
+        }
+      ]
+    },
+    {
+      "nom": "inscription/1440: STI2D2 technologique",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/1440: cibles tactiles 44px",
+      "reussi": true,
+      "detail": [
+        {
+          "nom": "Revenir à l'étape précédente",
+          "largeur": 44,
+          "hauteur": 44
+        },
+        {
+          "nom": "Retirer la classe 1",
+          "largeur": 44,
+          "hauteur": 44
+        },
+        {
+          "nom": "Ajouter une classe",
+          "largeur": 152.28125,
+          "hauteur": 44
+        }
+      ]
+    },
+    {
+      "nom": "inscription/1440: matière conservée",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/1440: compte conservé",
+      "reussi": true
+    },
+    {
+      "nom": "inscription/1440: réduction mouvement",
+      "reussi": true,
+      "detail": {
+        "animation": "none",
+        "transition": "0s"
+      }
+    },
+    {
+      "nom": "inscription/1440: quatre étapes",
+      "reussi": true
+    },
+    {
+      "nom": "navigateur/1440: aucune erreur JS",
+      "reussi": true,
+      "detail": []
+    }
+  ],
+  "echecs": [],
+  "limites": [
+    "Aucune création Auth ou écriture Supabase.",
+    "Aperçu élève avec données synthétiques, aucune session connectée.",
+    "Navigateur desktop avec viewport mobile, pas Safari iPhone."
+  ]
+}

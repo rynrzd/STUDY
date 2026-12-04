@@ -1,3 +1,4 @@
+import { exigerExploitantPourLecture } from "@/lib/garde-exploitation";
 import { FicheDemande } from "@/components/administration/FicheDemande";
 import { compterDemandesParEtat, listerDemandes } from "@/lib/administration";
 import { ETATS, libelleEtat, type Etat } from "@/lib/demande-commerciale";
@@ -18,6 +19,7 @@ export default async function PageDemandes({
 }: {
   searchParams: Promise<{ etat?: string }>;
 }) {
+  await exigerExploitantPourLecture();
   const parametres = await searchParams;
   const filtre = ETATS.some((element) => element.valeur === parametres.etat)
     ? (parametres.etat as Etat)

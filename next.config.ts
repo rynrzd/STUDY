@@ -104,7 +104,10 @@ const nextConfig: NextConfig = {
       process.env.NODE_ENV === "production"
         ? [...securityHeaders, ...productionOnlyHeaders]
         : securityHeaders;
-    return [{ source: "/:path*", headers }];
+    return [
+      { source: "/:path*", headers },
+      { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
+    ];
   },
 };
 

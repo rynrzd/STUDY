@@ -2,6 +2,7 @@
 
 import { CloudDownload, Trash2 } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { lireProprietaireLocal } from "./connexion/NettoyageLocal";
 
 /**
  * Copies hors ligne, bornées (dossier V6, §10) : seulement des séances
@@ -68,46 +69,42 @@ export function useCopies(): CopieLocale[] {
   }
 }
 
-/** Enregistre le service worker borné, ou l'efface si les copies ne sont pas autorisées. */
 export function ServiceHorsLigne({ autorise }: { autorise: boolean }) {
-  useEffect(() => {
-    if (!("serviceWorker" in navigator)) return;
-    if (autorise) {
-      void navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => undefined);
-    } else {
-      void navigator.serviceWorker.getRegistrations()
-        .then((rs) => Promise.all(rs.filter((r) =>
-          [r.active, r.waiting, r.installing].some((w) => w && new URL(w.scriptURL).pathname === "/sw.js"),
-        ).map((r) => r.unregister())))
-        .catch(() => undefined);
-      if ("caches" in window) {
-        void caches.keys().then((cles) => Promise.all(
-          cles.filter((c) => c.startsWith("study-")).map((c) => caches.delete(c)),
-        )).catch(() => undefined);
-      }
-    }
-  }, [autorise]);
-
   // Au retour du réseau : les copies sont revalidées sous les droits actuels.
   useEffect(() => {
     if (!autorise) return;
+    const controle = new AbortController();
     const revalider = async () => {
+      const proprietaire = lireProprietaireLocal();
+      if (!proprietaire) return;
       const copies = lire();
-      const gardees: CopieLocale[] = [];
-      for (const c of copies) {
+      const retirees = new Map<string, string>();
+      for (const copie of copies) {
+        if (controle.signal.aborted || lireProprietaireLocal() !== proprietaire) return;
         try {
-          const r = await fetch(`/api/v6/seances/${c.id}/texte`, { cache: "no-store" });
-          if (r.status === 404 || r.status === 403) continue; // retirée : effacée
-          gardees.push(c);
+          const reponse = await fetch(`/api/v6/seances/${copie.id}/texte`, {
+            cache: "no-store",
+            signal: controle.signal,
+          });
+          if (reponse.status === 404 || reponse.status === 403) {
+            retirees.set(copie.id, copie.enregistreeLe);
+          }
         } catch {
-          gardees.push(c);
+          // Un défaut réseau conserve les copies jusqu'à la prochaine vérification.
         }
       }
-      if (gardees.length !== copies.length) ecrire(gardees);
+      if (!controle.signal.aborted && retirees.size && lireProprietaireLocal() === proprietaire) {
+        // Relire pour conserver les nouvelles copies et les retraits manuels
+        // effectués pendant les requêtes.
+        ecrire(lire().filter((copie) => retirees.get(copie.id) !== copie.enregistreeLe));
+      }
     };
     window.addEventListener("online", revalider);
     if (navigator.onLine) void revalider();
-    return () => window.removeEventListener("online", revalider);
+    return () => {
+      controle.abort();
+      window.removeEventListener("online", revalider);
+    };
   }, [autorise]);
   return null;
 }
@@ -129,9 +126,12 @@ export function BoutonHorsLigne({ seance, autorise }: { seance: string; autorise
         }
         setEtat("envoi");
         try {
+          const proprietaire = lireProprietaireLocal();
+          if (!proprietaire) throw new Error("stockage indisponible");
           const r = await fetch(`/api/v6/seances/${seance}/texte`, { cache: "no-store" });
           if (!r.ok) throw new Error("refus");
           const d = (await r.json()) as Omit<CopieLocale, "enregistreeLe">;
+          if (lireProprietaireLocal() !== proprietaire) throw new Error("compte changé");
           ecrire([{ ...d, enregistreeLe: new Date().toISOString() }, ...lire().filter((c) => c.id !== seance)]);
           setEtat("repos");
         } catch {
@@ -187,8 +187,6 @@ export function CopiesLocales() {
             window.localStorage.removeItem(CLE);
             const cles = await caches.keys();
             await Promise.all(cles.filter((k) => k.startsWith("study-")).map((k) => caches.delete(k)));
-            const rs = await navigator.serviceWorker?.getRegistrations();
-            await Promise.all((rs ?? []).map((r) => r.unregister()));
           } catch {
             /* rien de plus à effacer */
           }

@@ -1,0 +1,113 @@
+{
+  "axe": "4.11.1",
+  "profilsPx": [
+    320,
+    1280
+  ],
+  "pages": [
+    {
+      "width": 320,
+      "path": "/",
+      "resultat": []
+    },
+    {
+      "width": 320,
+      "path": "/connexion",
+      "resultat": [
+        {
+          "id": "button-name",
+          "impact": "critical",
+          "count": 1,
+          "items": [
+            {
+              "target": [
+                ".inset-y-0"
+              ],
+              "summary": "Fix any of the following:\n  Element does not have inner text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "path": "/inscription/professeur",
+      "resultat": []
+    },
+    {
+      "width": 320,
+      "path": "/aide",
+      "resultat": []
+    },
+    {
+      "width": 320,
+      "path": "/confidentialite",
+      "resultat": [
+        {
+          "id": "scrollable-region-focusable",
+          "impact": "serious",
+          "count": 2,
+          "items": [
+            {
+              "target": [
+                ".bg-\\[color\\:var\\(--color-surface-douce\\)\\]:nth-child(3) > .contenu > .mt-10.overflow-x-auto"
+              ],
+              "summary": "Fix any of the following:\n  Element should have focusable content\n  Element should be focusable"
+            },
+            {
+              "target": [
+                "section:nth-child(4) > .contenu > .mt-10.overflow-x-auto"
+              ],
+              "summary": "Fix any of the following:\n  Element should have focusable content\n  Element should be focusable"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "path": "/contact",
+      "resultat": []
+    },
+    {
+      "width": 320,
+      "path": "/mentions-legales",
+      "resultat": []
+    },
+    {
+      "width": 1280,
+      "path": "/",
+      "resultat": []
+    },
+    {
+      "width": 1280,
+      "path": "/connexion",
+      "resultat": []
+    },
+    {
+      "width": 1280,
+      "path": "/inscription/professeur",
+      "resultat": []
+    },
+    {
+      "width": 1280,
+      "path": "/aide",
+      "resultat": []
+    },
+    {
+      "width": 1280,
+      "path": "/confidentialite",
+      "resultat": []
+    },
+    {
+      "width": 1280,
+      "path": "/contact",
+      "resultat": []
+    },
+    {
+      "width": 1280,
+      "path": "/mentions-legales",
+      "resultat": []
+    }
+  ]
+}

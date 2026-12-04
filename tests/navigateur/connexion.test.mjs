@@ -182,6 +182,11 @@ test("C09 — téléphone : une colonne, champs ≥ 48 px et ≥ 16 px, aucun d�
         visuel: getComputedStyle(document.querySelector("aside") ?? document.body).display,
       };
     });
+    const voirSecret = onglet.getByRole("button", { name: "Afficher le mot de passe", exact: true });
+    assert.ok(await voirSecret.isVisible(), "l’icône mobile conserve un nom accessible");
+    await voirSecret.press("Enter");
+    assert.equal(await onglet.locator("#motDePasse").getAttribute("type"), "text");
+    assert.ok(await onglet.getByRole("button", { name: "Masquer le mot de passe", exact: true }).isVisible());
     assert.equal(mesures.debordement, 0, `${largeur} px`);
     assert.ok(mesures.hauteur >= 48, `champ de ${mesures.hauteur} px`);
     assert.ok(mesures.police >= 16, `police de ${mesures.police} px`);

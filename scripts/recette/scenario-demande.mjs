@@ -101,11 +101,7 @@ async function refus(page) {
 
 export async function scenarioDemande({ navigateur, base, sql, verifier }) {
   console.log("\n§7. Formulaire de demonstration");
-  // Le terrain et les inscriptions synthétiques précèdent ce scénario.
-  // Une fenêtre glissante de cinq minutes comptait ces comptes comme des
-  // créations du formulaire. On ancre la mesure sur l'horloge de la base.
-  const debut = (await sql.query("select clock_timestamp() debut")).rows[0].debut;
-
+  // Le nombre de profils avant/après distingue les comptes du terrain de toute création commerciale.
   const marque = `RD${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
   const contexte = await navigateur.newContext({
     viewport: { width: 1280, height: 900 },
@@ -120,6 +116,8 @@ export async function scenarioDemande({ navigateur, base, sql, verifier }) {
     ).rows[0].n;
 
   const avant = await compter();
+  const compterProfils = async () => (await sql.query("select count(*)::int n from study.profiles")).rows[0].n;
+  const profilsAvant = await compterProfils();
 
   try {
     /* --- Les cas qui doivent être refusés ---------------------------------- */
@@ -272,16 +270,11 @@ export async function scenarioDemande({ navigateur, base, sql, verifier }) {
 
     /* --- Aucun compte n'a été créé ------------------------------------------ */
 
-    const comptes = (
-      await sql.query(
-        "select count(*)::int n from study.profiles p where p.created_at >= $1",
-        [debut],
-      )
-    ).rows[0].n;
+    const comptes = (await compterProfils()) - profilsAvant;
     verifier(
       comptes === 0,
       "deposer une demande ne cree aucun compte",
-      `${comptes} profil(s) créé(s) pendant le scénario`,
+      `${comptes} profil(s) supplémentaire(s)`,
     );
 
     /* --- Le formulaire tient sur un telephone -------------------------------- */

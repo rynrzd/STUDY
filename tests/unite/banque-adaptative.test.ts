@@ -101,6 +101,6 @@ test("l’intégration conserve les 327 fiches, leçons et 1689 activités de la
  assert.equal(Object.keys(socle.exercices).length,1689);
  for(const r of RESSOURCES_BANQUE)assert.equal(h(r),socle.fiches[r.id],r.id);
  const actuels=new Map(PARCOURS_BANQUE.flatMap(p=>p.exercices.map(e=>[e.id,e])));
- for(const {exercices,...p} of PARCOURS_BANQUE)assert.equal(h(p),socle.lecons[p.ressourceId],p.ressourceId);
+ for(const parcours of PARCOURS_BANQUE){const {exercices: _exercices,...p}=parcours;assert.equal(h(p),socle.lecons[p.ressourceId],p.ressourceId); }
  for(const [id,empreinte] of Object.entries(socle.exercices)){assert.ok(actuels.has(id),id);assert.equal(h(actuels.get(id)),empreinte,id);}
 });

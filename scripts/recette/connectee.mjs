@@ -31,6 +31,8 @@ import { scenarioRemises } from "./scenario-remises.mjs";
 import { scenarioModeration } from "./scenario-moderation.mjs";
 import { scenarioRemisesIndividuelles } from "./scenario-remises-individuelles.mjs";
 import { scenarioContraste } from "./scenario-contraste.mjs";
+import { scenarioExploitation } from "./scenario-exploitation.mjs";
+import { scenarioComptesLocaux } from "./scenario-comptes-locaux.mjs";
 
 // Ce scénario crée et supprime des comptes : une exécution directe avec
 // .env.local ne doit jamais atteindre le projet historique.
@@ -64,12 +66,11 @@ function service() {
     auth: { autoRefreshToken: false, persistSession: false },
     db: { schema: "study" },
     global: {
-      fetch: (url, options = {}) => fetch(url, {
-        ...options,
-        signal: options.signal
-          ? AbortSignal.any([options.signal, AbortSignal.timeout(20_000)])
-          : AbortSignal.timeout(20_000),
-      }),
+      fetch: (url, options) => {
+        const delai = AbortSignal.timeout(30_000);
+        const signal = options?.signal ? AbortSignal.any([options.signal, delai]) : delai;
+        return fetch(url, { ...options, signal });
+      },
     },
   });
 }
@@ -79,7 +80,8 @@ function connexionSql() {
     ...connexionPostgresSecurisee(process.env.WORKER_DATABASE_URL),
     application_name: "recette-connectee",
     connectionTimeoutMillis: 10_000,
-    query_timeout: 30_000,
+    statement_timeout: 30_000,
+    query_timeout: 35_000,
   });
 }
 
@@ -123,6 +125,7 @@ let navigateur = null;
 try {
   console.log("\n0. Terrain de recette");
   navigateur = await ouvrirNavigateur();
+  console.log("  Chromium prêt.");
 
   terrain = await preparerTerrain({
     service: service(),
@@ -139,6 +142,7 @@ try {
      * définitif et clé TOTP — reste en mémoire.
      */
     activerAdministrateur: async (identite) => {
+      console.log("  Établissement créé. Activation et MFA de l’administrateur synthétique.");
       const { contexte, page } = await contexteDe(navigateur);
       try {
         const session = await connecter(page, BASE, identite, {
@@ -163,15 +167,13 @@ try {
         const cookies = await contexte.cookies();
         console.log("       diagnostic cookies : " + JSON.stringify(cookies.map(({ name, secure, httpOnly, domain }) => ({ name, secure, httpOnly, domain }))));
         console.log("       diagnostic route : " + new URL(page.url()).pathname);
-        const { rows } = await sql.query("select count(*)::int nombre from study_prive.sessions where profile_id = (select profile_id from study.organization_memberships where local_login = $1 limit 1)", [identite.login]);
-        console.log("       diagnostic sessions créées : " + rows[0].nombre);
-        const etatSessions = await sql.query("select scope, niveau_assurance, revoked_at is not null revoquee from study_prive.sessions where profile_id = (select profile_id from study.organization_memberships where local_login = $1 limit 1)", [identite.login]);
-        const etatFacteurs = await sql.query("select count(*) filter (where status = 'verified')::int verifies, count(*) filter (where status <> 'verified')::int non_verifies from auth.mfa_factors where user_id = (select profile_id from study.organization_memberships where local_login = $1 limit 1)", [identite.login]);
-        console.log("       diagnostic assurance : " + JSON.stringify({ sessions: etatSessions.rows, facteurs: etatFacteurs.rows[0] }));
-        console.log("       diagnostic écran MFA : " + JSON.stringify({
-          titres: await page.locator("h2").allTextContents(),
-          erreurs: await page.locator('[role="alert"]').allTextContents(),
-        }));
+        const { rows } = await sql.query(`
+          select count(*)::int nombre,
+                 count(*) filter (where niveau_assurance = 'aal2')::int verifiees
+            from study_prive.sessions
+           where profile_id = (select profile_id from study.organization_memberships where local_login = $1 limit 1)
+        `, [identite.login]);
+        console.log(`       diagnostic sessions créées : ${rows[0].nombre}, MFA vérifiées : ${rows[0].verifiees}`);
         throw erreur;
       } finally {
         await contexte.close();
@@ -188,15 +190,17 @@ try {
 
   for (const [nom, scenario, arguments_] of [
     ["§1 Studio", scenarioStudio, { ...commun, service: service() }],
+    ["#106 exploitation, MFA et sonde", scenarioExploitation, commun],
+    ["#106 changement de compte et données locales", scenarioComptesLocaux, commun],
     ["§2-§4 devoirs, entraide, case « fait »", scenarioClasse, commun],
     ["§5 imports .xlsx", scenarioImport, commun],
+    ["CONTRASTE_01 contraste des ecrans connectes", scenarioContraste, commun],
+    ["§8 responsive connecte et accessibilite", scenarioResponsive, commun],
     ["§6 fichiers et stockage", scenarioFichiers, commun],
     ["§7 formulaire de demonstration", scenarioDemande, { navigateur, base: BASE, sql, verifier }],
     ["§13 devoirs, remises et corrections", scenarioRemises, commun],
     ["§14 correction commune, signalement, nouveautes", scenarioModeration, commun],
     ["§15 remises et corrections individuelles", scenarioRemisesIndividuelles, commun],
-    ["CONTRASTE_01 contraste des ecrans connectes", scenarioContraste, commun],
-    ["§8 responsive connecte et accessibilite", scenarioResponsive, commun],
   ]) {
     try {
       await scenario(arguments_);

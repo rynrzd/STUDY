@@ -63,9 +63,9 @@ function worker() {
     caches, URL, Response, fetch: async () => { if (offline) throw Error('offline'); return new Response('COMPTE B'); },
   });
   return { handlers, stored, get claimed() { return claimed; }, offline: () => { offline = true; },
-    async fetch(path, mode = 'navigate') {
+    async fetch(path, mode = 'navigate', method = 'GET') {
       response = undefined;
-      handlers.fetch({ request: { method: 'GET', url: `https://example.test${path}`, mode }, respondWith: (p) => response = p, waitUntil: (p) => waits.push(p) });
+      handlers.fetch({ request: { method, url: `https://example.test${path}`, mode }, respondWith: (p) => response = p, waitUntil: (p) => waits.push(p) });
       const r = await response; await Promise.all(waits); return r;
     },
   };
@@ -77,7 +77,7 @@ test('activation du worker : anciens caches Study purgés, autres applications c
   assert.equal(w.stored.has('autre-app'), true);
   assert.equal(w.claimed, true);
 });
-test('HTML connecté jamais stocké ; secours neutre ; connexion et API non interceptées', async () => {
+test('HTML connecté jamais stocké ; secours neutre ; API et mutations non interceptées', async () => {
   const w = worker();
   assert.equal(await (await w.fetch('/app/hors-ligne')).text(), 'COMPTE B');
   assert.equal(w.stored.size, 2, 'aucun nouveau cache HTML');
@@ -85,13 +85,19 @@ test('HTML connecté jamais stocké ; secours neutre ; connexion et API non inte
   const response = await w.fetch('/app/hors-ligne');
   assert.equal(response.status, 503);
   assert.doesNotMatch(await response.text(), /COMPTE [AB]/);
-  assert.equal(await w.fetch('/connexion'), undefined);
+  const connexion = await w.fetch('/connexion');
+  assert.equal(connexion.status, 503);
+  assert.doesNotMatch(await connexion.text(), /COMPTE [AB]/);
+  assert.equal(await w.fetch('/api/v1/etat'), undefined);
+  assert.equal(await w.fetch('/documents/identifiant-synthetique'), undefined);
+  assert.equal(await w.fetch('/deconnexion', 'navigate', 'POST'), undefined);
   assert.equal(await w.fetch('/api/v6/recherche', 'cors'), undefined);
 });
-test('fichiers publics versionnés seuls mis en cache', async () => {
+test('aucune ressource publique n’est enregistrée dans Cache Storage', async () => {
   const w = worker();
-  await w.fetch('/_next/static/chunk.js', 'cors'); w.offline();
-  assert.equal(await (await w.fetch('/_next/static/chunk.js', 'cors')).text(), 'COMPTE B');
+  assert.equal(await w.fetch('/_next/static/chunk.js', 'cors'), undefined);
+  assert.equal(await w.fetch('/fonts/manrope.woff2', 'cors'), undefined);
+  assert.deepEqual([...w.stored.keys()], ['study-hors-ligne-v1', 'autre-app']);
 });
 test('la limite pièce laisse une marge de transport multipart sous 4,5 MB', async () => {
   const { TAILLE_MAX_PIECE, CORPS_MAX_PIECE } = await import('../../src/lib/v6/limites-pieces.ts');

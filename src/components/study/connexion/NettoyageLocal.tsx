@@ -11,6 +11,14 @@ import { useEffect, useState } from "react";
 const PREFIXE = "study-";
 const CLE_PROPRIETAIRE = "study-proprietaire";
 
+export function lireProprietaireLocal(): string | null {
+  try {
+    return window.localStorage.getItem(CLE_PROPRIETAIRE);
+  } catch {
+    return null;
+  }
+}
+
 function viderStockage(garder: readonly string[] = []) {
   for (const zone of [window.localStorage, window.sessionStorage]) {
     try {
@@ -39,12 +47,6 @@ export function NettoyageApresDeconnexion() {
       void caches
         .keys()
         .then((cles) => Promise.all(cles.filter((c) => c.startsWith(PREFIXE)).map((c) => caches.delete(c))))
-        .catch(() => undefined);
-    }
-    if ("serviceWorker" in navigator) {
-      void navigator.serviceWorker
-        .getRegistrations()
-        .then((r) => Promise.all(r.map((x) => x.unregister())))
         .catch(() => undefined);
     }
   }, []);

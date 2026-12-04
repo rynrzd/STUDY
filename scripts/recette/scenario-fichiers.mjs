@@ -212,7 +212,7 @@ export async function scenarioFichiers({ navigateur, base, terrain, sql, verifie
     const fichierId = attaches[0]?.file_id ?? null;
     if (!verifier(fichierId !== null, "un fichier est attache a la seance publiee")) return;
 
-    // `maxRedirects: 0` : un visiteur non connecte est **redirige** vers la
+    // Le visiteur non connecté est **redirigé** vers la
     // connexion. Suivre la redirection donnerait 200 — la page de connexion —
     // et l on conclurait que le document a ete servi.
     const telecharger = async (page) => {
