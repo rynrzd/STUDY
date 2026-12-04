@@ -79,19 +79,30 @@ async function etablirTerrain() {
     values ($1,$2,$3,'Devoir de restauration','publiee',now()+interval '2 days',now(),$4) returning id`, [id, cours.id, seance.id, prof.id]);
   await sql.query("insert into study.assignment_recipients(organization_id,assignment_id,profile_id,status) values ($1,$2,$3,'concerne')", [id, devoir.id, eleve.id]);
   const objets = [];
-  for (const rang of [1, 2]) {
+  for (const [rang, proprietaire, nature, rattachement] of [
+    [1, prof.id, "support_seance", seance.id],
+    [2, prof.id, "support_seance", seance.id],
+    [3, eleve.id, "copie", devoir.id],
+  ]) {
     const bucket = "course-materials";
-    const cle = `${id}/${seance.id}/${randomUUID()}`;
-    const octets = Buffer.from(`%PDF-1.4\n% Support synthétique ${marque}/${rang}\n%%EOF\n`);
+    const cle = `${id}/${rattachement}/${randomUUID()}`;
+    const octets = Buffer.from(`%PDF-1.4\n% Fichier synthétique ${marque}/${rang}\n%%EOF\n`);
     const empreinteObjet = sha(octets);
     const resultat = await service.storage.from(bucket).upload(cle, octets, { contentType: "application/pdf" });
     assert.ifError(resultat.error);
     const fichier = await ligne(`insert into study.files(organization_id,owner_id,display_name,storage_key,bucket,mime_detected,byte_size,sha256,state,attached_kind,attached_id)
-      values ($1,$2,$3,$4,$5,'application/pdf',$6,$7,'disponible','support_seance',$8) returning id`,
-    [id, prof.id, `Support ${rang}.pdf`, cle, bucket, octets.length, Buffer.from(empreinteObjet, "hex"), seance.id]);
+      values ($1,$2,$3,$4,$5,'application/pdf',$6,$7,'disponible',$8,$9) returning id`,
+    [id, proprietaire, `Fichier ${rang}.pdf`, cle, bucket, octets.length, Buffer.from(empreinteObjet, "hex"), nature, rattachement]);
     objets.push({ bucket, cle, id: fichier.id, sha256: empreinteObjet, nom: `objet-${rang}.pdf` });
   }
-  return { id, autre, comptes: { admin, prof, eleve, temoin }, classes, cours: cours.id, seance: seance.id, devoir: devoir.id, objets };
+  const copie = objets[2].id;
+  const remise = await service.rpc("devoir_remettre_avec_fichier", {
+    p_eleve: eleve.id, p_assignment: devoir.id, p_file: copie, p_idempotence: randomUUID(),
+  });
+  assert.ifError(remise.error);
+  assert.equal(remise.data[0]?.fichier_id, copie);
+  return { id, autre, comptes: { admin, prof, eleve, temoin }, classes, cours: cours.id, seance: seance.id,
+    devoir: devoir.id, preuve: remise.data[0].reference, objets };
 }
 
 async function seConnecter(compte, succes = true) {
@@ -116,6 +127,12 @@ async function comparerDroits(t) {
     assert.deepEqual(oui.data, [{ id }], `L’élève retrouve ${table}`);
     assert.deepEqual(non.data, [], `L’établissement témoin ne lit pas ${table}`);
   }
+  const preuves = await Promise.all([eleve, temoin].map(usager => usager.rpc("preuve_de_remise", { p_devoir: t.devoir })));
+  assert.ifError(preuves[0].error);
+  assert.ifError(preuves[1].error);
+  assert.equal(preuves[0].data[0]?.reference, t.preuve);
+  assert.deepEqual(preuves[1].data, []);
+
 }
 
 async function capturer() {
@@ -146,7 +163,7 @@ async function capturer() {
   }
   await writeFile(join(dossier, "manifeste.json"), JSON.stringify({ format: 2, fichiers }), { mode: 0o600 });
   await writeFile(join(dossier, "terrain.json"), JSON.stringify({ ...terrain, captureMs: duree(debut) }), { mode: 0o600 });
-  console.log("Comptes, données scolaires et deux fichiers privés capturés. Vérification croisée passée à la source.");
+  console.log("Comptes, données scolaires, reçu et trois fichiers privés capturés. Vérification croisée passée à la source.");
 }
 
 async function reprendre() {
@@ -174,7 +191,7 @@ async function reprendre() {
     cibleNeuve: true, tablesVerifiees: r.tables.length,
     lignesRestaurees: r.tables.reduce((somme, table) => somme + table.restaure, 0),
     comptesConnectes: 4, classes: nbClasses.n, espacesMatiere: 1, seances: 1, devoirs: 1, fichiersPrives: fichiers.length,
-    controlesCroises: true, octetsIdentiques: true, captureMs: t.captureMs, repriseMs: duree(debut),
+    controlesCroises: true, octetsIdentiques: true, preuveRemiseConservee: true, captureMs: t.captureMs, repriseMs: duree(debut),
   };
   await mkdir("tests/.tmp/rapports", { recursive: true });
   await writeFile(temoignage, JSON.stringify(resultat, null, 2) + "\n");

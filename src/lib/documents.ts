@@ -373,3 +373,16 @@ export async function deposerPieceJointe(options: {
 export async function retirerPieceJointe(jeton: string, fileId: string): Promise<void> {
   await abandonner(jeton, fileId);
 }
+
+/** Écarte un dépôt de remise que la base confirme non rattaché à une version. */
+export async function ecarterFichierDeRemise(eleve: string, devoir: string, fichier: string): Promise<void> {
+  const service = clientExploitation("stockage_des_supports");
+  const { data: cle, error } = await service.rpc("devoir_ecarter_fichier", {
+    p_eleve: eleve, p_assignment: devoir, p_file: fichier,
+  });
+  if (error === null && typeof cle === "string") {
+    const retrait = await service.storage.from(BUCKET_SUPPORTS).remove([cle]);
+    if (retrait.error === null) return;
+  }
+  console.error(JSON.stringify({ niveau: "erreur", contexte: "devoirs.ecarter_fichier" }));
+}

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { devoir as lireDevoir, remettre } from "@/lib/devoirs";
-import { deposerPieceJointe, retirerPieceJointe } from "@/lib/documents";
+import { deposerPieceJointe, ecarterFichierDeRemise } from "@/lib/documents";
 import { contexte } from "@/lib/etablissement";
 import { jetonAccesDe, sessionCourante } from "@/lib/session-serveur";
 
@@ -16,12 +16,10 @@ import { type EtatRemiseAction } from "./etats";
  * **que se passe-t-il si le serveur s'arrête au milieu ?**
  *
  * 1. Le fichier est déposé et finalisé. S'il échoue, rien n'a changé.
- * 2. La copie est liée en base, en une transaction. Si elle échoue, le fichier
- *    déposé est retiré — sans quoi il resterait dans le stockage sans que rien
- *    ne le désigne, invisible et impossible à supprimer par un écran.
- * 3. L'ancienne version est laissée en place. On ne retire jamais une copie
- *    valide : l'élève garde la précédente tant que la nouvelle n'est pas
- *    enregistrée.
+ * 2. La copie est liée en base dans une transaction. En cas de rejeu, la base
+ *    indique quel fichier appartient au reçu.
+ * 3. Un refus confirmé ou un reçu antérieur permet d'écarter le dernier dépôt.
+ *    En cas de réponse perdue, on conserve le dépôt pour protéger la copie.
  *
  * La clé d'idempotence vient du formulaire. Elle protège du double clic, du
  * rechargement et d'un réseau qui rejoue la requête — trois situations où un
@@ -104,11 +102,10 @@ export async function remettreUneCopie(
     idempotence: analyse.data.idempotence,
   });
 
-  if (!resultat.ok) {
-    // La copie n'a pas été liée : le fichier déposé ne doit pas rester.
-    await retirerPieceJointe(jeton, depot.support.fileId);
-    return { etat: "erreur", message: resultat.message };
+  if (resultat.ok ? resultat.fichier !== depot.support.fileId : resultat.refusConfirme) {
+    await ecarterFichierDeRemise(personne.profileId, analyse.data.devoir, depot.support.fileId);
   }
+  if (!resultat.ok) return { etat: "erreur", message: resultat.message };
 
   revalidatePath("/app/devoirs");
   revalidatePath(`/app/devoirs/${analyse.data.devoir}`);
