@@ -11,6 +11,10 @@ Base examinée : PR #110, commit `489361994c40417539f5ac053f8b9de728c969e9`. Cet
 
 ## Limites et suite indispensable
 
+### Analyse complémentaire de l'empreinte
+
+Sur ce checkout Windows, `git ls-files --eol` indique `i/lf w/crlf` pour les deux TSV et `core.autocrlf=true`. Le parseur initial découpait sur LF seul : 118 requêtes contenaient un retour chariot. La comparaison des 200 résultats enregistrés avec le rapport Linux de #110 ne révèle aucun classement ni verdict top-1/top-3 différent. Le parseur accepte désormais LF et CRLF sans modifier les données ni les budgets ; un test a reproduit l'ancienne empreinte `b55f…` avant correction puis retrouvé `3c16…` après correction. La preuve Windows d'origine est conservée.
+
 Docker est absent de ce poste et aucun projet Supabase de recette distinct n'a été configuré. Le serveur a signalé les fonctions base et identité indisponibles. Les inscriptions réelles, classes, invitations, publications, remises, corrections, statistiques et parcours adaptatifs connectés n'ont donc pas été rejoués ici. Ne pas utiliser une prévisualisation dont la base n'est pas prouvée isolée. La première tentative Edge dans le bac à sable a échoué au lancement ; la relance locale hors bac à sable a produit les résultats ci-dessus. Le navigateur intégré n'a pas pu atteindre le serveur local.
 
 Il reste à réaliser les parcours professeur et élève complets avec comptes fictifs sur la pile Supabase jetable décrite dans `.github/workflows/recette-connectee.yml`, manipuler les documents dans Studio et comparer visuellement les exports, puis contrôler les 32 matières par échantillons de niveaux et difficultés variés. Tester les deux thèmes, le clavier et l'accessibilité au-delà des assertions existantes. Pour chaque anomalie produit réellement reproduite : conserver captures avant/après, correctif et test de régression. Aucun correctif produit n'a été effectué dans cette réception partielle.
