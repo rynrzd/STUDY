@@ -26,6 +26,8 @@ Le [journal de recette intermédiaire sur 11e0750](https://github.com/rynrzd/STU
 
 Le [journal de f3337bb](https://github.com/rynrzd/STUDY/actions/runs/47230823265/job/144697139369) confirme aussi le réimport sans nouveau compte, le téléchargement par les personnes habilitées, le refus après dépublication et le refus du corrigé en brouillon. La comparaison du PDF publié s’arrêtait à la lecture du corps HTTP par le harnais. Le commit `6253ef5` lit le corps complet dans Chromium en quinze secondes au maximum et conserve la comparaison des octets. La même passe relève un dernier lien d’agenda sous 24 px sur la vue professeur, agrandi sur la tête suivante.
 
+Le [journal de 6253ef5](https://github.com/rynrzd/STUDY/actions/runs/47233612984/job/144706815043) confirme le PDF exact pour la classe autorisée, le marquage des notifications comme lues et le masquage motivé d’un message avec journal d’audit. Le rétablissement passe par l’onglet « Traités » de la vue actuelle. Le scénario cible cet onglet par son nom accessible et vérifie toujours le rétablissement en base.
+
 ## Décision de réception
 
 **NO-GO production.** La preuve d’une CI code verte ne remplace ni la recette connectée complète ni le pilote. Le 9/10 ne peut être retenu pour les critères dont les parcours ou mesures manquent. Les détails et les commits des anomalies sont dans [SECURITE](SECURITE.md), [UX-PWA](UX-PWA.md) et [PERFORMANCES](PERFORMANCES.md).

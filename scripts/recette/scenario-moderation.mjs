@@ -672,7 +672,7 @@ export async function scenarioModeration({ navigateur, base, terrain, sql, verif
     await exigerPage(admin.page, base, "/admin/moderation", {
       marqueur: '[data-testid="signalements-compte"]',
     });
-    await admin.page.locator('[data-testid="signalements-basculer"]').click();
+    await admin.page.getByRole("tab", { name: /^Traités\b/u }).click();
     const ficheClose = admin.page
       .locator(`[data-testid="signalement"][data-masque="oui"]`)
       .first();
@@ -681,7 +681,7 @@ export async function scenarioModeration({ navigateur, base, terrain, sql, verif
       await ficheClose
         .locator('[data-testid="signalement-motif"]')
         .fill(`Verification faite, le propos etait maladroit sans plus — ${marque}.`);
-      await admin.page.locator('[data-testid="signalement-restaurer"]').click();
+      await ficheClose.getByRole("button", { name: "Rétablir le message" }).click();
 
       const retabli = await attendreEnBase(
         sql,
