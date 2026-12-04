@@ -42,7 +42,9 @@ export function ChapitreInteractif({ ressource, parcours, retour, modeInitial, c
     // Au changement d'onglet, React doit d'abord réinsérer la section cible.
     const frame = requestAnimationFrame(() => {
       const reduireAnimations = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      document.getElementById(partieARelire)?.scrollIntoView({ behavior: reduireAnimations ? "auto" : "smooth", block: "start" });
+      const passage = document.getElementById(partieARelire);
+      passage?.focus({ preventScroll: true });
+      passage?.scrollIntoView({ behavior: reduireAnimations ? "auto" : "smooth", block: "start" });
       setPartieARelire(null);
     });
     return () => cancelAnimationFrame(frame);
@@ -70,7 +72,7 @@ export function ChapitreInteractif({ ressource, parcours, retour, modeInitial, c
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_280px]">
           <div className="grid min-w-0 content-start gap-4">
             {parcours ? parcours.parties.map((partie, index) => (
-              <section key={partie.id} id={partie.id} className="scroll-mt-24 overflow-hidden rounded-[1.55rem] border border-[#e7dce1] bg-white shadow-[0_5px_25px_-25px_#69324b]">
+              <section key={partie.id} id={partie.id} tabIndex={-1} className="scroll-mt-24 overflow-hidden rounded-[1.55rem] border border-[#e7dce1] bg-white shadow-[0_5px_25px_-25px_#69324b]">
                 <div className="border-b border-[#f2e7ec] bg-[#fcf8fa] px-5 py-5 sm:px-8 sm:py-6">
                   <p className="m-0 mb-2 text-xs font-extrabold uppercase tracking-[.12em] text-[#9b5772]">Étape {String(index + 1).padStart(2, "0")} / {String(parcours.parties.length).padStart(2, "0")}</p>
                   <h2 className="m-0 text-xl font-extrabold leading-snug tracking-tight text-[#32262c] sm:text-2xl">{partie.titre}</h2>
@@ -82,7 +84,7 @@ export function ChapitreInteractif({ ressource, parcours, retour, modeInitial, c
                 </div>
               </section>
             )) : (
-              <section className="rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-5 sm:p-7">
+              <section id="reperes" tabIndex={-1} className="scroll-mt-24 rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-5 sm:p-7">
                 <h2 className="m-0 mb-4 text-xl font-bold">Les repères essentiels</h2>
                 <ul className="m-0 grid list-disc gap-3 pl-5 leading-7">{ressource.points.map((point) => <li key={point}>{point}</li>)}</ul>
               </section>
@@ -143,7 +145,7 @@ export function ChapitreInteractif({ ressource, parcours, retour, modeInitial, c
                 <span className="rounded-lg bg-[color:var(--color-rose-clair)] px-2.5 py-1 text-[color:var(--color-encre)]">{exercice.niveau}</span>
               </div>
               <h3 className="m-0 text-lg font-bold leading-relaxed">{exercice.enonce}</h3>
-              <p className="mb-4 mt-2 text-xs text-[color:var(--color-encre-faible)]">Lié à : {partieDe(exercice.partieId)}</p>
+              <button type="button" onClick={() => { setPartieARelire(exercice.partieId); setMode("lecon"); }} className="mb-4 mt-2 inline-flex min-h-11 items-center gap-2 text-left text-sm font-bold text-[color:var(--color-accent)] underline"><BookOpen size={16} aria-hidden="true" /> Relire le passage : {partieDe(exercice.partieId)}</button>
               {exercice.type === "qcm" && exercice.choix ? <fieldset disabled={revele} className="m-0 grid gap-2 border-0 p-0">
                 <legend className="sr-only">Choisis ta réponse</legend>
                 {exercice.choix.map((choix, index) => <label key={choix} className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm leading-6 ${reponses[exercice.id] === String(index) ? "border-[color:var(--color-accent)] bg-[color:var(--color-rose-clair)]" : "border-[color:var(--color-bordure)]"}`}>
@@ -161,7 +163,6 @@ export function ChapitreInteractif({ ressource, parcours, retour, modeInitial, c
               {revele ? <div role="status" className="mt-4 rounded-xl border border-[color:var(--color-bordure)] bg-[color:var(--color-rose-clair)] p-4">
                 {exercice.type === "qcm" ? <p className="m-0 mb-2 flex items-center gap-2 font-bold"><CheckCircle2 size={19} aria-hidden="true" />{correcte ? "Bonne réponse !" : "Regardons la correction"}</p> : <p className="m-0 mb-2 font-bold">Proposition de correction</p>}
                 <p className="m-0 text-sm leading-7">{exercice.correction}</p>
-                <button type="button" onClick={() => { setPartieARelire(exercice.partieId); setMode("lecon"); }} className="mt-3 inline-flex min-h-10 items-center gap-2 text-sm font-bold text-[color:var(--color-accent)] underline"><BookOpen size={16} aria-hidden="true" /> Revoir la leçon : {partieDe(exercice.partieId)}</button>
               </div> : null}
             </section>;
           })}
