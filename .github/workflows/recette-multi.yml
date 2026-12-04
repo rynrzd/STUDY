@@ -80,7 +80,7 @@ jobs:
       - name: Relever les délais de navigation de la pile fictive
         if: always()
         run: |
-          rg '"mesure":"rpc-navigation"|"contexte":"lecture_session"' tests/.tmp/serveur-scolaire.log || true
+          grep -E '"mesure":"rpc-navigation"|"contexte":"lecture_session"' tests/.tmp/serveur-scolaire.log || true
       - name: Nettoyer la pile et la copie sensible
         if: always()
         run: |
