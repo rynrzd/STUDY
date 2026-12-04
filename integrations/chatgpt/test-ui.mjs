@@ -20,7 +20,13 @@ window.addEventListener('message',async e=>{
  if(method==='ui/initialize')reply({protocolVersion:'2026-01-26',hostInfo:{name:'AvecStudy test host',version:'1'},hostCapabilities:{serverTools:{},updateModelContext:{}},hostContext:{theme:new URLSearchParams(location.search).get('theme')||'light',displayMode:'inline'}});
  else if(method==='ui/notifications/initialized'){
    const direct=new URLSearchParams(location.search).has('direct');
-   const r=await fetch('/call',{method:'POST',body:JSON.stringify(direct?{name:'demarrer_revision',arguments:{requete:'trigonométrie',niveau:'premiere',voie:'generale'}}:{name:'ouvrir_avecstudy',arguments:{niveau:'premiere',voie:'generale'}})}).then(r=>r.json());
+   const call=(name,arguments_)=>fetch('/call',{method:'POST',body:JSON.stringify({name,arguments:arguments_})}).then(r=>r.json());
+   const preferences={niveau:'premiere',voie:'generale'};
+   let r;
+   if(direct){
+     const {structuredContent:{contexte}}=await call('demarrer_revision',{requete:'trigonométrie',...preferences});
+     r=await call('ouvrir_carte_exercice',{exercice_id:contexte.exercice_id,exclus:contexte.exclus,...preferences});
+   }else r=await call('ouvrir_avecstudy',preferences);
    notify('ui/notifications/tool-input',{arguments:{}});notify('ui/notifications/tool-result',r);
  }else if(method==='tools/call'){
    window.calls.push(params);
@@ -81,6 +87,14 @@ test('MCP App réel dans un hôte de test : mobile/PC, thèmes, indice, correcti
  await df.getByRole('button',{name:'Valider et enregistrer',exact:true}).waitFor();
  assert.equal(await df.getByRole('textbox',{name:'Ta réponse'}).inputValue(),'Mon raisonnement déjà saisi');
  const continuation=await direct.evaluate(()=>window.calls.at(-1));assert.equal(continuation.arguments.niveau,'premiere');assert.equal(continuation.arguments.voie,'generale');await direct.close();
+ const formule=await browser.newPage({viewport:{width:320,height:800},colorScheme:'dark'});
+ await formule.goto('http://127.0.0.1:'+web.address().port+'/?direct&theme=dark');
+ const ff=formule.frameLocator('iframe');await ff.locator('.question').waitFor();
+ await formule.evaluate(question=>window.showResult({structuredContent:{vue:'exercice',resultats:[{titre:'Calcul',format:'calcul',id:'essai-formule',question}]}}),'Calcule $\\frac{1}{2}+x^2$.');
+ await ff.locator('.question math').waitFor();
+ assert.equal(await ff.locator('.question math mfrac').count(),1);
+ await ff.getByRole('textbox',{name:'Ta réponse'}).waitFor();
+ await formule.close();
  const page=await browser.newPage();await page.goto('http://127.0.0.1:'+web.address().port);
  const f=page.frameLocator('iframe');await f.getByRole('heading',{name:'Quelle matière veux-tu réviser ?'}).waitFor();
  const chapters=(await client.callTool({name:'rechercher_chapitres',arguments:{requete:'dérivation'}})).structuredContent;

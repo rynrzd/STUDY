@@ -51,5 +51,17 @@ test('transport natif : accueil, exercice direct, indice seul, suite et cours',a
   const chapters=await call('rechercher_chapitres',{requete:'dérivation'});
   const cours=await call('consulter_cours',{chapitre_id:chapters.resultats[0].id});assert.equal(cours.vue,'cours');assert.ok(cours.parties.length);
   const tools=(await client.listTools()).tools;
-  for(const name of ['ouvrir_avecstudy','demarrer_revision','poursuivre_revision','consulter_cours'])assert.equal(tools.find(t=>t.name===name)._meta.ui.resourceUri,'ui://avecstudy/revision-v2.html');
+  assert.deepEqual(tools.filter(t=>t._meta?.ui?.resourceUri||t._meta?.['openai/outputTemplate']).map(t=>t.name),['ouvrir_carte_exercice']);
+  assert.equal(tools.find(t=>t.name==='ouvrir_carte_exercice')._meta.ui.resourceUri,'ui://avecstudy/revision-v2.html');
+  const carte=await client.callTool({name:'ouvrir_carte_exercice',arguments:{exercice_id:next.contexte.exercice_id,exclus:next.contexte.exclus}});
+  assert.equal(carte.structuredContent.presentation,'carte_interactive');
+  assert.deepEqual(carte.structuredContent.resultats,next.resultats);
+  assert.deepEqual(carte.structuredContent.contexte.exclus,next.contexte.exclus);
+  assert.ok(carte.content.every(c=>!c.text?.includes(next.resultats[0].question)));
+  for(const [format,attendu] of [['qcm','choix'],['calcul','calcul'],['redaction','redaction']]){
+    const chapitre=banque.find(c=>c.exercices.some(e=>e.type===format));
+    const r=await call('demarrer_revision',{requete:chapitre.matiere,matiere:chapitre.matiere,format});
+    assert.equal(r.resultats[0].format,attendu);
+    assert.equal(r.presentation,undefined);
+  }
 });
