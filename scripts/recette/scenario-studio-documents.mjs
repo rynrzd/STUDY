@@ -26,6 +26,11 @@ export async function scenarioStudioDocuments({ navigateur, base, terrain, verif
       await page.locator('input[type="file"]').setInputFiles(`docs/recette-finale/preuves/studio/${fichier}`);
       await page.waitForURL(/\/professeur\/studio\/[0-9a-f-]{36}/u, { timeout: 120_000 });
       await page.locator("#titre-document").waitFor({ state: "visible", timeout: 180_000 });
+      if (type === "pdf") {
+        const titre = page.locator('[data-testid="studio-manuel-scolaire"]').getByRole("heading", { name: "Partie 3", exact: true });
+        verifier((await titre.locator("..").innerText()).trim() === "Partie 3", "PDF : aucun numéro ajouté au titre dans l'aperçu manuel");
+        await page.screenshot({ path: `${dossier}/pdf-manuel-apres.png`, fullPage: true, mask: [secrets], maskColor: "#29282e" });
+      }
       const modele = page.getByRole("button", { name: "Fiche de révision", exact: true });
       await modele.click();
       verifier(await modele.getAttribute("aria-pressed") === "true", `${type} : modèle de présentation choisi`);
