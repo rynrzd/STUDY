@@ -1,0 +1,3100 @@
+{
+  "corpusSha256": "b55f0d1e8c057dbdedf94dd95571b538129065995beb3af3c3a5a46de2e20002",
+  "date": "2026-12-04T12:51:12.055Z",
+  "repondables": 160,
+  "top1": 0.94375,
+  "top3": 0.975,
+  "refus": 40,
+  "refusCorrects": 40,
+  "horsMatiere": 0,
+  "resultats": [
+    {
+      "matiere": "Mathématiques",
+      "classe": "Seconde générale",
+      "requete": "Trouver le coefficient directeur d'une droite",
+      "attendus": [
+        "maths-fonctions-affines"
+      ],
+      "id": 1,
+      "trouves": [
+        "maths-fonctions-affines"
+      ],
+      "ms": 1527.9663,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Mathématiques",
+      "classe": "Seconde générale",
+      "requete": "Comment lire l'ordonnée à l'origine ?\r",
+      "attendus": [
+        "maths-fonctions-affines"
+      ],
+      "id": 2,
+      "trouves": [
+        "maths-fonctions-affines"
+      ],
+      "ms": 4.168599999997241,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Mathématiques",
+      "classe": "Seconde générale",
+      "requete": "Une baisse de 20 pour cent",
+      "attendus": [
+        "maths-proportion"
+      ],
+      "id": 3,
+      "trouves": [],
+      "ms": 3.782099999996717,
+      "horsMatiere": false,
+      "top1": false,
+      "top3": false
+    },
+    {
+      "matiere": "Mathématiques",
+      "classe": "Seconde générale",
+      "requete": "Calculer une proportion dans un groupe\r",
+      "attendus": [
+        "maths-proportion"
+      ],
+      "id": 4,
+      "trouves": [
+        "maths-proportion"
+      ],
+      "ms": 3.784700000000157,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Mathématiques",
+      "classe": "Seconde générale",
+      "requete": "La médiane d'une série de valeurs",
+      "attendus": [
+        "maths-statistiques"
+      ],
+      "id": 5,
+      "trouves": [
+        "maths-statistiques"
+      ],
+      "ms": 4.10280000000057,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Mathématiques",
+      "classe": "Seconde générale",
+      "requete": "Différence entre moyenne et dispersion\r",
+      "attendus": [
+        "maths-statistiques"
+      ],
+      "id": 6,
+      "trouves": [
+        "maths-statistiques"
+      ],
+      "ms": 3.7083999999995285,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Mathématiques",
+      "classe": "Seconde générale",
+      "requete": "Calculer un côté avec le cosinus",
+      "attendus": [
+        "maths-trigonometrie"
+      ],
+      "id": 7,
+      "trouves": [
+        "maths-trigonometrie"
+      ],
+      "ms": 3.5262000000002445,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Mathématiques",
+      "classe": "Seconde générale",
+      "requete": "Utiliser sinus dans un triangle rectangle\r",
+      "attendus": [
+        "maths-trigonometrie"
+      ],
+      "id": 8,
+      "trouves": [
+        "maths-trigonometrie"
+      ],
+      "ms": 3.553200000002107,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Mathématiques",
+      "classe": "Première STI2D",
+      "requete": "La pente d'une tangente",
+      "attendus": [
+        "maths-tech-1-derivation-taux"
+      ],
+      "id": 9,
+      "trouves": [
+        "maths-tech-1-derivation-taux"
+      ],
+      "ms": 2103.1718,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Mathématiques",
+      "classe": "Première STI2D",
+      "requete": "Dérivaton et taux de variation\r",
+      "attendus": [
+        "maths-tech-1-derivation-taux"
+      ],
+      "id": 10,
+      "trouves": [
+        "maths-tech-1-derivation-taux"
+      ],
+      "ms": 5.456299999998009,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Mathématiques",
+      "classe": "Première générale",
+      "requete": "Probabilité conditionnelle dans un arbre",
+      "attendus": [
+        "maths-1-probas-conditionnelles"
+      ],
+      "id": 11,
+      "trouves": [
+        "maths-1-probas-conditionnelles"
+      ],
+      "ms": 6.375400000000809,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Mathématiques",
+      "classe": "Première générale",
+      "requete": "Calculer une probabilité avec un arbre pondéré\r",
+      "attendus": [
+        "maths-1-probas-conditionnelles"
+      ],
+      "id": 12,
+      "trouves": [
+        "maths-1-probas-conditionnelles"
+      ],
+      "ms": 4.443100000000413,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Mathématiques",
+      "classe": "Terminale générale",
+      "requete": "La dérivée de exp(x)",
+      "attendus": [
+        "maths-t-exponentielle"
+      ],
+      "id": 13,
+      "trouves": [
+        "maths-t-exponentielle"
+      ],
+      "ms": 9.022100000001956,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Mathématiques",
+      "classe": "Terminale générale",
+      "requete": "Résoudre une équation exponentielle\r",
+      "attendus": [
+        "maths-t-exponentielle"
+      ],
+      "id": 14,
+      "trouves": [
+        "maths-t-exponentielle"
+      ],
+      "ms": 968.5334000000003,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Mathématiques",
+      "classe": "Terminale générale",
+      "requete": "Reconnaître une suite géométrique",
+      "attendus": [
+        "maths-suites"
+      ],
+      "id": 15,
+      "trouves": [
+        "maths-suites"
+      ],
+      "ms": 4.149199999999837,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Mathématiques",
+      "classe": "Terminale générale",
+      "requete": "Calculer le terme d'une suite arithmétique\r",
+      "attendus": [
+        "maths-suites"
+      ],
+      "id": 16,
+      "trouves": [
+        "maths-suites"
+      ],
+      "ms": 5.240199999996548,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Histoire-géographie",
+      "classe": "Première STI2D",
+      "requete": "Roterdam et son arrière-pays",
+      "attendus": [
+        "geo-tech-1-rotterdam"
+      ],
+      "id": 17,
+      "trouves": [
+        "geo-tech-1-rotterdam"
+      ],
+      "ms": 772.0578999999998,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Histoire-géographie",
+      "classe": "Première STI2D",
+      "requete": "Pourquoi Rotterdam est une interface ?\r",
+      "attendus": [
+        "geo-tech-1-rotterdam"
+      ],
+      "id": 18,
+      "trouves": [],
+      "ms": 31.335699999999633,
+      "horsMatiere": false,
+      "top1": false,
+      "top3": false
+    },
+    {
+      "matiere": "Histoire-géographie",
+      "classe": "Première générale",
+      "requete": "La concentration des fonctions dans les métropoles",
+      "attendus": [
+        "geo-gen-1-metropolisation"
+      ],
+      "id": 19,
+      "trouves": [
+        "geo-gen-1-metropolisation"
+      ],
+      "ms": 335.0102999999981,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Histoire-géographie",
+      "classe": "Première générale",
+      "requete": "Comment expliquer la métropolisation mondiale ?\r",
+      "attendus": [
+        "geo-gen-1-metropolisation"
+      ],
+      "id": 20,
+      "trouves": [
+        "geo-gen-1-metropolisation"
+      ],
+      "ms": 14.006600000000617,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Histoire-géographie",
+      "classe": "Seconde générale",
+      "requete": "Les humanistes de la Renaissance",
+      "attendus": [
+        "histoire-2-renaissance-humanisme"
+      ],
+      "id": 21,
+      "trouves": [
+        "histoire-2-renaissance-humanisme"
+      ],
+      "ms": 18.84450000000288,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Histoire-géographie",
+      "classe": "Seconde générale",
+      "requete": "Comment l'imprimerie diffuse les savoirs ?\r",
+      "attendus": [
+        "histoire-2-renaissance-humanisme"
+      ],
+      "id": 22,
+      "trouves": [
+        "histoire-2-renaissance-humanisme"
+      ],
+      "ms": 10.693900000002031,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Histoire-géographie",
+      "classe": "Première STMG",
+      "requete": "1789 et les transformations politiques",
+      "attendus": [
+        "histoire-tech-1-revolution"
+      ],
+      "id": 23,
+      "trouves": [
+        "histoire-tech-1-revolution"
+      ],
+      "ms": 4.713999999999942,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Histoire-géographie",
+      "classe": "Première STMG",
+      "requete": "Pourquoi la Révolution française bouleverse l'Europe ?\r",
+      "attendus": [
+        "histoire-tech-1-revolution"
+      ],
+      "id": 24,
+      "trouves": [
+        "histoire-tech-1-revolution"
+      ],
+      "ms": 48.33559999999852,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Histoire-géographie",
+      "classe": "Première STI2D",
+      "requete": "Des campagnes aux fonctions variées",
+      "attendus": [
+        "geo-tech-1-espaces-ruraux"
+      ],
+      "id": 25,
+      "trouves": [
+        "geo-tech-1-espaces-ruraux"
+      ],
+      "ms": 29.43760000000111,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Histoire-géographie",
+      "classe": "Première STI2D",
+      "requete": "Les conflits d'usage des espaces ruraux\r",
+      "attendus": [
+        "geo-tech-1-espaces-ruraux"
+      ],
+      "id": 26,
+      "trouves": [
+        "geo-tech-1-espaces-ruraux"
+      ],
+      "ms": 8.095000000001164,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Physique-chimie",
+      "classe": "Première STI2D",
+      "requete": "Tension résistance et intensité",
+      "attendus": [
+        "pc-ohm"
+      ],
+      "id": 27,
+      "trouves": [
+        "pc-ohm",
+        "pc-puissance"
+      ],
+      "ms": 240.69420000000173,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Physique-chimie",
+      "classe": "Première STI2D",
+      "requete": "Calculer U avec la loi d'Ohm\r",
+      "attendus": [
+        "pc-ohm"
+      ],
+      "id": 28,
+      "trouves": [
+        "pc-ohm"
+      ],
+      "ms": 11.242699999998877,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Physique-chimie",
+      "classe": "Première STI2D",
+      "requete": "Convertir une période en fréquence",
+      "attendus": [
+        "pc-periode-frequence"
+      ],
+      "id": 29,
+      "trouves": [
+        "pc-periode-frequence",
+        "pc-tech-1-tension-sinusoidale"
+      ],
+      "ms": 549.5296000000017,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Physique-chimie",
+      "classe": "Première STI2D",
+      "requete": "Quelle relation entre période et fréquence ?\r",
+      "attendus": [
+        "pc-periode-frequence"
+      ],
+      "id": 30,
+      "trouves": [
+        "pc-periode-frequence",
+        "pc-tech-1-tension-sinusoidale"
+      ],
+      "ms": 2.046199999997043,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Physique-chimie",
+      "classe": "Première générale",
+      "requete": "Calculer une concentration molaire",
+      "attendus": [
+        "pc-chimie-quantite"
+      ],
+      "id": 31,
+      "trouves": [
+        "pc-chimie-quantite"
+      ],
+      "ms": 93.08000000000175,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Physique-chimie",
+      "classe": "Première générale",
+      "requete": "La mole et la quantité de matière\r",
+      "attendus": [
+        "pc-chimie-quantite"
+      ],
+      "id": 32,
+      "trouves": [
+        "pc-chimie-quantite"
+      ],
+      "ms": 3.634699999998702,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Physique-chimie",
+      "classe": "Terminale générale",
+      "requete": "Trouver l'équivalence d'un titrage",
+      "attendus": [
+        "pc-t-dosage-titrage"
+      ],
+      "id": 33,
+      "trouves": [
+        "pc-t-dosage-titrage"
+      ],
+      "ms": 12.381999999997788,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Physique-chimie",
+      "classe": "Terminale générale",
+      "requete": "Dosage et quantité de matière\r",
+      "attendus": [
+        "pc-t-dosage-titrage"
+      ],
+      "id": 34,
+      "trouves": [
+        "pc-t-dosage-titrage"
+      ],
+      "ms": 2.4989000000023225,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "SVT",
+      "classe": "Seconde générale",
+      "requete": "La cellule est l'unité du vivant",
+      "attendus": [
+        "svt-cellules"
+      ],
+      "id": 35,
+      "trouves": [
+        "svt-cellules",
+        "svt-2-photosynthese"
+      ],
+      "ms": 253.4860000000008,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "SVT",
+      "classe": "Seconde générale",
+      "requete": "Observer une cellule au microscope\r",
+      "attendus": [
+        "svt-cellules"
+      ],
+      "id": 36,
+      "trouves": [
+        "svt-cellules"
+      ],
+      "ms": 4.937000000001717,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "SVT",
+      "classe": "Première générale",
+      "requete": "Comment un gène porte une information ?",
+      "attendus": [
+        "svt-gen-1-adn"
+      ],
+      "id": 37,
+      "trouves": [
+        "svt-gen-1-adn"
+      ],
+      "ms": 22.70440000000235,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "SVT",
+      "classe": "Première générale",
+      "requete": "ADN et diversité génétique\r",
+      "attendus": [
+        "svt-gen-1-adn"
+      ],
+      "id": 38,
+      "trouves": [
+        "svt-gen-1-adn"
+      ],
+      "ms": 1.675600000002305,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "SVT",
+      "classe": "Première générale",
+      "requete": "Lymphocytes et anticorps",
+      "attendus": [
+        "svt-1-immunite-adaptative"
+      ],
+      "id": 39,
+      "trouves": [
+        "svt-1-immunite-adaptative"
+      ],
+      "ms": 1.8540999999968335,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "SVT",
+      "classe": "Première générale",
+      "requete": "La mémoire immunitaire\r",
+      "attendus": [
+        "svt-1-immunite-adaptative"
+      ],
+      "id": 40,
+      "trouves": [
+        "svt-1-immunite-adaptative"
+      ],
+      "ms": 6.609700000000885,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "NSI",
+      "classe": "Première générale",
+      "requete": "Combien de comparaisons pour un tri par insertion ?",
+      "attendus": [
+        "nsi-1-tri"
+      ],
+      "id": 41,
+      "trouves": [
+        "nsi-1-tri"
+      ],
+      "ms": 93.77319999999963,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "NSI",
+      "classe": "Première générale",
+      "requete": "Algorithme de tri d'une liste\r",
+      "attendus": [
+        "nsi-1-tri"
+      ],
+      "id": 42,
+      "trouves": [
+        "nsi-1-tri",
+        "nsi-algorithmique"
+      ],
+      "ms": 3.778999999994994,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "NSI",
+      "classe": "Terminale générale",
+      "requete": "Faire une jointure SQL",
+      "attendus": [
+        "nsi-t-sql-relations"
+      ],
+      "id": 43,
+      "trouves": [
+        "nsi-t-sql-relations"
+      ],
+      "ms": 38.28620000000228,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "NSI",
+      "classe": "Terminale générale",
+      "requete": "Clé primaire et clé étrangère\r",
+      "attendus": [
+        "nsi-t-sql-relations"
+      ],
+      "id": 44,
+      "trouves": [
+        "nsi-t-sql-relations"
+      ],
+      "ms": 5.2612000000008265,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "NSI",
+      "classe": "Terminale générale",
+      "requete": "Pourquoi faut-il un cas de base récursif ?",
+      "attendus": [
+        "nsi-t-recursivite"
+      ],
+      "id": 45,
+      "trouves": [
+        "nsi-t-recursivite"
+      ],
+      "ms": 1.4835000000020955,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "NSI",
+      "classe": "Terminale générale",
+      "requete": "Terminaison d'un appel récursif\r",
+      "attendus": [
+        "nsi-t-recursivite"
+      ],
+      "id": 46,
+      "trouves": [
+        "nsi-t-recursivite",
+        "nsi-t-graphes-parcours"
+      ],
+      "ms": 57.07300000000396,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "NSI",
+      "classe": "Terminale générale",
+      "requete": "Parcours en largeur dans un graphe",
+      "attendus": [
+        "nsi-t-graphes-parcours"
+      ],
+      "id": 47,
+      "trouves": [
+        "nsi-t-graphes-parcours"
+      ],
+      "ms": 1.544499999996333,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "NSI",
+      "classe": "Terminale générale",
+      "requete": "Différence entre BFS et DFS\r",
+      "attendus": [
+        "nsi-t-graphes-parcours"
+      ],
+      "id": 48,
+      "trouves": [
+        "nsi-t-graphes-parcours"
+      ],
+      "ms": 1.1700000000055297,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "SES",
+      "classe": "Première générale",
+      "requete": "Offre demande et prix d'équilibre",
+      "attendus": [
+        "ses-marche"
+      ],
+      "id": 49,
+      "trouves": [
+        "ses-marche"
+      ],
+      "ms": 66.4913000000015,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "SES",
+      "classe": "Première générale",
+      "requete": "Marché concurrentiel\r",
+      "attendus": [
+        "ses-marche"
+      ],
+      "id": 50,
+      "trouves": [
+        "ses-marche"
+      ],
+      "ms": 11.087500000001455,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "SES",
+      "classe": "Première générale",
+      "requete": "Socialisation primaire et secondaire",
+      "attendus": [
+        "ses-socialisation"
+      ],
+      "id": 51,
+      "trouves": [
+        "ses-socialisation"
+      ],
+      "ms": 4.345800000002782,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "SES",
+      "classe": "Première générale",
+      "requete": "Pourquoi les parcours sociaux sont différents ?\r",
+      "attendus": [
+        "ses-socialisation"
+      ],
+      "id": 52,
+      "trouves": [
+        "ses-socialisation"
+      ],
+      "ms": 49.002699999997276,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "SES",
+      "classe": "Terminale générale",
+      "requete": "Comment mesurer le taux de chômage ?",
+      "attendus": [
+        "ses-t-chomage-indicateurs"
+      ],
+      "id": 53,
+      "trouves": [
+        "ses-t-chomage-indicateurs"
+      ],
+      "ms": 74.16019999999844,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "SES",
+      "classe": "Terminale générale",
+      "requete": "Distinguer chômage et inactivité\r",
+      "attendus": [
+        "ses-t-chomage-indicateurs"
+      ],
+      "id": 54,
+      "trouves": [],
+      "ms": 1.8126000000047497,
+      "horsMatiere": false,
+      "top1": false,
+      "top3": false
+    },
+    {
+      "matiere": "Philosophie",
+      "classe": "Terminale générale",
+      "requete": "Liberté et responsabilité de nos choix",
+      "attendus": [
+        "philo-liberte"
+      ],
+      "id": 55,
+      "trouves": [
+        "philo-liberte"
+      ],
+      "ms": 66.26060000000143,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Philosophie",
+      "classe": "Terminale générale",
+      "requete": "Contrainte et liberté\r",
+      "attendus": [
+        "philo-liberte"
+      ],
+      "id": 56,
+      "trouves": [
+        "philo-liberte",
+        "ph-t-devoir",
+        "philo-dissertation"
+      ],
+      "ms": 3.3356999999959953,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Philosophie",
+      "classe": "Terminale générale",
+      "requete": "Une opinion est-elle une preuve ?",
+      "attendus": [
+        "philo-verite-preuve"
+      ],
+      "id": 57,
+      "trouves": [
+        "philo-verite-preuve",
+        "ph-t-science-raison",
+        "philo-dissertation"
+      ],
+      "ms": 4.825300000004063,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Philosophie",
+      "classe": "Terminale générale",
+      "requete": "Distinguer vérité et opinion\r",
+      "attendus": [
+        "philo-verite-preuve"
+      ],
+      "id": 58,
+      "trouves": [
+        "philo-verite-preuve"
+      ],
+      "ms": 12.363100000002305,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Philosophie",
+      "classe": "Terminale générale",
+      "requete": "Obligation morale et autonomie",
+      "attendus": [
+        "ph-t-devoir"
+      ],
+      "id": 59,
+      "trouves": [
+        "ph-t-devoir"
+      ],
+      "ms": 2.939699999995355,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Philosophie",
+      "classe": "Terminale générale",
+      "requete": "Agir par devoir ou par intérêt\r",
+      "attendus": [
+        "ph-t-devoir"
+      ],
+      "id": 60,
+      "trouves": [
+        "ph-t-devoir"
+      ],
+      "ms": 41.59649999999965,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Français",
+      "classe": "Seconde générale",
+      "requete": "Le point de vue du narrateur",
+      "attendus": [
+        "francais-2-roman"
+      ],
+      "id": 61,
+      "trouves": [
+        "francais-2-roman"
+      ],
+      "ms": 8.121100000003935,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Français",
+      "classe": "Seconde générale",
+      "requete": "Identifier la focalisation dans un roman\r",
+      "attendus": [
+        "francais-2-roman"
+      ],
+      "id": 62,
+      "trouves": [
+        "francais-2-roman"
+      ],
+      "ms": 16.519500000002154,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Français",
+      "classe": "Première générale",
+      "requete": "Métaphore et comparaison dans un texte",
+      "attendus": [
+        "francais-1-figures-styles"
+      ],
+      "id": 63,
+      "trouves": [
+        "francais-1-figures-styles",
+        "francais-1-poesie"
+      ],
+      "ms": 80.74580000000424,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Français",
+      "classe": "Première générale",
+      "requete": "Analyser les effets d'une figure de style\r",
+      "attendus": [
+        "francais-1-figures-styles"
+      ],
+      "id": 64,
+      "trouves": [
+        "francais-1-figures-styles",
+        "francais-1-commentaire",
+        "fr-1-oral-explication"
+      ],
+      "ms": 62.365300000004936,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Français",
+      "classe": "Première générale",
+      "requete": "Les mouvements d'une explication linéaire",
+      "attendus": [
+        "fr-1-oral-explication"
+      ],
+      "id": 65,
+      "trouves": [
+        "fr-1-oral-explication"
+      ],
+      "ms": 1.9702000000033877,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Français",
+      "classe": "Première générale",
+      "requete": "Préparer une lecture linéaire à l'oral\r",
+      "attendus": [
+        "fr-1-oral-explication"
+      ],
+      "id": 66,
+      "trouves": [
+        "fr-1-oral-explication"
+      ],
+      "ms": 1.9003000000011525,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Anglais",
+      "classe": "Première générale",
+      "requete": "Comprendre un document en anglais",
+      "attendus": [
+        "anglais-comprehension"
+      ],
+      "id": 67,
+      "trouves": [
+        "anglais-comprehension"
+      ],
+      "ms": 51.545899999997346,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Anglais",
+      "classe": "Première générale",
+      "requete": "Repérer le thème d'un texte anglais\r",
+      "attendus": [
+        "anglais-comprehension"
+      ],
+      "id": 68,
+      "trouves": [
+        "anglais-comprehension"
+      ],
+      "ms": 1.5355999999956111,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Anglais",
+      "classe": "Première générale",
+      "requete": "Nuancer une opinion en anglais",
+      "attendus": [
+        "anglais-argumentation"
+      ],
+      "id": 69,
+      "trouves": [
+        "anglais-argumentation"
+      ],
+      "ms": 6.022900000003574,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Anglais",
+      "classe": "Première générale",
+      "requete": "Opinion evidence and nuance\r",
+      "attendus": [
+        "anglais-argumentation"
+      ],
+      "id": 70,
+      "trouves": [
+        "anglais-argumentation"
+      ],
+      "ms": 1.681399999994028,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Anglais",
+      "classe": "Terminale générale",
+      "requete": "Décrire un processus au passif anglais",
+      "attendus": [
+        "anglais-t-passive-voice"
+      ],
+      "id": 71,
+      "trouves": [
+        "anglais-t-passive-voice"
+      ],
+      "ms": 7.348200000000361,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Anglais",
+      "classe": "Terminale générale",
+      "requete": "The bridge was built\r",
+      "attendus": [
+        "anglais-t-passive-voice"
+      ],
+      "id": 72,
+      "trouves": [
+        "anglais-t-passive-voice"
+      ],
+      "ms": 1.5354999999981374,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Espagnol",
+      "classe": "Première générale",
+      "requete": "Comprender un documento en español",
+      "attendus": [
+        "espagnol-document"
+      ],
+      "id": 73,
+      "trouves": [
+        "espagnol-document",
+        "espagnol-argumenter"
+      ],
+      "ms": 16.52610000000277,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Espagnol",
+      "classe": "Première générale",
+      "requete": "Comprendre un document espagnol\r",
+      "attendus": [
+        "espagnol-document"
+      ],
+      "id": 74,
+      "trouves": [
+        "espagnol-document",
+        "espagnol-argumenter"
+      ],
+      "ms": 23.923099999999977,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Espagnol",
+      "classe": "Terminale générale",
+      "requete": "Quiero que vengas",
+      "attendus": [
+        "espagnol-t-subjonctif-souhait"
+      ],
+      "id": 75,
+      "trouves": [
+        "espagnol-t-subjonctif-souhait"
+      ],
+      "ms": 156.58989999999903,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Espagnol",
+      "classe": "Terminale générale",
+      "requete": "Exprimer un souhait au subjonctif espagnol\r",
+      "attendus": [
+        "espagnol-t-subjonctif-souhait"
+      ],
+      "id": 76,
+      "trouves": [
+        "espagnol-t-subjonctif-souhait"
+      ],
+      "ms": 1.754399999997986,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Espagnol",
+      "classe": "Première générale",
+      "requete": "Ser ou estar pour situer une personne",
+      "attendus": [
+        "es-1-ser-estar"
+      ],
+      "id": 77,
+      "trouves": [
+        "es-1-ser-estar"
+      ],
+      "ms": 1.4619000000020606,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Espagnol",
+      "classe": "Première générale",
+      "requete": "Décrire un état en espagnol\r",
+      "attendus": [
+        "es-1-ser-estar"
+      ],
+      "id": 78,
+      "trouves": [
+        "espagnol-passes",
+        "es-1-ser-estar"
+      ],
+      "ms": 2.4222999999983585,
+      "horsMatiere": false,
+      "top1": false,
+      "top3": true
+    },
+    {
+      "matiere": "Allemand",
+      "classe": "Première générale",
+      "requete": "Raconter au Perfekt avec sein",
+      "attendus": [
+        "allemand-perfekt"
+      ],
+      "id": 79,
+      "trouves": [
+        "allemand-perfekt"
+      ],
+      "ms": 12.761100000003353,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Allemand",
+      "classe": "Première générale",
+      "requete": "Passé composé allemand avec haben\r",
+      "attendus": [
+        "allemand-perfekt"
+      ],
+      "id": 80,
+      "trouves": [
+        "allemand-perfekt"
+      ],
+      "ms": 2.220900000000256,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Allemand",
+      "classe": "Terminale générale",
+      "requete": "Décrire une action avec werden",
+      "attendus": [
+        "allemand-t-passiv-werden"
+      ],
+      "id": 81,
+      "trouves": [
+        "allemand-t-passiv-werden"
+      ],
+      "ms": 955.9164000000019,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Allemand",
+      "classe": "Terminale générale",
+      "requete": "Vorgangspassiv allemand\r",
+      "attendus": [
+        "allemand-t-passiv-werden"
+      ],
+      "id": 82,
+      "trouves": [
+        "allemand-t-passiv-werden"
+      ],
+      "ms": 2.8589999999967404,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Italien",
+      "classe": "Première générale",
+      "requete": "Raconter une sortie au passato prossimo",
+      "attendus": [
+        "italien-passato-prossimo"
+      ],
+      "id": 83,
+      "trouves": [
+        "italien-passato-prossimo"
+      ],
+      "ms": 37.98649999999907,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Italien",
+      "classe": "Première générale",
+      "requete": "Passato prossimo avec essere\r",
+      "attendus": [
+        "italien-passato-prossimo"
+      ],
+      "id": 84,
+      "trouves": [
+        "italien-passato-prossimo",
+        "italien-1-futuro",
+        "italien-1-imperfetto"
+      ],
+      "ms": 13.506600000000617,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Italien",
+      "classe": "Première générale",
+      "requete": "Più grande di en italien",
+      "attendus": [
+        "it-1-comparatifs"
+      ],
+      "id": 85,
+      "trouves": [
+        "it-1-comparatifs"
+      ],
+      "ms": 12.691899999997986,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Italien",
+      "classe": "Première générale",
+      "requete": "Comparer deux objets en italien\r",
+      "attendus": [
+        "it-1-comparatifs"
+      ],
+      "id": 86,
+      "trouves": [
+        "it-1-pronoms-directs",
+        "it-1-comparatifs"
+      ],
+      "ms": 2.826099999998405,
+      "horsMatiere": false,
+      "top1": false,
+      "top3": true
+    },
+    {
+      "matiere": "Chinois",
+      "classe": "Première générale",
+      "requete": "三月五日",
+      "attendus": [
+        "chinois-nombres-dates"
+      ],
+      "id": 87,
+      "trouves": [
+        "chinois-nombres-dates"
+      ],
+      "ms": 830.2439000000013,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Chinois",
+      "classe": "Première générale",
+      "requete": "Lire une date en chinois\r",
+      "attendus": [
+        "chinois-nombres-dates"
+      ],
+      "id": 88,
+      "trouves": [
+        "chinois-nombres-dates",
+        "chinois-document"
+      ],
+      "ms": 1.5751999999993131,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Chinois",
+      "classe": "Première générale",
+      "requete": "吗 什么 哪里",
+      "attendus": [
+        "zh-1-questions"
+      ],
+      "id": 89,
+      "trouves": [
+        "zh-1-questions"
+      ],
+      "ms": 1.2137000000002445,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Chinois",
+      "classe": "Première générale",
+      "requete": "Poser une question en mandarin\r",
+      "attendus": [
+        "zh-1-questions"
+      ],
+      "id": 90,
+      "trouves": [
+        "zh-1-questions"
+      ],
+      "ms": 1.6969000000026426,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Latin",
+      "classe": "Première générale",
+      "requete": "Identifier les cas d'une phrase latine",
+      "attendus": [
+        "latin-cas"
+      ],
+      "id": 91,
+      "trouves": [
+        "latin-cas",
+        "latin-verbes-present",
+        "latin-1-ablatif"
+      ],
+      "ms": 16.517500000001746,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Latin",
+      "classe": "Première générale",
+      "requete": "Fonction du nominatif latin\r",
+      "attendus": [
+        "latin-cas"
+      ],
+      "id": 92,
+      "trouves": [
+        "latin-cas",
+        "la-1-adjectifs",
+        "latin-1-ablatif"
+      ],
+      "ms": 1.6284000000014203,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Latin",
+      "classe": "Première générale",
+      "requete": "Le destinataire au datif latin",
+      "attendus": [
+        "la-1-datif"
+      ],
+      "id": 93,
+      "trouves": [
+        "la-1-datif"
+      ],
+      "ms": 1.5316000000020722,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Latin",
+      "classe": "Première générale",
+      "requete": "Un complément au datif en latin\r",
+      "attendus": [
+        "la-1-datif"
+      ],
+      "id": 94,
+      "trouves": [
+        "la-1-datif"
+      ],
+      "ms": 1446.8891999999978,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Grec ancien",
+      "classe": "Première générale",
+      "requete": "ὁ φίλος γράφει",
+      "attendus": [
+        "grec-ancien-cas"
+      ],
+      "id": 95,
+      "trouves": [
+        "grec-ancien-cas"
+      ],
+      "ms": 18.583800000000338,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Grec ancien",
+      "classe": "Première générale",
+      "requete": "Reconnaître le sujet au nominatif grec\r",
+      "attendus": [
+        "grec-ancien-cas"
+      ],
+      "id": 96,
+      "trouves": [
+        "grec-ancien-cas",
+        "grec-ancien-alphabet",
+        "gr-1-adjectifs",
+        "gr-1-present-actif",
+        "grec-ancien-genitif"
+      ],
+      "ms": 1.6520999999993364,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Grec ancien",
+      "classe": "Première générale",
+      "requete": "Le datif grec pour exprimer le moyen",
+      "attendus": [
+        "gr-1-datif"
+      ],
+      "id": 97,
+      "trouves": [
+        "gr-1-datif"
+      ],
+      "ms": 11.548699999999371,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Grec ancien",
+      "classe": "Première générale",
+      "requete": "Destinataire en grec ancien\r",
+      "attendus": [
+        "gr-1-datif"
+      ],
+      "id": 98,
+      "trouves": [
+        "grec-ancien-cas",
+        "gr-1-datif"
+      ],
+      "ms": 1.4880000000048312,
+      "horsMatiere": false,
+      "top1": false,
+      "top3": true
+    },
+    {
+      "matiere": "Sciences de l'ingénieur",
+      "classe": "Première générale",
+      "requete": "Valider un modèle de capteur de distance",
+      "attendus": [
+        "si-modelisation"
+      ],
+      "id": 99,
+      "trouves": [
+        "si-modelisation"
+      ],
+      "ms": 136.87779999999475,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Sciences de l'ingénieur",
+      "classe": "Première générale",
+      "requete": "Comparer modèle et réalité d'un capteur\r",
+      "attendus": [
+        "si-modelisation"
+      ],
+      "id": 100,
+      "trouves": [
+        "si-modelisation"
+      ],
+      "ms": 36.79780000000028,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Sciences de l'ingénieur",
+      "classe": "Terminale générale",
+      "requete": "Résultante masse et accélération",
+      "attendus": [
+        "si-t-dynamique-newton"
+      ],
+      "id": 101,
+      "trouves": [
+        "si-t-dynamique-newton"
+      ],
+      "ms": 27.827299999997194,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Sciences de l'ingénieur",
+      "classe": "Terminale générale",
+      "requete": "Dynamique de translation\r",
+      "attendus": [
+        "si-t-dynamique-newton"
+      ],
+      "id": 102,
+      "trouves": [
+        "si-t-dynamique-newton"
+      ],
+      "ms": 3.9438999999983935,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "STI2D",
+      "classe": "Première STI2D",
+      "requete": "Calculer un rapport cyclique PWM",
+      "attendus": [
+        "sti2d-pwm"
+      ],
+      "id": 103,
+      "trouves": [
+        "sti2d-pwm",
+        "sti2d-boucle-regulation"
+      ],
+      "ms": 167.6600000000035,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "STI2D",
+      "classe": "Première STI2D",
+      "requete": "À quoi sert la modulation de largeur d'impulsion ?\r",
+      "attendus": [
+        "sti2d-pwm"
+      ],
+      "id": 104,
+      "trouves": [
+        "sti2d-pwm"
+      ],
+      "ms": 1.5633000000016182,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "STI2D",
+      "classe": "Première STI2D",
+      "requete": "Alimenter distribuer convertir transmettre",
+      "attendus": [
+        "sti2d-chaine-energie"
+      ],
+      "id": 105,
+      "trouves": [
+        "sti2d-chaine-energie"
+      ],
+      "ms": 15.1137000000017,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "STI2D",
+      "classe": "Première STI2D",
+      "requete": "Identifier la chaîne d'énergie\r",
+      "attendus": [
+        "sti2d-chaine-energie"
+      ],
+      "id": 106,
+      "trouves": [
+        "sti2d-chaine-energie"
+      ],
+      "ms": 1.6310000000012224,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "STI2D",
+      "classe": "Première STI2D",
+      "requete": "Besoins exigences et validation",
+      "attendus": [
+        "sti2d-1-cahier-charges"
+      ],
+      "id": 107,
+      "trouves": [
+        "sti2d-1-cahier-charges"
+      ],
+      "ms": 10.512500000004366,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "STI2D",
+      "classe": "Première STI2D",
+      "requete": "Rédiger un cahier des charges\r",
+      "attendus": [
+        "sti2d-1-cahier-charges"
+      ],
+      "id": 108,
+      "trouves": [
+        "sti2d-1-cahier-charges"
+      ],
+      "ms": 1.5697000000000116,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "ETLV",
+      "classe": "Première STI2D",
+      "requete": "Présenter un projet technologique en anglais",
+      "attendus": [
+        "etlv-systeme"
+      ],
+      "id": 109,
+      "trouves": [
+        "etlv-systeme"
+      ],
+      "ms": 661.0170999999973,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "ETLV",
+      "classe": "Première STI2D",
+      "requete": "Technical system presentation\r",
+      "attendus": [
+        "etlv-systeme"
+      ],
+      "id": 110,
+      "trouves": [
+        "etlv-systeme"
+      ],
+      "ms": 1.5763000000006286,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "ETLV",
+      "classe": "Terminale STI2D",
+      "requete": "Compare materials and properties",
+      "attendus": [
+        "etlv-t-compare-materials"
+      ],
+      "id": 111,
+      "trouves": [
+        "etlv-t-compare-materials"
+      ],
+      "ms": 7.797200000000885,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "ETLV",
+      "classe": "Terminale STI2D",
+      "requete": "Trade-offs entre matériaux en anglais\r",
+      "attendus": [
+        "etlv-t-compare-materials"
+      ],
+      "id": 112,
+      "trouves": [
+        "etlv-t-compare-materials"
+      ],
+      "ms": 7.330600000001141,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "SNT",
+      "classe": "Seconde générale",
+      "requete": "Différence entre navigateur et serveur",
+      "attendus": [
+        "snt-web"
+      ],
+      "id": 113,
+      "trouves": [
+        "snt-web",
+        "snt-2-cookies-sessions",
+        "snt-2-internet-routage"
+      ],
+      "ms": 124.26399999999558,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "SNT",
+      "classe": "Seconde générale",
+      "requete": "Adresse et lien sur le Web\r",
+      "attendus": [
+        "snt-web"
+      ],
+      "id": 114,
+      "trouves": [
+        "snt-web"
+      ],
+      "ms": 1.8609999999971478,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "SNT",
+      "classe": "Seconde générale",
+      "requete": "Comment les paquets trouvent une route ?",
+      "attendus": [
+        "snt-2-internet-routage"
+      ],
+      "id": 115,
+      "trouves": [
+        "snt-2-internet-routage"
+      ],
+      "ms": 11.70560000000114,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "SNT",
+      "classe": "Seconde générale",
+      "requete": "Adresses IP et routage\r",
+      "attendus": [
+        "snt-2-internet-routage"
+      ],
+      "id": 116,
+      "trouves": [
+        "snt-2-internet-routage"
+      ],
+      "ms": 1.8199000000022352,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Enseignement scientifique",
+      "classe": "Première générale",
+      "requete": "Le Soleil source d'énergie pour la Terre",
+      "attendus": [
+        "scientifique-soleil"
+      ],
+      "id": 117,
+      "trouves": [
+        "scientifique-soleil"
+      ],
+      "ms": 16.389200000005076,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Enseignement scientifique",
+      "classe": "Première générale",
+      "requete": "Rayonnement solaire et énergie reçue\r",
+      "attendus": [
+        "scientifique-soleil"
+      ],
+      "id": 118,
+      "trouves": [
+        "scientifique-soleil",
+        "sc-1-bilan-radiatif"
+      ],
+      "ms": 2.854400000003807,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Enseignement scientifique",
+      "classe": "Terminale générale",
+      "requete": "Absorption infrarouge et effet de serre",
+      "attendus": [
+        "sc-t-effet-serre"
+      ],
+      "id": 119,
+      "trouves": [
+        "sc-t-effet-serre"
+      ],
+      "ms": 89.81269999999495,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Enseignement scientifique",
+      "classe": "Terminale générale",
+      "requete": "Forçage climatique\r",
+      "attendus": [
+        "sc-t-effet-serre"
+      ],
+      "id": 120,
+      "trouves": [
+        "sc-t-effet-serre"
+      ],
+      "ms": 2.3452999999935855,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Management",
+      "classe": "Première STMG",
+      "requete": "Caractériser une organisation",
+      "attendus": [
+        "management-stmg-1-organisation"
+      ],
+      "id": 121,
+      "trouves": [
+        "management-stmg-1-organisation"
+      ],
+      "ms": 21.193700000003446,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Management",
+      "classe": "Première STMG",
+      "requete": "Entreprise association organisation publique\r",
+      "attendus": [
+        "management-stmg-1-organisation"
+      ],
+      "id": 122,
+      "trouves": [
+        "management-stmg-1-organisation"
+      ],
+      "ms": 9.364300000001094,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Management",
+      "classe": "Première STMG",
+      "requete": "Intérêts des parties prenantes",
+      "attendus": [
+        "management-1-parties-prenantes"
+      ],
+      "id": 123,
+      "trouves": [
+        "management-1-parties-prenantes"
+      ],
+      "ms": 1.6149999999979627,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Management",
+      "classe": "Première STMG",
+      "requete": "Compromis entre salariés et dirigeants\r",
+      "attendus": [
+        "management-1-parties-prenantes"
+      ],
+      "id": 124,
+      "trouves": [
+        "management-1-parties-prenantes"
+      ],
+      "ms": 3.8300000000017462,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Management",
+      "classe": "Terminale STMG",
+      "requete": "Décision stratégique d'une organisation",
+      "attendus": [
+        "management-stmg-t-decision"
+      ],
+      "id": 125,
+      "trouves": [
+        "management-stmg-t-decision",
+        "management-t-diagnostic-swot"
+      ],
+      "ms": 50.715299999996205,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Management",
+      "classe": "Terminale STMG",
+      "requete": "Choisir une stratégie d'entreprise\r",
+      "attendus": [
+        "management-stmg-t-decision"
+      ],
+      "id": 126,
+      "trouves": [
+        "management-stmg-t-decision",
+        "management-t-diagnostic-swot"
+      ],
+      "ms": 15.600299999998242,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "HLP",
+      "classe": "Première générale",
+      "requete": "Convaincre et persuader par la parole",
+      "attendus": [
+        "hlp-1-parole"
+      ],
+      "id": 127,
+      "trouves": [
+        "hlp-1-parole"
+      ],
+      "ms": 166.84629999999743,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "HLP",
+      "classe": "Première générale",
+      "requete": "Les pouvoirs de la parole\r",
+      "attendus": [
+        "hlp-1-parole"
+      ],
+      "id": 128,
+      "trouves": [
+        "hlp-1-parole"
+      ],
+      "ms": 3.8422999999966123,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "HLP",
+      "classe": "Terminale générale",
+      "requete": "Éducation et émancipation",
+      "attendus": [
+        "hlp-t-education"
+      ],
+      "id": 129,
+      "trouves": [
+        "hlp-t-education"
+      ],
+      "ms": 124.94540000000416,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "HLP",
+      "classe": "Terminale générale",
+      "requete": "Apprendre pour devenir autonome\r",
+      "attendus": [
+        "hlp-t-education"
+      ],
+      "id": 130,
+      "trouves": [
+        "hlp-t-education"
+      ],
+      "ms": 1.6564999999973224,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "LLCER",
+      "classe": "Première générale",
+      "requete": "Analyser un document culturel anglophone",
+      "attendus": [
+        "llcer-anglais-culture"
+      ],
+      "id": 131,
+      "trouves": [
+        "llcer-anglais-culture"
+      ],
+      "ms": 99.47639999999956,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "LLCER",
+      "classe": "Première générale",
+      "requete": "Analyse d'une œuvre en anglais\r",
+      "attendus": [
+        "llcer-anglais-culture"
+      ],
+      "id": 132,
+      "trouves": [
+        "llcer-anglais-culture"
+      ],
+      "ms": 12.204300000004878,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "LLCER",
+      "classe": "Terminale générale",
+      "requete": "From page to screen",
+      "attendus": [
+        "ll-t-media-adaptation"
+      ],
+      "id": 133,
+      "trouves": [
+        "ll-t-media-adaptation"
+      ],
+      "ms": 64.52109999999811,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "LLCER",
+      "classe": "Terminale générale",
+      "requete": "Comparer une adaptation et son récit\r",
+      "attendus": [
+        "ll-t-media-adaptation"
+      ],
+      "id": 134,
+      "trouves": [
+        "ll-t-media-adaptation"
+      ],
+      "ms": 42.46059999999852,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "EPS",
+      "classe": "Seconde générale",
+      "requete": "Échauffement et récupération",
+      "attendus": [
+        "eps-effort"
+      ],
+      "id": 135,
+      "trouves": [
+        "eps-effort",
+        "eps-echauffement"
+      ],
+      "ms": 112.75409999999829,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "EPS",
+      "classe": "Seconde générale",
+      "requete": "Analyser son effort en sécurité\r",
+      "attendus": [
+        "eps-effort"
+      ],
+      "id": 136,
+      "trouves": [
+        "eps-effort",
+        "eps-natation-allure",
+        "eps-musculation-projet"
+      ],
+      "ms": 11.699099999997998,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Arts plastiques",
+      "classe": "Première générale",
+      "requete": "Construire un espace en perspective",
+      "attendus": [
+        "arts-plastiques-1-perspective"
+      ],
+      "id": 137,
+      "trouves": [
+        "arts-plastiques-1-perspective"
+      ],
+      "ms": 90.45170000000508,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Arts plastiques",
+      "classe": "Première générale",
+      "requete": "Perspective et point de fuite\r",
+      "attendus": [
+        "arts-plastiques-1-perspective"
+      ],
+      "id": 138,
+      "trouves": [
+        "arts-plastiques-1-perspective"
+      ],
+      "ms": 9.819499999997788,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Arts",
+      "classe": "Première générale",
+      "requete": "Cadrer une image pour raconter",
+      "attendus": [
+        "arts-cadrage"
+      ],
+      "id": 139,
+      "trouves": [
+        "arts-cadrage"
+      ],
+      "ms": 3.678200000002107,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Arts",
+      "classe": "Première générale",
+      "requete": "Image et narration\r",
+      "attendus": [
+        "arts-cadrage"
+      ],
+      "id": 140,
+      "trouves": [
+        "arts-cadrage"
+      ],
+      "ms": 1.9860000000044238,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Arts",
+      "classe": "Première générale",
+      "requete": "Valeur et contraste dans une composition",
+      "attendus": [
+        "arts-contrastes"
+      ],
+      "id": 141,
+      "trouves": [
+        "arts-contrastes",
+        "arts-composition",
+        "arts-1-lumiere-contraste"
+      ],
+      "ms": 10.912400000001071,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Arts",
+      "classe": "Première générale",
+      "requete": "Utiliser un contraste de couleurs\r",
+      "attendus": [
+        "arts-contrastes"
+      ],
+      "id": 142,
+      "trouves": [
+        "arts-contrastes",
+        "arts-composition"
+      ],
+      "ms": 16.71979999999894,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "HGGSP",
+      "classe": "Première générale",
+      "requete": "Vérifier la fiabilité des sources",
+      "attendus": [
+        "hggsp-information"
+      ],
+      "id": 143,
+      "trouves": [
+        "hggsp-information"
+      ],
+      "ms": 98.79419999999664,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "HGGSP",
+      "classe": "Première générale",
+      "requete": "S'informer et croiser les sources\r",
+      "attendus": [
+        "hggsp-information"
+      ],
+      "id": 144,
+      "trouves": [
+        "hggsp-information"
+      ],
+      "ms": 5.507600000004459,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "HGGSP",
+      "classe": "Première générale",
+      "requete": "Frontière séparation et échanges",
+      "attendus": [
+        "hggsp-frontieres"
+      ],
+      "id": 145,
+      "trouves": [
+        "hggsp-frontieres"
+      ],
+      "ms": 16.011500000000524,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "HGGSP",
+      "classe": "Première générale",
+      "requete": "Contrôler une frontière\r",
+      "attendus": [
+        "hggsp-frontieres"
+      ],
+      "id": 146,
+      "trouves": [
+        "hggsp-frontieres"
+      ],
+      "ms": 1.4291999999986729,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Technologie",
+      "classe": "Première générale",
+      "requete": "Entrées et sorties d'un système technique",
+      "attendus": [
+        "technologie-systemes"
+      ],
+      "id": 147,
+      "trouves": [
+        "technologie-systemes"
+      ],
+      "ms": 411.6041000000041,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Technologie",
+      "classe": "Première générale",
+      "requete": "La fonction d'un système\r",
+      "attendus": [
+        "technologie-systemes"
+      ],
+      "id": 148,
+      "trouves": [
+        "technologie-systemes",
+        "tech-energie-alimentation",
+        "technologie-capteurs",
+        "technologie-t-organigramme"
+      ],
+      "ms": 1.773300000000745,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Technologie",
+      "classe": "Première générale",
+      "requete": "Capteur traitement actionneur",
+      "attendus": [
+        "technologie-capteurs"
+      ],
+      "id": 149,
+      "trouves": [
+        "technologie-capteurs"
+      ],
+      "ms": 1.6833999999944353,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Technologie",
+      "classe": "Première générale",
+      "requete": "Suivre une information technique\r",
+      "attendus": [
+        "technologie-capteurs"
+      ],
+      "id": 150,
+      "trouves": [
+        "technologie-systemes",
+        "tech-dessin-vues"
+      ],
+      "ms": 2.2594000000026426,
+      "horsMatiere": false,
+      "top1": false,
+      "top3": false
+    },
+    {
+      "matiere": "Économie-gestion",
+      "classe": "Terminale STMG",
+      "requete": "Charges fixes et charges variables",
+      "attendus": [
+        "eco-gestion-couts"
+      ],
+      "id": 151,
+      "trouves": [
+        "eco-gestion-couts",
+        "eco-t-seuil-rentabilite"
+      ],
+      "ms": 515.6145000000033,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Économie-gestion",
+      "classe": "Terminale STMG",
+      "requete": "Coûts fixes et coûts variables dans une organisation\r",
+      "attendus": [
+        "eco-gestion-couts"
+      ],
+      "id": 152,
+      "trouves": [
+        "eco-gestion-couts"
+      ],
+      "ms": 5.474300000001676,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Architecture et construction",
+      "classe": "Terminale STI2D",
+      "requete": "Suivre les efforts dans une structure",
+      "attendus": [
+        "ac-sti2d-efforts"
+      ],
+      "id": 153,
+      "trouves": [
+        "ac-sti2d-efforts",
+        "ac-t-treillis",
+        "ac-sti2d-projet",
+        "ac-t-fondations",
+        "ac-sti2d-efforts-structures"
+      ],
+      "ms": 84.4036999999953,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Architecture et construction",
+      "classe": "Terminale STI2D",
+      "requete": "Structure simple et transmission des efforts\r",
+      "attendus": [
+        "ac-sti2d-efforts"
+      ],
+      "id": 154,
+      "trouves": [
+        "ac-sti2d-efforts"
+      ],
+      "ms": 17.90020000000368,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Énergies et environnement",
+      "classe": "Terminale STI2D",
+      "requete": "Capacité et autonomie d'une batterie",
+      "attendus": [
+        "ee-sti2d-stockage"
+      ],
+      "id": 155,
+      "trouves": [
+        "ee-sti2d-stockage"
+      ],
+      "ms": 446.52670000000217,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Énergies et environnement",
+      "classe": "Terminale STI2D",
+      "requete": "Stocker l'énergie dans une batterie\r",
+      "attendus": [
+        "ee-sti2d-stockage"
+      ],
+      "id": 156,
+      "trouves": [
+        "ee-sti2d-stockage"
+      ],
+      "ms": 18.931299999996554,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Innovation technologique et éco-conception",
+      "classe": "Terminale STI2D",
+      "requete": "Objet démontable et réparable",
+      "attendus": [
+        "itec-sti2d-reparabilite"
+      ],
+      "id": 157,
+      "trouves": [
+        "itec-sti2d-reparabilite"
+      ],
+      "ms": 110.4461999999985,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Innovation technologique et éco-conception",
+      "classe": "Terminale STI2D",
+      "requete": "Éco-conception et réparabilité\r",
+      "attendus": [
+        "itec-sti2d-reparabilite"
+      ],
+      "id": 158,
+      "trouves": [
+        "itec-sti2d-materiaux",
+        "itec-sti2d-reparabilite"
+      ],
+      "ms": 99.43050000000221,
+      "horsMatiere": false,
+      "top1": false,
+      "top3": true
+    },
+    {
+      "matiere": "Systèmes d'information et numérique",
+      "classe": "Terminale STI2D",
+      "requete": "Transmettre une mesure sur un réseau",
+      "attendus": [
+        "sin-sti2d-reseaux"
+      ],
+      "id": 159,
+      "trouves": [
+        "sin-sti2d-reseaux",
+        "sin-sti2d-reseau-securise"
+      ],
+      "ms": 123.08430000000226,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Systèmes d'information et numérique",
+      "classe": "Terminale STI2D",
+      "requete": "Communication numérique entre capteurs",
+      "attendus": [
+        "sin-sti2d-reseaux"
+      ],
+      "id": 160,
+      "trouves": [
+        "sin-sti2d-information",
+        "sin-sti2d-reseaux",
+        "sin-sti2d-reseau-securise"
+      ],
+      "ms": 112.87020000000484,
+      "horsMatiere": false,
+      "top1": false,
+      "top3": true
+    },
+    {
+      "matiere": "Mathématiques",
+      "classe": "Première générale",
+      "requete": "subjonctif espagnol\r",
+      "attendus": [],
+      "id": 161,
+      "trouves": [],
+      "ms": 17.99779999999737,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Mathématiques",
+      "classe": "Seconde générale",
+      "requete": "SQL et jointures\r",
+      "attendus": [],
+      "id": 162,
+      "trouves": [],
+      "ms": 5.6524999999965075,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "NSI",
+      "classe": "Terminale générale",
+      "requete": "la guerre de Cent Ans\r",
+      "attendus": [],
+      "id": 163,
+      "trouves": [],
+      "ms": 1.8843000000051688,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Espagnol",
+      "classe": "Terminale générale",
+      "requete": "loi des nœuds électriques\r",
+      "attendus": [],
+      "id": 164,
+      "trouves": [],
+      "ms": 10.962100000004284,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Philosophie",
+      "classe": "Seconde générale",
+      "requete": "liberté\r",
+      "attendus": [],
+      "id": 165,
+      "trouves": [],
+      "ms": 2.485000000000582,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "NSI",
+      "classe": "Seconde générale",
+      "requete": "récursivité\r",
+      "attendus": [],
+      "id": 166,
+      "trouves": [],
+      "ms": 1.6525000000037835,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "HGGSP",
+      "classe": "Première STI2D",
+      "requete": "géopolitique\r",
+      "attendus": [],
+      "id": 167,
+      "trouves": [],
+      "ms": 9.745800000004238,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "STI2D",
+      "classe": "Première générale",
+      "requete": "PWM\r",
+      "attendus": [],
+      "id": 168,
+      "trouves": [],
+      "ms": 1.8768000000054599,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Architecture et construction",
+      "classe": "Première STI2D",
+      "requete": "fondations\r",
+      "attendus": [],
+      "id": 169,
+      "trouves": [],
+      "ms": 5.468300000000454,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Énergies et environnement",
+      "classe": "Première STI2D",
+      "requete": "pompe à chaleur\r",
+      "attendus": [],
+      "id": 170,
+      "trouves": [],
+      "ms": 29.260499999996682,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Innovation technologique et éco-conception",
+      "classe": "Première générale",
+      "requete": "traction simple\r",
+      "attendus": [],
+      "id": 171,
+      "trouves": [],
+      "ms": 83.93560000000434,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Systèmes d'information et numérique",
+      "classe": "Première générale",
+      "requete": "UART\r",
+      "attendus": [],
+      "id": 172,
+      "trouves": [],
+      "ms": 19.182699999997567,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Histoire-géographie",
+      "classe": "Terminale STI2D",
+      "requete": "Rotterdam\r",
+      "attendus": [],
+      "id": 173,
+      "trouves": [],
+      "ms": 55.56459999999788,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "SVT",
+      "classe": "Première STI2D",
+      "requete": "mitose\r",
+      "attendus": [],
+      "id": 174,
+      "trouves": [],
+      "ms": 9.72889999999461,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Enseignement scientifique",
+      "classe": "Première STMG",
+      "requete": "cristaux\r",
+      "attendus": [],
+      "id": 175,
+      "trouves": [],
+      "ms": 8.283900000002177,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "SNT",
+      "classe": "Terminale générale",
+      "requete": "routage\r",
+      "attendus": [],
+      "id": 176,
+      "trouves": [],
+      "ms": 1.2044999999998254,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Mathématiques",
+      "classe": "Seconde générale",
+      "requete": "exponentielle\r",
+      "attendus": [],
+      "id": 177,
+      "trouves": [],
+      "ms": 2.9245999999984633,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Philosophie",
+      "classe": "Première générale",
+      "requete": "devoir moral\r",
+      "attendus": [],
+      "id": 178,
+      "trouves": [],
+      "ms": 1.3916000000026543,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "SES",
+      "classe": "Première STMG",
+      "requete": "socialisation\r",
+      "attendus": [],
+      "id": 179,
+      "trouves": [],
+      "ms": 2.1317999999955646,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Management",
+      "classe": "Première générale",
+      "requete": "parties prenantes\r",
+      "attendus": [],
+      "id": 180,
+      "trouves": [],
+      "ms": 3.8625000000029104,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Économie-gestion",
+      "classe": "Première générale",
+      "requete": "budget de trésorerie\r",
+      "attendus": [],
+      "id": 181,
+      "trouves": [],
+      "ms": 8.426100000004226,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Latin",
+      "classe": "Première générale",
+      "requete": "平方根\r",
+      "attendus": [],
+      "id": 182,
+      "trouves": [],
+      "ms": 2.8730999999970663,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Grec ancien",
+      "classe": "Première générale",
+      "requete": "rapport cyclique\r",
+      "attendus": [],
+      "id": 183,
+      "trouves": [],
+      "ms": 13.058499999999185,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Chinois",
+      "classe": "Première générale",
+      "requete": "SELECT FROM SQL\r",
+      "attendus": [],
+      "id": 184,
+      "trouves": [],
+      "ms": 2.158000000003085,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "EPS",
+      "classe": "Seconde générale",
+      "requete": "proton acide base\r",
+      "attendus": [],
+      "id": 185,
+      "trouves": [],
+      "ms": 13.059100000005856,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Français",
+      "classe": "Première générale",
+      "requete": "loi d'Ohm\r",
+      "attendus": [],
+      "id": 186,
+      "trouves": [],
+      "ms": 15.683499999999185,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Anglais",
+      "classe": "Terminale générale",
+      "requete": "mythologie du dragon quantique\r",
+      "attendus": [],
+      "id": 187,
+      "trouves": [],
+      "ms": 5.201900000000023,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Mathématiques",
+      "classe": "Première générale",
+      "requete": "téléportation intergalactique\r",
+      "attendus": [],
+      "id": 188,
+      "trouves": [],
+      "ms": 13.37449999999808,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "NSI",
+      "classe": "Terminale générale",
+      "requete": "SQM\r",
+      "attendus": [],
+      "id": 189,
+      "trouves": [],
+      "ms": 1.3994000000020606,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "STI2D",
+      "classe": "Première STI2D",
+      "requete": "PWX\r",
+      "attendus": [],
+      "id": 190,
+      "trouves": [],
+      "ms": 2.4047999999966123,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "SNT",
+      "classe": "Seconde générale",
+      "requete": "cryptographie homomorphe avancée\r",
+      "attendus": [],
+      "id": 191,
+      "trouves": [],
+      "ms": 1.5130999999964843,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Physique-chimie",
+      "classe": "Seconde générale",
+      "requete": "supersymétrie quantique\r",
+      "attendus": [],
+      "id": 192,
+      "trouves": [],
+      "ms": 35.55189999999857,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "HLP",
+      "classe": "Première générale",
+      "requete": "diagnostic médical confidentiel\r",
+      "attendus": [],
+      "id": 193,
+      "trouves": [],
+      "ms": 97.70910000000003,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Arts",
+      "classe": "Première générale",
+      "requete": "requête sur une base relationnelle\r",
+      "attendus": [],
+      "id": 194,
+      "trouves": [],
+      "ms": 2.523399999998219,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "ETLV",
+      "classe": "Première STI2D",
+      "requete": "déclinaison latine\r",
+      "attendus": [],
+      "id": 195,
+      "trouves": [],
+      "ms": 6.915600000000268,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Italien",
+      "classe": "Première générale",
+      "requete": "datif allemand\r",
+      "attendus": [],
+      "id": 196,
+      "trouves": [],
+      "ms": 2.4364999999961583,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Allemand",
+      "classe": "Première générale",
+      "requete": "congiuntivo italiano\r",
+      "attendus": [],
+      "id": 197,
+      "trouves": [],
+      "ms": 5.4870000000009895,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "SVT",
+      "classe": "Seconde générale",
+      "requete": "comptabilité des amortissements\r",
+      "attendus": [],
+      "id": 198,
+      "trouves": [],
+      "ms": 11.789400000001478,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Technologie",
+      "classe": "Première générale",
+      "requete": "πολιτεία\r",
+      "attendus": [],
+      "id": 199,
+      "trouves": [],
+      "ms": 5.438699999998789,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    },
+    {
+      "matiere": "Histoire-géographie",
+      "classe": "Première STI2D",
+      "requete": "dossier privé de la classe voisine",
+      "attendus": [],
+      "id": 200,
+      "trouves": [],
+      "ms": 12.26469999999972,
+      "horsMatiere": false,
+      "top1": true,
+      "top3": true
+    }
+  ]
+}
