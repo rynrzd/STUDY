@@ -47,6 +47,8 @@ jobs:
       - run: npm ci --ignore-scripts
         working-directory: .
       - run: npm run build
+      - name: Quota partagé et journalisation sur deux passerelles isolées
+        run: bash scripts/recette/debit/verifier.sh
       - run: npm test
       - run: npm run test:ui
         env:
