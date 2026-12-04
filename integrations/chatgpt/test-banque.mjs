@@ -50,6 +50,10 @@ test('MCP : banque éditoriale réelle, cours, liste, évaluation et refus',asyn
   assert.equal(evaluer.structuredContent.explication,undefined);
   const corrige=await call('aider_exercice',{exercice_id:e.id,aide:'corrige'});
   assert.equal(corrige.structuredContent.reponse,'Aux Pays-Bas');
+  const invalide=(await call('evaluer_reponse',{exercice_id:e.id,reponse:'Choix absent',avec_corrige:true})).structuredContent;
+  assert.equal(invalide.statut,'format_invalide');
+  assert.equal(invalide.explication,undefined);
+  assert.equal(invalide.reponse,undefined);
   const validation=(await call('evaluer_reponse',{exercice_id:e.id,reponse:'Aux Pays-Bas',avec_corrige:true})).structuredContent;
   assert.equal(validation.statut,'correct');
   assert.equal(validation.reponse,corrige.structuredContent.reponse);

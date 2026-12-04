@@ -127,6 +127,12 @@ try{
  ok('historique éditorial invisible à l’autre élève', !(await historique(autre)).includes(x.titre));
  ok('portée lecture ne permet pas de synchroniser',(await api('tentative',lecture,tentativa)).status===401);
  ok('professeur ne peut pas enregistrer au nom d’un élève',(await api('tentative',tokenProf,tentativa)).status===403);
+ const retrait=await fetch(origin+'/app/integrations/chatgpt/gerer',{
+   method:'POST',redirect:'manual',headers:{Origin:origin,Cookie:NOM_COOKIE_SESSION+'='+prof.siteSession},
+   body:new URLSearchParams({decision:'revoquer'}),
+ });
+ assert.equal(retrait.status,303);
+ ok('retrait explicite du professeur limité à sa session',(await api('profil',tokenProf)).status===401&&(await api('profil',token)).status===200);
  const school=createClient(process.env.SUPABASE_URL,process.env.SUPABASE_PUBLISHABLE_KEY,{db:{schema:'study'},auth:{persistSession:false,autoRefreshToken:false},global:{headers:{Authorization:'Bearer '+prof.jwt}}});
  async function insert(table,data){const r=await school.from(table).insert(data).select('id').single();assert.equal(r.error,null,table);return r.data.id;}
  const notion=await insert('notions',{organization_id:ACTEURS.lyceeA,teaching_space_id:OBJETS.espaceMathsA1,label:'Recette plugin : proportion',created_by:prof.id});

@@ -229,11 +229,13 @@ function construire(token) {
     if(editorial){const {e}=editorial;
       const attendue=e.type==='qcm'?e.choix[e.bonneReponse]:undefined;
       const resultat=attendue===undefined?{statut:'non_evaluable'}:evaluer({format:'choix',choix:e.choix,reponse:attendue},reponse,unite);
-      return sortie({id:exercice_id,...resultat,...(avec_corrige?{reponse:attendue,explication:e.correction}:{})});
+      return sortie({id:exercice_id,...resultat,...(avec_corrige&&resultat.statut!=='format_invalide'?{reponse:attendue,explication:e.correction}:{})});
     }
     const x=banque.length ? undefined : index.get(exercice_id);
     if (!x) return {...sortie({message:'Exercice public introuvable.'}),isError:true};
-    return sortie({id:x.id,...evaluer(x,reponse,unite),...(avec_corrige?{reponse:x.reponse,explication:x.explication}:{})});
+    const resultat=evaluer(x,reponse,unite);
+    const valide=!['format_invalide','unite_a_verifier'].includes(resultat.statut);
+    return sortie({id:x.id,...resultat,...(avec_corrige&&valide?{reponse:x.reponse,explication:x.explication}:{})});
   });
   if(banque.length){
     serveur.registerTool('rechercher_chapitres',{

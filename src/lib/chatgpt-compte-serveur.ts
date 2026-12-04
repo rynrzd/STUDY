@@ -22,7 +22,20 @@ export function depotChatGPT(){
     if(!["postgres:","postgresql:"].includes(u.protocol)||!/^avecstudy_chatgpt(?:\.[a-z0-9]+)?$/u.test(decodeURIComponent(u.username)))throw Error("Rôle OAuth de recette requis");
     pool=new Pool({connectionString:u.href,max:3,connectionTimeoutMillis:5000,idleTimeoutMillis:10000,statement_timeout:5000});
   }
-  return new DepotOAuthSQL({query:async(sql,params)=>pool!.query(sql,params)});
+  return new DepotOAuthSQL({
+    query:(sql,params)=>pool!.query(sql,params),
+    async transaction(action){
+      const client=await pool!.connect();
+      try{
+        await client.query("begin isolation level read committed");
+        await action({query:(sql,params)=>client.query(sql,params)});
+        await client.query("commit");
+      }catch(error){
+        await client.query("rollback");
+        throw error;
+      }finally{client.release();}
+    },
+  });
 }
 export function personneEligible(p:Personne|null):p is Personne{
   return Boolean(p&&!p.activationRequise&&p.portee==="etablissement"&&p.appareil==="personnel"&&p.organizationId&&
