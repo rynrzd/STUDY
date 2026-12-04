@@ -2,7 +2,7 @@ import "server-only";
 
 import { relireDocument } from "./document-cours.ts";
 import { analyserImageStudio, imageStudioAuthentique } from "./images-studio.ts";
-import { clientExploitation, clientUtilisateur } from "./supabase-serveur.ts";
+import { clientExploitation, clientUtilisateur, telechargerObjetPrive } from "./supabase-serveur.ts";
 
 /**
  * Reads a private illustration ONLY after RLS grants access to this exact
@@ -48,10 +48,8 @@ export async function lireImageVersion(
   if (erreurOrigine || !origine || origine.organization_id !== image.organisation ||
       origine.owner_id !== ligne.created_by) return null;
 
-  const { data: objet, error: erreurObjet } = await service.storage
-    .from("course-materials")
-    .download(image.cle);
-  if (erreurObjet || !objet || objet.size > 3 * 1024 * 1024) return null;
+  const objet = await telechargerObjetPrive(service, "course-materials", image.cle);
+  if (objet === null || objet.size > 3 * 1024 * 1024) return null;
 
   const octets = Buffer.from(await objet.arrayBuffer());
   if (!imageStudioAuthentique(octets, image)) return null;

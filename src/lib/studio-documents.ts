@@ -11,7 +11,7 @@ import {
 } from "./document-cours.ts";
 import { extraire, ImportRefuse, TAILLE_MAXIMALE_IMPORT } from "./extraction.ts";
 import { analyserImageStudio, referenceImageStudio } from "./images-studio.ts";
-import { clientExploitation, clientUtilisateur } from "./supabase-serveur.ts";
+import { clientExploitation, clientUtilisateur, telechargerObjetPrive } from "./supabase-serveur.ts";
 import { FORMATS_SUPPORTS, reconnaitre } from "./formats-documents.ts";
 import { reveiller } from "./travaux.ts";
 
@@ -383,11 +383,8 @@ export async function convertir(options: {
   const cle = (ligne as { storage_key: string } | null)?.storage_key ?? null;
   if (cle === null) return { ok: false, message: "Le fichier d'origine est introuvable." };
 
-  const { data: objet, error: erreurLecture } = await service.storage
-    .from(BUCKET_IMPORTS)
-    .download(cle);
-
-  if (erreurLecture !== null || objet === null) {
+  const objet = await telechargerObjetPrive(service, BUCKET_IMPORTS, cle);
+  if (objet === null) {
     return { ok: false, message: "Le fichier d'origine n'a pas pu être relu." };
   }
 

@@ -42,6 +42,10 @@ export interface Personne {
 
 const depot = new DepotSupabase();
 
+// React borne cette lecture au rendu courant. La requête suivante réévalue
+// la révocation en base, et les écritures continuent de relire leur état.
+const lireSessionPourRendu = cache((empreinte: Buffer) => depot.lireSession(empreinte));
+
 /**
  * Session courante, ou `null`.
  *
@@ -58,7 +62,7 @@ export const sessionCourante = cache(async function sessionCourante(): Promise<P
 
   let ligne: LigneSession | null;
   try {
-    ligne = await depot.lireSession(empreinte);
+    ligne = await lireSessionPourRendu(empreinte);
   } catch {
     return null;
   }
@@ -133,8 +137,8 @@ export async function marquerActivite(personne: Personne): Promise<void> {
  */
 const MARGE_RENOUVELLEMENT_MS = 2 * 60 * 1000;
 
-export async function jetonAccesDe(personne: Personne): Promise<string | null> {
-  const ligne = await depot.lireSession(personne.empreinte);
+export const jetonAccesDe = cache(async function jetonAccesDe(personne: Personne): Promise<string | null> {
+  const ligne = await lireSessionPourRendu(personne.empreinte);
   if (ligne === null || ligne.provider_tokens_chiffres === null) return null;
 
   let jetons: { access?: string; refresh?: string; expire?: string };
@@ -175,7 +179,7 @@ export async function jetonAccesDe(personne: Personne): Promise<string | null> {
     // la requête suivante échouera proprement et la personne se reconnectera.
     return jetons.access;
   }
-}
+});
 
 /**
  * Le couple de jetons du fournisseur, pour cette session.

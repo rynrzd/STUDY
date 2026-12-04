@@ -12,29 +12,34 @@ test("Réviser — notions, publication rejouée et isolation de deux classes pr
   const notion = (await lirePour(db, ACTEURS.profMartin,
     "insert into study.notions (organization_id, teaching_space_id, label, created_by) values ($1,$2,$3,$4) returning id",
     [ACTEURS.lyceeA, OBJETS.espaceMathsA1, "Charges fixes et variables", ACTEURS.profMartin]))[0].id;
-  await lirePour(db, ACTEURS.profMartin,
-    "update study.assignments set state = 'brouillon', revision_notions = array[$2::uuid] where id = $1",
-    [OBJETS.devoirA1, notion]);
+  await assert.rejects(lirePour(db, ACTEURS.profMartin,
+    "update study.assignments set state = 'brouillon' where id = $1", [OBJETS.devoirA1]),
+  { code: "23514", message: "DEVOIR_DEJA_REMIS" });
+  const [brouillon] = await lirePour(db, ACTEURS.profMartin,
+    `insert into study.assignments
+      (organization_id, teaching_space_id, title, created_by, revision_notions)
+     values ($1,$2,'Charges fixes et variables',$3,array[$4::uuid]) returning id`,
+    [ACTEURS.lyceeA, OBJETS.espaceMathsA1, ACTEURS.profMartin, notion]);
   assert.equal((await lirePour(db, ACTEURS.eleveA1Lina, "select * from study.reviser_devoirs()")).length, 0);
-  await lirePour(db, ACTEURS.profMartin, "select study.devoir_publier_revision($1)", [OBJETS.devoirA1]);
-  const premier = await db.query("select count(*) from study.assignment_recipients where assignment_id = $1", [OBJETS.devoirA1]);
-  await lirePour(db, ACTEURS.profMartin, "select study.devoir_publier_revision($1)", [OBJETS.devoirA1]);
-  const second = await db.query("select count(*) from study.assignment_recipients where assignment_id = $1", [OBJETS.devoirA1]);
+  await lirePour(db, ACTEURS.profMartin, "select study.devoir_publier_revision($1)", [brouillon.id]);
+  const premier = await db.query("select count(*) from study.assignment_recipients where assignment_id = $1", [brouillon.id]);
+  await lirePour(db, ACTEURS.profMartin, "select study.devoir_publier_revision($1)", [brouillon.id]);
+  const second = await db.query("select count(*) from study.assignment_recipients where assignment_id = $1", [brouillon.id]);
   assert.deepEqual(second.rows, premier.rows);
   const lina = await lirePour(db, ACTEURS.eleveA1Lina, "select * from study.reviser_devoirs()");
   assert.equal(lina[0].notion_id, notion);
   await lirePour(db, ACTEURS.profMartin,
-    "update study.assignments set revision_notions = '{}' where id = $1", [OBJETS.devoirA1]);
+    "update study.assignments set revision_notions = '{}' where id = $1", [brouillon.id]);
   assert.equal((await lirePour(db, ACTEURS.eleveA1Lina, "select * from study.reviser_devoirs()")).length, 0);
   await lirePour(db, ACTEURS.profMartin,
-    "update study.assignments set revision_notions = array[$2::uuid] where id = $1", [OBJETS.devoirA1, notion]);
+    "update study.assignments set revision_notions = array[$2::uuid] where id = $1", [brouillon.id, notion]);
   await db.query("update study.academic_years set is_current = false");
   assert.equal((await lirePour(db, ACTEURS.eleveA1Lina, "select * from study.reviser_devoirs()")).length, 0);
   await db.query("update study.academic_years set is_current = true where id = (select academic_year_id from study.teaching_spaces where id = $1)", [OBJETS.espaceMathsA1]);
   assert.equal((await lirePour(db, ACTEURS.eleveA2Samir, "select * from study.reviser_devoirs()")).length, 0);
-  assert.equal((await lirePour(db, ACTEURS.eleveA2Samir, "select id from study.assignments where id = $1", [OBJETS.devoirA1])).length, 0);
-  await doitEchouer(() => lirePour(db, ACTEURS.eleveA2Samir, "select study.devoir_publier_revision($1)", [OBJETS.devoirA1]));
-  await lirePour(db, ACTEURS.profMartin, "update study.assignments set archived_at = now() where id = $1", [OBJETS.devoirA1]);
+  assert.equal((await lirePour(db, ACTEURS.eleveA2Samir, "select id from study.assignments where id = $1", [brouillon.id])).length, 0);
+  await doitEchouer(() => lirePour(db, ACTEURS.eleveA2Samir, "select study.devoir_publier_revision($1)", [brouillon.id]));
+  await lirePour(db, ACTEURS.profMartin, "update study.assignments set archived_at = now() where id = $1", [brouillon.id]);
   assert.equal((await lirePour(db, ACTEURS.eleveA1Lina, "select * from study.reviser_devoirs()")).length, 0);
 });
 
