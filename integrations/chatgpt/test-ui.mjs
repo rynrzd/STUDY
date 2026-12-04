@@ -100,6 +100,15 @@ test('MCP App réel dans un hôte de test : mobile/PC, thèmes, indice, correcti
  await ff.locator('.question math').waitFor();
  assert.equal(await ff.locator('.question math mfrac').count(),1);
  await ff.getByRole('textbox',{name:'Ta réponse'}).waitFor();
+ const texte='<b>Expression littérale</b>';
+ await formule.evaluate(question=>window.showResult({structuredContent:{vue:'exercice',resultats:[{titre:'Texte',question}]}}),texte);
+ await ff.getByText(texte,{exact:true}).waitFor();
+ assert.equal(await ff.locator('.question b').count(),0);
+ await ff.locator('body').evaluate(async()=>{
+   window.postMessage({jsonrpc:'2.0',method:'ui/notifications/tool-result',params:{structuredContent:{vue:'accueil'}}},location.origin);
+   await new Promise(resolve=>window.addEventListener('message',()=>setTimeout(resolve,0),{once:true}));
+ });
+ assert.equal(await ff.locator('.question').innerText(),texte);
  await formule.close();
  const page=await browser.newPage();await page.goto('http://127.0.0.1:'+web.address().port);
  const f=page.frameLocator('iframe');await f.getByRole('heading',{name:'Quelle matière veux-tu réviser ?'}).waitFor();
