@@ -59,7 +59,7 @@ jobs:
       - name: Reprendre les données et vérifier les accès réels
         run: node scripts/recette-isolee/lancer.mjs -- node scripts/recette-multi/restauration.mjs restaurer
       - name: Remises HTTP avec vrais PDF et parcours d’une classe
-        if: github.ref_name == 'codex/final-infrastructure'
+        if: github.ref_name == 'codex/final-infrastructure' || github.event_name == 'workflow_dispatch'
         run: |
           set -euo pipefail
           supabase stop --workdir tests/.tmp/stack --no-backup
@@ -74,7 +74,9 @@ jobs:
             sleep 1
           done
           curl --silent --fail http://127.0.0.1:3101/connexion > /dev/null
-          node scripts/recette-isolee/lancer.mjs -- node --no-warnings --conditions=react-server scripts/recette-multi/usages-scolaires.mjs --ci | tee tests/.tmp/rapports/usages-scolaires.jsonl
+          paliers=(--ci)
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then paliers=(); fi
+          node scripts/recette-isolee/lancer.mjs -- node --no-warnings --conditions=react-server scripts/recette-multi/usages-scolaires.mjs "${paliers[@]}" | tee tests/.tmp/rapports/usages-scolaires.jsonl
       - name: Nettoyer la pile et la copie sensible
         if: always()
         run: |
