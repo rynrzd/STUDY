@@ -133,12 +133,17 @@ export function Entrainement({
   };
 
   const aide = async (niveau: "indice" | "exemple") => {
+    setErreur(null);
+    setEnvoi(true);
+    try {
     const r = await demanderAide(q.versionId, niveau);
     if (r.ok) {
       const prevue = typeof r.donnees === "string" && r.donnees !== "";
       const texte = prevue ? (r.donnees as string) : niveau === "indice" ? "Ton professeur n'a pas prévu d'indice pour cet exercice." : "Pas d'exemple prévu pour cet exercice.";
       setAides((a) => ({ ...a, [q.versionId]: [...(a[q.versionId] ?? []), { texte, prevue }] }));
     } else setErreur(r.message);
+    } catch { setErreur("L'aide n'a pas pu être chargée. Réessaie quand la connexion revient."); }
+    finally { setEnvoi(false); }
   };
 
   return (
@@ -221,7 +226,7 @@ export function Entrainement({
               <button type="submit" className="bouton bouton-primaire" disabled={valeur === "" || envoi}>
                 {envoi ? "Vérification…" : "Valider ma réponse"}
               </button>
-              <button type="button" className="bouton bouton-discret" onClick={() => void aide("indice")}>
+              <button type="button" className="bouton bouton-discret" disabled={envoi || Boolean(aides[q.versionId]?.length)} onClick={() => void aide("indice")}>
                 <Lightbulb size={16} strokeWidth={1.75} aria-hidden="true" /> Voir un indice
               </button>
             </div>
@@ -244,6 +249,10 @@ export function Entrainement({
               <EnteteRetour juste={correction.correct} sansIndice={!(aides[q.versionId] ?? []).some((a) => a.prevue)} />
             )}
             {correction.explication ? <p className="m-0 mt-2">{correction.explication}</p> : null}
+            {correction.correct === false ? <>
+              <p className="mt-3">Reprends l&apos;explication avant de continuer. Tu peux aussi revoir le cours ou choisir une autre notion depuis Réviser.</p>
+              <button type="button" className="bouton bouton-secondaire" disabled={envoi} onClick={() => void aide("exemple")}>Revoir un exemple</button>
+            </> : null}
             {correction.source_lesson_id ? (
               <Link className="meta" href={`/app/seances/${correction.source_lesson_id}${correction.source_block_id ? `#bloc-${correction.source_block_id}` : ""}`}>
                 Revoir le passage du cours

@@ -243,14 +243,22 @@ function motsDeLaPhrase(phrase: string): { mot: string; debut: number }[] {
 /** Privilégie la notion réellement présente dans la leçon, pas un thème supposé. */
 function sujetAtteste(passage: PassagePourExercice): string | null {
   const texte = motNormalise(passage.texte);
+  const expressionEntiere=(expression:string)=>{
+    const cible=motNormalise(expression);let debut=texte.indexOf(cible);
+    while(debut>=0){
+      const avant=texte[debut-1]??"",apres=texte[debut+cible.length]??"";
+      if(!/[\p{L}\p{M}\p{N}_]/u.test(avant)&&!/[\p{L}\p{M}\p{N}_]/u.test(apres))return true;
+      debut=texte.indexOf(cible,debut+1);
+    }return false;
+  };
   // Conserver un intitulé naturel (« loi d'Ohm ») quand le support le cite,
   // plutôt que sélectionner isolément son dernier mot (« d'Ohm »).
   const fragmentsTitre = passage.titre.split(/[·|—:]/u).map((s) => s.trim()).filter(Boolean);
   const titreExact = [...fragmentsTitre].reverse().find((fragment) =>
-    fragment.length >= 4 && fragment.length <= 90 && texte.includes(motNormalise(fragment)));
+    fragment.length >= 4 && fragment.length <= 90 && /^\p{L}/u.test(fragment) && expressionEntiere(fragment));
   if (titreExact) return titreExact;
   const motsTitre = motsDeLaPhrase(passage.titre)
-    .filter(({ mot }) => texte.includes(motNormalise(mot)))
+    .filter(({ mot }) => expressionEntiere(mot))
     .map(({ mot }) => mot);
   if (motsTitre.length > 0) return motsTitre.slice(0, 3).join(" ").slice(0, 90);
 

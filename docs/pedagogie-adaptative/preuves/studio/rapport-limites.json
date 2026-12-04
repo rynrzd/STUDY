@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-04T08:02:47.513Z",
+  "resultats": [
+    {
+      "nom": "long-original",
+      "pages": 4,
+      "marques": 50,
+      "octets": 24031,
+      "alertes": []
+    },
+    {
+      "nom": "long-revision",
+      "pages": 7,
+      "marques": 131,
+      "octets": 33821,
+      "alertes": [
+        {
+          "gravite": "verifier",
+          "message": "Support dérivé à relire : sélection d'extraits et propositions d'activités, sans validation pédagogique automatique. Le document original reste intact."
+        },
+        {
+          "gravite": "information",
+          "message": "Images et fragments non reconnus exclus de ce support. Ils restent dans le document original."
+        }
+      ]
+    },
+    {
+      "nom": "cinquante-et-une-pages",
+      "refuse": true
+    },
+    {
+      "nom": "taille-depassee",
+      "refuse": true
+    },
+    {
+      "nom": "scan-illisible",
+      "refuse": true,
+      "message": "La reconnaissance des caractères de ce PDF numérisé n'a trouvé aucun texte lisible. Essayez un scan plus net ou conservez l'original."
+    }
+  ]
+}
