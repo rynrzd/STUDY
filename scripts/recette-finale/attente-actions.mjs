@@ -15,7 +15,7 @@ const serveur = createServer(async (requete, reponse) => {
       reponse.write("réponse commencée mais jamais terminée");
       return;
     }
-    if (requete.url === "/navigation") {
+    if (["/navigation", "/navigation-fetch"].includes(requete.url)) {
       reponse.writeHead(303, { location: "/arrivee" }); reponse.end();
     } else {
       reponse.writeHead(200, { "content-type": "application/json" });
@@ -27,6 +27,7 @@ const serveur = createServer(async (requete, reponse) => {
   reponse.end(requete.url === "/arrivee" ? "<main>Navigation réellement reçue</main>" : `<!doctype html>
     <button id="sur-place" onclick="fetch('/action',{method:'POST'}).then(r=>r.json()).then(r=>document.querySelector('output').textContent=r.texte)">Enregistrer</button>
     <output>En attente</output>
+    <button id="navigation-fetch" onclick="fetch('/navigation-fetch',{method:'POST'}).then(r=>r.text()).then(html=>document.querySelector('output').textContent=new DOMParser().parseFromString(html,'text/html').body.innerText)">Naviguer par fetch</button>
     <button id="inachevee" onclick="fetch('/inachevee',{method:'POST'})">Action interrompue</button>
     <form method="post" action="/navigation"><button id="navigation">Continuer</button></form>`);
 });
@@ -37,12 +38,12 @@ try {
   const origine = `http://127.0.0.1:${serveur.address().port}`;
   navigateur = await chromium.launch(process.platform === "win32" ? { channel: "msedge" } : {});
   const page = await navigateur.newPage();
-  for (const [selecteur, attendu] of [["#sur-place", "Action réellement reçue"], ["#navigation", "Navigation réellement reçue"]]) {
+  for (const [selecteur, attendu] of [["#sur-place", "Action réellement reçue"], ["#navigation-fetch", "Navigation réellement reçue"], ["#navigation", "Navigation réellement reçue"]]) {
     await page.goto(origine);
     const debut = performance.now();
     await soumettre(page, selecteur, { delai: 5000 });
     const dureeMs = Math.round(performance.now() - debut);
-    const texte = await page.locator(selecteur === "#sur-place" ? "output" : "main").innerText();
+    const texte = await page.locator(selecteur === "#navigation" ? "main" : "output").innerText();
     try {
       assert.equal(texte, attendu, "le résultat serveur est présent avant de poursuivre");
       assert.ok(dureeMs < 4500, `une action réussie ne doit pas consommer le délai de navigation (5000 ms), observé ${dureeMs} ms`);

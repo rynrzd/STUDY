@@ -135,9 +135,19 @@ export async function soumettre(page, selecteur, { quitter = null, delai = 30_00
     interruption = await Promise.race([
       reponse.finished(),
       new Promise((_, reject) => {
-        attenteCorps = setTimeout(() => reject(new Error("La réponse à l'action n'est pas terminée dans le délai imparti.")), delai);
+        attenteCorps = setTimeout(() => reject(new Error("La réponse à l'action n'est pas terminée dans le délai imparti. Action : " + selecteur + " ; statut HTTP : " + reponse.status())), delai);
       }),
     ]);
+  } catch (erreur) {
+    // Uniquement des métadonnées de diagnostic, aucun corps, cookie ou champ.
+    console.error(JSON.stringify({
+      diagnostic: "attente du corps d’action",
+      action: selecteur,
+      statut: reponse.status(),
+      contenu: reponse.headers()["content-type"] ?? null,
+      chemin: new URL(page.url()).pathname,
+    }));
+    throw erreur;
   } finally {
     clearTimeout(attenteCorps);
   }

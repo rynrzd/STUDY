@@ -1,5 +1,11 @@
 # Reprise #102 — sécurité et recette Auth/Storage
 
+## Résultat connecté acquis sur `2b2085c`
+
+Le [job 144909119120](https://github.com/rynrzd/STUDY/actions/runs/47294005933/job/144909119120) termine réellement : **16 défauts signalés, dont neuf scénarios interrompus** par une réponse d'action inachevée. L'activation administrateur et son MFA sont réussis, ainsi que le terrain et une connexion professeur. Plusieurs écrans administrateur et professeur sont parcourus ; six défauts mobiles sont corrigés séparément. La connexion élève n'aboutit pas. Les parcours Studio, devoirs, remises, fichiers et imports restent non validés : le résultat ne permet pas de déclarer les 40 anciens échecs résolus.
+
+Le test de démonstration avait aussi produit un faux échec dans le run précédent : sa fenêtre de cinq minutes incluait les cinq comptes du terrain créés avant son lancement. Le comptage est maintenant ancré sur l'heure PostgreSQL au début du scénario et continue d'exiger zéro création pendant celui-ci. Les diagnostics d'action donnent le sélecteur, le statut HTTP, le type de réponse et le chemin, sans journaliser corps, valeurs de champs ou secrets. Les cas synthétiques de POST simple, redirection navigateur, redirection fetch et réponse infinie sont conservés ; la redirection fetch normale ne reproduit pas le blocage applicatif.
+
 ## Reprise du 4 décembre — attente infinie du harnais
 
 La recette sur `1d950ec` avait terminé Auth/Storage, restauration et inscription OTP avant de rester silencieuse sur le terrain jusqu'au timeout global. `68fecbc` ajoute des étapes nommées sans secrets et borne les transports HTTP/SQL. Sa recette complète reste à examiner : ces diagnostics ne prouvent pas encore la cause du blocage.

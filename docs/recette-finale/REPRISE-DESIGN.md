@@ -1,5 +1,11 @@
 # Reprise #102 — design, intuitivité et mobile
 
+## Écrans connectés du 4 décembre
+
+Le [job 144909119120 sur `2b2085c`](https://github.com/rynrzd/STUDY/actions/runs/47294005933/job/144909119120) atteint les pages d'administration et de professeur avec des comptes réels synthétiques. Il révèle six défauts de rendu : liens « Tous les imports », nom du professeur, « Gérer mes classes », « Ouvrir le Studio » et bouton favori sous 24 px, plus un onglet long débordant à 320 px. Les pages synthétiques précédemment vertes ne couvraient pas ces éléments.
+
+Les cinq cibles reçoivent une hauteur minimale de 44 px ; les onglets mobiles peuvent se réduire et passer sur plusieurs lignes dans leur conteneur. Les textes et l'identité visuelle sont conservés. TypeScript et lint doivent être complétés par la même recette sur huit largeurs ; aucune réussite après correction n'est encore revendiquée ici.
+
 ## Reprise du 4 décembre : sept contrôles rouges supplémentaires
 
 La tête de départ est 1d950eca8d83e2720343a17281445609fa51ec6a. Le [job UI 144496030687](https://github.com/rynrzd/STUDY/actions/runs/47174352178/job/144496030687) exécute les 120 contrôles : cinq erreurs d'établissement toujours affichées après correction et deux troncatures de classe/matière à 320/390 px. Les anciens défauts de focus ne sont pas reproduits.
