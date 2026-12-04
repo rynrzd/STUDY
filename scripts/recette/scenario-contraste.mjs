@@ -84,9 +84,9 @@ export async function scenarioContraste({ navigateur, base, terrain, sql, verifi
       // est compté en échec, nommément, et les autres sont mesurés quand même.
       const resultats = [];
       try {
-        await exigerPage(page, base, adresse, {});
         for (const scheme of ["light", "dark"]) {
           await page.emulateMedia({ colorScheme: scheme });
+          await exigerPage(page, base, adresse, {});
           await page.waitForFunction((attendu) => getComputedStyle(document.documentElement).colorScheme === attendu, scheme);
           resultats.push([scheme, await page.evaluate(sondeContraste)]);
         }

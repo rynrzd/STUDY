@@ -44,6 +44,7 @@ if (process.env.STUDY_ENV_ISOLE !== "1" || process.env.APP_ENV !== "recette") {
 chargerEnv();
 
 const BASE = (process.env.SITE_BASE ?? "").replace(/\/+$/, "");
+const experience = process.argv.includes("--experience");
 if (BASE === "") {
   console.log("SITE_BASE absente : la recette connectee ne sait pas quoi viser.");
   process.exit(1);
@@ -189,7 +190,7 @@ try {
   // réussie, et la taire laisserait croire qu'elle l'était.
   const commun = { navigateur, base: BASE, terrain, sql, verifier };
 
-  for (const [nom, scenario, arguments_] of [
+  const scenarios = [
     ["§1 Studio", scenarioStudio, { ...commun, service: service() }],
     ["Studio import PDF et DOCX", scenarioStudioDocuments, commun],
     ["#106 exploitation, MFA et sonde", scenarioExploitation, commun],
@@ -203,7 +204,13 @@ try {
     ["§13 devoirs, remises et corrections", scenarioRemises, commun],
     ["§14 correction commune, signalement, nouveautes", scenarioModeration, commun],
     ["§15 remises et corrections individuelles", scenarioRemisesIndividuelles, commun],
-  ]) {
+  ];
+  // La classe fournit la leçon publiée relue ensuite dans la banque professionnelle.
+  const parcoursExperience = [scenarioStudioDocuments, scenarioClasse, scenarioContraste, scenarioResponsive];
+  if (experience) console.log("Recette ciblée : imports Studio, classe, banque, deux thèmes et accessibilité.");
+
+  for (const [nom, scenario, arguments_] of scenarios) {
+    if (experience && !parcoursExperience.includes(scenario)) continue;
     try {
       await scenario(arguments_);
     } catch (erreur) {

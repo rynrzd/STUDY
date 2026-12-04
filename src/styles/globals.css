@@ -1144,7 +1144,7 @@
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    background: #efe4e9;
+    background: light-dark(#efe4e9, var(--color-rose-clair));
     color: var(--color-accent-fonce);
     font-size: 0.75rem;
     font-weight: 700;

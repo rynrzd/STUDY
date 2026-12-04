@@ -193,6 +193,7 @@ jobs:
     timeout-minutes: 90
     env:
       NEXT_TELEMETRY_DISABLED: "1"
+      RECEPTION_UTILISATEUR: ${{ inputs.reception_utilisateur }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -258,7 +259,9 @@ jobs:
         if: ${{ !cancelled() && steps.serveur.outcome == 'success' }}
         run: |
           set -o pipefail
-          node scripts/recette-isolee/lancer.mjs -- node --conditions=react-server scripts/recette/connectee.mjs | tee tests/.tmp/rapports/connectee.txt
+          options=()
+          if [ "$RECEPTION_UTILISATEUR" = true ]; then options+=(--experience); fi
+          node scripts/recette-isolee/lancer.mjs -- node --conditions=react-server scripts/recette/connectee.mjs "${options[@]}" | tee tests/.tmp/rapports/connectee.txt
       - name: Parcours adaptatifs et compatibilité des remises
         timeout-minutes: 30
         if: ${{ !cancelled() && steps.serveur.outcome == 'success' }}
