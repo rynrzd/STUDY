@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 import { configChatGPT, lireDemande, signerDemande, verifierDemande, approuver, echangerCode, empreinteOAuth, challengePKCE, aleaOAuth, metadataOAuth } from "../../src/lib/chatgpt-oauth.ts";
 import { DepotOAuthSQL } from "../../src/lib/chatgpt-oauth-depot.ts";
-import { estEchangeChatGPT, corpsLimite } from "../../src/lib/chatgpt-frontiere.ts";
+import { estEchangeChatGPT, corpsLimite, cspRetourChatGPT } from "../../src/lib/chatgpt-frontiere.ts";
 const env={APP_ENV:"recette",AVECSTUDY_CHATGPT_OAUTH:"1",APP_ORIGIN:"https://site.test",CHATGPT_OAUTH_RESOURCE:"https://plugin.test/mcp",CHATGPT_OAUTH_REDIRECT_URI:"https://chatgpt.com/connector/callback",CHATGPT_OAUTH_CLIENT_ID:"recipe",CHATGPT_OAUTH_SIGNING_KEY:Buffer.alloc(32,7).toString("base64")};
 const c=configChatGPT(env)!;
 const verifier=aleaOAuth(),session=empreinteOAuth("session fictive");
@@ -55,4 +55,16 @@ test("server back-channel exemption cannot be used with browser credentials or e
   assert.equal(estEchangeChatGPT("/api/chatgpt/token","POST",new Headers(),{...e,APP_ENV:"production"}),false);
   assert.equal(await corpsLimite(new Request("https://site.test",{method:"POST",body:"abc"}),3),"abc");
   await assert.rejects(corpsLimite(new Request("https://site.test",{method:"POST",body:"abcd"}),3));
+});
+
+test("consent form may redirect only to ChatGPT, only on the enabled recipe route",()=>{
+  const policy="default-src 'self'; form-action 'self'; frame-ancestors 'none'";
+  const path="/app/integrations/chatgpt/autoriser";
+  assert.equal(cspRetourChatGPT(policy,path,env),"default-src 'self'; form-action 'self' https://chatgpt.com; frame-ancestors 'none'");
+  for(const other of ["/connexion","/app/reviser","/app/integrations/chatgpt/autoriser/autre"])
+    assert.equal(cspRetourChatGPT(policy,other,env),policy);
+  for(const uri of ["https://evil.test/callback","http://chatgpt.com/callback","https://chatgpt.com.evil.test/callback","https://user:pass@chatgpt.com/callback","https://chatgpt.com:8443/callback"])
+    assert.equal(cspRetourChatGPT(policy,path,{...env,CHATGPT_OAUTH_REDIRECT_URI:uri}),policy);
+  assert.equal(cspRetourChatGPT(policy,path,{...env,APP_ENV:"production"}),policy);
+  assert.equal(cspRetourChatGPT(policy,path,{...env,AVECSTUDY_CHATGPT_OAUTH:"0"}),policy);
 });
