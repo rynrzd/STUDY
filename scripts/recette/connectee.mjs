@@ -22,6 +22,7 @@ import { connecter, contexteDe, ouvrirNavigateur } from "./navigateur.mjs";
 import { balayer, residuDeRecette } from "./nettoyage.mjs";
 import { marqueurUnique, preparerTerrain } from "./terrain.mjs";
 import { scenarioStudio } from "./scenario-studio.mjs";
+import { scenarioStudioDocuments } from "./scenario-studio-documents.mjs";
 import { scenarioClasse } from "./scenario-classe.mjs";
 import { scenarioImport } from "./scenario-import.mjs";
 import { scenarioFichiers } from "./scenario-fichiers.mjs";
@@ -190,6 +191,7 @@ try {
 
   for (const [nom, scenario, arguments_] of [
     ["§1 Studio", scenarioStudio, { ...commun, service: service() }],
+    ["Studio import PDF et DOCX", scenarioStudioDocuments, commun],
     ["#106 exploitation, MFA et sonde", scenarioExploitation, commun],
     ["#106 changement de compte et données locales", scenarioComptesLocaux, commun],
     ["§2-§4 devoirs, entraide, case « fait »", scenarioClasse, commun],
