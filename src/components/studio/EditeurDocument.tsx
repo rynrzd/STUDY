@@ -273,8 +273,7 @@ export function EditeurDocument({ initial }: { initial: DocumentInitial }) {
         <aside
           ref={documentSource}
           tabIndex={-1}
-          hidden={!comparaison && panneau !== "original"}
-          className="min-w-0 max-w-full lg:!block lg:sticky lg:top-24 lg:max-h-[calc(100dvh-160px)] lg:overflow-y-auto"
+          className={`min-w-0 max-w-full lg:sticky lg:top-24 lg:max-h-[calc(100dvh-160px)] lg:overflow-y-auto ${!comparaison && panneau !== "original" ? "max-lg:hidden" : ""}`}
         >
           <h2 className="titre-bloc m-0 font-bold">
             Original {comparaison ? "· avant" : ""}
@@ -305,7 +304,7 @@ export function EditeurDocument({ initial }: { initial: DocumentInitial }) {
         </aside>
 
         {/* Document mis en page */}
-        <div hidden={!comparaison && panneau !== "resultat"} className="lg:!block min-w-0">
+        <div className={`min-w-0 ${!comparaison && panneau !== "resultat" ? "max-lg:hidden" : ""}`}>
           {comparaison ? <h2 className="titre-bloc m-0 mb-3 font-bold">Version AvecStudy · après</h2> : null}
           <div className="min-w-0 overflow-hidden rounded-[var(--radius-carte)] border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-3 shadow-[var(--shadow-flottant)] sm:p-7">
             <div key={reglages.modele} className="studio-apercu-entree">
@@ -318,8 +317,7 @@ export function EditeurDocument({ initial }: { initial: DocumentInitial }) {
 
         {/* Présentation */}
         <aside
-          hidden={comparaison || panneau !== "reglages"}
-          className={comparaison ? "hidden" : "lg:!block lg:sticky lg:top-24"}
+          className={comparaison ? "hidden" : `lg:sticky lg:top-24 ${panneau !== "reglages" ? "max-lg:hidden" : ""}`}
         >
           <h2 className="titre-bloc m-0 font-bold">
             Présentation
