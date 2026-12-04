@@ -45,7 +45,7 @@ test('real MCP transport: anonymous challenge, authenticated read and write, den
     if(professeur&&u.pathname.endsWith('/profil'))return Response.json({roles:['professeur'],matieres:[{matiere:'Mathématiques'}],synchronisation:false});
     if(professeur&&u.pathname.endsWith('/tentative'))return new Response(null,{status:403});
     if(u.pathname.endsWith('/profil'))return Response.json({roles:['eleve'],matieres:[{matiere:'Mathématiques',chapitre:'Trigonométrie'}],synchronisation:true});
-    if(u.pathname.endsWith('/revisions'))return Response.json({resultats:[{id:'00000000-0000-4000-8000-000000000001',question:'2 + 2 ?',choix:['3','4'],format:'choix',origine:'scolaire'}],catalogue:'scolaire'});
+    if(u.pathname.endsWith('/revisions'))return Response.json({resultats:[{id:'00000000-0000-4000-8000-000000000001',version_id:'00000000-0000-4000-8000-000000000001',question:'2 + 2 ?',choix:['3','4'],format:'choix',origine:'scolaire'}],catalogue:'scolaire'});
     if(u.pathname.endsWith('/tentative')){writes++;return Response.json({synchronise:true,statut:'correct'});}
     return new Response(null,{status:404});
   };
@@ -67,6 +67,14 @@ test('real MCP transport: anonymous challenge, authenticated read and write, den
     const compte=await connecte.callTool({name:'connecter_compte',arguments:{}});assert.equal(compte.structuredContent.connexion_compte,'connecte');
     assert.equal(compte.structuredContent.synchronisation,true);
     const rev=await connecte.callTool({name:'mes_revisions',arguments:{}});assert.equal(rev.structuredContent.resultats[0].question,'2 + 2 ?');
+    const carteArguments={exercice_id:rev.structuredContent.resultats[0].version_id};
+    const cartePrivee=await anonyme.callTool({name:'ouvrir_carte_exercice',arguments:carteArguments});
+    assert.ok(cartePrivee.isError);
+    assert.ok(!JSON.stringify(cartePrivee).includes('2 + 2 ?'));
+    const carte=await connecte.callTool({name:'ouvrir_carte_exercice',arguments:carteArguments});
+    assert.equal(carte.structuredContent.resultats[0].version_id,carteArguments.exercice_id);
+    assert.equal(carte.structuredContent.compte.synchronisation,true);
+    assert.equal(carte.structuredContent.presentation,'carte_interactive');
     const tentative=await connecte.callTool({name:'enregistrer_tentative',arguments:{origine:'scolaire',version:'00000000-0000-4000-8000-000000000001',client_id:'00000000-0000-4000-8000-000000000002',reponse:{index:1}}});
     assert.equal(tentative.structuredContent.synchronise,true);assert.equal(writes,1);
     await prof.connect(new StreamableHTTPClientTransport(url,{requestInit:{headers:{Authorization:'Bearer '+'b'.repeat(43)}}}));

@@ -3,7 +3,7 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { z } from 'zod';
 import catalogue from '../catalogue.json' with { type: 'json' };
 
-import { accueil, demarrer, poursuivre } from '../revision.mjs';
+import { accueil, demarrer, exerciceActif, poursuivre } from '../revision.mjs';
 import { uri, html } from '../ui.mjs';
 import { configCompte, bearer, authChallenge, security, appelerCompte } from '../compte.mjs';
 import { lireBanque, empreinteBanque, rechercherChapitres, idExercice, fiche, enonce, cours } from '../banque.mjs';
@@ -16,7 +16,19 @@ const normaliser = (s) => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, ''
   .replace(/[^a-z0-9]+/g, ' ').trim();
 const valeur = (s) => normaliser(s).split(' ').filter(Boolean);
 const inclus = (texte, mot) => (' '+texte+' ').includes(' '+mot+' ');
-const sortie = (donnees) => ({ structuredContent: {...donnees,connexion_disponible:!!configCompte()}, content: [{ type: 'text', text: JSON.stringify(donnees) }] });
+function sortie(donnees) {
+  const exercice=donnees.vue==='exercice'?donnees.resultats?.[0]:undefined;
+  const texte=exercice?[
+    `**${exercice.titre}**`, [exercice.matiere,exercice.difficulte].filter(Boolean).join(' · '),
+    exercice.contexte, exercice.extrait, exercice.question,
+    exercice.choix?.map((choix,i)=>`${i+1}. ${choix}`).join('\n'),
+  ].filter(Boolean).join('\n\n'):JSON.stringify(donnees);
+  return {structuredContent:{...donnees,connexion_disponible:!!configCompte()},content:[{type:'text',text:texte}]};
+}
+const avecCarte = (resultat) => ({...resultat,
+  structuredContent:{...resultat.structuredContent,presentation:'carte_interactive'},
+  content:[{type:'text',text:'Carte interactive demandée. Si elle est affichée, ne pas recopier son énoncé ni ses choix. Si elle est indisponible, poursuivre dans le chat.'}],
+});
 const index = new Map(catalogue.map(x => [x.id, x]));
 const lecture = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const id = z.string().min(1).max(180);
@@ -47,6 +59,7 @@ const filtresBanque = {
   serie:z.string().trim().min(1).max(20).optional(),
 };
 const difficulteBanque=z.enum(['Découvrir','Appliquer','Approfondir']);
+const formatBanque=z.enum(['qcm','calcul','redaction']);
 const curseurExercices=z.number().int().min(0).max(10000).default(0);
 function rechercher(requete,limite,filtres={}) {
   if(!banque.length) return rechercherDemo(requete,limite);
@@ -120,23 +133,39 @@ function construire(token) {
     return sortie(donnees);
   };
   const serveur = new McpServer({ name: 'avecstudy', version: '0.2.0' }, {
-    instructions: 'Catalogue pédagogique AvecStudy. Ne jamais demander de mot de passe ni de données scolaires personnelles. En mode connecté, utiliser uniquement les outils autorisés. Ne sauvegarder que les tentatives explicitement validées par l’élève et ne jamais annoncer un enregistrement non confirmé. Lors d’un exercice, montrer l’énoncé sans correction, puis appeler aider_exercice seulement sur demande ou après une tentative. Ne pas inventer de résultat si la recherche est vide.',
+    instructions: 'Présenter dans le chat un seul exercice réel à la fois, sans HTML ni corrigé avant demande ou tentative. Ouvrir la carte à boutons sur demande explicite. Si presentation vaut carte_interactive et que la carte est affichée, ne pas recopier son énoncé. Si elle est indisponible, poursuivre dans le chat. Garder l’identifiant et le contexte retourné pour Valider, Indice, Exercice suivant et Plus difficile. Ne jamais demander de mot de passe ni de données scolaires personnelles. Ne sauvegarder que les tentatives explicitement validées et confirmer seulement si synchronise vaut true.',
   });
   serveur.registerResource('revision-ui', uri, {mimeType:'text/html;profile=mcp-app'}, async()=>({contents:[{uri,mimeType:'text/html;profile=mcp-app',text:html,_meta:{ui:{csp:{connectDomains:[],resourceDomains:[]}},'openai/widgetCSP':{connect_domains:[],resource_domains:[]}}}]}));
   const noauth={securitySchemes:[{type:'noauth'}]};
-  const interfaceMeta = {ui:{resourceUri:uri,visibility:['model','app']},'openai/outputTemplate':uri,securitySchemes:compte?[{type:'noauth'},{type:'oauth2',scopes:['revision:read']}]:noauth.securitySchemes};
+  const interfaceMeta = {ui:{visibility:['model','app']},securitySchemes:compte?[{type:'noauth'},{type:'oauth2',scopes:['revision:read']}]:noauth.securitySchemes};
   serveur.registerTool('ouvrir_avecstudy', {
     title:'Réviser avec AvecStudy',description:'Accueil immédiat : Quelle matière veux-tu réviser ? Propose les matières du catalogue adaptées aux filtres connus. Aucune connexion requise.',
     inputSchema:{...filtresBanque},annotations:lecture,_meta:interfaceMeta,
   },async args=>({...(await sortiePersonnalisee(accueil(banque,args))),_meta:{catalogue_version:catalogueVersion}}));
   serveur.registerTool('demarrer_revision', {
     title:'Commencer un exercice',description:'Affiche directement un exercice réel correspondant à la matière ou notion demandée. Utiliser les préférences déjà connues ; ne pas reposer de question. Aucun corrigé ni enregistrement.',
-    inputSchema:{requete:z.string().trim().min(1).max(120),...filtresBanque,difficulte:difficulteBanque.optional(),exclus:z.array(id).max(100).default([])},annotations:lecture,_meta:interfaceMeta,
+    inputSchema:{requete:z.string().trim().min(1).max(120),...filtresBanque,difficulte:difficulteBanque.optional(),format:formatBanque.optional(),exclus:z.array(id).max(100).default([])},annotations:lecture,_meta:interfaceMeta,
   },args=>sortiePersonnalisee(demarrer(banque,args)));
   serveur.registerTool('poursuivre_revision', {
     title:'Continuer la même notion',description:'Exercice suivant inédit ou plus difficile dans le même chapitre réel. Reprendre exercice_id et exclus du dernier contexte. Signale la fin de la banque sans inventer.',
-    inputSchema:{exercice_id:id,action:z.enum(['suivant','plus_difficile']),...filtresBanque,exclus:z.array(id).max(100).default([])},annotations:lecture,_meta:interfaceMeta,
+    inputSchema:{exercice_id:id,action:z.enum(['suivant','plus_difficile']),...filtresBanque,format:formatBanque.optional(),exclus:z.array(id).max(100).default([])},annotations:lecture,_meta:interfaceMeta,
   },args=>sortiePersonnalisee(poursuivre(banque,args)));
+  if(banque.length||compte)serveur.registerTool('ouvrir_carte_exercice',{
+    title:'Ouvrir les boutons de l’exercice',
+    description:'Seulement si l’élève demande explicitement la carte interactive ou des boutons. Ouvre l’exercice déjà choisi sans en reproduire le texte dans la conversation. Reprendre son identifiant et les exclusions du contexte.',
+    inputSchema:{exercice_id:id,...filtresBanque,exclus:z.array(id).max(100).default([])},
+    annotations:lecture,_meta:{...interfaceMeta,ui:{resourceUri:uri,visibility:['model']},'openai/outputTemplate':uri},
+  },async ({exercice_id,...contexte})=>{
+    const editorial=exercicesBanque.get(exercice_id);
+    if(editorial)return avecCarte(await sortiePersonnalisee(exerciceActif(editorial.c,editorial.e,contexte)));
+    if(compte&&z.uuid().safeParse(exercice_id).success){
+      const revisions=await distant('revisions','revision:read');
+      if(revisions.isError)return revisions;
+      const exercice=revisions.structuredContent.resultats.find(x=>x.version_id===exercice_id);
+      if(exercice)return avecCarte(await sortiePersonnalisee({vue:'exercice',catalogue:'scolaire',resultats:[exercice]}));
+    }
+    return {...sortie({message:'Exercice introuvable ou inaccessible.'}),isError:true};
+  });
   if(compte){
     serveur.registerTool('connecter_compte',{
       title:'Connecter mon compte AvecStudy',description:'Connexion OAuth facultative, seulement à la demande. Lit les matières autorisées et les droits du compte existant.',inputSchema:{},annotations:lecture,_meta:{...interfaceMeta,...security('revision:read revision:write')}

@@ -17,6 +17,8 @@ try{
  await client.connect(new StreamableHTTPClientTransport(u));
  const tools=(await client.listTools()).tools;
  for(const name of ['ouvrir_avecstudy','demarrer_revision','poursuivre_revision','consulter_cours'])if(!tools.some(t=>t.name===name))throw Error('Déploiement incomplet : '+name);
+ const outilsAvecCarte=tools.filter(t=>t._meta?.ui?.resourceUri||t._meta?.['openai/outputTemplate']);
+ if(outilsAvecCarte.length!==1||outilsAvecCarte[0].name!=='ouvrir_carte_exercice'||outilsAvecCarte[0]._meta?.ui?.resourceUri!==uri)throw Error('Le déploiement ne réserve pas la carte au parcours explicite.');
  const resource=await client.readResource({uri});
  const local=readFileSync(new URL('ui.generated.html',root),'utf8');
  if(resource.contents[0]?.text!==local)throw Error('Le composant déployé diffère du build local.');

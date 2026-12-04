@@ -1,7 +1,20 @@
 import { App, applyDocumentTheme, applyHostStyleVariables } from '@modelcontextprotocol/ext-apps';
+import katex from 'katex';
+import { decouperFormules } from '../../../src/lib/formules.ts';
 const app = new App({name:'AvecStudy',version:'0.2.0'});
 const $ = id => document.getElementById(id);
 const node = (tag,text,cls) => {const e=document.createElement(tag);if(text!=null)e.textContent=String(text);if(cls)e.className=cls;return e;};
+function contenuPedagogique(tag,texte,cls){
+  const element=node(tag,null,cls);
+  for(const morceau of decouperFormules(texte??'')){
+    if(morceau.type==='texte'){element.append(morceau.valeur);continue;}
+    const formule=node('span',null,morceau.bloc?'formule bloc':'formule');
+    try{katex.render(morceau.tex,formule,{output:'mathml',displayMode:morceau.bloc,trust:false,maxExpand:100,maxSize:20});}
+    catch{formule.replaceChildren(node('code',morceau.source));}
+    element.append(formule);
+  }
+  return element;
+}
 let ready=false, current={}, preferences={}, connected=false, sync=false, busy=false;
 const status = text => {$('status').textContent=text;};
 async function call(name,args={}) {
@@ -84,8 +97,8 @@ function render(data) {
   }
   if(data.vue==='cours'||data.parties) {
     content.className='course';content.append(node('div',data.matiere,'eyebrow'),node('h1',data.titre));
-    if(data.resume)content.append(node('p',data.resume));
-    for(const p of data.parties??[]){content.append(node('h2',p.titre));for(const t of p.paragraphes??[])content.append(node('p',t));}
+    if(data.resume)content.append(contenuPedagogique('p',data.resume));
+    for(const p of data.parties??[]){content.append(node('h2',p.titre));for(const t of p.paragraphes??[])content.append(contenuPedagogique('p',t));}
     if(data.vocabulaire?.length){const d=node('details');d.append(node('summary','Les mots à retenir'));for(const v of data.vocabulaire)d.append(node('p',v.terme+' — '+v.definition));content.append(d);}
     content.append(button('M’entraîner',async()=>render(await call('lister_exercices',{chapitre_id:data.id,limite:1})),'primary'));source(data);return;
   }
@@ -97,13 +110,13 @@ function render(data) {
   }
   content.className='';
   content.append(node('div',[x.matiere,x.difficulte].filter(Boolean).join(' · '),'eyebrow'),node('h1',x.titre));
-  if(x.contexte)content.append(node('p',x.contexte));if(x.extrait)content.append(node('p',x.extrait));
-  content.append(node('p',x.question,'question'));
+  if(x.contexte)content.append(contenuPedagogique('p',x.contexte));if(x.extrait)content.append(contenuPedagogique('p',x.extrait));
+  content.append(contenuPedagogique('p',x.question,'question'));
   const form=node('form'), field=node('fieldset'), legend=node('legend','Ta réponse');field.append(legend);
   let input;
   if(x.choix?.length)for(const [i,v] of x.choix.entries()){
-    const l=node('label',null,'choice'),r=node('input');r.type='radio';r.name='answer';r.value=String(v);r.dataset.index=i;r.required=true;l.append(r,node('span',v));field.append(l);
-  }else{input=node('textarea');input.id='answer';input.maxLength=500;input.required=true;input.setAttribute('aria-label','Ta réponse');input.placeholder='Écris ta réponse et ton raisonnement…';field.append(input);}
+    const l=node('label',null,'choice'),r=node('input');r.type='radio';r.name='answer';r.value=String(v);r.dataset.index=i;r.required=true;l.append(r,contenuPedagogique('span',v));field.append(l);
+  }else{input=node('textarea');input.id='answer';input.maxLength=500;input.required=true;input.setAttribute('aria-label','Ta réponse');input.placeholder=x.format==='calcul'?'Indique ton résultat et tes étapes.':'Écris ta réponse et ton raisonnement.';if(x.format==='numerique')input.inputMode='decimal';field.append(input);}
   form.append(field);
   const feedback=node('div',null,'feedback');feedback.setAttribute('role','status');feedback.setAttribute('aria-live','polite');
   const controls=node('div',null,'controls'),validate=node('button',sync?'Valider et enregistrer':'Valider','primary');validate.type='submit';controls.append(validate);
@@ -128,12 +141,12 @@ function render(data) {
       }
       feedback.replaceChildren(node('strong',({correct:'Bonne réponse !',incorrect:'Pas encore, reprenons ensemble.',non_evaluable:'Compare ton raisonnement au corrigé.'})[r.statut]??'Vérifie ta réponse.'));
       if(r.synchronise)feedback.append(node('p','Tentative enregistrée dans AvecStudy.'));
-      if(r.explication)feedback.append(node('p',[r.reponse,r.explication].filter(Boolean).join(' — ')));
+      if(r.explication)feedback.append(contenuPedagogique('p',[r.reponse,r.explication].filter(Boolean).join(' — ')));
       if(done)validate.dataset.saved='true';
       validate.textContent=done?'Enregistré':validate.textContent;
     }catch(err){feedback.textContent=err.message;}finally{busy=false;validate.disabled=done;}
   };
-  if(x.origine!=='scolaire')controls.append(button('Indice',async()=>{const r=await call('aider_exercice',{exercice_id:x.id,aide:'indice'});feedback.replaceChildren(node('strong','Un indice'),node('p',r.indice??'Indice indisponible.'));}));
+  if(x.origine!=='scolaire')controls.append(button('Indice',async()=>{const r=await call('aider_exercice',{exercice_id:x.id,aide:'indice'});feedback.replaceChildren(node('strong','Un indice'),contenuPedagogique('p',r.indice??'Indice indisponible.'));}));
   form.append(controls,feedback);content.append(form);
   if(x.provenance==='editorial_avecstudy'){
     const nav=node('div',null,'controls');
