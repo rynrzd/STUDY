@@ -1,5 +1,11 @@
 # Reprise #102 — sécurité et recette Auth/Storage
 
+## Particularité Chromium Linux et résultat sur `82fa384`
+
+Le [test synthétique du job UI 144928962897](https://github.com/rynrzd/STUDY/actions/runs/47300028307/job/144928962897) reproduit sur Chromium Linux un `finished()` bloqué sur une **vraie réponse 204 correctement ciblée**. Le même cas passe sur Edge local. Le harnais n'attend désormais pas de corps pour 204, puisque le protocole le termine aux en-têtes ; le réseau, la stabilisation et les assertions de résultat restent vérifiés. Ce cas est distinct du mauvais appariement avec le signal d'activité.
+
+La [recette connectée 144928962937](https://github.com/rynrzd/STUDY/actions/runs/47300028307/job/144928962937) échoue encore pendant le terrain, sur un POST MFA 200/RSC. **Son unique défaut signalé ne représente pas une amélioration à 1/40 : les scénarios fonctionnels n'ont pas démarré.** Les diagnostics suivants doivent distinguer un transport interrompu d'une vérification déjà enregistrée : état d'assurance et compte des facteurs, titres de l'écran et messages d'erreur, sans code, identifiant de facteur ni jeton.
+
 ## Cause du mauvais appariement des actions — 4 décembre
 
 Sur [le job `5857192`](https://github.com/rynrzd/STUDY/actions/runs/47296836961/job/144918353019), la recette termine avec **12 défauts signalés**, dont sept scénarios interrompus. Les diagnostics révèlent des POST 204 sans corps attendus à tort comme réponses de création, publication et import. Le composant `ActiviteSession` émet justement un POST vers `/api/v1/session/activite` dès le `pointerdown`, avant l'action du formulaire ; le harnais acceptait le premier POST de toute l'origine. Une réponse 204 se termine aux en-têtes selon [RFC 9110 §15.3.5](https://www.rfc-editor.org/rfc/rfc9110.html#name-204-no-content), mais la correction ne consiste pas à accepter arbitrairement ce statut : **il faut suivre la bonne requête**.

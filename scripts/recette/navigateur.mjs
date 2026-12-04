@@ -142,14 +142,18 @@ export async function soumettre(page, selecteur, { quitter = null, delai = 30_00
   // Les en-têtes peuvent arriver avant un corps RSC qui ne se termine jamais.
   // Playwright ne borne pas Response.finished() avec le timeout de la page.
   let attenteCorps;
-  let interruption;
+  let interruption = null;
   try {
-    interruption = await Promise.race([
-      reponse.finished(),
-      new Promise((_, reject) => {
-        attenteCorps = setTimeout(() => reject(new Error("La réponse à l'action n'est pas terminée dans le délai imparti. Action : " + selecteur + " ; statut HTTP : " + reponse.status())), delai);
-      }),
-    ]);
+    // RFC 9110 §15.3.5 : un 204 est terminé aux en-têtes et n'a pas de
+    // corps. Chromium Linux peut laisser finished() en attente sur ce cas.
+    if (reponse.status() !== 204) {
+      interruption = await Promise.race([
+        reponse.finished(),
+        new Promise((_, reject) => {
+          attenteCorps = setTimeout(() => reject(new Error("La réponse à l'action n'est pas terminée dans le délai imparti. Action : " + selecteur + " ; statut HTTP : " + reponse.status())), delai);
+        }),
+      ]);
+    }
   } catch (erreur) {
     // Uniquement des métadonnées de diagnostic, aucun corps, cookie ou champ.
     console.error(JSON.stringify({
@@ -158,6 +162,9 @@ export async function soumettre(page, selecteur, { quitter = null, delai = 30_00
       statut: reponse.status(),
       contenu: reponse.headers()["content-type"] ?? null,
       requete: new URL(reponse.url()).pathname,
+      finTransport: reponse.request().timing().responseEnd,
+      transportEchoue: reponse.request().failure() !== null,
+      viaServiceWorker: reponse.fromServiceWorker(),
       chemin: new URL(page.url()).pathname,
     }));
     throw erreur;

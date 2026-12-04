@@ -165,6 +165,13 @@ try {
         console.log("       diagnostic route : " + new URL(page.url()).pathname);
         const { rows } = await sql.query("select count(*)::int nombre from study_prive.sessions where profile_id = (select profile_id from study.organization_memberships where local_login = $1 limit 1)", [identite.login]);
         console.log("       diagnostic sessions créées : " + rows[0].nombre);
+        const etatSessions = await sql.query("select scope, niveau_assurance, revoked_at is not null revoquee from study_prive.sessions where profile_id = (select profile_id from study.organization_memberships where local_login = $1 limit 1)", [identite.login]);
+        const etatFacteurs = await sql.query("select count(*) filter (where status = 'verified')::int verifies, count(*) filter (where status <> 'verified')::int non_verifies from auth.mfa_factors where user_id = (select profile_id from study.organization_memberships where local_login = $1 limit 1)", [identite.login]);
+        console.log("       diagnostic assurance : " + JSON.stringify({ sessions: etatSessions.rows, facteurs: etatFacteurs.rows[0] }));
+        console.log("       diagnostic écran MFA : " + JSON.stringify({
+          titres: await page.locator("h2").allTextContents(),
+          erreurs: await page.locator('[role="alert"]').allTextContents(),
+        }));
         throw erreur;
       } finally {
         await contexte.close();
