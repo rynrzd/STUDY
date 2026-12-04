@@ -87,6 +87,7 @@ export const contexteApp = cache(async (): Promise<ContexteApp> => {
       client.rpc("mes_salons").abortSignal(delai),
       client.from("preferences_notifications").select("copies_locales").abortSignal(delai).maybeSingle(),
     ]);
+    if (contextesLus.error) throw new Error("Lecture des affectations indisponible");
     navigation = {
       contextes: (contextesLus.data ?? []) as ClasseLue[],
       notifications: notifications.count ?? 0,
@@ -95,7 +96,8 @@ export const contexteApp = cache(async (): Promise<ContexteApp> => {
     };
   }
 
-  const contextes = (navigation?.contextes ?? []).map(
+  if (!Array.isArray(navigation?.contextes)) throw new Error("Lecture des affectations indisponible");
+  const contextes = navigation.contextes.map(
     (c) => ({ classe: c.classe, libelle: c.libelle, annee: c.annee, role: c.role }),
   );
 
