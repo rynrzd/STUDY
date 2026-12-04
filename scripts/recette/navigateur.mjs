@@ -119,11 +119,23 @@ export async function verifierEcran(page, base, { attendu = null, marqueur = nul
  * consomme ainsi pas un délai de navigation qu'elle ne doit pas provoquer.
  * `quitter` exige en plus un changement de chemin quand le parcours le prévoit.
  */
-export async function soumettre(page, selecteur, { quitter = null, delai = 30_000 } = {}) {
+export async function soumettre(page, selecteur, { quitter = null, delai = 30_000, cheminAction = null } = {}) {
   const origine = new URL(page.url()).origin;
+  // Un pointerdown déclenche aussi le POST d'activité de session (204).
+  // Attendre le premier POST de l'origine pouvait donc suivre ce signal à
+  // la place de l'action. Le formulaire définit la destination attendue ;
+  // une action React hydratée vise la page courante.
+  const actionFormulaire = cheminAction ?? await page.locator(selecteur).evaluate((element) => {
+    const formulaire = element.form ?? element.closest("form");
+    const action = element.getAttribute("formaction") ?? formulaire?.getAttribute("action");
+    return action && !action.startsWith("javascript:") ? new URL(action, location.href).href : location.href;
+  });
+  const cibleAction = new URL(actionFormulaire, page.url());
   const [reponse] = await Promise.all([
-    page.waitForResponse((candidate) =>
-      candidate.request().method() === "POST" && new URL(candidate.url()).origin === origine,
+    page.waitForResponse((candidate) => {
+      const url = new URL(candidate.url());
+      return candidate.request().method() === "POST" && url.origin === origine && url.pathname === cibleAction.pathname;
+    },
     { timeout: delai }),
     page.click(selecteur),
   ]);
@@ -145,6 +157,7 @@ export async function soumettre(page, selecteur, { quitter = null, delai = 30_00
       action: selecteur,
       statut: reponse.status(),
       contenu: reponse.headers()["content-type"] ?? null,
+      requete: new URL(reponse.url()).pathname,
       chemin: new URL(page.url()).pathname,
     }));
     throw erreur;
@@ -164,6 +177,7 @@ export async function soumettre(page, selecteur, { quitter = null, delai = 30_00
 
   await page.waitForLoadState("networkidle", { timeout: delai });
   await attendreStabilisation(page);
+  return reponse;
 }
 
 /**

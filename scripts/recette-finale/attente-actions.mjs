@@ -15,6 +15,10 @@ const serveur = createServer(async (requete, reponse) => {
       reponse.write("réponse commencée mais jamais terminée");
       return;
     }
+    if (["/sans-corps", "/activite"].includes(requete.url)) {
+      reponse.writeHead(204); reponse.end();
+      return;
+    }
     if (["/navigation", "/navigation-fetch"].includes(requete.url)) {
       reponse.writeHead(303, { location: "/arrivee" }); reponse.end();
     } else {
@@ -27,6 +31,8 @@ const serveur = createServer(async (requete, reponse) => {
   reponse.end(requete.url === "/arrivee" ? "<main>Navigation réellement reçue</main>" : `<!doctype html>
     <button id="sur-place" onclick="fetch('/action',{method:'POST'}).then(r=>r.json()).then(r=>document.querySelector('output').textContent=r.texte)">Enregistrer</button>
     <output>En attente</output>
+    <button id="sans-corps" onclick="fetch('/sans-corps',{method:'POST'}).then(r=>{if(r.status===204)document.querySelector('output').textContent='Action sans corps reçue'})">Action 204</button>
+    <button id="bruitee" onclick="fetch('/activite',{method:'POST'}).then(()=>fetch('/action-bruitee',{method:'POST'})).then(r=>r.json()).then(r=>document.querySelector('output').textContent=r.texte)">Action avec activité de session</button>
     <button id="navigation-fetch" onclick="fetch('/navigation-fetch',{method:'POST'}).then(r=>r.text()).then(html=>document.querySelector('output').textContent=new DOMParser().parseFromString(html,'text/html').body.innerText)">Naviguer par fetch</button>
     <button id="inachevee" onclick="fetch('/inachevee',{method:'POST'})">Action interrompue</button>
     <form method="post" action="/navigation"><button id="navigation">Continuer</button></form>`);
@@ -38,14 +44,15 @@ try {
   const origine = `http://127.0.0.1:${serveur.address().port}`;
   navigateur = await chromium.launch(process.platform === "win32" ? { channel: "msedge" } : {});
   const page = await navigateur.newPage();
-  for (const [selecteur, attendu] of [["#sur-place", "Action réellement reçue"], ["#navigation-fetch", "Navigation réellement reçue"], ["#navigation", "Navigation réellement reçue"]]) {
+  for (const [selecteur, cheminAction, attendu] of [["#sur-place", "/action", "Action réellement reçue"], ["#sans-corps", "/sans-corps", "Action sans corps reçue"], ["#bruitee", "/action-bruitee", "Action réellement reçue"], ["#navigation-fetch", "/navigation-fetch", "Navigation réellement reçue"], ["#navigation", "/navigation", "Navigation réellement reçue"]]) {
     await page.goto(origine);
     const debut = performance.now();
-    await soumettre(page, selecteur, { delai: 5000 });
+    const reponseAction = await soumettre(page, selecteur, { delai: 5000, ...(selecteur === "#navigation" ? {} : { cheminAction }) });
     const dureeMs = Math.round(performance.now() - debut);
     const texte = await page.locator(selecteur === "#navigation" ? "main" : "output").innerText();
     try {
       assert.equal(texte, attendu, "le résultat serveur est présent avant de poursuivre");
+      assert.equal(new URL(reponseAction.url()).pathname, cheminAction, "la réponse attendue appartient à l'action, pas au signal d'activité en arrière-plan");
       assert.ok(dureeMs < 4500, `une action réussie ne doit pas consommer le délai de navigation (5000 ms), observé ${dureeMs} ms`);
       console.log(JSON.stringify({ scenario: selecteur, reussi: true, dureeMs }));
     } catch (erreur) {
@@ -57,7 +64,7 @@ try {
   let gardeFou;
   try {
     await assert.rejects(Promise.race([
-      soumettre(page, "#inachevee", { delai: 800 }),
+      soumettre(page, "#inachevee", { delai: 800, cheminAction: "/inachevee" }),
       new Promise((_, reject) => { gardeFou = setTimeout(() => reject(new Error("Garde-fou du test atteint sans délai du harnais")), 3000); }),
     ]), /réponse.*délai/iu);
     console.log(JSON.stringify({ scenario: "#inachevee", reussi: true }));

@@ -2,6 +2,8 @@
 
 ## Actualisation du 4 décembre — SES
 
+Après intégration, la [suite ciblant tous les fichiers de tests de banque](preuves/pedagogie-banques-ses-complet.txt) termine avec **110/110 réussites**, sans exclusion ni échec. La CI code/compilation précédente sur `5857192` a aussi exécuté 12 310 tests unitaires avec zéro échec ; ce résultat antérieur ne certifie pas à lui seul le nouveau lot SES.
+
 Le catalogue atteint **1 620 exercices, 87 chapitres à dix, 240 sous dix et 1 650 activités encore nécessaires**. Les **66 ajouts SES** complètent les dix chapitres : marché, socialisation, financement, élasticité, chômage, croissance/productivité, défaillances, monnaie, commerce et mobilité sociale.
 
 Les activités distinguent observation et causalité, stocks et flux, quantités et variations relatives, modèles et situations réelles, tendances statistiques et parcours individuels. Elles comprennent construction de protocoles, critique d'indicateurs, lecture de bilans, tableaux de mobilité, calculs et explications argumentées. Les montants et tableaux sont fictifs et ne sont pas présentés comme des séries empiriques ni comme des recommandations financières.

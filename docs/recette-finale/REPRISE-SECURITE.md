@@ -1,5 +1,11 @@
 # Reprise #102 — sécurité et recette Auth/Storage
 
+## Cause du mauvais appariement des actions — 4 décembre
+
+Sur [le job `5857192`](https://github.com/rynrzd/STUDY/actions/runs/47296836961/job/144918353019), la recette termine avec **12 défauts signalés**, dont sept scénarios interrompus. Les diagnostics révèlent des POST 204 sans corps attendus à tort comme réponses de création, publication et import. Le composant `ActiviteSession` émet justement un POST vers `/api/v1/session/activite` dès le `pointerdown`, avant l'action du formulaire ; le harnais acceptait le premier POST de toute l'origine. Une réponse 204 se termine aux en-têtes selon [RFC 9110 §15.3.5](https://www.rfc-editor.org/rfc/rfc9110.html#name-204-no-content), mais la correction ne consiste pas à accepter arbitrairement ce statut : **il faut suivre la bonne requête**.
+
+Le [nouveau test navigateur avant](preuves/attente-activite-avant.txt) reproduit réellement le problème avec deux requêtes HTTP locales : le harnais rend `/activite` au lieu de `/action-bruitee`. [Après correction](preuves/attente-activite-apres.txt), il attend la destination du formulaire ou celle explicitement annoncée pour un fetch, et les six cas passent. Les redirections, les actions restant sur place et la vraie réponse inachevée restent contrôlées ; cette dernière doit toujours échouer dans son délai. Aucun corps, cookie ou secret n'est affiché. La recette applicative complète doit encore confirmer le correctif et distinguer les défauts restants.
+
 ## Résultat connecté acquis sur `2b2085c`
 
 Le [job 144909119120](https://github.com/rynrzd/STUDY/actions/runs/47294005933/job/144909119120) termine réellement : **16 défauts signalés, dont neuf scénarios interrompus** par une réponse d'action inachevée. L'activation administrateur et son MFA sont réussis, ainsi que le terrain et une connexion professeur. Plusieurs écrans administrateur et professeur sont parcourus ; six défauts mobiles sont corrigés séparément. La connexion élève n'aboutit pas. Les parcours Studio, devoirs, remises, fichiers et imports restent non validés : le résultat ne permet pas de déclarer les 40 anciens échecs résolus.
