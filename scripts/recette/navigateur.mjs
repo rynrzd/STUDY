@@ -25,7 +25,10 @@
 // =============================================================================
 
 import { chromium } from "playwright-core";
+import { COOKIE_MEMOIRE } from "../../src/lib/v6/contexte-etablissement.ts";
 import { codeStable } from "./totp.mjs";
+
+const etablissementsMemorises = new Map();
 
 /** Les textes qui trahissent une page d'erreur, la nôtre ou celle du navigateur. */
 const SIGNES_D_ERREUR = [
@@ -303,6 +306,18 @@ export async function attendreStabilisation(page, { calme = 600, delai = 20_000 
  */
 export async function connecter(page, base, identite, { observerEtape = () => {} } = {}) {
   const { code, login, motDePasse, motDePasseFinal = null } = identite;
+  const origine = new URL(base);
+  const contexte = page.context();
+  // Seule la préférence publique de lycée est réutilisée entre les contextes.
+  // Aucun cookie de session, mot de passe ou jeton d'authentification n'est copié.
+  const cleMemoire = code !== "DIRECT" && process.env.STUDY_ENV_ISOLE === "1"
+    && ["127.0.0.1", "localhost"].includes(origine.hostname)
+    ? `${origine.origin}/${code.toUpperCase()}` : null;
+  if (cleMemoire !== null && etablissementsMemorises.has(cleMemoire)
+    && !(await contexte.cookies()).some((cookie) => cookie.name === COOKIE_MEMOIRE)) {
+    await contexte.addCookies([etablissementsMemorises.get(cleMemoire)]);
+  }
+
 
   // Connexion en deux temps (0058) : l’établissement d’abord, s’il n’est pas
   // déjà mémorisé — ou s’il en faut un autre que celui mémorisé.
@@ -321,7 +336,11 @@ export async function connecter(page, base, identite, { observerEtape = () => {}
     observerEtape("choix de l’établissement");
     await page.fill("#code-etablissement", code);
     await page.click('[data-testid="etablissement-continuer"]');
-    await page.waitForSelector("#identifiant", { timeout: 30_000 });
+    await page.waitForFunction(() => Boolean(document.querySelector("#identifiant"))
+      || Boolean(document.querySelector('[role="alert"]')?.textContent?.trim()), null, { timeout: 10_000 });
+    if (!(await page.locator("#identifiant").count())) {
+      throw new Error(`découverte de l’établissement refusée : ${await page.locator('[role="alert"]').first().innerText()}`);
+    }
   }
 
   await page.fill("#identifiant", login);
@@ -516,6 +535,10 @@ export async function connecter(page, base, identite, { observerEtape = () => {}
   const destination = new URL(page.url()).pathname;
   if (destination === "/second-facteur" || destination === "/activation") {
     throw new Error("connexion : activation ou second facteur non terminé ; le terrain n'est pas prêt");
+  }
+  if (cleMemoire !== null && !etablissementsMemorises.has(cleMemoire)) {
+    const memoire = (await contexte.cookies()).find((cookie) => cookie.name === COOKIE_MEMOIRE);
+    if (memoire !== undefined) etablissementsMemorises.set(cleMemoire, memoire);
   }
   return { destination, secretTotp, motDePasse: motDePasseCourant };
 }
