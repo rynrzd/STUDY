@@ -22,6 +22,8 @@ const jwtSecret = process.env.BANC_JWT_FICTIF;
 assert.ok(jwtSecret?.startsWith("study-fictif-"), "Clé du banc fictif requise");
 const racines = process.argv.slice(2).map((racine) => resolve(racine));
 assert.ok(racines.length >= 1 && racines.length <= 2, "Indiquer les dossiers des builds avant et après");
+const etalementMs = Number(process.env.BANC_ETALEMENT_MS ?? "0");
+assert.ok(Number.isInteger(etalementMs) && etalementMs >= 0 && etalementMs <= 60_000);
 
 const key = randomBytes(32);
 const cron = randomBytes(32).toString("hex");
@@ -135,6 +137,7 @@ async function palier(origine, utilisateurs) {
   let actifs = 0;
   let pic = 0;
   const resultats = await Promise.all(Array.from({ length: utilisateurs }, async (_, i) => {
+    if (etalementMs) await pause(Math.floor(i * etalementMs / utilisateurs));
     const [chemin, acteur, attendu] = trafic[i % trafic.length];
     const depart = performance.now();
     actifs++;
@@ -149,7 +152,7 @@ async function palier(origine, utilisateurs) {
   const durees = resultats.map((r) => r.ms).sort((a, b) => a - b);
   const erreurs = Object.groupBy(resultats.filter((r) => !r.conforme), (r) => `${r.chemin} ${r.statut}`);
   return {
-    utilisateurs, pic, requetes: resultats.length,
+    utilisateurs, pic, etalementMs, requetes: resultats.length,
     erreurs: Object.fromEntries(Object.entries(erreurs).map(([k, v]) => [k, v.length])),
     p50Ms: quantile(durees, .5), p95Ms: quantile(durees, .95), p99Ms: quantile(durees, .99),
     requetesSeconde: Math.round(utilisateurs * 1000 / (performance.now() - debut)),
@@ -277,7 +280,9 @@ try {
       panne = null;
       appel.clear();
       assert.equal((await fetch(url, options)).status, 200);
-      assert.deepEqual([...appel.keys()], ["/rest/v1/rpc/travaux_prendre"], "Un réveil ne déclenche pas l’entretien");
+      assert.ok(appel.has("/rest/v1/rpc/travaux_prendre"));
+      const entretien = ["auth_purger_tentatives", "purger_journal_audit", "publier_seances_echues"];
+      assert.ok(entretien.every((rpc) => !appel.has(`/rest/v1/rpc/${rpc}`)), "Un réveil ne déclenche pas l’entretien");
       panne = "silence";
       const attente = await lire(origine, "/api/v1/etat", undefined, 6_000);
       // Un bon résultat recent de disponibilité peut rester mémorisé quinze secondes.

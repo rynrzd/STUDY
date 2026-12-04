@@ -40,8 +40,8 @@ async function compte(role, organisation, suffixe) {
   assert.ok(!creation.error && creation.data.user, `Création du compte synthétique ${role}`);
   const id = creation.data.user.id;
   await sql.query("insert into study.profiles(id,first_name,last_name) values ($1,'Restauration',$2)", [id, role]);
-  await sql.query(`insert into study.organization_memberships(organization_id,profile_id,roles,local_login,account_state,activated_at)
-    values ($1,$2,array[$3]::study.role_type[],$4,'actif',now())`, [organisation, id, role.split("-")[0], role]);
+  await sql.query(`insert into study.organization_memberships(organization_id,profile_id,roles,local_login,account_state,activated_at,must_change_password)
+    values ($1,$2,array[$3]::study.role_type[],$4,'actif',now(),false)`, [organisation, id, role.split("-")[0], role]);
   return { id, email, password };
 }
 
