@@ -152,12 +152,13 @@ export class DepotSupabase implements DepotAuthentification {
   }
 
   async lireSession(empreinte: Buffer): Promise<LigneSession | null> {
+    const delai = AbortSignal.timeout(6_000);
     const { data, error } = await this.client().rpc("auth_lire_session", {
       p_empreinte: enHexa(empreinte),
-    }).abortSignal(AbortSignal.timeout(3_000));
+    }).abortSignal(delai);
 
     if (error !== null) {
-      journaliser("lecture_session", error.code);
+      journaliser("lecture_session", delai.aborted ? "DELAI_DEPASSE" : error.code);
       return null;
     }
 
