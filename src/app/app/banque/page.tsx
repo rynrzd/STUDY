@@ -91,7 +91,8 @@ export default async function BanqueInformationsEleve({ searchParams }: {
         <section className="mb-6 border-b border-[color:var(--color-bordure)] pb-5">
           <p className="m-0 text-sm font-semibold text-[color:var(--color-accent)]">Ta matière</p>
           <h2 className="mb-1 mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">{selection.matiere}</h2>
-          <p className="m-0 text-sm text-[color:var(--color-encre-faible)]">{selection.classe ?? "Classe non précisée"} · {selection.serie ?? (selection.voie === "technologique" ? "Voie technologique" : selection.voie === "generale" ? "Voie générale" : "Voie à préciser")}</p>
+          <p className="m-0 text-sm text-[color:var(--color-encre-faible)]">{selection.classe ?? "Classe non précisée"} · {selection.voie === "professionnelle" ? "Voie professionnelle" : selection.serie ?? (selection.voie === "technologique" ? "Voie technologique" : selection.voie === "generale" ? "Voie générale" : "Voie à préciser")}</p>
+          {selection.voie === "professionnelle" ? <p className="mb-0 mt-3 text-sm">Les fiches de révision ne sont pas encore adaptées à la voie professionnelle. Les cours et devoirs de ton professeur restent accessibles.</p> : null}
           {selection.niveau === "inconnu" && selection.voie === "technologique" ? <p className="mb-0 mt-3 text-sm text-[color:var(--color-accent)]">La classe ne précise pas le niveau. Les fiches de première et terminale sont identifiées séparément.</p> : null}
         </section>
 
