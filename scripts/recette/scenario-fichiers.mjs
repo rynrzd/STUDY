@@ -13,7 +13,7 @@
 // et qui peut ressortir (la bonne classe, et personne d'autre).
 // =============================================================================
 
-import { attendreEnBase, connecter, contexteDe, exigerPage, soumettre } from "./navigateur.mjs";
+import { lireDepuisPage, attendreEnBase, connecter, contexteDe, exigerPage, soumettre } from "./navigateur.mjs";
 import { ouvrirAjoutBloc } from "./parcours-actuels.mjs";
 
 /** Un PDF minimal mais authentique : la signature `%PDF-` est ce qui compte. */
@@ -53,14 +53,11 @@ export async function scenarioFichiers({ navigateur, base, terrain, sql, verifie
 
     /* --- Une séance qui portera les fichiers -------------------------------- */
 
-    await exigerPage(prof.page, base, "/studio", { marqueur: '[data-testid="chapitre-nouveau"]' });
-    // « Ajouter une leçon » ouvre d'abord le choix du mode (TEACH-03).
-    const menuLecon = prof.page.locator('[data-testid="ajouter-lecon"]').first();
-    if ((await menuLecon.count()) > 0) await menuLecon.click();
-    const ouvrir = prof.page.locator('[data-testid="ouvrir-nouvelle-seance"]').first();
-    if ((await ouvrir.count()) > 0) await ouvrir.click();
-    await prof.page.fill('[data-testid="seance-titre"]', `Seance fichiers ${marque}`);
-    await soumettre(prof.page, '[data-testid="seance-valider"]');
+    await exigerPage(prof.page, base, `/studio?cours=${terrain.cours.cible}`, { marqueur: '[data-testid="chapitre-nouveau"]' });
+    // Le formulaire principal est distinct des raccourcis de chaque chapitre.
+    await prof.page.locator('#creer-une-seance [data-testid="ouvrir-nouvelle-seance"]').click();
+    await prof.page.fill('#creer-une-seance [data-testid="seance-titre"]', `Seance fichiers ${marque}`);
+    await soumettre(prof.page, '#creer-une-seance [data-testid="seance-valider"]');
 
     const seances = await attendreEnBase(
       sql,
@@ -219,9 +216,7 @@ export async function scenarioFichiers({ navigateur, base, terrain, sql, verifie
     // connexion. Suivre la redirection donnerait 200 — la page de connexion —
     // et l on conclurait que le document a ete servi.
     const telecharger = async (page) => {
-      const reponse = await page.request.get(`${base}/documents/${fichierId}`, {
-        maxRedirects: 0,
-      });
+      const reponse = await lireDepuisPage(page, `${base}/documents/${fichierId}`);
       return {
         statut: reponse.status(),
         type: reponse.headers()["content-type"] ?? "",
@@ -257,6 +252,7 @@ export async function scenarioFichiers({ navigateur, base, terrain, sql, verifie
         `HTTP ${parTemoin.statut}`,
       );
 
+      await exigerPage(anonyme.page, base, "/connexion", { attendu: "/connexion" });
       const parPersonne = await telecharger(anonyme.page);
       verifier(
         parPersonne.statut !== 200,
@@ -310,7 +306,7 @@ export async function scenarioFichiers({ navigateur, base, terrain, sql, verifie
       (lignes) => lignes[0]?.state === "publiee",
     );
 
-    const entetes = (await prof.page.request.get(`${base}/documents/${fichierId}`)).headers();
+    const entetes = (await lireDepuisPage(prof.page, `${base}/documents/${fichierId}`)).headers();
     verifier(
       String(entetes["content-disposition"] ?? "").startsWith("attachment"),
       "le document descend en piece jointe, jamais rendu dans l origine du site",

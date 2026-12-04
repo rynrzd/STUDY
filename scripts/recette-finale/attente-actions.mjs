@@ -5,9 +5,18 @@ import { createServer } from "node:http";
 import { once } from "node:events";
 import { performance } from "node:perf_hooks";
 import { chromium } from "playwright-core";
-import { soumettre } from "../recette/navigateur.mjs";
+import { lireDepuisPage, soumettre } from "../recette/navigateur.mjs";
 
 const serveur = createServer(async (requete, reponse) => {
+  if (requete.url === "/prive") {
+    if (!requete.headers.cookie?.includes("bff=synthetique")) {
+      reponse.writeHead(307, { location: "/connexion" }); reponse.end();
+    } else {
+      reponse.writeHead(200, { "content-type": "application/octet-stream" }); reponse.end(Buffer.from([0, 1, 255]));
+    }
+    return;
+  }
+  if (requete.url === "/interdit") { reponse.writeHead(404); reponse.end("Introuvable"); return; }
   if (requete.method === "POST") {
     await new Promise((resolve) => setTimeout(resolve, 120));
     if (["/inachevee", "/abandon-navigation", "/abandon-sur-place", "/coupee"].includes(requete.url)) {
@@ -51,6 +60,20 @@ try {
   const origine = `http://127.0.0.1:${serveur.address().port}`;
   navigateur = await chromium.launch(process.platform === "win32" ? { channel: "msedge" } : {});
   const page = await navigateur.newPage();
+  await page.goto(origine);
+  const sansSession = await lireDepuisPage(page, origine + "/prive");
+  assert.equal(sansSession.status(), 307, "la redirection vers la connexion ne devient pas un faux 200");
+  assert.equal((await sansSession.body()).length, 0);
+  console.log(JSON.stringify({ scenario: "téléchargement anonyme redirigé", reussi: true }));
+  await page.context().addCookies([{ name: "bff", value: "synthetique", url: origine, secure: true, httpOnly: true, sameSite: "Lax" }]);
+  const avecSession = await lireDepuisPage(page, origine + "/prive");
+  assert.equal(avecSession.status(), 200);
+  assert.deepEqual(await avecSession.body(), Buffer.from([0, 1, 255]), "les octets sont lus avec le cookie Secure par Chromium");
+  console.log(JSON.stringify({ scenario: "téléchargement authentifié exact", reussi: true }));
+  assert.equal((await lireDepuisPage(page, origine + "/interdit")).status(), 404);
+  console.log(JSON.stringify({ scenario: "refus 404 conservé", reussi: true }));
+  await assert.rejects(lireDepuisPage(page, "https://example.invalid/prive"), /origine/iu);
+  console.log(JSON.stringify({ scenario: "lecture hors origine refusée", reussi: true }));
   for (const [selecteur, cheminAction, attendu] of [["#sur-place", "/action", "Action réellement reçue"], [".doublon", "/action", "Action réellement reçue"], ["#sans-corps", "/sans-corps", "Action sans corps reçue"], ["#bruitee", "/action-bruitee", "Action réellement reçue"], ["#navigation-fetch", "/navigation-fetch", "Navigation réellement reçue"], ["#navigation", "/navigation", "Navigation réellement reçue"], ["#redirect-abort", "/abandon-navigation", "Navigation réellement reçue"], ["#sur-place-abort", "/abandon-sur-place", "Revalidation réellement reçue"]]) {
     await page.goto(origine);
     const debut = performance.now();

@@ -106,6 +106,34 @@ export async function verifierEcran(page, base, { attendu = null, marqueur = nul
   return null;
 }
 
+/** Chromium joint lui-même le cookie Secure sur le loopback HTTP de recette. */
+export async function lireDepuisPage(page, adresse) {
+  const origine = new URL(page.url()).origin;
+  const cible = new URL(adresse, origine);
+  if (cible.origin !== origine) throw new Error("La lecture doit rester sur l’origine de recette.");
+  const [reponse, octets] = await Promise.all([
+    page.waitForResponse((r) => r.url() === cible.href && r.request().method() === "GET", { timeout: 15_000 }),
+    page.evaluate(async (url) => {
+      const lecture = await fetch(url, {
+        cache: "no-store", credentials: "same-origin", redirect: "manual",
+        signal: AbortSignal.timeout(15_000),
+      });
+      // On consomme le flux dans Chromium, avec le même délai que les en-têtes.
+      // Une redirection manuelle reste opaque pour le script de la page.
+      if (lecture.type === "opaqueredirect") return [];
+      return Array.from(new Uint8Array(await lecture.arrayBuffer()));
+    }, cible.href),
+  ]);
+  const corps = Buffer.from(octets);
+  return {
+    status: () => reponse.status(),
+    ok: () => reponse.ok(),
+    headers: () => reponse.headers(),
+    body: async () => corps,
+    text: async () => corps.toString("utf8"),
+  };
+}
+
 /**
  * Clique, et attend que la page ait **réellement** changé.
  *

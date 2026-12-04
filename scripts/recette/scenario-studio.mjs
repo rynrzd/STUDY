@@ -65,7 +65,7 @@ export async function scenarioStudio({ navigateur, base, terrain, sql, verifier,
 
     /* --- Chapitre ---------------------------------------------------------- */
 
-    await exigerPage(page, base, "/studio", {
+    await exigerPage(page, base, `/studio?cours=${terrain.cours.cible}`, {
       attendu: "/studio",
       marqueur: '[data-testid="chapitre-nouveau"]',
     });
@@ -83,17 +83,11 @@ export async function scenarioStudio({ navigateur, base, terrain, sql, verifier,
 
     /* --- Séance ------------------------------------------------------------ */
 
-    // « Ajouter une leçon » ouvre d'abord le choix du mode (TEACH-03).
-
-    const menuLecon = page.locator('[data-testid="ajouter-lecon"]').first();
-
-    if ((await menuLecon.count()) > 0) await menuLecon.click();
-
-    const ouvrir = page.locator('[data-testid="ouvrir-nouvelle-seance"]').first();
-    if ((await ouvrir.count()) > 0) await ouvrir.click();
-
-    await page.fill('[data-testid="seance-titre"]', `Seance ${marque}`);
-    const reponseCreation = await soumettre(page, '[data-testid="seance-valider"]');
+    // Le formulaire principal est distinct des raccourcis de chaque chapitre.
+    await page.locator('#creer-une-seance [data-testid="ouvrir-nouvelle-seance"]').click();
+    await page.fill('#creer-une-seance [data-testid="seance-titre"]', `Seance ${marque}`);
+    await page.selectOption('#creer-une-seance [data-testid="seance-chapitre"]', chapitres[0].id);
+    const reponseCreation = await soumettre(page, '#creer-une-seance [data-testid="seance-valider"]');
     verifier(
       reponseCreation.status() < 400,
       "la creation de seance repond sans erreur reseau",
@@ -112,6 +106,7 @@ export async function scenarioStudio({ navigateur, base, terrain, sql, verifier,
       return;
     }
     const seance = seances[0];
+    verifier(seance.chapter_id === chapitres[0].id, "la leçon rejoint le chapitre explicitement choisi");
     verifier(seance.state !== "publiee", "une seance nait en brouillon", seance.state);
 
     await exigerPage(page, base, `/studio/${seance.id}`, {

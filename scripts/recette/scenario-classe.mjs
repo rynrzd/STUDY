@@ -55,18 +55,12 @@ export async function scenarioClasse({ navigateur, base, terrain, sql, verifier 
     });
     terrain.comptes.professeur.motDePasse = session.motDePasse;
 
-    await exigerPage(prof.page, base, "/studio", { marqueur: '[data-testid="chapitre-nouveau"]' });
+    await exigerPage(prof.page, base, `/studio?cours=${terrain.cours.cible}`, { marqueur: '[data-testid="chapitre-nouveau"]' });
 
-    // « Ajouter une leçon » ouvre d'abord le choix du mode (TEACH-03).
-
-    const menuLecon = prof.page.locator('[data-testid="ajouter-lecon"]').first();
-
-    if ((await menuLecon.count()) > 0) await menuLecon.click();
-
-    const ouvrir = prof.page.locator('[data-testid="ouvrir-nouvelle-seance"]').first();
-    if ((await ouvrir.count()) > 0) await ouvrir.click();
-    await prof.page.fill('[data-testid="seance-titre"]', `Seance classe ${marque}`);
-    await soumettre(prof.page, '[data-testid="seance-valider"]');
+    // Le formulaire principal est distinct des raccourcis de chaque chapitre.
+    await prof.page.locator('#creer-une-seance [data-testid="ouvrir-nouvelle-seance"]').click();
+    await prof.page.fill('#creer-une-seance [data-testid="seance-titre"]', `Seance classe ${marque}`);
+    await soumettre(prof.page, '#creer-une-seance [data-testid="seance-valider"]');
 
     const seances = await attendreEnBase(
       sql,
@@ -219,10 +213,12 @@ export async function scenarioClasse({ navigateur, base, terrain, sql, verifier 
 
       // Persistance : c'est l'état en base qui décide, pas l'écran.
       await exigerPage(eleveA.page, base, "/app", { attendu: "/app" });
+      verifier((await caseA.count()) === 0, "le devoir fait disparait des priorites");
+      await exigerPage(eleveA.page, base, `/app/devoirs/${devoir.id}`, { attendu: `/app/devoirs/${devoir.id}` });
       const caseApres = eleveA.page.locator(`[data-testid="case-fait"][data-devoir="${devoir.id}"]`);
       verifier(
         (await caseApres.getAttribute("data-fait")) === "oui",
-        "apres rechargement, la case reste cochee",
+        "dans le détail du devoir, la case reste cochee après rechargement",
       );
 
       // B n'a rien coché : son état est le sien.
