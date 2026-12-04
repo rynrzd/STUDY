@@ -1,0 +1,25 @@
+x-gateway: &gateway
+  image: openresty/openresty@sha256:73176295d21def3dcf884fc97d98191a07e61d615d4a3f3117549b9eea151653
+  volumes:
+    - ./nginx.conf:/usr/local/openresty/nginx/conf/nginx.conf:ro
+x-mcp: &mcp
+  image: node@sha256:c20202e30389495313c0525dea9595a486ff2b09dda6bdf40bf95706e2498a54
+  working_dir: /plugin
+  volumes:
+    - ../../..:/plugin:ro
+  command: ["node", "--input-type=module", "-e", "import {creerServeur} from './server.mjs'; creerServeur().listen(3101,'0.0.0.0')"]
+services:
+  quota:
+    image: redis@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+  mcp-a: *mcp
+  mcp-b: *mcp
+  porte-a:
+    <<: *gateway
+    environment: {MCP_BACKEND: "mcp-a:3101"}
+  porte-b:
+    <<: *gateway
+    environment: {MCP_BACKEND: "mcp-b:3101"}
+networks:
+  default:
+    internal: true
