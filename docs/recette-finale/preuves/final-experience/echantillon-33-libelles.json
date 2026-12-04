@@ -1,0 +1,1855 @@
+{
+  "methode": "Premier exercice de chaque difficulté dans les trois premiers chapitres par libellé, ordre du catalogue ; Arts et Arts plastiques sont un seul enseignement déclaré.",
+  "limite": "Relecture des énoncés et corrections, contrôle structurel des passages ; ne certifie pas tous les liens, programmes ou contenus.",
+  "erreursStructurelles": [],
+  "matieres": [
+    {
+      "matiere": "Histoire-géographie",
+      "echantillon": [
+        {
+          "ressourceId": "histoire-gen-1-revolutions",
+          "titre": "L'Europe face aux révolutions",
+          "niveauScolaire": "premiere",
+          "voie": "generale",
+          "passage": "Après 1815 : restaurer un ordre européen",
+          "id": "rev-eu-1",
+          "partieId": "vienne",
+          "rubrique": "Repères",
+          "niveau": "Découvrir",
+          "type": "qcm",
+          "enonce": "Quel événement européen majeur se situe en 1814-1815 ?",
+          "choix": [
+            "Le congrès de Vienne",
+            "La révolution de Février",
+            "La proclamation du Second Empire"
+          ],
+          "bonneReponse": 0,
+          "indice": "Il suit les guerres napoléoniennes.",
+          "correction": "Le congrès de Vienne réorganise l'équilibre européen en 1814-1815."
+        },
+        {
+          "ressourceId": "geo-gen-1-metropolisation",
+          "titre": "La métropolisation à l'échelle mondiale",
+          "niveauScolaire": "premiere",
+          "voie": "generale",
+          "passage": "Des territoires connectés mais inégalitaires",
+          "id": "metrog-2",
+          "partieId": "contrastes",
+          "rubrique": "Expliquer",
+          "niveau": "Appliquer",
+          "type": "redaction",
+          "enonce": "Pourquoi la métropolisation peut-elle accroître certaines difficultés de logement ?",
+          "indice": "Concentration d'activités, demande et prix.",
+          "correction": "L'attractivité d'emplois et de services peut accroître la demande de logements dans certains secteurs. Selon les politiques et l'offre, des prix élevés peuvent exclure des ménages ; les effets varient entre territoires."
+        },
+        {
+          "ressourceId": "histoire-gen-t-1945",
+          "titre": "Fragilités des démocraties, totalitarismes et Seconde Guerre mondiale",
+          "niveauScolaire": "terminale",
+          "voie": "generale",
+          "passage": "1939-1945 : une guerre mondiale et des violences extrêmes",
+          "id": "ww2-3",
+          "partieId": "guerre",
+          "rubrique": "Expliquer",
+          "niveau": "Approfondir",
+          "type": "redaction",
+          "enonce": "Pourquoi l'expression « guerre d'anéantissement » permet-elle d'éclairer certaines violences de 1939-1945 ?",
+          "indice": "Pense aux civils visés et à la destruction planifiée.",
+          "correction": "Des politiques visent non seulement à vaincre des forces armées, mais aussi à détruire des populations considérées comme ennemies. Le génocide des Juifs d'Europe en est une dimension majeure qui doit être étudiée dans sa spécificité."
+        }
+      ]
+    },
+    {
+      "matiere": "STI2D",
+      "echantillon": [
+        {
+          "ressourceId": "sti2d-chaine-energie",
+          "titre": "Identifier une chaîne d'énergie",
+          "niveauScolaire": "tous",
+          "voie": "technologique",
+          "passage": "Suivre l'énergie dans un système",
+          "id": "ce-1",
+          "partieId": "fonctions",
+          "rubrique": "Identifier",
+          "niveau": "Découvrir",
+          "type": "qcm",
+          "enonce": "Dans un ventilateur, quelle fonction remplit principalement le moteur ?",
+          "choix": [
+            "Convertir l'énergie électrique en mouvement",
+            "Produire une consigne de température",
+            "Stocker des fichiers"
+          ],
+          "bonneReponse": 0,
+          "indice": "Que devient l'énergie électrique reçue par le moteur ?",
+          "correction": "Le moteur convertit l'énergie électrique en énergie mécanique. La décision de le faire tourner relève plutôt de la chaîne d'information."
+        },
+        {
+          "ressourceId": "sti2d-pwm",
+          "titre": "Comprendre un signal PWM et son rapport cyclique",
+          "niveauScolaire": "tous",
+          "voie": "technologique",
+          "passage": "2. Commander un système",
+          "id": "pwm-2",
+          "partieId": "application",
+          "rubrique": "Appliquer",
+          "niveau": "Appliquer",
+          "type": "redaction",
+          "enonce": "Pour une période de 8 ms, calcule la durée à l'état haut correspondant à un rapport cyclique de 75 %.",
+          "indice": "tₕ = α × T, avec α = 0,75.",
+          "correction": "On convertit 75 % en 0,75 puis on multiplie par la période : tₕ = 0,75 × 8 ms = 6 ms."
+        },
+        {
+          "ressourceId": "sti2d-rendement",
+          "titre": "Évaluer un rendement énergétique",
+          "niveauScolaire": "tous",
+          "voie": "technologique",
+          "passage": "2. Interpréter le résultat",
+          "id": "rend-3",
+          "partieId": "bilan",
+          "rubrique": "Interpréter",
+          "niveau": "Approfondir",
+          "type": "redaction",
+          "enonce": "Pourquoi le rendement d'une machine réelle ne dépasse-t-il normalement pas 100 % ?",
+          "indice": "Pense à la conservation de l'énergie.",
+          "correction": "La machine ne peut pas fournir plus d'énergie utile qu'elle n'en reçoit. Dans une conversion réelle, il existe en outre des pertes ; le rendement est donc inférieur à 100 %."
+        }
+      ]
+    },
+    {
+      "matiere": "Mathématiques",
+      "echantillon": [
+        {
+          "ressourceId": "maths-proportion",
+          "titre": "Proportions et pourcentages",
+          "niveauScolaire": "tous",
+          "voie": "toutes",
+          "passage": "1. Calculer une proportion",
+          "id": "prop-1",
+          "partieId": "rapport",
+          "rubrique": "Calculer",
+          "niveau": "Découvrir",
+          "type": "qcm",
+          "enonce": "8 élèves sur 20 participent à un projet. Quelle proportion cela représente-t-il ?",
+          "choix": [
+            "8 %",
+            "20 %",
+            "40 %"
+          ],
+          "bonneReponse": 2,
+          "indice": "Divise 8 par 20, puis transforme le résultat en pourcentage.",
+          "correction": "On divise le nombre de participants par l'effectif total : 8/20 = 0,4, puis 0,4 × 100 = 40 %."
+        },
+        {
+          "ressourceId": "maths-trigonometrie",
+          "titre": "Trigonométrie : sinus, cosinus et tangente",
+          "niveauScolaire": "tous",
+          "voie": "toutes",
+          "passage": "2. Organiser son calcul",
+          "id": "trigo-2",
+          "partieId": "calculer",
+          "rubrique": "Calculer",
+          "niveau": "Appliquer",
+          "type": "calcul",
+          "enonce": "L'hypoténuse vaut 10 cm et l'angle vaut 30°. Quelle est la longueur du côté opposé en cm ?",
+          "indice": "Côté opposé = hypoténuse × sinus de l'angle.",
+          "correction": "On calcule 10 × sin(30°) = 10 × 0,5 = 5 cm. Le résultat est inférieur à l'hypoténuse."
+        },
+        {
+          "ressourceId": "maths-fonctions-affines",
+          "titre": "Fonctions affines et lecture graphique",
+          "niveauScolaire": "tous",
+          "voie": "toutes",
+          "passage": "Déterminer les coefficients à partir de points",
+          "id": "aff-3",
+          "partieId": "points",
+          "rubrique": "Déterminer",
+          "niveau": "Approfondir",
+          "type": "calcul",
+          "enonce": "Trouve la fonction affine passant par A(0 ; 2) et B(2 ; 8).",
+          "indice": "b se lit quand x = 0 ; a = variation de y / variation de x.",
+          "correction": "b = 2 et a = (8 − 2)/(2 − 0) = 3. La fonction est f(x) = 3x + 2."
+        }
+      ]
+    },
+    {
+      "matiere": "Physique-chimie",
+      "echantillon": [
+        {
+          "ressourceId": "pc-puissance",
+          "titre": "Puissance et énergie électrique",
+          "niveauScolaire": "tous",
+          "voie": "toutes",
+          "passage": "Une puissance mesure un débit d'énergie",
+          "id": "pui-1",
+          "partieId": "puissance",
+          "rubrique": "Unités",
+          "niveau": "Découvrir",
+          "type": "qcm",
+          "enonce": "Quelle grandeur s'exprime en kilowattheures ?",
+          "choix": [
+            "Une énergie",
+            "Une tension",
+            "Une fréquence"
+          ],
+          "bonneReponse": 0,
+          "indice": "Le kWh comprend une durée.",
+          "correction": "Le kilowattheure mesure une énergie : puissance multipliée par durée. Une puissance seule s'exprime en watts ou kilowatts."
+        },
+        {
+          "ressourceId": "pc-ohm",
+          "titre": "Loi d'Ohm : tension, résistance et intensité",
+          "niveauScolaire": "tous",
+          "voie": "toutes",
+          "passage": "2. Calculer et interpréter",
+          "id": "ohm-2",
+          "partieId": "mesurer",
+          "rubrique": "Calculer",
+          "niveau": "Appliquer",
+          "type": "calcul",
+          "enonce": "Une résistance de 20 Ω est parcourue par un courant de 0,3 A. Quelle est la tension en volts ?",
+          "indice": "Utilise U = R × I avec la résistance en ohms et le courant en ampères.",
+          "correction": "La loi d'Ohm donne U = R × I = 20 × 0,3 = 6 V. Les unités sont cohérentes : Ω × A = V."
+        },
+        {
+          "ressourceId": "pc-periode-frequence",
+          "titre": "Signaux périodiques : période et fréquence",
+          "niveauScolaire": "tous",
+          "voie": "toutes",
+          "passage": "Une relation réservée au signal sinusoïdal",
+          "id": "freq-3",
+          "partieId": "efficace",
+          "rubrique": "Justifier",
+          "niveau": "Approfondir",
+          "type": "redaction",
+          "enonce": "Une sinusoïde possède Umax = 12 V. Calcule Ueff et explique pourquoi la même formule ne convient pas automatiquement à un signal carré.",
+          "indice": "Pour une sinusoïde, divise par √2.",
+          "correction": "Ueff = 12/√2 ≈ 8,49 V. Le rapport entre valeur efficace et maximale dépend de la forme du signal ; une tension carrée symétrique de niveaux ±12 V a une valeur efficace de 12 V."
+        }
+      ]
+    },
+    {
+      "matiere": "Français",
+      "echantillon": [
+        {
+          "ressourceId": "francais-1-argumenter",
+          "titre": "Construire une réponse argumentée",
+          "niveauScolaire": "premiere",
+          "voie": "toutes",
+          "passage": "Une idée ne suffit pas : la justifier",
+          "id": "arg-1",
+          "partieId": "these",
+          "rubrique": "Distinguer",
+          "niveau": "Découvrir",
+          "type": "qcm",
+          "enonce": "Dans un raisonnement, à quoi sert principalement « par exemple » ?",
+          "choix": [
+            "À introduire une illustration",
+            "À annoncer automatiquement la conclusion",
+            "À nier la thèse"
+          ],
+          "bonneReponse": 0,
+          "indice": "Un exemple précise une idée générale.",
+          "correction": "« Par exemple » introduit une illustration concrète d'un argument ; l'exemple doit être pertinent pour la thèse."
+        },
+        {
+          "ressourceId": "francais-1-commentaire",
+          "titre": "Repérer un procédé dans un commentaire de texte",
+          "niveauScolaire": "premiere",
+          "voie": "toutes",
+          "passage": "Organiser une interprétation cohérente",
+          "id": "comm-2",
+          "partieId": "interpretation",
+          "rubrique": "Analyser",
+          "niveau": "Appliquer",
+          "type": "redaction",
+          "enonce": "En deux phrases, relie « le quai était vide » et « veillaient » à une impression possible.",
+          "indice": "Citation → procédé → effet hypothétique.",
+          "correction": "Le quai vide suggère l'absence de passants. La personnification des lampadaires qui « veillaient » peut alors donner une impression de présence protectrice malgré la solitude. D'autres lectures justifiées sont possibles."
+        },
+        {
+          "ressourceId": "francais-2-roman",
+          "titre": "Lire un roman : narrateur, point de vue et personnages",
+          "niveauScolaire": "seconde",
+          "voie": "toutes",
+          "passage": "2. Quelles informations le lecteur reçoit-il ?",
+          "id": "roman-3",
+          "partieId": "regard",
+          "rubrique": "Interpréter",
+          "niveau": "Approfondir",
+          "type": "redaction",
+          "enonce": "Explique comment un choix de point de vue peut créer du suspense dans un récit, sans inventer un extrait.",
+          "indice": "Que sait le personnage par rapport au lecteur ?",
+          "correction": "Un narrateur limitant les informations à celles d'un personnage peut laisser le lecteur ignorer les intentions ou les actes d'autres personnages. Le suspense tient à ce manque d'information, à démontrer par un passage si un texte est fourni."
+        }
+      ]
+    },
+    {
+      "matiere": "Anglais",
+      "echantillon": [
+        {
+          "ressourceId": "anglais-comprehension",
+          "titre": "Comprendre un document en anglais",
+          "niveauScolaire": "tous",
+          "voie": "toutes",
+          "passage": "Read for the main idea, then the details",
+          "id": "en-read-1",
+          "partieId": "read",
+          "rubrique": "Find details",
+          "niveau": "Découvrir",
+          "type": "qcm",
+          "enonce": "According to the training text, when does the library open on weekdays?",
+          "choix": [
+            "At 7 a.m.",
+            "At 8 a.m.",
+            "At 10 a.m."
+          ],
+          "bonneReponse": 1,
+          "indice": "Read the first sentence.",
+          "correction": "The text says « opens at 8 a.m. on weekdays ». It makes no claim about weekends."
+        },
+        {
+          "ressourceId": "anglais-tech-systeme",
+          "titre": "Présenter un système technique en anglais",
+          "niveauScolaire": "tous",
+          "voie": "technologique",
+          "passage": "Describe a system, not just its appearance",
+          "id": "en-tech-2",
+          "partieId": "function",
+          "rubrique": "Explain",
+          "niveau": "Appliquer",
+          "type": "redaction",
+          "enonce": "Explain the role of the controller in one English sentence.",
+          "indice": "Use « when » or « if ».",
+          "correction": "For example: « The controller switches on the LEDs when the room becomes dark. »"
+        },
+        {
+          "ressourceId": "anglais-argumentation",
+          "titre": "Argue in English: opinion, evidence and nuance",
+          "niveauScolaire": "tous",
+          "voie": "toutes",
+          "passage": "2. Support and qualify your argument",
+          "id": "en-arg-3",
+          "partieId": "nuance",
+          "rubrique": "Nuancer",
+          "niveau": "Approfondir",
+          "type": "redaction",
+          "enonce": "Add a limitation to a positive argument about online learning, using « however ».",
+          "indice": "Name a realistic difficulty rather than contradicting yourself entirely.",
+          "correction": "For example: « Online lessons can be flexible. However, some students may struggle when they do not have a reliable internet connection. » The concession makes the argument more balanced."
+        }
+      ]
+    },
+    {
+      "matiere": "SVT",
+      "echantillon": [
+        {
+          "ressourceId": "svt-cellules",
+          "titre": "La cellule, unité du vivant",
+          "niveauScolaire": "seconde",
+          "voie": "toutes",
+          "passage": "La cellule, unité du vivant",
+          "id": "cell-1",
+          "partieId": "structure",
+          "rubrique": "Identifier",
+          "niveau": "Découvrir",
+          "type": "qcm",
+          "enonce": "Quelle structure limite toutes les cellules vivantes ?",
+          "choix": [
+            "La membrane plasmique",
+            "Le noyau",
+            "Le chloroplaste"
+          ],
+          "bonneReponse": 0,
+          "indice": "Les bactéries n'ont pas de noyau.",
+          "correction": "La membrane plasmique délimite les cellules. Le noyau caractérise les eucaryotes et les chloroplastes ne sont pas universels."
+        },
+        {
+          "ressourceId": "svt-biodiversite",
+          "titre": "Biodiversité : observer, comparer, expliquer",
+          "niveauScolaire": "seconde",
+          "voie": "toutes",
+          "passage": "2. Observer sans généraliser trop vite",
+          "id": "svt-bio-2",
+          "partieId": "observer",
+          "rubrique": "Méthode",
+          "niveau": "Appliquer",
+          "type": "redaction",
+          "enonce": "Un groupe observe cinq espèces dans une parcelle pendant dix minutes. Peut-il conclure que la forêt entière ne contient que cinq espèces ? Justifie.",
+          "indice": "Réfléchis à l'étendue et à la durée du relevé.",
+          "correction": "Non. Ce relevé est limité à une parcelle et à un moment précis ; d'autres espèces peuvent être présentes ailleurs ou à d'autres périodes. Répéter et diversifier les observations renforcerait l'étude."
+        },
+        {
+          "ressourceId": "svt-gen-1-adn",
+          "titre": "ADN, gènes et diversité génétique",
+          "niveauScolaire": "premiere",
+          "voie": "generale",
+          "passage": "2. Mutations et diversité",
+          "id": "adn-3",
+          "partieId": "variation",
+          "rubrique": "Nuancer",
+          "niveau": "Approfondir",
+          "type": "redaction",
+          "enonce": "Pourquoi une mutation détectée ne signifie-t-elle pas forcément qu'un individu est malade ?",
+          "indice": "Distingue séquence et phénotype.",
+          "correction": "Les effets d'une mutation dépendent de sa localisation et de ses conséquences fonctionnelles ; certaines sont neutres. L'état de santé ne se déduit pas d'une simple variation isolée."
+        }
+      ]
+    },
+    {
+      "matiere": "NSI",
+      "echantillon": [
+        {
+          "ressourceId": "nsi-algorithmique",
+          "titre": "Algorithmique : variables, conditions et boucles",
+          "niveauScolaire": "premiere",
+          "voie": "generale",
+          "passage": "1. Organiser les instructions",
+          "id": "nsi-algo-1",
+          "partieId": "controle",
+          "rubrique": "Comprendre",
+          "niveau": "Découvrir",
+          "type": "qcm",
+          "enonce": "Quelle structure permet de répéter plusieurs fois des instructions ?",
+          "choix": [
+            "Une boucle",
+            "Une variable seule",
+            "Un commentaire"
+          ],
+          "bonneReponse": 0,
+          "indice": "Pense au mot itération.",
+          "correction": "Une boucle répète un bloc d'instructions ; une condition détermine souvent l'entrée dans la boucle ou son arrêt."
+        },
+        {
+          "ressourceId": "nsi-structures",
+          "titre": "Données : listes et dictionnaires",
+          "niveauScolaire": "premiere",
+          "voie": "generale",
+          "passage": "Une liste conserve l'ordre des éléments",
+          "id": "nsi-struct-2",
+          "partieId": "listes",
+          "rubrique": "Calculer",
+          "niveau": "Appliquer",
+          "type": "redaction",
+          "enonce": "Pour `t = [4, 8, 12]`, indique `len(t)` et `t[2]`.",
+          "indice": "Compte les éléments, puis lis le troisième.",
+          "correction": "len(t) vaut 3 et t[2] vaut 12. Les indices disponibles sont 0, 1 et 2."
+        },
+        {
+          "ressourceId": "nsi-boucles-tests",
+          "titre": "Programmer avec des boucles et vérifier un résultat",
+          "niveauScolaire": "premiere",
+          "voie": "generale",
+          "passage": "Contrôler l'arrêt et vérifier les cas limites",
+          "id": "nsi-loop-3",
+          "partieId": "while",
+          "rubrique": "Tester",
+          "niveau": "Approfondir",
+          "type": "redaction",
+          "enonce": "Une boucle while augmente x de 1 tant que x < 5 : que se passe-t-il si x vaut initialement 5, puis 3 ?",
+          "indice": "La condition est testée avant le premier tour.",
+          "correction": "Avec x = 5, la condition est fausse et aucun tour ne s'exécute. Avec x = 3, les valeurs sont mises à jour successivement à 4 puis 5, et la boucle s'arrête."
+        }
+      ]
+    },
+    {
+      "matiere": "SES",
+      "echantillon": [
+        {
+          "ressourceId": "ses-marche",
+          "titre": "Comment un marché concurrentiel fonctionne-t-il ?",
+          "niveauScolaire": "premiere",
+          "voie": "generale",
+          "passage": "1. Acheteurs, vendeurs et décisions",
+          "id": "ses-marche-1",
+          "partieId": "acteurs",
+          "rubrique": "Distinguer",
+          "niveau": "Découvrir",
+          "type": "qcm",
+          "enonce": "Dans un marché, qui exprime la demande ?",
+          "choix": [
+            "Les acheteurs",
+            "Uniquement l'État",
+            "Uniquement les vendeurs"
+          ],
+          "bonneReponse": 0,
+          "indice": "Qui souhaite acquérir un bien ?",
+          "correction": "La demande exprime les quantités que les acheteurs souhaitent acquérir aux différents prix envisagés."
+        },
+        {
+          "ressourceId": "ses-socialisation",
+          "titre": "La socialisation et la diversité des parcours",
+          "niveauScolaire": "premiere",
+          "voie": "generale",
+          "passage": "Apprendre des manières de penser et d'agir",
+          "id": "soc-2",
+          "partieId": "apprentissages",
+          "rubrique": "Classer",
+          "niveau": "Appliquer",
+          "type": "redaction",
+          "enonce": "Donne un exemple de socialisation primaire et un exemple de socialisation qui se poursuit à l'âge adulte.",
+          "indice": "Famille/école puis travail ou association.",
+          "correction": "Un enfant apprend des règles de vie dans sa famille ; un adulte découvre les usages de son nouvel emploi. La socialisation ne s'arrête pas après l'enfance."
+        },
+        {
+          "ressourceId": "ses-financement",
+          "titre": "Financer une entreprise : autofinancement, emprunt et capital",
+          "niveauScolaire": "premiere",
+          "voie": "generale",
+          "passage": "Emprunter ou accueillir de nouveaux apporteurs",
+          "id": "ses-finan-3",
+          "partieId": "externe",
+          "rubrique": "Argumenter",
+          "niveau": "Approfondir",
+          "type": "redaction",
+          "enonce": "Une petite entreprise doit acheter un outil sans compromettre sa trésorerie : quelles informations demander avant de choisir un financement ?",
+          "indice": "Compare capacités de remboursement, calendrier des paiements et contrôle du capital.",
+          "correction": "Il faut connaître le coût de l'outil, la trésorerie disponible, les rentrées futures, les conditions des prêts et les droits des investisseurs. Sans ces données, aucun financement n'est universellement préférable."
+        }
+      ]
+    },
+    {
+      "matiere": "Philosophie",
+      "echantillon": [
+        {
+          "ressourceId": "philo-dissertation",
+          "titre": "Construire une dissertation philosophique",
+          "niveauScolaire": "terminale",
+          "voie": "toutes",
+          "passage": "1. De la question au problème",
+          "id": "philo-dissert-1",
+          "partieId": "probleme",
+          "rubrique": "Définir",
+          "niveau": "Découvrir",
+          "type": "qcm",
+          "enonce": "Que faut-il faire avant de défendre une opinion sur un sujet philosophique ?",
+          "choix": [
+            "Définir les termes et repérer le problème",
+            "Accumuler des citations sans les commenter",
+            "Éviter toutes les objections"
+          ],
+          "bonneReponse": 0,
+          "indice": "Commence par clarifier la question.",
+          "correction": "Clarifier les termes et la difficulté du sujet permet ensuite de construire une argumentation réellement pertinente."
+        },
+        {
+          "ressourceId": "philo-liberte",
+          "titre": "Liberté : distinguer choix, contrainte et responsabilité",
+          "niveauScolaire": "terminale",
+          "voie": "toutes",
+          "passage": "Passer d'une opinion à un problème philosophique",
+          "id": "phil-lib-2",
+          "partieId": "probleme",
+          "rubrique": "Formuler",
+          "niveau": "Appliquer",
+          "type": "redaction",
+          "enonce": "Propose une question philosophique à partir de « Une règle peut protéger la liberté ».",
+          "indice": "Transforme l'affirmation en tension ou paradoxe.",
+          "correction": "Par exemple : « Comment une règle qui limite mes actions peut-elle garantir ma liberté ? » La question invite à distinguer contrainte arbitraire et protection réciproque des droits."
+        },
+        {
+          "ressourceId": "philo-verite-preuve",
+          "titre": "Opinion, vérité et preuve : construire un jugement",
+          "niveauScolaire": "terminale",
+          "voie": "toutes",
+          "passage": "Évaluer une justification et ses limites",
+          "id": "philo-ver-3",
+          "partieId": "discuter",
+          "rubrique": "Discuter",
+          "niveau": "Approfondir",
+          "type": "redaction",
+          "enonce": "À l'affirmation « chacun a sa vérité », construis une objection et une nuance en quelques phrases.",
+          "indice": "Distingue les expériences personnelles des propositions sur le monde.",
+          "correction": "On peut reconnaître que chacun a son point de vue sans conclure que deux affirmations contradictoires sur un même fait sont toujours vraies. Il faut préciser les domaines et les critères employés."
+        }
+      ]
+    },
+    {
+      "matiere": "Espagnol",
+      "echantillon": [
+        {
+          "ressourceId": "espagnol-document",
+          "titre": "Comprender un documento en español",
+          "niveauScolaire": "tous",
+          "voie": "toutes",
+          "passage": "1. Identificar el documento",
+          "id": "esp-doc-1",
+          "partieId": "identificar",
+          "rubrique": "Vocabulaire",
+          "niveau": "Découvrir",
+          "type": "qcm",
+          "enonce": "Que signifie « ¿Dónde? » ?",
+          "choix": [
+            "Où ?",
+            "Quand ?",
+            "Pourquoi ?"
+          ],
+          "bonneReponse": 0,
+          "indice": "Une réponse à « ¿Dónde? » doit donner un lieu, pas une date.",
+          "correction": "¿Dónde? signifie « Où ? ». La réponse attendue identifie un lieu indiqué ou observable dans le document."
+        },
+        {
+          "ressourceId": "espagnol-argumenter",
+          "titre": "Expresar una opinión y justificarla",
+          "niveauScolaire": "tous",
+          "voie": "toutes",
+          "passage": "Opinar y justificar",
+          "id": "es-arg-2",
+          "partieId": "opinion",
+          "rubrique": "Escribir",
+          "niveau": "Appliquer",
+          "type": "redaction",
+          "enonce": "Complète en espagnol une phrase sur l'intérêt d'apprendre une langue, avec « porque ».",
+          "indice": "« Aprender idiomas es útil porque… »",
+          "correction": "Par exemple : « Aprender idiomas es útil porque permite comunicarse con más personas. » Plusieurs réponses grammaticalement correctes conviennent."
+        },
+        {
+          "ressourceId": "espagnol-passes",
+          "titre": "Raconter au passé : indefinido et imperfecto",
+          "niveauScolaire": "tous",
+          "voie": "toutes",
+          "passage": "Associer le contexte et l'action principale",
+          "id": "es-passes-3",
+          "partieId": "relier",
+          "rubrique": "Composer",
+          "niveau": "Approfondir",
+          "type": "redaction",
+          "enonce": "Écris deux phrases espagnoles : une décrivant une habitude passée et une racontant un événement achevé, puis justifie les temps.",
+          "indice": "Tu peux utiliser jugaba pour l'habitude et llegué pour l'événement.",
+          "correction": "Exemple : « De niño jugaba en el parque. Ayer llegué tarde. » Jugaba décrit une habitude ; llegué présente une arrivée achevée. D'autres réponses correctes sont possibles."
+        }
+      ]
+    },
+    {
+      "matiere": "Allemand",
+      "echantillon": [
+        {
+          "ressourceId": "allemand-document",
+          "titre": "Ein Dokument auf Deutsch verstehen",
+          "niveauScolaire": "tous",
+          "voie": "toutes",
+          "passage": "1. Les questions qui orientent la lecture",
+          "id": "de-doc-1",
+          "partieId": "fragen",
+          "rubrique": "Vocabulaire",
+          "niveau": "Découvrir",
+          "type": "qcm",
+          "enonce": "À quelle information répond « Wann? » ?",
+          "choix": [
+            "Une date ou un moment",
+            "Un lieu",
+            "Une personne"
+          ],
+          "bonneReponse": 0,
+          "indice": "Wann? signifie « quand ? ».",
+          "correction": "Wann? interroge le moment d'un événement : une date, une période ou une indication temporelle."
+        },
+        {
+          "ressourceId": "allemand-argumenter",
+          "titre": "Begründen : exprimer et justifier une opinion",
+          "niveauScolaire": "tous",
+          "voie": "toutes",
+          "passage": "Eine Meinung ausdrücken",
+          "id": "de-arg-2",
+          "partieId": "meinung",
+          "rubrique": "Übersetzen",
+          "niveau": "Appliquer",
+          "type": "redaction",
+          "enonce": "Traduis « Meiner Meinung nach ist Lesen wichtig » en français.",
+          "indice": "Meiner Meinung nach = à mon avis.",
+          "correction": "La phrase signifie « À mon avis, lire est important. » L'expression initiale annonce le point de vue du locuteur."
+        },
+        {
+          "ressourceId": "allemand-perfekt",
+          "titre": "Raconter au Perfekt avec haben et sein",
+          "niveauScolaire": "tous",
+          "voie": "toutes",
+          "passage": "Auxiliaire conjugué et participe en fin de phrase",
+          "id": "de-perf-3",
+          "partieId": "construction",
+          "rubrique": "Réorganiser",
+          "niveau": "Approfondir",
+          "type": "redaction",
+          "enonce": "Remets dans l'ordre Gestern / ich / Deutsch / gelernt / habe et explique la position des deux formes verbales.",
+          "indice": "Gestern peut ouvrir la phrase ; l'auxiliaire arrive ensuite.",
+          "correction": "« Gestern habe ich Deutsch gelernt. » L'auxiliaire habe est en deuxième position ; le participe gelernt clôt la proposition principale."
+        }
+      ]
+    },
+    {
+      "matiere": "Sciences de l'ingénieur",
+      "echantillon": [
+        {
+          "ressourceId": "si-demarche",
+          "titre": "Démarche de l'ingénieur : analyser, modéliser, vérifier",
+          "niveauScolaire": "premiere",
+          "voie": "generale",
+          "passage": "Du besoin au cahier des charges",
+          "id": "si-ex-1",
+          "partieId": "exigences",
+          "rubrique": "Identifier",
+          "niveau": "Découvrir",
+          "type": "qcm",
+          "enonce": "Dans un projet de portail automatique, quelle proposition est une exigence mesurable ?",
+          "choix": [
+            "Avoir un joli portail",
+            "Ouvrir en 8 secondes au maximum",
+            "Choisir obligatoirement un moteur bleu"
+          ],
+          "bonneReponse": 1,
+          "indice": "Cherche une limite que l'on peut tester.",
+          "correction": "« Ouvrir en 8 secondes au maximum » définit un seuil et une mesure. Les autres propositions ne décrivent pas correctement une performance vérifiable."
+        },
+        {
+          "ressourceId": "si-modelisation",
+          "titre": "Modèle et réalité : valider un capteur de distance",
+          "niveauScolaire": "premiere",
+          "voie": "generale",
+          "passage": "Tester sans confondre incertitude et erreur",
+          "id": "si-model-2",
+          "partieId": "validation",
+          "rubrique": "Protocole",
+          "niveau": "Appliquer",
+          "type": "redaction",
+          "enonce": "Propose deux vérifications avant de déclarer ce capteur de distance défectueux.",
+          "indice": "Imagine une référence et des mesures répétées.",
+          "correction": "On peut mesurer une distance de référence connue puis répéter les mesures dans des conditions identiques. Ces essais aident à distinguer un décalage systématique d'une dispersion aléatoire."
+        },
+        {
+          "ressourceId": "si-boucle-fermee",
+          "titre": "Chaîne de commande : boucle ouverte et boucle fermée",
+          "niveauScolaire": "premiere",
+          "voie": "generale",
+          "passage": "Observer la réponse à une perturbation",
+          "id": "si-bf-3",
+          "partieId": "perturbation",
+          "rubrique": "Critiquer",
+          "niveau": "Approfondir",
+          "type": "redaction",
+          "enonce": "Pourquoi la simple présence d'un capteur ne prouve-t-elle pas qu'un système est correctement asservi ?",
+          "indice": "Le retour doit influencer réellement la commande et rester stable.",
+          "correction": "La mesure doit être utilisée dans une loi de commande adaptée et le système doit être testé. Bruit, délai et saturation peuvent empêcher la régulation attendue malgré la présence d'un capteur."
+        }
+      ]
+    },
+    {
+      "matiere": "ETLV",
+      "echantillon": [
+        {
+          "ressourceId": "etlv-systeme",
+          "titre": "ETLV : présenter un projet technologique en langue vivante",
+          "niveauScolaire": "tous",
+          "voie": "technologique",
+          "passage": "Describe a technical system clearly",
+          "id": "etlv-1",
+          "partieId": "describe",
+          "rubrique": "Vocabulary",
+          "niveau": "Découvrir",
+          "type": "qcm",
+          "enonce": "Which sentence expresses the function of a temperature sensor?",
+          "choix": [
+            "It measures temperature",
+            "It is made of plastic",
+            "It has a blue label"
+          ],
+          "bonneReponse": 0,
+          "indice": "Look for what the sensor does.",
+          "correction": "« It measures temperature » describes the function. Material and colour describe characteristics, not the purpose."
+        },
+        {
+          "ressourceId": "etlv-donnees",
+          "titre": "Presenting measurements and trends in English",
+          "niveauScolaire": "terminale",
+          "voie": "technologique",
+          "passage": "Explain observations without inventing causes",
+          "id": "etlv-data-2",
+          "partieId": "speaking",
+          "rubrique": "Present",
+          "niveau": "Appliquer",
+          "type": "redaction",
+          "enonce": "Write one complete English sentence presenting the measured values and their relative variation.",
+          "indice": "Include both 100 W, 120 W and 20%.",
+          "correction": "Example: « Input power increases from 100 W to 120 W, corresponding to a 20% increase relative to Test A. » The starting value is the percentage reference."
+        },
+        {
+          "ressourceId": "etlv-protocole-essai",
+          "titre": "Explain a technical test and present the results",
+          "niveauScolaire": "tous",
+          "voie": "technologique",
+          "passage": "Present measured results without exaggeration",
+          "id": "etlv-test-3",
+          "partieId": "results",
+          "rubrique": "Qualify",
+          "niveau": "Approfondir",
+          "type": "redaction",
+          "enonce": "Explain why two measured speeds are not enough to claim one setting is more energy-efficient.",
+          "indice": "Think about electrical power and test conditions.",
+          "correction": "Speed measurements alone do not quantify energy input. Efficiency requires an appropriate comparison of useful output and energy or power received, under defined test conditions."
+        }
+      ]
+    },
+    {
+      "matiere": "EPS",
+      "echantillon": [
+        {
+          "ressourceId": "eps-effort",
+          "titre": "Analyser son effort et progresser en sécurité",
+          "niveauScolaire": "tous",
+          "voie": "toutes",
+          "passage": "Construire une séance avec un objectif",
+          "id": "eps-1",
+          "partieId": "plan",
+          "rubrique": "Organiser",
+          "niveau": "Découvrir",
+          "type": "qcm",
+          "enonce": "Quelle organisation correspond le mieux à une séance préparée ?",
+          "choix": [
+            "Pratique intense sans préparation",
+            "Échauffement adapté, activité principale, retour au calme",
+            "Seulement une mesure de résultat"
+          ],
+          "bonneReponse": 1,
+          "indice": "Cherche les trois temps de la séance.",
+          "correction": "La préparation adaptée, l'activité centrale et le retour au calme structurent une séance ; leurs contenus précis dépendent de la discipline et des consignes."
+        },
+        {
+          "ressourceId": "eps-sports-collectifs",
+          "titre": "Sports collectifs : créer un espace et décider ensemble",
+          "niveauScolaire": "tous",
+          "voie": "toutes",
+          "passage": "Choisir, observer et ajuster",
+          "id": "eps-jeu-2",
+          "partieId": "decision",
+          "rubrique": "Observer",
+          "niveau": "Appliquer",
+          "type": "redaction",
+          "enonce": "Cite trois observations concrètes pour expliquer pourquoi une passe a été interceptée.",
+          "indice": "Observe défenseur, receveur et trajectoire.",
+          "correction": "On peut relever la position du défenseur, la visibilité du partenaire et la trajectoire de la passe. Ces faits aident à distinguer la décision du geste technique."
+        },
+        {
+          "ressourceId": "eps-echauffement",
+          "titre": "S'échauffer, observer l'effort et agir en sécurité",
+          "niveauScolaire": "tous",
+          "voie": "toutes",
+          "passage": "Écouter les consignes et identifier les signaux d'alerte",
+          "id": "eps-ech-3",
+          "partieId": "securite",
+          "rubrique": "Décider",
+          "niveau": "Approfondir",
+          "type": "redaction",
+          "enonce": "Un camarade signale une douleur aiguë pendant l'échauffement : que faut-il faire et pourquoi ?",
+          "indice": "N'encourage pas la poursuite de l'effort.",
+          "correction": "Il doit arrêter l'effort et prévenir l'enseignant immédiatement. On ne demande pas à un élève de diagnostiquer la cause ni de continuer malgré une douleur aiguë."
+        }
+      ]
+    },
+    {
+      "matiere": "Arts plastiques",
+      "echantillon": [
+        {
+          "ressourceId": "arts-composition",
+          "titre": "Composition, cadrage et intention artistique",
+          "niveauScolaire": "tous",
+          "voie": "generale",
+          "passage": "Observer avant d'interpréter",
+          "id": "arts-1",
+          "partieId": "decrire",
+          "rubrique": "Distinguer",
+          "niveau": "Découvrir",
+          "type": "qcm",
+          "enonce": "Quelle phrase est une description et non une interprétation ?",
+          "choix": [
+            "Le personnage paraît triste",
+            "Le personnage est placé dans le coin inférieur droit",
+            "L'artiste condamne la solitude"
+          ],
+          "bonneReponse": 1,
+          "indice": "Choisis ce qu'on pourrait vérifier visuellement.",
+          "correction": "La position dans l'image est observable. La tristesse ou l'intention de l'artiste sont des interprétations à justifier."
+        },
+        {
+          "ressourceId": "arts-plastiques-1-perspective",
+          "titre": "Perspective : construire un espace et guider le regard",
+          "niveauScolaire": "premiere",
+          "voie": "generale",
+          "passage": "Organiser les lignes pour représenter une profondeur",
+          "id": "persp-arts-2",
+          "partieId": "construire",
+          "rubrique": "Pratiquer",
+          "niveau": "Appliquer",
+          "type": "redaction",
+          "enonce": "Décris les étapes pour dessiner une route droite qui se rétrécit vers l'horizon avec un seul point de fuite.",
+          "indice": "Place d'abord l'horizon et le point, puis trace les bords de la route vers ce point.",
+          "correction": "On trace la ligne d'horizon, puis un point de fuite. On fait partir les deux bords de route du bas de la feuille et on les conduit vers ce point. On ajoute ensuite des éléments dont la taille apparente diminue avec l'éloignement."
+        },
+        {
+          "ressourceId": "arts-composition",
+          "titre": "Composition, cadrage et intention artistique",
+          "niveauScolaire": "tous",
+          "voie": "generale",
+          "passage": "Défendre une interprétation par des indices",
+          "id": "arts-3",
+          "partieId": "interpreter",
+          "rubrique": "Argumenter",
+          "niveau": "Approfondir",
+          "type": "redaction",
+          "enonce": "Comment défendre l'hypothèse qu'une composition crée une impression d'isolement ? Donne deux indices visuels possibles.",
+          "indice": "Pense taille, distance, espace vide ou contraste.",
+          "correction": "On peut citer une petite figure très éloignée des autres éléments et une grande zone vide autour d'elle. L'interprétation doit rester une hypothèse fondée sur ces éléments, non une certitude sur l'intention de l'auteur."
+        }
+      ]
+    },
+    {
+      "matiere": "HGGSP",
+      "echantillon": [
+        {
+          "ressourceId": "hggsp-information",
+          "titre": "S'informer : analyser les sources et leur fiabilité",
+          "niveauScolaire": "premiere",
+          "voie": "generale",
+          "passage": "Une information a une origine et un contexte",
+          "id": "hggsp-info-1",
+          "partieId": "source",
+          "rubrique": "Qualifier",
+          "niveau": "Découvrir",
+          "type": "qcm",
+          "enonce": "Une image authentique publiée avec une fausse date est-elle une preuve fiable de l'événement décrit ?",
+          "choix": [
+            "Oui, une image ne ment jamais",
+            "Non, le contexte de diffusion doit aussi être vérifié",
+            "Oui, si elle a beaucoup de partages"
+          ],
+          "bonneReponse": 1,
+          "indice": "Distingue l'image de sa légende.",
+          "correction": "Une photographie peut être vraie mais utilisée hors contexte. La date, le lieu et la provenance doivent être établis avant d'en tirer une conclusion."
+        },
+        {
+          "ressourceId": "hggsp-environnement",
+          "titre": "L'environnement : exploiter, préserver et coopérer",
+          "niveauScolaire": "terminale",
+          "voie": "generale",
+          "passage": "Exploiter ou protéger : des usages qui se confrontent",
+          "id": "hggsp-env-2",
+          "partieId": "acteurs",
+          "rubrique": "Classer",
+          "niveau": "Appliquer",
+          "type": "redaction",
+          "enonce": "Dans un bassin fictif, cite trois usagers de l'eau et une attente possible pour chacun.",
+          "indice": "Habitants, agriculture et activités économiques.",
+          "correction": "Les habitants attendent un accès à l'eau potable ; les agriculteurs peuvent avoir besoin d'irrigation ; les industries utilisent parfois l'eau dans des procédés. Chaque usage doit être replacé dans les volumes et conditions locales."
+        },
+        {
+          "ressourceId": "hggsp-frontieres",
+          "titre": "Étudier une frontière : séparation, échanges et contrôle",
+          "niveauScolaire": "premiere",
+          "voie": "generale",
+          "passage": "Observer les échanges et les dispositifs de contrôle",
+          "id": "hggsp-front-3",
+          "partieId": "circulations",
+          "rubrique": "Critiquer",
+          "niveau": "Approfondir",
+          "type": "redaction",
+          "enonce": "Pourquoi une seule photo d'une frontière ne suffit-elle pas à conclure qu'elle est ouverte ou fermée pour toutes les personnes ?",
+          "indice": "Distingue date, type de passage et statut des voyageurs.",
+          "correction": "La photo montre un lieu et un instant précis ; elle ne renseigne pas sur toutes les règles ni sur chaque catégorie de voyageurs. Il faut croiser des sources datées et contextualisées."
+        }
+      ]
+    },
+    {
+      "matiere": "Technologie",
+      "echantillon": [
+        {
+          "ressourceId": "technologie-systemes",
+          "titre": "Analyser un système technique : fonction, entrées et sorties",
+          "niveauScolaire": "tous",
+          "voie": "toutes",
+          "passage": "Un objet technique répond à un besoin",
+          "id": "tech-1",
+          "partieId": "fonctions",
+          "rubrique": "Identifier",
+          "niveau": "Découvrir",
+          "type": "qcm",
+          "enonce": "Quelle est une fonction d'usage d'une lampe de bureau ?",
+          "choix": [
+            "Éclairer un plan de travail",
+            "Posséder une LED verte",
+            "Avoir une coque ronde"
+          ],
+          "bonneReponse": 0,
+          "indice": "Quel service l'utilisateur attend-il ?",
+          "correction": "La fonction est d'éclairer un plan de travail. La LED et la coque sont des choix de conception, pas le besoin lui-même."
+        },
+        {
+          "ressourceId": "technologie-capteurs",
+          "titre": "Capteur, traitement, actionneur : suivre une information",
+          "niveauScolaire": "tous",
+          "voie": "toutes",
+          "passage": "Différencier une décision et son effet physique",
+          "id": "tech-cap-2",
+          "partieId": "commande",
+          "rubrique": "Expliquer",
+          "niveau": "Appliquer",
+          "type": "redaction",
+          "enonce": "Décris la succession mesure, décision, commande et allumage dans cet exemple.",
+          "indice": "Sépare la chaîne d'information de la chaîne d'énergie.",
+          "correction": "Le capteur transmet l'éclairement mesuré ; le traitement le compare à un seuil ; une commande est envoyée au dispositif de puissance, qui permet à la lampe de s'allumer."
+        },
+        {
+          "ressourceId": "technologie-algorithme-seuil",
+          "titre": "Algorithme de commande : conditions et seuils",
+          "niveauScolaire": "tous",
+          "voie": "toutes",
+          "passage": "Éviter des commutations inutiles autour d'un seuil",
+          "id": "seuil-tech-3",
+          "partieId": "limites",
+          "rubrique": "Améliorer",
+          "niveau": "Approfondir",
+          "type": "redaction",
+          "enonce": "Un capteur indique alternativement 29,9 °C et 30,1 °C. Pourquoi la commande à seuil unique risque-t-elle de commuter sans arrêt ? Propose un principe correctif.",
+          "indice": "La mesure traverse la même frontière à chaque variation ; imagine deux seuils séparés.",
+          "correction": "Chaque variation fait passer la condition de faux à vrai puis inversement. On peut employer une hystérésis, par exemple allumer au-dessus de 31 °C et arrêter sous 29 °C, avec un état conservé entre les deux ; les seuils restent à justifier."
+        }
+      ]
+    },
+    {
+      "matiere": "SNT",
+      "echantillon": [
+        {
+          "ressourceId": "snt-web",
+          "titre": "Le Web : adresse, lien, navigateur et serveur",
+          "niveauScolaire": "seconde",
+          "voie": "toutes",
+          "passage": "1. Internet est l'infrastructure",
+          "id": "web-1",
+          "partieId": "reseau",
+          "rubrique": "Distinguer",
+          "niveau": "Découvrir",
+          "type": "qcm",
+          "enonce": "Lequel des énoncés est correct ?",
+          "choix": [
+            "Internet et le Web sont synonymes",
+            "Le Web est un service utilisant Internet",
+            "Le Web fonctionne uniquement sans réseau"
+          ],
+          "bonneReponse": 1,
+          "indice": "Pense infrastructure et service.",
+          "correction": "Le Web fait partie des services accessibles grâce à Internet. Il n'est ni toute l'infrastructure réseau, ni un service sans communications."
+        },
+        {
+          "ressourceId": "snt-donnees",
+          "titre": "Données structurées : collecte, table et exploitation",
+          "niveauScolaire": "seconde",
+          "voie": "toutes",
+          "passage": "2. Trier, filtrer et interpréter",
+          "id": "data-2",
+          "partieId": "analyse",
+          "rubrique": "Appliquer",
+          "niveau": "Appliquer",
+          "type": "redaction",
+          "enonce": "Comment afficher seulement les entrées dont la ville vaut Belfort, sans supprimer les autres lignes ?",
+          "indice": "Le tri change l'ordre ; le filtre sélectionne les lignes visibles.",
+          "correction": "Il faut filtrer la colonne « ville » en conservant les lignes dont la valeur est « Belfort ». Les autres enregistrements restent dans la source, mais ne sont pas affichés."
+        },
+        {
+          "ressourceId": "snt-reseaux-sociaux",
+          "titre": "Réseaux sociaux : graphes, recommandations et données personnelles",
+          "niveauScolaire": "seconde",
+          "voie": "toutes",
+          "passage": "Des choix de visibilité et des données à protéger",
+          "id": "snt-social-3",
+          "partieId": "donnees",
+          "rubrique": "Évaluer",
+          "niveau": "Approfondir",
+          "type": "redaction",
+          "enonce": "Une photo de classe doit être partagée : propose trois précautions sur le consentement, le public et la circulation de l'image.",
+          "indice": "Ne suppose pas qu'un compte privé protège toute réutilisation.",
+          "correction": "Demander l'accord des personnes concernées, limiter les destinataires et éviter les informations identifiantes superflues sont des précautions utiles. Une capture ou un transfert peut contourner le public initialement choisi."
+        }
+      ]
+    },
+    {
+      "matiere": "Enseignement scientifique",
+      "echantillon": [
+        {
+          "ressourceId": "scientifique-soleil",
+          "titre": "Le Soleil, source d'énergie pour la Terre",
+          "niveauScolaire": "premiere",
+          "voie": "generale",
+          "passage": "1. Le rayonnement solaire transporte de l'énergie",
+          "id": "soleil-1",
+          "partieId": "source",
+          "rubrique": "Comprendre",
+          "niveau": "Découvrir",
+          "type": "qcm",
+          "enonce": "Par quel mécanisme principal l'énergie solaire traverse-t-elle l'espace jusqu'à la Terre ?",
+          "choix": [
+            "Conduction",
+            "Rayonnement",
+            "Convection d'air"
+          ],
+          "bonneReponse": 1,
+          "indice": "L'espace entre les astres ne contient pas une atmosphère continue.",
+          "correction": "Le transfert d'énergie s'effectue par rayonnement électromagnétique, qui n'exige pas de milieu matériel continu."
+        },
+        {
+          "ressourceId": "scientifique-climat",
+          "titre": "Climat et modèles : observations, scénarios, incertitudes",
+          "niveauScolaire": "terminale",
+          "voie": "generale",
+          "passage": "Lire une projection climatique",
+          "id": "clim-2",
+          "partieId": "modeles",
+          "rubrique": "Lire",
+          "niveau": "Appliquer",
+          "type": "redaction",
+          "enonce": "Pourquoi deux projections climatiques peuvent-elles différer sans que l'une soit nécessairement « fausse » ?",
+          "indice": "Regarde les scénarios d'émissions et les hypothèses.",
+          "correction": "Elles peuvent reposer sur différents scénarios d'émissions et modèles. Il faut confronter leurs hypothèses, leur domaine de validité et leurs incertitudes."
+        },
+        {
+          "ressourceId": "ens-scient-1-cristaux",
+          "titre": "Cristaux : relier structure microscopique et propriétés",
+          "niveauScolaire": "premiere",
+          "voie": "generale",
+          "passage": "Distinguer un cristal d'un solide amorphe",
+          "id": "cristaux-scient-3",
+          "partieId": "comparaison",
+          "rubrique": "Évaluer une preuve",
+          "niveau": "Approfondir",
+          "type": "redaction",
+          "enonce": "Un échantillon possède des faces plates. Peut-on affirmer qu'il est cristallin uniquement grâce à cette observation ? Justifie.",
+          "indice": "Distingue une forme externe observable d'une organisation interne non visible directement.",
+          "correction": "Non. Des faces plates ne suffisent pas à prouver l'organisation atomique ou ionique périodique d'un solide. Il faut des données adaptées à l'échelle microscopique pour établir sa structure cristalline."
+        }
+      ]
+    },
+    {
+      "matiere": "Management",
+      "echantillon": [
+        {
+          "ressourceId": "management-stmg-1-organisation",
+          "titre": "Qu'est-ce qu'une organisation et comment la caractériser ?",
+          "niveauScolaire": "premiere",
+          "voie": "technologique",
+          "passage": "1. Identifier la finalité et les acteurs",
+          "id": "org-1",
+          "partieId": "finalite",
+          "rubrique": "Distinguer",
+          "niveau": "Découvrir",
+          "type": "qcm",
+          "enonce": "Quelle question permet de caractériser la finalité d'une organisation ?",
+          "choix": [
+            "Pourquoi existe-t-elle et que cherche-t-elle à accomplir ?",
+            "Quelle est la couleur du bâtiment ?",
+            "Combien de feuilles utilise-t-elle ?"
+          ],
+          "bonneReponse": 0,
+          "indice": "La finalité exprime sa raison d'être.",
+          "correction": "La finalité précise la raison d'être et les objectifs généraux d'une organisation, au-delà d'un aspect matériel isolé."
+        },
+        {
+          "ressourceId": "management-stmg-t-decision",
+          "titre": "Prendre une décision stratégique dans une organisation",
+          "niveauScolaire": "terminale",
+          "voie": "technologique",
+          "passage": "Comparer, choisir, contrôler les effets",
+          "id": "man-deci-2",
+          "partieId": "choix",
+          "rubrique": "Comparer",
+          "niveau": "Appliquer",
+          "type": "redaction",
+          "enonce": "Pour une librairie fictive, donne deux critères permettant de comparer livraison à domicile et retrait en magasin.",
+          "indice": "Coût, délais, accessibilité.",
+          "correction": "On peut comparer coût logistique et facilité d'accès pour les clients, ou encore délais et travail des salariés. Les choix nécessitent des données avant conclusion."
+        },
+        {
+          "ressourceId": "management-t-diagnostic-swot",
+          "titre": "Diagnostic SWOT : relier l'organisation à son environnement",
+          "niveauScolaire": "terminale",
+          "voie": "technologique",
+          "passage": "Passer du tableau à une décision argumentée",
+          "id": "swot-mgmt-3",
+          "partieId": "decision",
+          "rubrique": "Décider",
+          "niveau": "Approfondir",
+          "type": "redaction",
+          "enonce": "Une petite entreprise dispose d'un savoir-faire solide, mais manque de trésorerie. Une aide à l'investissement vient d'être annoncée. Propose une décision prudente et argumentée.",
+          "indice": "Relie une force, une faiblesse et l'opportunité à une condition de faisabilité.",
+          "correction": "L'entreprise peut étudier une demande d'aide pour un investissement ciblé utilisant son savoir-faire, mais doit vérifier son éligibilité, le reste à financer et l'effet sur sa trésorerie. L'aide annoncée ne suffit pas à elle seule à justifier la dépense."
+        }
+      ]
+    },
+    {
+      "matiere": "Économie-gestion",
+      "echantillon": [
+        {
+          "ressourceId": "eco-gestion-stmg-marche",
+          "titre": "Prix, marché et acteurs économiques",
+          "niveauScolaire": "premiere",
+          "voie": "technologique",
+          "passage": "Un marché relie des acheteurs et des vendeurs",
+          "id": "eco-1",
+          "partieId": "marche",
+          "rubrique": "Distinguer",
+          "niveau": "Découvrir",
+          "type": "qcm",
+          "enonce": "Dans un marché de sandwichs, qui représente la demande ?",
+          "choix": [
+            "Les clients souhaitant acheter",
+            "Les vendeurs qui produisent",
+            "Les seuls livreurs"
+          ],
+          "bonneReponse": 0,
+          "indice": "Cherche les acheteurs potentiels.",
+          "correction": "Les clients portent la demande. Les entreprises qui proposent les sandwichs constituent l'offre."
+        },
+        {
+          "ressourceId": "eco-gestion-couts",
+          "titre": "Distinguer coûts fixes et coûts variables dans une organisation",
+          "niveauScolaire": "terminale",
+          "voie": "technologique",
+          "passage": "Construire une expression et vérifier les unités",
+          "id": "eg-cout-2",
+          "partieId": "calcul",
+          "rubrique": "Calculer",
+          "niveau": "Appliquer",
+          "type": "calcul",
+          "enonce": "Calcule le coût total de 15 objets avec C(q) = 200 + 3q, en euros.",
+          "indice": "Remplace q par 15 avant d'additionner.",
+          "correction": "C(15) = 200 + 3 × 15 = 200 + 45 = 245 €. Il faut conserver l'unité euro et ne pas multiplier les coûts fixes."
+        },
+        {
+          "ressourceId": "eco-gestion-1-marge",
+          "titre": "Marge commerciale, taux de marge et taux de marque",
+          "niveauScolaire": "premiere",
+          "voie": "technologique",
+          "passage": "Choisir le bon dénominateur",
+          "id": "marge-eco-3",
+          "partieId": "taux",
+          "rubrique": "Corriger",
+          "niveau": "Approfondir",
+          "type": "redaction",
+          "enonce": "Pour un achat de 80 € HT et une vente à 100 € HT, un élève dit : « taux de marque = 25 % ». Explique son erreur et donne les deux taux corrects.",
+          "indice": "Le taux de marque a pour base le prix de vente et non le coût d'achat.",
+          "correction": "L'élève a calculé le taux de marge : 20/80 = 25 %. Le taux de marque est 20/100 = 20 %. Les résultats diffèrent car le dénominateur n'est pas le même."
+        }
+      ]
+    },
+    {
+      "matiere": "HLP",
+      "echantillon": [
+        {
+          "ressourceId": "hlp-1-parole",
+          "titre": "Les pouvoirs de la parole : convaincre, persuader, débattre",
+          "niveauScolaire": "premiere",
+          "voie": "generale",
+          "passage": "1. La parole s'adresse à quelqu'un",
+          "id": "parole-1",
+          "partieId": "auditoire",
+          "rubrique": "Identifier",
+          "niveau": "Découvrir",
+          "type": "qcm",
+          "enonce": "Quel élément appartient à la situation d'un discours ?",
+          "choix": [
+            "Le destinataire",
+            "Le numéro ISBN d'un autre ouvrage",
+            "Le prix d'un dictionnaire"
+          ],
+          "bonneReponse": 0,
+          "indice": "À qui s'adresse-t-on ?",
+          "correction": "Identifier le destinataire permet de comprendre les choix rhétoriques : un discours se construit toujours dans une situation d'énonciation."
+        },
+        {
+          "ressourceId": "hlp-t-soi",
+          "titre": "La recherche de soi : mémoire, identité et récit",
+          "niveauScolaire": "terminale",
+          "voie": "generale",
+          "passage": "Le souvenir n'est pas une reproduction mécanique",
+          "id": "hlp-soi-2",
+          "partieId": "memoire",
+          "rubrique": "Analyser",
+          "niveau": "Appliquer",
+          "type": "redaction",
+          "enonce": "Pourquoi deux récits d'un même événement peuvent-ils être différents sans que l'un soit volontairement mensonger ?",
+          "indice": "Perception et mémoire sont situées.",
+          "correction": "Les témoins n'observent pas tout de la même façon et leurs souvenirs peuvent évoluer. Les différences demandent une analyse, pas une accusation automatique."
+        },
+        {
+          "ressourceId": "hlp-t-memoire-identite",
+          "titre": "Mémoire, identité et récit de soi : lire avec nuance",
+          "niveauScolaire": "terminale",
+          "voie": "generale",
+          "passage": "Questionner la continuité de la personne",
+          "id": "memoire-hlp-3",
+          "partieId": "identite",
+          "rubrique": "Argumenter",
+          "niveau": "Approfondir",
+          "type": "redaction",
+          "enonce": "Explique pourquoi un souvenir peut contribuer à l'identité personnelle sans constituer une preuve infaillible du passé.",
+          "indice": "Distingue la continuité ressentie et les limites de la mémoire.",
+          "correction": "Le souvenir relie différentes étapes de la vie et aide à construire un récit de soi. Cependant, il est sélectif et peut être reconstruit ; il renseigne aussi sur l'interprétation présente du passé et ne suffit pas toujours à en établir tous les faits."
+        }
+      ]
+    },
+    {
+      "matiere": "LLCER",
+      "echantillon": [
+        {
+          "ressourceId": "llcer-anglais-culture",
+          "titre": "Analyser une œuvre ou un document culturel en anglais",
+          "niveauScolaire": "premiere",
+          "voie": "generale",
+          "passage": "Start with the document, not a guess",
+          "id": "llcer-1",
+          "partieId": "context",
+          "rubrique": "Identify",
+          "niveau": "Découvrir",
+          "type": "qcm",
+          "enonce": "Which is the strongest evidence for an interpretation of a literary passage?",
+          "choix": [
+            "A quotation from the passage",
+            "A guess about the author's intentions",
+            "The popularity of the book cover"
+          ],
+          "bonneReponse": 0,
+          "indice": "Look for proof within the document.",
+          "correction": "An accurately quoted and explained passage supports interpretation. Popularity and unsupported guesses do not establish meaning."
+        },
+        {
+          "ressourceId": "llcer-voix-recits",
+          "titre": "Voix narratives et regards culturels dans un récit anglophone",
+          "niveauScolaire": "terminale",
+          "voie": "generale",
+          "passage": "Reframe the same event",
+          "id": "llcer-voice-2",
+          "partieId": "compare",
+          "rubrique": "Compare",
+          "niveau": "Appliquer",
+          "type": "redaction",
+          "enonce": "How does the information about a guard waiting inside change the reader's knowledge?",
+          "indice": "The reader knows more than Maya.",
+          "correction": "The external narrator reveals a person who is not yet visible to Maya. The reader has additional information, which can create anticipation or dramatic irony."
+        },
+        {
+          "ressourceId": "llcer-1-voices-identity",
+          "titre": "Voices and identity: analysing a short narrative",
+          "niveauScolaire": "premiere",
+          "voie": "generale",
+          "passage": "Connecting narrative choices with identity",
+          "id": "voice-llcer-3",
+          "partieId": "identity",
+          "rubrique": "Comment",
+          "niveau": "Approfondir",
+          "type": "redaction",
+          "enonce": "Write three sentences explaining how a first-person narrator may make a story about belonging both personal and limited.",
+          "indice": "Mention emotional access, limited knowledge and the need for quotations.",
+          "correction": "First-person narration gives readers direct access to one person's voice and emotions. However, the narrator can misunderstand other people because their knowledge is limited. A convincing comment quotes the text before interpreting how belonging is represented."
+        }
+      ]
+    },
+    {
+      "matiere": "Arts",
+      "echantillon": [
+        {
+          "ressourceId": "arts-cadrage",
+          "titre": "Image et narration : cadrer pour faire comprendre",
+          "niveauScolaire": "tous",
+          "voie": "toutes",
+          "passage": "Le cadrage modifie les informations disponibles",
+          "id": "cadr-1",
+          "partieId": "choisir",
+          "rubrique": "Comparer",
+          "niveau": "Découvrir",
+          "type": "qcm",
+          "enonce": "Quel cadrage montre généralement le mieux le contexte spatial d'une scène ?",
+          "choix": [
+            "Un plan large",
+            "Un très gros plan sur un détail",
+            "Un cadre entièrement noir"
+          ],
+          "bonneReponse": 0,
+          "indice": "Il inclut davantage de la scène.",
+          "correction": "Un plan large donne habituellement plus d'informations sur l'environnement d'une scène qu'un gros plan sur un détail."
+        },
+        {
+          "ressourceId": "arts-contrastes",
+          "titre": "Couleur, valeur et contraste dans une composition",
+          "niveauScolaire": "tous",
+          "voie": "toutes",
+          "passage": "Construire une hiérarchie visuelle par le contraste",
+          "id": "arts-ctr-2",
+          "partieId": "composer",
+          "rubrique": "Expérimenter",
+          "niveau": "Appliquer",
+          "type": "redaction",
+          "enonce": "Décris deux moyens de rendre visible un petit objet au centre d'une affiche sans agrandir l'objet.",
+          "indice": "Joue avec l'arrière-plan et les écarts de luminosité.",
+          "correction": "On peut augmenter le contraste clair-sombre avec le fond ou utiliser une couleur nettement différente des zones voisines. Les effets doivent être observés sur la composition réelle."
+        },
+        {
+          "ressourceId": "arts-1-lumiere-contraste",
+          "titre": "Lumière et clair-obscur : construire le volume et l'atmosphère",
+          "niveauScolaire": "premiere",
+          "voie": "generale",
+          "passage": "Construire une intention par le contraste",
+          "id": "arts-1-lumiere-contraste-4",
+          "partieId": "partie-2",
+          "rubrique": "Approfondir",
+          "niveau": "Approfondir",
+          "type": "redaction",
+          "enonce": "Pourquoi deux images utilisant un fort clair-obscur peuvent-elles produire des effets très différents ?",
+          "indice": "Ne déduis pas l'intention de la seule présence de zones sombres.",
+          "correction": "Le contraste dépend aussi de la composition, du sujet, des couleurs, du cadrage et du contexte. Une même technique peut évoquer l'intimité, le mystère ou la mise en scène selon ses relations avec les autres choix plastiques."
+        }
+      ]
+    },
+    {
+      "matiere": "Italien",
+      "echantillon": [
+        {
+          "ressourceId": "italien-comprendre",
+          "titre": "Comprendere un documento in italiano",
+          "niveauScolaire": "tous",
+          "voie": "toutes",
+          "passage": "Leggere un messaggio : chi, dove, quando ?",
+          "id": "it-1",
+          "partieId": "leggere",
+          "rubrique": "Comprendere",
+          "niveau": "Découvrir",
+          "type": "qcm",
+          "enonce": "Dans le message fictif, où Sara et Luca se retrouvent-ils ?",
+          "choix": [
+            "Al cinema",
+            "In biblioteca",
+            "Alla stazione"
+          ],
+          "bonneReponse": 1,
+          "indice": "Cherche « in biblioteca ».",
+          "correction": "L'expression « in biblioteca » signifie « à la bibliothèque ». Le message ne précise pas dans quelle ville."
+        },
+        {
+          "ressourceId": "italien-passato-prossimo",
+          "titre": "Raconter une sortie au passato prossimo",
+          "niveauScolaire": "tous",
+          "voie": "toutes",
+          "passage": "Organiser un récit court",
+          "id": "it-pass-2",
+          "partieId": "raccontare",
+          "rubrique": "Comprendre",
+          "niveau": "Appliquer",
+          "type": "redaction",
+          "enonce": "Dans le mini-récit, quelle activité suit l'arrivée à la bibliothèque ?",
+          "indice": "Cherche « Ho letto ».",
+          "correction": "La narratrice lit un livre : « Ho letto un libro ». Elle rentre ensuite chez elle, indiquant une succession d'actions."
+        },
+        {
+          "ressourceId": "italien-1-futuro",
+          "titre": "Parlare del futuro: il futuro semplice in italiano",
+          "niveauScolaire": "premiere",
+          "voie": "toutes",
+          "passage": "Formare il futuro semplice",
+          "id": "futuro-it-3",
+          "partieId": "formes",
+          "rubrique": "Comparer",
+          "niveau": "Approfondir",
+          "type": "redaction",
+          "enonce": "Conjugue essere et avere au futur simple à la première personne, puis explique pourquoi une règle purement régulière ne suffit pas.",
+          "indice": "Les radicaux usuels sont sar- et avr-.",
+          "correction": "Les formes correctes sont sarò et avrò. Ces verbes ont des radicaux irréguliers au futur ; il faut les connaître au lieu de modifier mécaniquement l'infinitif."
+        }
+      ]
+    },
+    {
+      "matiere": "Chinois",
+      "echantillon": [
+        {
+          "ressourceId": "chinois-document",
+          "titre": "Comprendre un court document chinois : thème et indices",
+          "niveauScolaire": "tous",
+          "voie": "toutes",
+          "passage": "Lire une courte phrase chinoise",
+          "id": "zh-1",
+          "partieId": "phrase",
+          "rubrique": "Repérer",
+          "niveau": "Découvrir",
+          "type": "qcm",
+          "enonce": "Dans « 明天八点我们在学校见面。 », que signifie « 八点 » ?",
+          "choix": [
+            "Huit heures",
+            "Une école",
+            "Hier"
+          ],
+          "bonneReponse": 0,
+          "indice": "八 signifie huit, 点 marque ici l'heure.",
+          "correction": "« 八点 » signifie huit heures. L'expression complète « 明天八点 » signifie « demain à huit heures »."
+        },
+        {
+          "ressourceId": "chinois-nombres-dates",
+          "titre": "Lire une date et un horaire en chinois",
+          "niveauScolaire": "tous",
+          "voie": "toutes",
+          "passage": "Lire une heure simple",
+          "id": "zh-date-2",
+          "partieId": "heure",
+          "rubrique": "Traduire",
+          "niveau": "Appliquer",
+          "type": "redaction",
+          "enonce": "Traduis « 八点半 » en français.",
+          "indice": "半 veut dire une moitié après l'heure.",
+          "correction": "« 八点半 » veut dire « huit heures et demie », soit 8 h 30. La phrase ne précise pas matin ou soir."
+        },
+        {
+          "ressourceId": "chinois-1-comparaison-bi",
+          "titre": "Comparer en chinois : 比 bǐ et le degré",
+          "niveauScolaire": "premiere",
+          "voie": "toutes",
+          "passage": "Employer la comparaison dans le contexte",
+          "id": "bi-zh-3",
+          "partieId": "nuancer",
+          "rubrique": "Corriger",
+          "niveau": "Approfondir",
+          "type": "redaction",
+          "enonce": "Corrige l'ordre de la phrase inventée 我高比他 pour exprimer « Je suis plus grand que lui » et explique le placement de 比.",
+          "indice": "La construction est A 比 B 高, sans déplacement de l'adjectif devant 比.",
+          "correction": "On écrit 我比他高 (Wǒ bǐ tā gāo). 比 se place entre les deux éléments comparés et 高 arrive après le deuxième élément ; 我高比他 ne respecte pas cet ordre."
+        }
+      ]
+    },
+    {
+      "matiere": "Latin",
+      "echantillon": [
+        {
+          "ressourceId": "latin-cas",
+          "titre": "Lire une phrase latine : cas, fonction et sens",
+          "niveauScolaire": "tous",
+          "voie": "toutes",
+          "passage": "Les terminaisons donnent des indices grammaticaux",
+          "id": "latin-1",
+          "partieId": "analyser",
+          "rubrique": "Identifier",
+          "niveau": "Découvrir",
+          "type": "qcm",
+          "enonce": "Dans « Puella librum legit », quel mot est au nominatif et sert de sujet ?",
+          "choix": [
+            "Puella",
+            "Librum",
+            "Legit"
+          ],
+          "bonneReponse": 0,
+          "indice": "Cherche le nom qui désigne celle qui lit.",
+          "correction": "« Puella » est au nominatif singulier. « Librum » est à l'accusatif et « legit » est le verbe."
+        },
+        {
+          "ressourceId": "latin-verbes-present",
+          "titre": "Lire les formes verbales latines au présent",
+          "niveauScolaire": "tous",
+          "voie": "toutes",
+          "passage": "Accorder le sujet et le verbe",
+          "id": "latin-v-2",
+          "partieId": "traduire",
+          "rubrique": "Traduire",
+          "niveau": "Appliquer",
+          "type": "redaction",
+          "enonce": "Traduis « Pueri libros legunt » et repère le sujet.",
+          "indice": "Pueri est au nominatif pluriel.",
+          "correction": "« Les garçons lisent des livres. » Le sujet « pueri » est pluriel, ce qui correspond à la forme verbale « legunt »."
+        },
+        {
+          "ressourceId": "latin-1-ablatif",
+          "titre": "L'ablatif latin : lire les compléments dans leur contexte",
+          "niveauScolaire": "premiere",
+          "voie": "generale",
+          "passage": "Distinguer la position et le déplacement",
+          "id": "ablatif-lat-3",
+          "partieId": "lieu",
+          "rubrique": "Justifier",
+          "niveau": "Approfondir",
+          "type": "redaction",
+          "enonce": "Pourquoi est-il insuffisant de traduire automatiquement chaque ablatif latin par « avec » ? Donne deux constructions du cours.",
+          "indice": "Compare la valeur d'accompagnement de cum et la valeur de lieu de in.",
+          "correction": "L'ablatif possède plusieurs emplois et dépend parfois d'une préposition. Cum amico indique l'accompagnement (« avec un ami »), tandis que in urbe indique le lieu (« dans la ville ») ; une traduction fixe produirait des erreurs."
+        }
+      ]
+    },
+    {
+      "matiere": "Grec ancien",
+      "echantillon": [
+        {
+          "ressourceId": "grec-ancien-alphabet",
+          "titre": "Grec ancien : reconnaître l'alphabet et analyser une forme",
+          "niveauScolaire": "tous",
+          "voie": "toutes",
+          "passage": "Reconnaître les lettres et les formes",
+          "id": "grec-1",
+          "partieId": "lettres",
+          "rubrique": "Lire",
+          "niveau": "Découvrir",
+          "type": "qcm",
+          "enonce": "Quelle lettre se trouve à la fin de « λόγος » ?",
+          "choix": [
+            "ς (sigma final)",
+            "π (pi)",
+            "δ (delta)"
+          ],
+          "bonneReponse": 0,
+          "indice": "C'est la forme utilisée en fin de mot.",
+          "correction": "La dernière lettre est « ς », sigma final. La forme « σ » s'emploie habituellement ailleurs dans le mot."
+        },
+        {
+          "ressourceId": "grec-ancien-cas",
+          "titre": "Reconnaître le sujet en grec ancien : article et nominatif",
+          "niveauScolaire": "tous",
+          "voie": "toutes",
+          "passage": "L'article aide à identifier le nom",
+          "id": "grec-cas-2",
+          "partieId": "nom",
+          "rubrique": "Traduire",
+          "niveau": "Appliquer",
+          "type": "redaction",
+          "enonce": "Traduis la phrase donnée en français, sans ajouter de lieu.",
+          "indice": "φίλος = ami ; γράφει = écrit.",
+          "correction": "La phrase signifie « L'ami écrit ». Le texte ne donne pas davantage de détails sur ce qu'il écrit ni sur le lieu."
+        },
+        {
+          "ressourceId": "grec-ancien-genitif",
+          "titre": "Le génitif grec : identifier un lien entre deux noms",
+          "niveauScolaire": "premiere",
+          "voie": "generale",
+          "passage": "Reconstituer le lien exprimé entre deux noms",
+          "id": "gen-grec-3",
+          "partieId": "traduire",
+          "rubrique": "Nuancer",
+          "niveau": "Approfondir",
+          "type": "redaction",
+          "enonce": "Pourquoi ne suffit-il pas de traduire automatiquement tout génitif grec par une idée de possession matérielle ?",
+          "indice": "Le cas sert plus largement à exprimer des relations et dépend du contexte.",
+          "correction": "Le génitif peut exprimer plusieurs relations entre les mots. Dans « parole du maître », il n'est pas question d'un objet possédé matériellement ; la traduction doit restituer le lien de sens propre à l'expression."
+        }
+      ]
+    },
+    {
+      "matiere": "Architecture et construction",
+      "echantillon": [
+        {
+          "ressourceId": "ac-sti2d-projet",
+          "titre": "Architecture et construction : besoins, structure et contraintes",
+          "niveauScolaire": "terminale",
+          "voie": "technologique",
+          "passage": "Concevoir à partir des usages et des contraintes",
+          "id": "ac-1",
+          "partieId": "besoin",
+          "rubrique": "Identifier",
+          "niveau": "Découvrir",
+          "type": "qcm",
+          "enonce": "Quelle donnée décrit d'abord un besoin d'une passerelle piétonne ?",
+          "choix": [
+            "Permettre une traversée accessible",
+            "Peindre obligatoirement en vert",
+            "Installer des poutres métalliques sans étude"
+          ],
+          "bonneReponse": 0,
+          "indice": "Distingue usage recherché et solution imposée.",
+          "correction": "La traversée accessible est un besoin. Le matériau et la couleur éventuels sont des choix ou contraintes à justifier."
+        },
+        {
+          "ressourceId": "ac-sti2d-efforts",
+          "titre": "Suivre les efforts dans une structure simple",
+          "niveauScolaire": "terminale",
+          "voie": "technologique",
+          "passage": "Des charges vers les appuis",
+          "id": "ac-eff-2",
+          "partieId": "charges",
+          "rubrique": "Schématiser",
+          "niveau": "Appliquer",
+          "type": "redaction",
+          "enonce": "Décris le cheminement d'une charge posée sur le tablier d'une passerelle jusqu'au sol.",
+          "indice": "Pense tablier, éléments porteurs, appuis et sol.",
+          "correction": "La charge passe du tablier aux éléments porteurs, puis aux appuis et enfin au sol, selon l'organisation de la structure. Le schéma doit expliciter les liaisons supposées."
+        },
+        {
+          "ressourceId": "ac-sti2d-efforts-structures",
+          "titre": "Flexion d'une poutre : charges, appuis et déformation",
+          "niveauScolaire": "terminale",
+          "voie": "technologique",
+          "passage": "Relier observation, matériau et sécurité",
+          "id": "efforts-ac-3",
+          "partieId": "dimensionner",
+          "rubrique": "Justifier",
+          "niveau": "Approfondir",
+          "type": "redaction",
+          "enonce": "Un camarade affirme qu'un matériau est « assez solide » sans connaître l'épaisseur ni la charge. Pourquoi cette conclusion n'est-elle pas vérifiable ?",
+          "indice": "Une résistance dépend à la fois du matériau, de la géométrie et des efforts.",
+          "correction": "La tenue mécanique dépend de la nature et de l'intensité des charges, des dimensions de la pièce, du matériau, des appuis et des assemblages. Sans ces données, aucune conclusion de sécurité quantitative n'est fondée."
+        }
+      ]
+    },
+    {
+      "matiere": "Énergies et environnement",
+      "echantillon": [
+        {
+          "ressourceId": "ee-sti2d-bilan",
+          "titre": "Énergies et environnement : établir un bilan énergétique",
+          "niveauScolaire": "terminale",
+          "voie": "technologique",
+          "passage": "1. Délimiter le système et ses flux",
+          "id": "ee-1",
+          "partieId": "frontiere",
+          "rubrique": "Délimiter",
+          "niveau": "Découvrir",
+          "type": "qcm",
+          "enonce": "Avant un bilan énergétique, quelle décision est indispensable ?",
+          "choix": [
+            "Définir la frontière du système",
+            "Changer toutes les unités en mètres",
+            "Ignorer les pertes"
+          ],
+          "bonneReponse": 0,
+          "indice": "Que compte-t-on dans le bilan ?",
+          "correction": "La frontière du système définit les éléments et les flux inclus dans le bilan. Sans elle, les mesures d'entrée et de sortie risquent de concerner des ensembles différents."
+        },
+        {
+          "ressourceId": "ee-sti2d-stockage",
+          "titre": "Stocker de l'énergie : capacité et autonomie d'une batterie",
+          "niveauScolaire": "terminale",
+          "voie": "technologique",
+          "passage": "Estimer puis remettre en question le résultat",
+          "id": "ee-stock-2",
+          "partieId": "autonomie",
+          "rubrique": "Calculer",
+          "niveau": "Appliquer",
+          "type": "calcul",
+          "enonce": "Calcule l'autonomie idéale d'une réserve de 120 Wh alimentant une charge constante de 30 W.",
+          "indice": "Divise l'énergie en Wh par la puissance en W.",
+          "correction": "t = E / P = 120 Wh / 30 W = 4 h. Le résultat suppose une puissance constante et toute l'énergie disponible sans pertes."
+        },
+        {
+          "ressourceId": "ee-sti2d-solaire-energie",
+          "titre": "Photovoltaïque : puissance, durée et énergie produite",
+          "niveauScolaire": "terminale",
+          "voie": "technologique",
+          "passage": "Prendre en compte les limites d'un modèle idéal",
+          "id": "solaire-ee-3",
+          "partieId": "reel",
+          "rubrique": "Critiquer",
+          "niveau": "Approfondir",
+          "type": "redaction",
+          "enonce": "Pourquoi est-il impossible de déduire la production annuelle exacte d'un panneau avec sa seule puissance nominale en watts ?",
+          "indice": "La puissance nominale n'est pas la puissance mesurée à chaque heure de l'année.",
+          "correction": "La production annuelle dépend de l'évolution de l'ensoleillement, des températures, des pertes, de l'orientation et des arrêts éventuels. La seule puissance nominale ne fournit ni les durées équivalentes de production ni les pertes réelles."
+        }
+      ]
+    },
+    {
+      "matiere": "Innovation technologique et éco-conception",
+      "echantillon": [
+        {
+          "ressourceId": "itec-sti2d-materiaux",
+          "titre": "Éco-conception : choisir des matériaux sur le cycle de vie",
+          "niveauScolaire": "terminale",
+          "voie": "technologique",
+          "passage": "Comparer le cycle de vie complet",
+          "id": "itec-1",
+          "partieId": "cycle",
+          "rubrique": "Distinguer",
+          "niveau": "Découvrir",
+          "type": "qcm",
+          "enonce": "Quelle comparaison est la plus pertinente en éco-conception ?",
+          "choix": [
+            "Même fonction rendue sur une durée comparable",
+            "Même couleur d'emballage",
+            "Même prix sans tenir compte de l'usage"
+          ],
+          "bonneReponse": 0,
+          "indice": "Les services rendus doivent être comparables.",
+          "correction": "Une unité fonctionnelle commune permet de comparer les impacts de solutions ayant le même usage de référence."
+        },
+        {
+          "ressourceId": "itec-sti2d-reparabilite",
+          "titre": "Éco-concevoir un objet démontable et réparable",
+          "niveauScolaire": "terminale",
+          "voie": "technologique",
+          "passage": "Comparer plusieurs critères de cycle de vie",
+          "id": "itec-rep-2",
+          "partieId": "comparaison",
+          "rubrique": "Comparer",
+          "niveau": "Appliquer",
+          "type": "redaction",
+          "enonce": "Propose deux avantages et une limite d'un boîtier vissé par rapport à un boîtier collé.",
+          "indice": "Pense au remplacement, mais aussi à l'étanchéité.",
+          "correction": "Le boîtier vissé peut faciliter le remplacement d'une pièce et l'inspection interne. En contrepartie, l'étanchéité ou l'encombrement doivent être traités par une conception adaptée."
+        },
+        {
+          "ressourceId": "itec-sti2d-cycle-vie",
+          "titre": "Analyse du cycle de vie : comparer des choix de conception",
+          "niveauScolaire": "terminale",
+          "voie": "technologique",
+          "passage": "Éviter les conclusions fondées sur un seul critère",
+          "id": "acv-itec-3",
+          "partieId": "comparer",
+          "rubrique": "Nuancer",
+          "niveau": "Approfondir",
+          "type": "redaction",
+          "enonce": "Un vendeur affirme qu'un objet est forcément écologique puisqu'il est recyclable. Identifie deux données qui manquent pour vérifier l'affirmation.",
+          "indice": "Pense au recyclage réellement effectué et aux impacts d'autres étapes.",
+          "correction": "La recyclabilité théorique ne prouve ni l'existence d'une filière réelle de collecte ni un impact total faible. Il faut notamment des données sur l'extraction et la fabrication, la durée de vie et la fin de vie effective du produit."
+        }
+      ]
+    },
+    {
+      "matiere": "Systèmes d'information et numérique",
+      "echantillon": [
+        {
+          "ressourceId": "sin-sti2d-information",
+          "titre": "Du capteur à la décision : chaîne d'information numérique",
+          "niveauScolaire": "terminale",
+          "voie": "technologique",
+          "passage": "Acquérir, traiter puis communiquer",
+          "id": "sin-1",
+          "partieId": "chaine",
+          "rubrique": "Ordonner",
+          "niveau": "Découvrir",
+          "type": "qcm",
+          "enonce": "Quel ordre décrit une chaîne d'information typique ?",
+          "choix": [
+            "Acquisition, traitement, communication",
+            "Communication, broyage, refroidissement",
+            "Stockage, chauffage, propulsion"
+          ],
+          "bonneReponse": 0,
+          "indice": "Le capteur intervient d'abord.",
+          "correction": "Le signal est d'abord acquis, puis traité pour devenir exploitable, enfin communiqué à l'utilisateur ou à un autre système."
+        },
+        {
+          "ressourceId": "sin-sti2d-reseaux",
+          "titre": "Transmettre une mesure sur un réseau numérique",
+          "niveauScolaire": "terminale",
+          "voie": "technologique",
+          "passage": "Détecter des anomalies de transmission",
+          "id": "sin-net-2",
+          "partieId": "integrite",
+          "rubrique": "Contrôler",
+          "niveau": "Appliquer",
+          "type": "redaction",
+          "enonce": "Explique ce qu'un bit de parité paire peut détecter si un seul bit de donnée change en route.",
+          "indice": "Un bit inversé change le nombre de 1 d'une unité.",
+          "correction": "Un seul bit inversé modifie la parité du nombre de bits à 1. Le récepteur peut constater que la parité attendue n'est plus respectée et signaler une anomalie."
+        },
+        {
+          "ressourceId": "sin-sti2d-reseau-securise",
+          "titre": "Transmettre une mesure : protocole, JSON et sécurité",
+          "niveauScolaire": "terminale",
+          "voie": "technologique",
+          "passage": "Protéger le transport et contrôler la source",
+          "id": "secure-sin-3",
+          "partieId": "proteger",
+          "rubrique": "Concevoir",
+          "niveau": "Approfondir",
+          "type": "redaction",
+          "enonce": "Un serveur reçoit une mesure de 999 °C provenant d'une salle de classe. Propose trois contrôles utiles avant de l'enregistrer comme fiable.",
+          "indice": "Pense à l'émetteur, au format et à la plausibilité du contexte.",
+          "correction": "Le serveur peut vérifier l'authentification et les droits de l'émetteur, valider le type numérique et l'unité des champs, puis appliquer une borne plausible pour l'usage prévu. Une valeur suspecte doit être signalée plutôt qu'acceptée aveuglément."
+        }
+      ]
+    }
+  ]
+}
