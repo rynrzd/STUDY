@@ -1,6 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": ["cdg1"],
+  "git": {
+    "deploymentEnabled": {
+      "codex/avecstudy-chatgpt-plugin": false
+    }
+  },
   "crons": [
     {
       "path": "/api/v1/travaux",

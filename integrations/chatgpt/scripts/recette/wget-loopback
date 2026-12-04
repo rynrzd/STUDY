@@ -1,0 +1,6 @@
+#!/bin/sh
+# BusyBox wget ignores no_proxy. Only direct loopback health probes bypass it.
+for arg in "$@"; do
+  case "$arg" in http://127.0.0.1:*|http://localhost:*) exec /usr/bin/wget -Y off "$@" ;; esac
+done
+exec /usr/bin/wget "$@"

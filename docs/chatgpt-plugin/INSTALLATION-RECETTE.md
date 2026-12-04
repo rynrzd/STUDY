@@ -1,5 +1,7 @@
 # Installer et réceptionner la version privée
 
+État complémentaire du 4 décembre : les parcours connectés ont passé une recette Supabase locale réelle avec comptes fictifs, puis avec les migrations #105/#106. Voir [preuves, limites et validation native encore ouverte](VALIDATIONS-RESTANTES.md). Cela ne remplace pas l’installation finale dans ChatGPT décrite ci-dessous.
+
 ## Construire les sources
 
 Depuis `integrations/chatgpt`, Node 24 :

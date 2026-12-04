@@ -19,5 +19,11 @@
     }
   },
   "buildCommand": "npm run build",
-  "installCommand": "npm ci --ignore-scripts"
+  "installCommand": "npm ci --ignore-scripts",
+  "git": {
+    "deploymentEnabled": {
+      "*": false,
+      "codex/avecstudy-chatgpt-plugin": true
+    }
+  }
 }
