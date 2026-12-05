@@ -9,7 +9,7 @@ import {
   preparerEnrolement,
   secondFacteurExige,
 } from "@/lib/second-facteur";
-import { destinationApresConnexion, sessionCourante } from "@/lib/session-serveur";
+import { destinationApresConnexion, sessionIdentification } from "@/lib/session-serveur";
 
 export const metadata: Metadata = pagePrivee({
   titre: "Second facteur",
@@ -29,7 +29,7 @@ export const metadata: Metadata = pagePrivee({
 export const dynamic = "force-dynamic";
 
 export default async function PageSecondFacteur({ searchParams }: { searchParams: Promise<{ activer?: string }> }) {
-  const personne = await sessionCourante();
+  const personne = await sessionIdentification();
   if (personne === null) redirect("/connexion");
   if (personne.activationRequise) redirect("/activation");
 

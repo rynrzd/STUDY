@@ -432,6 +432,20 @@ test("0057 — une piece de message se finalise par la voie verifiee, puis suit 
   assert.equal((await lirePour(db, ACTEURS.eleveA2Samir, "select id from study.files where id = $1", [fichier])).length, 0, "autre classe");
   assert.equal((await lirePour(db, ACTEURS.profAutre, "select id from study.files where id = $1", [fichier])).length, 0, "professeur non affecte");
 
+  const joindre = await lirePour(db, ACTEURS.eleveA1Rayan, "select study.salon_joindre($1, $2) as ok", [m.id, fichier]);
+  assert.equal(joindre[0].ok, true, "un rejeu conserve le lien existant");
+  const ecarter = (id) => db.query("select study.salon_ecarter_fichier($1, $2, $3) as cle", [ACTEURS.eleveA1Rayan, m.id, id]);
+  assert.equal((await ecarter(fichier)).rows[0].cle, null);
+  const cle = `${ACTEURS.lyceeA}/${m.id}/${randomUUID()}`;
+  const reserve = await lirePour(db, ACTEURS.eleveA1Rayan,
+    `insert into study.files (organization_id, owner_id, display_name, storage_key, bucket, mime_declared, byte_size, state, attached_kind, attached_id)
+     values ($1,$2,'reserve.png',$3,'course-materials','image/png',0,'reserve','message',$4) returning id`,
+    [ACTEURS.lyceeA, ACTEURS.eleveA1Rayan, cle, m.id]);
+  await db.query("select study.finaliser_piece_jointe($1,'image/png',10,decode('00','hex'))", [reserve[0].id]);
+  assert.equal((await ecarter(reserve[0].id)).rows[0].cle, cle);
+  assert.equal((await ecarter(reserve[0].id)).rows[0].cle, null);
+  assert.equal((await db.query("select has_function_privilege('authenticated','study.salon_ecarter_fichier(uuid,uuid,uuid)','execute') as permis")).rows[0].permis, false);
+
   const autre = await envoyer(db, ACTEURS.eleveA1Lina, general, "le mien");
   const vol = await doitEchouer(() => lirePour(db, ACTEURS.eleveA1Lina, "select study.salon_joindre($1, $2)", [autre.id, fichier]));
   assert.match(vol.message, /PIECE_INVALIDE/, "on ne joint pas le fichier d'un autre");

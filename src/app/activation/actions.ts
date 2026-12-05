@@ -6,7 +6,7 @@ import {
   controlerMotDePasse,
   MESSAGES_MOT_DE_PASSE,
 } from "@/lib/mot-de-passe";
-import { depotAuthentification, jetonAccesDe, sessionCourante } from "@/lib/session-serveur";
+import { depotAuthentification, jetonActivationDe, sessionIdentification } from "@/lib/session-serveur";
 
 /**
  * Activation : choix du mot de passe personnel.
@@ -27,8 +27,9 @@ export async function activerCompte(
   _precedent: EtatActivation,
   donnees: FormData,
 ): Promise<EtatActivation> {
-  const personne = await sessionCourante();
+  const personne = await sessionIdentification();
   if (personne === null) redirect("/connexion");
+  if (!personne.activationRequise) redirect("/connexion");
   if (personne.organizationId === null) {
     return { etat: "erreur", message: "Cette session n'est rattachée à aucun établissement." };
   }
@@ -41,7 +42,7 @@ export async function activerCompte(
     return { etat: "erreur", message: MESSAGES_MOT_DE_PASSE[controle.motif!] };
   }
 
-  const jeton = await jetonAccesDe(personne);
+  const jeton = await jetonActivationDe(personne);
   if (jeton === null) {
     return {
       etat: "erreur",

@@ -1,5 +1,6 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
+import { recetteOAuthActive } from "./chatgpt-frontiere.ts";
 
 /** First-party OAuth adapter. The browser authenticates through the existing
  * AvecStudy session, never through an MCP tool. Only opaque, resource-bound
@@ -10,7 +11,7 @@ export interface ConfigChatGPT {
   issuer: string; resource: string; clientId: string; redirectUri: string; signingKey: Buffer;
 }
 export function configChatGPT(env: Readonly<Record<string,string|undefined>> = process.env): ConfigChatGPT | null {
-  if (env.VERCEL_ENV === "production" || env.APP_ENV !== "recette" || env.AVECSTUDY_CHATGPT_OAUTH !== "1") return null;
+  if (!recetteOAuthActive(env)) return null;
   const issuer = new URL(env.APP_ORIGIN ?? "");
   const resource = new URL(env.CHATGPT_OAUTH_RESOURCE ?? "");
   const redirect = new URL(env.CHATGPT_OAUTH_REDIRECT_URI ?? "");
@@ -19,10 +20,10 @@ export function configChatGPT(env: Readonly<Record<string,string|undefined>> = p
   if (issuer.protocol !== "https:" || resource.protocol !== "https:" || redirect.protocol !== "https:" ||
       issuer.pathname !== "/" || issuer.search || issuer.hash || issuer.username || issuer.password ||
       resource.pathname !== "/mcp" || resource.search || resource.hash || resource.username || resource.password ||
-      redirect.port || redirect.username || redirect.password || redirect.search || redirect.hash ||
-      redirect.hostname !== "chatgpt.com" || !clientId || clientId.length > 200 ||
+      redirect.username || redirect.password || redirect.search || redirect.hash ||
+      redirect.hostname !== "chatgpt.com" || redirect.port || !clientId || clientId.length > 200 ||
       signingKey.length !== 32) throw new Error("Configuration OAuth de recette invalide.");
-  if ([issuer,resource].some(url=>["avecstudy.fr","www.avecstudy.fr"].includes(url.hostname))) throw new Error("Production interdite.");
+  if ([issuer, resource].some(url => ["avecstudy.fr", "www.avecstudy.fr"].includes(url.hostname))) throw new Error("Production interdite.");
   return {issuer: issuer.origin, resource: resource.href, clientId, redirectUri: redirect.href, signingKey};
 }
 const opaque = /^[A-Za-z0-9_-]{43}$/u;

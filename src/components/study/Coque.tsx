@@ -329,9 +329,11 @@ export async function Coque({ ctx, children }: { ctx: ContexteApp; children: Rea
           </Link>
         </header>
         <BandeauReseau copies={ctx.copiesLocales} />
-        <ServiceHorsLigne autorise={ctx.copiesLocales} />
         <main id="contenu" className="app-principal" tabIndex={-1}>
-          <GardienBrouillons proprietaire={createHash("sha256").update(`study-brouillons:${personne.profileId}`).digest("base64url").slice(0, 22)}>{children}</GardienBrouillons>
+          <GardienBrouillons key={`${personne.profileId}:${ctx.copiesLocales}`} copiesAutorisees={ctx.copiesLocales} proprietaire={createHash("sha256").update(`study-brouillons:${personne.profileId}`).digest("base64url").slice(0, 22)}>
+            <ServiceHorsLigne autorise={ctx.copiesLocales} />
+            {children}
+          </GardienBrouillons>
         </main>
       </div>
 

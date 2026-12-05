@@ -331,8 +331,9 @@ test("T08 — suspendre un compte coupe laccces a la requete suivante", async (t
 
   const saCopie = await lirePour(db, ACTEURS.eleveA1Rayan,
     "select id from study.submissions", []);
-  assert.equal(saCopie.length, 1,
-    "la copie personnelle reste rattachee a son auteur, elle nest pas effacee");
+  assert.equal(saCopie.length, 0, "la suspension ferme également la lecture des copies");
+  const conservee = await db.query("select id from study.submissions where profile_id = $1", [ACTEURS.eleveA1Rayan]);
+  assert.equal(conservee.rows.length, 1, "la copie reste conservée pour son auteur");
 });
 
 test("T08b — retirer une affectation coupe lacces de lenseignant", async (t) => {

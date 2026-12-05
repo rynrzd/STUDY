@@ -79,15 +79,7 @@ export async function activerSecondFacteurVolontaire(personne: Personne): Promis
  * doit valoir aussi pour un appel qui n'aurait pas traversé cet écran.
  */
 export async function secondFacteurExige(personne: Personne): Promise<boolean> {
-  const { data, error } = await clientExploitation("administration_des_comptes").rpc(
-    "auth_second_facteur_exige",
-    { p_profile: personne.profileId },
-  );
-
-  // En cas de doute on exige. Un refus de trop se corrige en se connectant ;
-  // une exigence oubliée ouvre l'administration du site.
-  if (error !== null) return true;
-  return data === true;
+  return personne.mfaObligatoire;
 }
 
 /**

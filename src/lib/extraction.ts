@@ -1,9 +1,10 @@
+import { DECOMPRESSION_MAXIMALE, typePaquetOffice } from "./paquet-office.ts";
 import { TAILLE_MAX_DEPOT } from "./limites-depot.ts";
 import "server-only";
 
 import mammoth from "mammoth";
 import sharp from "sharp";
-import { inflateRawSync } from "node:zlib";
+import { verifierDecompressionOffice } from "./decompression-office.ts";
 import { definePDFJSModule, extractImages, extractText, getDocumentProxy, getResolvedPDFJS } from "unpdf";
 import { analyserImageStudio, imageDocxValide, MAX_IMAGES_DOCX, MAX_OCTETS_IMAGES } from "./images-studio.ts";
 import { MAX_PAGES_OCR, ouvrirOcrFrancais, ouvrirRasterPdf, positionsImagesPdf, recadrerFigureCouleur, zoneFigureVectorielle } from "./raster-pdf.ts";
@@ -44,71 +45,6 @@ function versionPdfCorrigee(): Promise<void> {
   return initialisationPdf;
 }
 
-/** Le DOCX est une archive : on borne ce qu'on accepte d'en décompresser. */
-const DECOMPRESSION_MAXIMALE = 120 * 1024 * 1024;
-
-/**
- * ZIP preflight : les tailles de l'annuaire central sont contrôlables.
- * Mesurer la décompression effective sous un budget AVANT de passer à Mammoth.
- * Les ZIP64, archives chiffrées et méthodes inconnues sont refusées.
- */
-function verifierTailleDocx(octets: Buffer): void {
-  let fin = -1;
-  for (let i = octets.length - 22; i >= Math.max(0, octets.length - 65_557); i--) {
-    if (octets.readUInt32LE(i) === 0x06054b50 && i + 22 + octets.readUInt16LE(i + 20) === octets.length) {
-      fin = i;
-      break;
-    }
-  }
-  const refus = () => new ImportRefuse("L'archive Word est endommagée ou son format ZIP n'est pas pris en charge.");
-  if (fin < 0) throw refus();
-  const entrees = octets.readUInt16LE(fin + 10);
-  const tailleAnnuaire = octets.readUInt32LE(fin + 12);
-  const debutAnnuaire = octets.readUInt32LE(fin + 16);
-  if (entrees === 0xffff || debutAnnuaire === 0xffffffff ||
-      debutAnnuaire + tailleAnnuaire > fin) throw refus();
-
-  let position = debutAnnuaire;
-  let total = 0;
-  for (let i = 0; i < entrees; i++) {
-    if (position + 46 > fin || octets.readUInt32LE(position) !== 0x02014b50) throw refus();
-    const drapeaux = octets.readUInt16LE(position + 8);
-    const methode = octets.readUInt16LE(position + 10);
-    const tailleCompressee = octets.readUInt32LE(position + 20);
-    const taille = octets.readUInt32LE(position + 24);
-    if (taille === 0xffffffff || tailleCompressee === 0xffffffff || (drapeaux & 1) !== 0 || ![0, 8].includes(methode)) throw refus();
-    const restant = DECOMPRESSION_MAXIMALE - total;
-    if (taille > restant) {
-      throw new ImportRefuse("Ce document Word se décompresse en plus de 120 Mo : il est trop volumineux.");
-    }
-    const longueurNom = octets.readUInt16LE(position + 28);
-    const longueurExtra = octets.readUInt16LE(position + 30);
-    const longueurCommentaire = octets.readUInt16LE(position + 32);
-    const debutLocal = octets.readUInt32LE(position + 42);
-    if (position + 46 + longueurNom + longueurExtra + longueurCommentaire > fin ||
-        debutLocal + 30 > debutAnnuaire || octets.readUInt32LE(debutLocal) !== 0x04034b50 ||
-        octets.readUInt16LE(debutLocal + 8) !== methode) throw refus();
-
-    const longueurNomLocal = octets.readUInt16LE(debutLocal + 26);
-    const longueurExtraLocal = octets.readUInt16LE(debutLocal + 28);
-    const debutDonnees = debutLocal + 30 + longueurNomLocal + longueurExtraLocal;
-    if (debutDonnees + tailleCompressee > debutAnnuaire) throw refus();
-    const donnees = octets.subarray(debutDonnees, debutDonnees + tailleCompressee);
-    let mesure: Buffer;
-    try {
-      mesure = methode === 0 ? donnees : inflateRawSync(donnees, { maxOutputLength: restant + 1 });
-    } catch {
-      throw new ImportRefuse("Le contenu Word dépasse les limites de décompression ou est endommagé.");
-    }
-    if (mesure.length !== taille || mesure.length > restant) {
-      throw new ImportRefuse("Le document Word déclare des tailles ZIP incohérentes.");
-    }
-    total += mesure.length;
-    position += 46 + longueurNom + longueurExtra + longueurCommentaire;
-  }
-  if (position !== debutAnnuaire + tailleAnnuaire) throw refus();
-}
-
 export type FormatImport = "pdf" | "docx";
 
 export class ImportRefuse extends Error {
@@ -124,16 +60,24 @@ export class ImportRefuse extends Error {
  * Le nom du fichier n'entre pas dans la décision. Un `.docx` qui commence par
  * `%PDF-` est un PDF, et un `.pdf` qui n'est ni l'un ni l'autre est refusé.
  */
-export function formatDuFichier(octets: Buffer): FormatImport | null {
+function identifierFormat(octets: Buffer): FormatImport | null {
   if (octets.length < 8) return null;
   if (octets.subarray(0, 5).toString("latin1") === "%PDF-") return "pdf";
 
   // Conteneur ZIP. Seul un vrai DOCX contient `word/document.xml` ; un .doc
   // ancien, un .odt ou un .zip quelconque ne passent pas.
   const estZip = octets[0] === 0x50 && octets[1] === 0x4b;
-  if (estZip && octets.includes(Buffer.from("word/document.xml"))) return "docx";
+  if (estZip && typePaquetOffice(octets) === "docx") return "docx";
 
   return null;
+}
+
+export function formatDuFichier(octets: Buffer): FormatImport | null {
+  try {
+    return identifierFormat(octets);
+  } catch {
+    return null;
+  }
 }
 
 /* -------------------------------------------------------------------------- */
@@ -533,7 +477,11 @@ async function extraireDocx(octets: Buffer, options: OptionsExtraction): Promise
   if (octets.length > DECOMPRESSION_MAXIMALE) {
     throw new ImportRefuse("Ce document est trop volumineux pour être traité.");
   }
-  verifierTailleDocx(octets);
+  try {
+    await verifierDecompressionOffice(octets);
+  } catch {
+    throw new ImportRefuse("Le document Word déclare des tailles ZIP incohérentes ou contient un flux endommagé.");
+  }
 
   let html: string;
   let imagesRencontrees = 0;
@@ -784,7 +732,12 @@ export async function extraire(octets: Buffer, options: OptionsExtraction = {}):
     );
   }
 
-  const format = formatDuFichier(octets);
+  let format: FormatImport | null;
+  try {
+    format = identifierFormat(octets);
+  } catch (erreur) {
+    throw new ImportRefuse(erreur instanceof Error ? erreur.message : "Le document Word est endommagé.");
+  }
   if (format === null) {
     throw new ImportRefuse(
       "Ce format n'est pas reconnu. Déposez un PDF ou un document Word (.docx).",
