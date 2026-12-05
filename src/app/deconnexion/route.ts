@@ -1,7 +1,9 @@
+import { formulaireBorne } from "@/lib/corps-borne";
 import { NextResponse } from "next/server";
 import { DepotSupabase } from "@/lib/depot-authentification";
 import { cookieSessionSupprime, empreinteJeton, NOM_COOKIE_SESSION } from "@/lib/session";
-import { sessionCourante } from "@/lib/session-serveur";
+import { FournisseurSupabase } from "@/lib/fournisseur-supabase";
+import { jetonsDe, sessionIdentification } from "@/lib/session-serveur";
 
 /**
  * POST /deconnexion — fermer sa session, ou toutes ses sessions.
@@ -23,7 +25,7 @@ import { sessionCourante } from "@/lib/session-serveur";
 export async function POST(requete: Request) {
   let partout = false;
   try {
-    partout = (await requete.formData()).get("partout") === "oui";
+    partout = (await formulaireBorne(requete, 8192)).get("partout") === "oui";
   } catch {
     // Corps absent : déconnexion simple.
   }
@@ -37,9 +39,11 @@ export async function POST(requete: Request) {
 
   const depot = new DepotSupabase();
   let resultat: "1" | "partout" | "locale" = "1";
+  const personne = jeton ? await sessionIdentification() : null;
+  const fournisseur = new FournisseurSupabase();
+  const jetons = personne ? await jetonsDe(personne).catch(() => null) : null;
   if (partout) {
     try {
-      const personne = await sessionCourante();
       if (personne === null) throw new Error("Session non vérifiable");
       await depot.revoquerSessions(personne.profileId, "deconnexion_partout");
       resultat = "partout";
@@ -51,6 +55,17 @@ export async function POST(requete: Request) {
   if (jeton && resultat !== "partout") {
     try {
       await depot.revoquerSession(empreinteJeton(decodeURIComponent(jeton)), "deconnexion");
+    } catch {
+      resultat = "locale";
+    }
+  }
+
+  if (personne) {
+    try {
+      if (!jetons) throw new Error("Session fournisseur indisponible");
+      const courants = jetons.expireLe.getTime() <= Date.now()
+        ? await fournisseur.renouveler(jetons.refreshToken) : jetons;
+      await fournisseur.revoquerSessions(courants, partout ? "global" : "local");
     } catch {
       resultat = "locale";
     }

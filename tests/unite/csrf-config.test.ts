@@ -388,7 +388,7 @@ test("le protocole est ajoute quand l hebergeur donne un domaine nu", () => {
 
 test("un aperçu Vercel refuse les liaisons hébergées héritées sans divulguer leurs valeurs", () => {
   const contenuFictif = "valeur-sensible-fictive";
-  for (const nom of ["SUPABASE_URL", "SUPABASE_SECRET_KEY", "WORKER_DATABASE_URL", "SESSION_ENCRYPTION_KEY", "SMTP_PASSWORD"]) {
+  for (const nom of ["SUPABASE_URL", "SUPABASE_SECRET_KEY", "WORKER_DATABASE_URL", "SESSION_ENCRYPTION_KEY", "SMTP_PASSWORD", "CHATGPT_OAUTH_DATABASE_URL", "CHATGPT_OAUTH_SIGNING_KEY"]) {
     assert.throws(() => verifierApercuVercel({ VERCEL_ENV: "preview", [nom]: contenuFictif }), erreur => {
       assert.ok(erreur instanceof Error);
       assert.ok(erreur.message.includes(nom));

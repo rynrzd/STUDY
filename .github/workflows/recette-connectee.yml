@@ -27,8 +27,8 @@ jobs:
       APP_ORIGIN: http://127.0.0.1:3103
       SITE_BASE: http://127.0.0.1:3103
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
           cache: npm
@@ -63,7 +63,7 @@ jobs:
           node scripts/recette-finale/pwa.mjs | tee tests/.tmp/performance/pwa.txt
       - name: Mesures brutes et budgets
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: performance-locale-${{ github.sha }}
           path: |
@@ -82,8 +82,8 @@ jobs:
       STUDY_ENV_ISOLE: "1"
       RECEPTION_UTILISATEUR: ${{ inputs.reception_utilisateur }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
           cache: npm
@@ -108,7 +108,7 @@ jobs:
           fi
       - name: Rapport de la suite navigateur
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: regressions-navigateur-${{ github.sha }}
           path: tests/.tmp/navigateur/
@@ -124,8 +124,8 @@ jobs:
       NAVIGATEUR_RECETTE: chromium
       RECETTE_DESIGN_PHASE: apres
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
           cache: npm
@@ -149,7 +149,7 @@ jobs:
           node scripts/recette-finale/design-mobile.mjs | tee tests/.tmp/design/navigateur.txt
       - name: Captures et rapport UI, y compris en cas d'échec
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: recette-design-${{ github.sha }}
           path: |
@@ -160,8 +160,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
           cache: npm
@@ -181,7 +181,7 @@ jobs:
         run: npm audit --omit=dev --json > tests/.tmp/audits/production.json
       - name: Rapports de vulnérabilités
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: audit-dependances-${{ github.sha }}
           path: |
@@ -195,13 +195,13 @@ jobs:
       NEXT_TELEMETRY_DISABLED: "1"
       RECEPTION_UTILISATEUR: ${{ inputs.reception_utilisateur }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - uses: supabase/setup-cli@v1
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1
         with:
           version: 3.5.0
       - name: Pile locale, sans projet hébergé
@@ -277,7 +277,7 @@ jobs:
           node --conditions=react-server scripts/pedagogie-adaptative/studio-limites.mjs | tee tests/.tmp/rapports/studio-limites.txt
       - name: Rapports sans secrets ni données réelles
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: recette-connectee-${{ github.sha }}
           path: |

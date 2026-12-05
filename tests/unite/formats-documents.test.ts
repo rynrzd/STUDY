@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { docx, zip } from "./fabriquer-documents.ts";
 import {
   ACCEPT_SUPPORTS,
   FORMATS_SUPPORTS,
@@ -53,13 +54,18 @@ test("un fichier trop court pour porter une signature est refuse", () => {
   assert.equal(reconnaitre(Buffer.alloc(0), null), null);
 });
 
-test("entre deux formats ZIP, c est le type declare qui departage — ou rien", () => {
-  assert.equal(reconnaitre(ZIP, DOCX)?.extension, "docx");
-  assert.equal(reconnaitre(ZIP, PPTX)?.extension, "pptx");
-
-  // Sans type declare, on ne devine pas : un .odt ou un .jar ont la meme tete.
-  assert.equal(reconnaitre(ZIP, null), null);
-  assert.equal(reconnaitre(ZIP, "application/zip"), null);
+test("un dépôt Office exige un paquet du type déclaré", () => {
+  const word = docx([{ texte: "Exercice fictif" }]);
+  const presentation = zip(["[Content_Types].xml", "_rels/.rels", "ppt/presentation.xml"]
+    .map(nom => ({ nom, contenu: Buffer.from("<exemple/>") })));
+  assert.equal(reconnaitre(word, DOCX)?.extension, "docx");
+  assert.equal(reconnaitre(presentation, PPTX)?.extension, "pptx");
+  assert.equal(reconnaitre(word, PPTX), null);
+  assert.equal(reconnaitre(presentation, DOCX), null);
+  assert.equal(reconnaitre(ZIP, DOCX), null);
+  const generique = zip([{ nom: "fiche.txt", contenu: Buffer.from("lecture") }]);
+  assert.equal(reconnaitre(generique, DOCX), null);
+  assert.equal(reconnaitre(word, null), null);
 });
 
 test("le nom d affichage ne peut ni ressembler a un chemin ni casser un en-tete", () => {

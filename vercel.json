@@ -3,6 +3,7 @@
   "git": {
     "deploymentEnabled": {
       "audit/plugin-securite-20261204": false,
+      "audit/securite-finale-pr110": false,
       "codex/finaliser-mission-102": false,
       "codex/reprise-reception-utilisateur": false,
       "codex/avecstudy-chatgpt-plugin": false,

@@ -1,4 +1,5 @@
 import "server-only";
+import { verifierDecompressionOffice } from "./decompression-office.ts";
 
 import { createHash, randomUUID } from "node:crypto";
 import {
@@ -50,6 +51,16 @@ export type ResultatDepot =
   | { readonly etat: "ok"; readonly support: SupportDepose }
   | { readonly etat: "refus"; readonly message: string };
 
+async function officeLisible(type: TypeReconnu, octets: Buffer): Promise<boolean> {
+  if (type.extension !== "docx" && type.extension !== "pptx") return true;
+  try {
+    await verifierDecompressionOffice(octets);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Dépose un support de séance.
  *
@@ -86,6 +97,9 @@ export async function deposerSupport(options: {
     };
   }
 
+  if (!(await officeLisible(type, octets))) {
+    return { etat: "refus", message: "Le contenu du document Office est endommagé ou dépasse les limites de lecture." };
+  }
   const nom = nomLisible(options.fichier.name, type.extension);
   const empreinte = createHash("sha256").update(octets).digest("hex");
 
@@ -136,7 +150,7 @@ export async function deposerSupport(options: {
   if (erreurDepot !== null) {
     await abandonner(options.jeton, fileId);
     console.error(
-      JSON.stringify({ niveau: "erreur", contexte: "documents.depot", message: erreurDepot.message }),
+      JSON.stringify({ niveau: "erreur", contexte: "documents.depot", statut: erreurDepot.statusCode }),
     );
     return { etat: "refus", message: "Le dépôt a échoué. Réessayez dans un instant." };
   }
@@ -286,6 +300,13 @@ export async function deposerPieceJointe(options: {
     };
   }
 
+  if (options.genre === "message" && !["application/pdf", "image/png", "image/jpeg", "image/webp"].includes(type.mime)) {
+    return { etat: "refus", message: "Dans un salon, seuls les PDF et les images (PNG, JPEG, WebP) sont acceptés." };
+  }
+
+  if (!(await officeLisible(type, octets))) {
+    return { etat: "refus", message: "Le contenu du document Office est endommagé ou dépasse les limites de lecture." };
+  }
   const nom = nomLisible(options.fichier.name, type.extension);
   const empreinte = createHash("sha256").update(octets).digest("hex");
   const cle = `${options.organisation}/${options.rattachement}/${randomUUID()}`;
@@ -329,7 +350,7 @@ export async function deposerPieceJointe(options: {
   if (erreurDepot !== null) {
     await abandonner(options.jeton, fileId);
     console.error(
-      JSON.stringify({ niveau: "erreur", contexte: "pieces.depot", message: erreurDepot.message }),
+      JSON.stringify({ niveau: "erreur", contexte: "pieces.depot", statut: erreurDepot.statusCode }),
     );
     return { etat: "refus", message: "Le dépôt a échoué. Réessayez dans un instant." };
   }
@@ -385,4 +406,14 @@ export async function ecarterFichierDeRemise(eleve: string, devoir: string, fich
     if (retrait.error === null) return;
   }
   console.error(JSON.stringify({ niveau: "erreur", contexte: "devoirs.ecarter_fichier" }));
+}
+
+export async function ecarterPieceSalon(auteur: string, message: string, fichier: string): Promise<void> {
+  const service = clientExploitation("stockage_des_supports");
+  const { data: cle, error } = await service.rpc("salon_ecarter_fichier", {
+    p_auteur: auteur, p_message: message, p_fichier: fichier,
+  });
+  if (!error && cle === null) return;
+  if (!error && typeof cle === "string" && !(await service.storage.from(BUCKET_SUPPORTS).remove([cle])).error) return;
+  console.error(JSON.stringify({ niveau: "erreur", contexte: "pieces.nettoyage_salon" }));
 }

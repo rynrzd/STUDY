@@ -85,7 +85,7 @@ export class FournisseurSupabase implements FournisseurIdentite {
     return data.user.id;
   }
 
-  async revoquerSessions(jetons: JetonsFournisseur): Promise<void> {
+  async revoquerSessions(jetons: JetonsFournisseur, portee: "local" | "global" = "global"): Promise<void> {
     const client = clientExploitation("administration_des_comptes");
     // `signOut` global chez le fournisseur : les jetons d'accès déjà émis
     // cessent d'être renouvelables. La révocation qui compte immédiatement
@@ -93,7 +93,7 @@ export class FournisseurSupabase implements FournisseurIdentite {
     // Supabase reste valide jusqu'à son expiration.
     // L'API Auth attend un JWT d'accès, pas l'identifiant UUID du compte.
     // Le contrat typé exige les jetons pour éviter cette confusion.
-    const { error } = await client.auth.admin.signOut(jetons.accessToken, "global");
+    const { error } = await client.auth.admin.signOut(jetons.accessToken, portee);
     if (error !== null) {
       throw new Error(`Revocation refusee par le fournisseur (${error.code ?? "inconnu"})`);
     }

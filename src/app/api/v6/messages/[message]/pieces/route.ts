@@ -1,6 +1,7 @@
+import { CorpsTropLong, formulaireBorne } from "@/lib/corps-borne";
 import { TAILLE_MAX_PIECE, CORPS_MAX_PIECE, LIMITE_PIECE_LIBELLE } from "@/lib/v6/limites-pieces";
 import { NextResponse } from "next/server";
-import { deposerPieceJointe, retirerPieceJointe } from "@/lib/documents";
+import { deposerPieceJointe, ecarterPieceSalon } from "@/lib/documents";
 import { jetonAccesDe, sessionCourante } from "@/lib/session-serveur";
 import { clientUtilisateur } from "@/lib/supabase-serveur";
 import { idRequete } from "@/lib/v6/contexte";
@@ -22,7 +23,6 @@ import { traduire } from "@/lib/v6/erreurs";
 export const dynamic = "force-dynamic";
 
 const ENTETES = { "cache-control": "private, no-store" };
-const TYPES = new Set(["application/pdf", "image/png", "image/jpeg", "image/webp"]);
 
 function refus(status: number, code: string, message: string, requestId: string) {
   return NextResponse.json({ error: { code, message, requestId } }, { status, headers: ENTETES });
@@ -52,14 +52,13 @@ export async function POST(requete: Request, { params }: { params: Promise<{ mes
     return refus(403, "NOT_ACCESSIBLE", "Ce contenu n'est pas accessible.", requestId);
   }
 
-  const longueur = Number(requete.headers.get("content-length"));
-  if (Number.isFinite(longueur) && longueur > CORPS_MAX_PIECE) {
-    return refus(413, "VALIDATION_FAILED", `Le fichier dépasse ${LIMITE_PIECE_LIBELLE}.`, requestId);
-  }
   let donnees: FormData;
   try {
-    donnees = await requete.formData();
-  } catch {
+    donnees = await formulaireBorne(requete, CORPS_MAX_PIECE);
+  } catch (erreur) {
+    if (erreur instanceof CorpsTropLong) {
+      return refus(413, "VALIDATION_FAILED", `Le fichier dépasse ${LIMITE_PIECE_LIBELLE}.`, requestId);
+    }
     return refus(400, "VALIDATION_FAILED", "Le fichier n'a pas été reçu. Réessayez.", requestId);
   }
   const fichier = donnees.get("fichier");
@@ -80,14 +79,9 @@ export async function POST(requete: Request, { params }: { params: Promise<{ mes
   });
   if (depot.etat !== "ok") return refus(400, "VALIDATION_FAILED", depot.message, requestId);
 
-  if (!TYPES.has(depot.support.type.mime)) {
-    await retirerPieceJointe(jeton, depot.support.fileId);
-    return refus(400, "VALIDATION_FAILED", "Dans un salon, seuls les PDF et les images (PNG, JPEG, WebP) sont acceptés.", requestId);
-  }
-
   const { error } = await client.rpc("salon_joindre", { p_message: message, p_fichier: depot.support.fileId });
   if (error !== null) {
-    await retirerPieceJointe(jeton, depot.support.fileId);
+    await ecarterPieceSalon(personne.profileId, message, depot.support.fileId);
     const e = traduire(error, requestId);
     return refus(e.code === "NOT_ACCESSIBLE" ? 403 : 400, e.code, e.message, requestId);
   }

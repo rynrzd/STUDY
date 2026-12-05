@@ -21,14 +21,11 @@ export type ResultatAction =
 
 const uuid = z.string().uuid();
 
-async function rpc(fonction: string, parametres: Record<string, unknown>): Promise<{ data: unknown; erreur: ResultatAction | null }> {
+async function rpc(fonction: string, parametres: Record<string, unknown>, auteurAttendu?: string): Promise<{ data: unknown; erreur: ResultatAction | null }> {
   const requestId = idRequete();
-  let jeton: string;
-  try {
-    ({ jeton } = await contexteApp());
-  } catch (e) {
-    // Une redirection Next (session expirée) doit remonter telle quelle.
-    throw e;
+  const { jeton, personne } = await contexteApp();
+  if (auteurAttendu !== undefined && auteurAttendu !== personne.profileId) {
+    return { data: null, erreur: { ok: false, code: "UNAUTHENTICATED", message: "Le compte connecté a changé. Rechargez le salon.", requestId } };
   }
   const { data, error } = await clientUtilisateur(jeton).rpc(fonction, parametres);
   if (error !== null) {
@@ -39,6 +36,7 @@ async function rpc(fonction: string, parametres: Record<string, unknown>): Promi
 }
 
 const schemaEnvoi = z.object({
+  auteurAttendu: uuid,
   salon: uuid,
   corps: z.string().max(4000),
   clientId: uuid,
@@ -64,7 +62,7 @@ export async function envoyerMessage(entree: z.input<typeof schemaEnvoi>): Promi
     p_lecon: d.lecon,
     p_exercice: d.exercice,
     p_demande_accuse: d.accuse,
-  });
+  }, d.auteurAttendu);
   if (erreur) return erreur;
   const ligne = ((data ?? []) as { id: string; created_at: string }[])[0];
   if (!ligne) return { ok: false, code: "SERVER_ERROR", message: "Le message n'a pas été confirmé. Réessayez : il ne sera pas dupliqué.", requestId: idRequete() };
