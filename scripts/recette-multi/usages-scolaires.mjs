@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
-import { createHash, createHmac, randomBytes, randomUUID, randomFillSync } from "node:crypto";
+import { createHash, randomBytes, randomUUID, randomFillSync } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { setTimeout as pause } from "node:timers/promises";
 import { chromium } from "playwright-core";
 import { createCanvas } from "@napi-rs/canvas";
 import PDFDocument from "pdfkit";
 import pg from "pg";
+import { createClient } from "@supabase/supabase-js";
 import { chiffrer } from "../../src/lib/chiffrement.ts";
 
 assert.equal(process.env.STUDY_ENV_ISOLE, "1");
@@ -18,12 +19,8 @@ for (const [valeur, protocoles] of [
   assert.ok(cible.hostname === "127.0.0.1" && protocoles.includes(cible.protocol), "Pile loopback jetable obligatoire");
 }
 const origine = new URL(process.env.SITE_BASE).origin;
-const statut = JSON.parse(await readFile("tests/.tmp/stack-status.json", "utf8"));
-const jwt = process.env.BANC_SECRET_JWT_LOCAL ?? statut.JWT_SECRET;
-assert.ok(typeof jwt === "string" && jwt.length >= 32, "Clé JWT locale de la pile jetable requise");
-const signature = texte => createHmac("sha256", jwt).update(texte).digest("base64url");
-const [entete, corps, mac] = process.env.SUPABASE_PUBLISHABLE_KEY.split(".");
-assert.equal(signature(entete + "." + corps), mac, "Clé JWT liée à la pile locale");
+const auth = { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false };
+const service = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SECRET_KEY, { auth });
 const cle = Buffer.from(process.env.SESSION_ENCRYPTION_KEY, "base64");
 const sql = new pg.Client({ connectionString: process.env.WORKER_DATABASE_URL, statement_timeout: 30_000 });
 const paliers = process.argv.includes("--ci") ? [30] : [30, 100, 300];
@@ -37,13 +34,20 @@ async function ligne(requete, parametres) {
 
 async function fixerSession(identifiant, organisation) {
   const jetonCookie = randomBytes(32).toString("base64url");
-  const b64 = valeur => Buffer.from(JSON.stringify(valeur)).toString("base64url");
-  const contenu = b64({ alg: "HS256", typ: "JWT" }) + "." + b64({
-    role: "authenticated", aal: "aal1", sub: identifiant, exp: Math.floor(Date.now() / 1000) + 3600,
-  });
-  const access = contenu + "." + signature(contenu);
-  const expire = new Date(Date.now() + 3600_000).toISOString();
-  const sceau = chiffrer(JSON.stringify({ access, expire }), [{ version: 1, octets: cle }]);
+  const email = `charge-${identifiant}@exemple.invalid`;
+  const password = randomBytes(32).toString("base64url");
+  const compte = await service.auth.admin.createUser({ id: identifiant, email, password, email_confirm: true });
+  assert.equal(compte.error, null);
+  assert.equal(compte.data.user.id, identifiant);
+  const client = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY, { auth });
+  const connexion = await client.auth.signInWithPassword({ email, password });
+  assert.equal(connexion.error, null);
+  assert.equal(connexion.data.user.id, identifiant);
+  const session = connexion.data.session;
+  const sceau = chiffrer(JSON.stringify({
+    access: session.access_token, refresh: session.refresh_token,
+    expire: new Date(session.expires_at * 1000).toISOString(),
+  }), [{ version: 1, octets: cle }]);
   await sql.query(`select study.auth_creer_session($1,$2,$3,'etablissement','personnel','aal1',
     now()+interval '1 hour',now()+interval '2 hours',$4,1)`,
   [identifiant, organisation, createHash("sha256").update(jetonCookie).digest(), Buffer.from(sceau)]);
