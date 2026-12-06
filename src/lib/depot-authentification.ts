@@ -159,7 +159,7 @@ export class DepotSupabase implements DepotAuthentification {
     }).abortSignal(delai);
 
     if (process.env.STUDY_MESURES_SESSION === "1" && process.env.APP_ENV === "recette") {
-      console.info(JSON.stringify({ mesure: "lecture-session", ms: Math.round(performance.now() - debut),
+      console.info(JSON.stringify({ mesure: "lecture-session", instant: Date.now(), ms: Math.round(performance.now() - debut),
         code: error === null ? "OK" : delai.aborted ? "DELAI_DEPASSE" : error.code || "INDISPONIBLE" }));
     }
     if (error !== null) {
