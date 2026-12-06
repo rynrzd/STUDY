@@ -79,8 +79,8 @@ async function terrain() {
        values ($1,$2,$3,$4,'publiee',now(),$5) returning id`,
     [organisation, cours, `Séance témoin ${classe + 1}`, contenu, prof]);
     const { id: devoir } = await ligne(`insert into study.assignments
-      (organization_id,teaching_space_id,lesson_id,title,submission_mode,state,published_at,due_at,created_by,allow_replacement)
-      values ($1,$2,$3,$4,'numerique','publiee',now(),now()+interval '3 days',$5,true) returning id`,
+      (organization_id,teaching_space_id,lesson_id,title,submission_mode,state,published_at,due_at,created_by,allow_replacement,instructions)
+      values ($1,$2,$3,$4,'numerique','publiee',now(),now()+interval '3 days',$5,true,'{"consigne":"Lire puis tracer la courbe."}'::jsonb) returning id`,
     [organisation, cours, seance, titre, prof]);
     for (let i = 0; i < 30 && eleves.length < effectif; i++) {
       const id = randomUUID();
@@ -294,6 +294,7 @@ async function palier(modele, eleves) {
     return [nom, { requetes: lignes.length, conformes: lignes.filter(x => x.ok).length,
       erreurs: lignes.filter(x => !x.ok).reduce((a,x) => ({...a,[x.statut]:(a[x.statut]??0)+1}), {}),
       p95Ms: Math.round(durees[Math.ceil(.95 * durees.length)-1]),
+      maximumMs: Math.round(durees.at(-1)), auDelaDe10s: durees.filter(ms => ms > 10_000).length,
       octetsDecodes: lignes.reduce((a,x) => a+x.octets,0) }];
   }));
   console.log(JSON.stringify({ mesure: "palier-scolaire", eleves: eleves.length, etalementMs: etalement, detail }));
@@ -327,6 +328,25 @@ try {
   const pdf = await creerCopie();
   const modele = await modeleDepot(eleves[1], pdf);
   await concurrence(modele, eleves[2], pdf);
+  if (mille) {
+    const navigateur = await chromium.launch();
+    try {
+      const contexte = await navigateur.newContext({ viewport: { width: 390, height: 844 }, isMobile: true });
+      const page = await contexte.newPage();
+      const durees = [];
+      for (const eleve of eleves.slice(0, 20)) {
+        await contexte.addCookies([{ name: "__Host-avecstudy_session", value: eleve.cookie,
+          domain: "127.0.0.1", path: "/", secure: true, httpOnly: true }]);
+        const debut = performance.now();
+        await page.goto(origine + cheminDevoir(eleve), { waitUntil: "commit" });
+        await page.getByText("Lire puis tracer la courbe.", { exact: true }).waitFor({ state: "visible" });
+        durees.push(performance.now()-debut);
+      }
+      durees.sort((a,b) => a-b);
+      console.log(JSON.stringify({ mesure: "consigne-mobile-sans-charge", lectures: durees.length,
+        p95Ms: Math.round(durees[18]), maximumMs: Math.round(durees[19]) }));
+    } finally { await navigateur.close(); }
+  }
   let position = 0;
   let conforme = true;
   for (const n of paliers) {
