@@ -5,7 +5,7 @@ import { PARCOURS_BANQUE } from "../../src/lib/banque-parcours.ts";
 
 test("chaque chapitre de physique-chimie propose dix activités liées et trois difficultés", () => {
   const fiches = RESSOURCES_BANQUE.filter((f) => f.matiere === "Physique-chimie");
-  assert.equal(fiches.length, 10);
+  assert.equal(fiches.length, 11);
   for (const fiche of fiches) {
     const chapitre = PARCOURS_BANQUE.find((p) => p.ressourceId === fiche.id);
     assert.ok(chapitre, fiche.id);

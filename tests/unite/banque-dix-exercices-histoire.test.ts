@@ -5,7 +5,7 @@ import { PARCOURS_BANQUE } from "../../src/lib/banque-parcours.ts";
 
 test("les dix-sept chapitres d'histoire-géographie proposent dix exercices et trois difficultés", () => {
   const fiches = RESSOURCES_BANQUE.filter((f) => f.matiere === "Histoire-géographie");
-  assert.equal(fiches.length, 17);
+  assert.equal(fiches.length, 18);
   const tousLesIds = new Set<string>();
   for (const fiche of fiches) {
     const chapitre = PARCOURS_BANQUE.find((p) => p.ressourceId === fiche.id);

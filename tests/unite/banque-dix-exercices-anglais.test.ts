@@ -4,7 +4,7 @@ import { RESSOURCES_BANQUE } from "../../src/lib/banque-informations.ts";
 import { PARCOURS_BANQUE } from "../../src/lib/banque-parcours.ts";
 
 test("les dix chapitres d'anglais ont dix activités contextualisées et trois difficultés", () => {
-  const fiches = RESSOURCES_BANQUE.filter(f => f.matiere === "Anglais");
+  const fiches = RESSOURCES_BANQUE.filter(f => !f.id.startsWith("atelier-") && f.matiere === "Anglais");
   assert.equal(fiches.length, 10);
   for (const fiche of fiches) {
     const p = PARCOURS_BANQUE.find(c => c.ressourceId === fiche.id);

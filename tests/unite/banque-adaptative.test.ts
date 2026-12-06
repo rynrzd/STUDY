@@ -23,12 +23,15 @@ function empreinteHistorique(exercice: ExerciceBanque): string {
 test("#105 conserve intégralement les 327 fiches, leçons et 1347 exercices de la tête #102",()=>{
  const socle=JSON.parse(readFileSync(new URL("../fixtures/pedagogie-adaptative/socle-1d950ec.json",import.meta.url),"utf8"));
  assert.equal(Object.keys(socle.exercices).length,1347);
- for(const r of RESSOURCES_BANQUE){
+ for(const id of Object.keys(socle.fiches)){
+  const r=RESSOURCES_BANQUE.find(f=>f.id===id);assert.ok(r,id);
   // Erratum déjà livré par #102 : la dissertation est propre à la voie générale.
   if(r.id==="fr-1-dissertation"){assert.equal(r.voie,"generale");assert.equal(h({...r,voie:"toutes"}),socle.fiches[r.id],r.id);}
   else assert.equal(h(r),socle.fiches[r.id],r.id);
  }
- for(const {exercices,...p} of PARCOURS_BANQUE){
+ for(const id of Object.keys(socle.lecons)){
+  const actuel=PARCOURS_BANQUE.find(p=>p.ressourceId===id);assert.ok(actuel,id);
+  const {exercices,...p}=actuel;
   assert.equal(h(p),socle.lecons[p.ressourceId],p.ressourceId);
   for(const e of exercices)if(socle.exercices[e.id])assert.equal(empreinteHistorique(e),socle.exercices[e.id],e.id);
  }
@@ -37,7 +40,7 @@ test("#105 conserve intégralement les 327 fiches, leçons et 1347 exercices de 
 });
 test("dix chapitres SVT complets : trois difficultés, consignes distinctes, références de parties intactes",()=>{
  const ids=new Set(RESSOURCES_BANQUE.filter(r=>r.matiere==="SVT").map(r=>r.id));
- const chapitres=PARCOURS_BANQUE.filter(p=>ids.has(p.ressourceId));assert.equal(chapitres.length,10);
+ const chapitres=PARCOURS_BANQUE.filter(p=>ids.has(p.ressourceId));assert.equal(chapitres.length,11);
  const nouvelles=chapitres.flatMap(p=>p.exercices.filter(e=>e.id.includes("revision-svt")));assert.equal(nouvelles.length,69);
  for(const p of chapitres){
   assert.equal(p.exercices.length,10,p.ressourceId);
@@ -63,7 +66,7 @@ test("recalculs indépendants des activités quantitatives SVT",()=>{
 test("#105 : les 327 chapitres atteignent dix activités propres, trois niveaux et aucun doublon ajouté",()=>{
  const socle=JSON.parse(readFileSync(new URL("../fixtures/pedagogie-adaptative/socle-1d950ec.json",import.meta.url),"utf8"));
  const signatures=new Map<string,string[]>();let ajouts=0;
- assert.equal(PARCOURS_BANQUE.length,327);
+ assert.equal(PARCOURS_BANQUE.length,359);
  for(const p of PARCOURS_BANQUE){
   assert.equal(p.exercices.length,10,p.ressourceId);
   assert.equal(new Set(p.exercices.map(e=>e.enonce)).size,10,p.ressourceId);
@@ -78,7 +81,7 @@ test("#105 : les 327 chapitres atteignent dix activités propres, trois niveaux 
    }
   }
  }
- assert.equal(ajouts,1923);
+ assert.equal(ajouts,1923 + 320);
  for(const [enonce,ids] of signatures)if(ids.some(id=>id.includes("-revision-105-")))assert.equal(ids.length,1,`${ids.join(", ")} : ${enonce}`);
 });
 test("recalculs indépendants : énergie, électronique, mécanique, statistiques et économie",()=>{
@@ -114,9 +117,9 @@ test("recalculs indépendants : énergie, électronique, mécanique, statistique
 test("l’intégration conserve les 327 fiches, leçons et 1689 activités de la tête finale #100",()=>{
  const socle=JSON.parse(readFileSync(new URL("../fixtures/pedagogie-adaptative/socle-c0147b6.json",import.meta.url),"utf8"));
  assert.equal(Object.keys(socle.exercices).length,1689);
- for(const r of RESSOURCES_BANQUE)assert.equal(h(r),socle.fiches[r.id],r.id);
+ for(const [id,hash] of Object.entries(socle.fiches)) {const r=RESSOURCES_BANQUE.find(f=>f.id===id);assert.ok(r,id);assert.equal(h(r),hash,id);}
  const actuels=new Map(PARCOURS_BANQUE.flatMap(p=>p.exercices.map(e=>[e.id,e])));
- for(const parcours of PARCOURS_BANQUE){const {exercices: _exercices,...p}=parcours;assert.equal(h(p),socle.lecons[p.ressourceId],p.ressourceId); }
+ for(const [id,hash] of Object.entries(socle.lecons)){const parcours=PARCOURS_BANQUE.find(p=>p.ressourceId===id);assert.ok(parcours,id);const {exercices: _exercices,...p}=parcours;assert.equal(h(p),hash,id);}
  for(const [id,empreinte] of Object.entries(socle.exercices)){const exercice=actuels.get(id);assert.ok(exercice,id);assert.equal(empreinteHistorique(exercice),empreinte,id);}
 });
 

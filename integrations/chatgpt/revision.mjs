@@ -1,4 +1,4 @@
-import { rechercherChapitres, enonce, idExercice } from './banque.mjs';
+import { ordonnerExercices, rechercherChapitres, enonce, idExercice } from './banque.mjs';
 
 export const difficultes = ['Découvrir', 'Appliquer', 'Approfondir'];
 
@@ -23,10 +23,10 @@ export function exerciceActif(c, e, {exclus=[], ...preferences}={}) {
 }
 
 export function demarrer(banque, { requete, difficulte, format, exclus = [], ...filtres }) {
-  const { resultats: chapitres } = rechercherChapitres(banque, { requete, ...filtres, limite: 20 });
+  const { resultats: chapitres } = rechercherChapitres(banque, { requete, ...filtres, limite: banque.length });
   const vus = new Set(exclus);
   for (const c of chapitres) {
-    const candidat = c.exercices.find(e => (!difficulte || e.niveau === difficulte) && (!format || e.type===format) && !vus.has(idExercice(c,e)));
+    const candidat = ordonnerExercices(c.exercices, requete).find(e => (!difficulte || e.niveau === difficulte) && (!format || e.type===format) && !vus.has(idExercice(c,e)));
     if (!candidat) continue;
     return exerciceActif(c,candidat,{requete,...filtres,exclus:[...vus]});
   }

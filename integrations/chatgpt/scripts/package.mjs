@@ -29,7 +29,7 @@ try{
  if(!banque.length||home._meta?.catalogue_version!==empreinteBanque(banque))throw Error('La banque déployée diffère du build local ou sa version est absente.');
 }finally{await client.close();}
 rmSync(out,{recursive:true,force:true});mkdirSync(out,{recursive:true});
-for(const p of ['plugin.json','skills','assets','api','server.mjs','ui.mjs','ui.generated.html','banque.mjs','banque.generated.json','revision.mjs','compte.mjs','catalogue.json','package-lock.json','vercel.json'])cpSync(new URL(p,root),new URL(p,out),{recursive:true});
+for(const p of ['plugin.json','skills','assets','api','server.mjs','ui.mjs','ui.generated.html','banque.mjs','recherche.generated.mjs','banque.generated.json','revision.mjs','compte.mjs','catalogue.json','package-lock.json','vercel.json'])cpSync(new URL(p,root),new URL(p,out),{recursive:true});
 const pkg=JSON.parse(readFileSync(new URL('package.json',root)));
 pkg.scripts={start:'node server.mjs'};delete pkg.devDependencies;
 writeFileSync(new URL('package.json',out),JSON.stringify(pkg,null,2)+'\n');

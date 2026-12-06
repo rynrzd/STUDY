@@ -5,7 +5,7 @@ import { PARCOURS_BANQUE } from "../../src/lib/banque-parcours.ts";
 import { contexteDeClasse } from "../../src/lib/contexte-classe.ts";
 
 test("les dix chapitres de français proposent dix activités distinctes, liées au cours", () => {
-  const fiches = RESSOURCES_BANQUE.filter(f => f.matiere === "Français");
+  const fiches = RESSOURCES_BANQUE.filter(f => !f.id.startsWith("atelier-") && f.matiere === "Français");
   assert.equal(fiches.length,10);
   for(const fiche of fiches){
     const p=PARCOURS_BANQUE.find(c=>c.ressourceId===fiche.id);
