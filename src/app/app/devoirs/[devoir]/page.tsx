@@ -4,9 +4,10 @@ import { notFound, redirect } from "next/navigation";
 import { RemiseCopie } from "@/components/eleve/RemiseCopie";
 import { CaseFaite } from "@/components/app/CaseFaite";
 import { ApercuDevoirEleve } from "@/components/devoirs/ApercuDevoirEleve";
-import { detailRemise, devoirAvecCours as lireDevoir } from "@/lib/devoirs";
+import { correctionCommune, devoirAvecCours as lireDevoir, maRemise } from "@/lib/devoirs";
 import { instantLisible, jourLisible } from "@/lib/horodatage";
 import { pagePrivee } from "@/lib/metadonnees";
+import { travauxFaits } from "@/lib/parcours-eleve";
 import { jetonAccesDe, sessionCourante } from "@/lib/session-serveur";
 
 export const metadata: Metadata = pagePrivee({
@@ -49,7 +50,7 @@ export default async function PageDevoirEleve({
   if (jeton === null) redirect("/connexion");
 
   const { devoir: identifiant } = await params;
-  const leDevoir = await lireDevoir(jeton, identifiant, personne.profileId);
+  const leDevoir = await lireDevoir(jeton, identifiant);
 
   // « Pas le droit » et « n'existe pas » donnent la même réponse : distinguer
   // les deux apprendrait quels devoirs existent ailleurs.
@@ -57,8 +58,14 @@ export default async function PageDevoirEleve({
     notFound();
   }
 
-  const remise = leDevoir.copie ? await detailRemise(jeton, identifiant, leDevoir.copie.state) : null;
-  const commune = leDevoir.correction;
+  const [remise, commune, faits] = await Promise.all([
+    maRemise(jeton, identifiant),
+    // Rend `null` avant publication : la politique RLS ne descend une
+    // correction commune que publiée. L'élève n'apprend donc même pas qu'une
+    // correction est en cours d'écriture.
+    correctionCommune(jeton, identifiant),
+    travauxFaits(jeton, identifiant),
+  ]);
   const libelle = leDevoir.libelleCours;
 
   const attendUnFichier = leDevoir.mode === "numerique" || leDevoir.mode === "mixte";
@@ -88,7 +95,7 @@ export default async function PageDevoirEleve({
       />
 
       <div className="mt-4 print:hidden">
-        <CaseFaite devoir={identifiant} fait={leDevoir.fait} libelle={leDevoir.titre} />
+        <CaseFaite devoir={identifiant} fait={faits.has(identifiant)} libelle={leDevoir.titre} />
       </div>
 
       <section className="mt-7 rounded-2xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface)] p-5 print:hidden sm:p-6" aria-labelledby="parcours-devoir-banque">
