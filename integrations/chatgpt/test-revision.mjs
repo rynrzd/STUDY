@@ -28,6 +28,7 @@ test('séance réelle, contexte stable, progression et épuisement honnête',()=
     assert.equal(seen.size,c.exercices.length);assert.equal(x.resultats.length,0);
   }
   const a=demarrer(banque,{requete:'trigonométrie',difficulte:'Découvrir'});
+  assert.equal(demarrer(banque,{requete:'trigonométrie'}).contexte.difficulte,'Découvrir');
   const b=poursuivre(banque,{exercice_id:a.contexte.exercice_id,action:'plus_difficile',niveau:'premiere',voie:'generale'});
   assert.equal(b.contexte.chapitre_id,a.contexte.chapitre_id);
   assert.equal(b.contexte.niveau,'premiere');assert.equal(b.contexte.voie,'generale');
@@ -42,6 +43,11 @@ test('transport natif : accueil, exercice direct, indice seul, suite et cours',a
   await client.connect(new StreamableHTTPClientTransport(new URL('http://127.0.0.1:'+server.address().port+'/mcp')));
   const call=async(name,args={})=>(await client.callTool({name,arguments:args})).structuredContent;
   assert.equal((await call('ouvrir_avecstudy')).vue,'accueil');
+  const moteur = await client.callTool({name:'demarrer_revision',arguments:{requete:'MCC',serie:'STI2D',niveau:'premiere',format:'calcul'}});
+  const [exercice] = moteur.structuredContent.resultats;
+  assert.equal(exercice.chapitre_id,'atelier-mcc');
+  assert.equal(exercice.format,'calcul');
+  assert.ok(moteur.content.every(c => !c.text?.includes(exercice.question)));
   const r=await call('demarrer_revision',{requete:'trigonométrie'});
   assert.equal(r.resultats.length,1);
   const indice=await call('aider_exercice',{exercice_id:r.contexte.exercice_id,aide:'indice'});

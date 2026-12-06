@@ -104,3 +104,24 @@ test('MCP : banque éditoriale réelle, cours, liste, évaluation et refus',asyn
   }
   t.diagnostic(`${qcm.length} QCM contrôlés avec une réponse correcte et une réponse incorrecte`);
 });
+
+test('les ateliers des 32 matières sont accessibles avec leurs filtres et leurs dix activités', () => {
+  const ateliers = banque.filter(c => c.id.startsWith('atelier-'));
+  assert.equal(new Set(ateliers.map(c => c.cleMatiere)).size, 32);
+  assert.equal(ateliers.length, 32);
+  const enonces = new Set();
+  for (const c of ateliers) {
+    const r = rechercherChapitres(banque, {requete: c.titre, matiere: c.matiere, niveau: c.niveau});
+    assert.equal(r.resultats[0]?.id, c.id, c.titre);
+    assert.equal(c.exercices.length, 10);
+    for (const e of c.exercices) {
+      assert.ok(!enonces.has(e.enonce), e.enonce);
+      enonces.add(e.enonce);
+    }
+  }
+  for (const requete of ['MCC', 'mcc en technologie en 1ère STI2D', 'force contre électromotrice']) {
+    assert.equal(rechercherChapitres(banque,{requete}).resultats[0]?.id, 'atelier-mcc', requete);
+  }
+  assert.equal(rechercherChapitres(banque,{requete:'trigonometrie',matiere:'maths'}).resultats[0]?.id,'maths-trigonometrie');
+  assert.equal(rechercherChapitres(banque,{requete:'MCC',matiere:'Français'}).total,0);
+});

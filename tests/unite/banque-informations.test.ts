@@ -17,7 +17,7 @@ test("inscription : histoire-géographie + première STI2D ouvre l'histoire tech
   const ressources = ressourcesPour(banque);
   assert.ok(ressources.length >= 3);
   assert.ok(ressources.every((r) => r.matiere === "Histoire-géographie"));
-  assert.ok(ressources.every((r) => r.voie === "technologique" || r.voie === "toutes"));
+  assert.ok(ressources.every((r) => ["technologique", "toutes"].includes(r.voie) || r.voie === "toutes"));
   assert.ok(ressources.every((r) => r.niveau !== "seconde"), "une série technologique identifiée commence en première");
   assert.ok(ressources.every((r) => r.niveau === "premiere"));
   assert.equal(ressources.some((r) => r.titre.includes("Révolution")), true);
@@ -46,7 +46,7 @@ test("parcours complet : histoire déclarée → classe créée → élève insc
   assert.equal(eleveApresInscription[0]?.cle, profApresClasse[0]?.cle);
   const fichesEleve = ressourcesPour(eleveApresInscription[0]!);
   assert.ok(fichesEleve.length >= 9);
-  assert.ok(fichesEleve.every((r) => r.matiere === "Histoire-géographie" && r.voie === "technologique" && r.niveau === "premiere"));
+  assert.ok(fichesEleve.every((r) => r.matiere === "Histoire-géographie" && ["technologique", "toutes"].includes(r.voie) && r.niveau === "premiere"));
   assert.ok(fichesEleve.some((r) => r.id === "geo-tech-1-rotterdam"));
   assert.ok(fichesEleve.some((r) => r.id === "histoire-tech-1-premiere-guerre"));
 
@@ -119,7 +119,7 @@ test("une classe STI2D2 non datée n'est pas prise pour une classe de seconde", 
   const ressources = ressourcesPour(banque);
   assert.ok(ressources.some((r) => r.niveau === "premiere"));
   assert.ok(ressources.some((r) => r.niveau === "terminale"));
-  assert.ok(ressources.every((r) => r.voie === "technologique"));
+  assert.ok(ressources.every((r) => ["technologique", "toutes"].includes(r.voie)));
 });
 
 test("niveau choisi explicitement : STI2D2 devient première, sans ouvrir de matière étrangère", () => {
@@ -169,7 +169,7 @@ test("sans classe renseignée, une banque disciplinaire est visible sans préten
 test("la recherche reste confinée à la discipline et au programme sélectionnés", () => {
   const [banque] = affectationsDeLaBanque(["Histoire-géographie"], [], [{ classe: "Première STI2D", matiere: "Histoire-géographie" }]);
   assert.ok(banque);
-  assert.deepEqual(ressourcesPour(banque, "ROTTERDAM").map((r) => r.id), ["geo-tech-1-rotterdam", "geo-tech-1-production"]);
+  assert.deepEqual(ressourcesPour(banque, "ROTTERDAM").map((r) => r.id), ["geo-tech-1-rotterdam", "geo-tech-1-production", "atelier-cartographie"]);
   assert.deepEqual(ressourcesPour(banque, "PWM"), []);
   assert.equal(ressourcesPour(banque, "hinterland port")[0]?.id, "geo-tech-1-rotterdam");
 });

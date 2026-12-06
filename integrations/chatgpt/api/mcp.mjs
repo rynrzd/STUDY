@@ -6,7 +6,7 @@ import catalogue from '../catalogue.json' with { type: 'json' };
 import { accueil, demarrer, exerciceActif, poursuivre } from '../revision.mjs';
 import { uri, html } from '../ui.mjs';
 import { configCompte, bearer, authChallenge, security, appelerCompte } from '../compte.mjs';
-import { lireBanque, empreinteBanque, rechercherChapitres, idExercice, fiche, enonce, cours } from '../banque.mjs';
+import { ordonnerExercices, lireBanque, empreinteBanque, rechercherChapitres, idExercice, fiche, enonce, cours } from '../banque.mjs';
 const banque = lireBanque();
 const catalogueVersion = empreinteBanque(banque);
 const chapitresParId = new Map(banque.map(c=>[c.id,c]));
@@ -17,12 +17,10 @@ const normaliser = (s) => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, ''
 const valeur = (s) => normaliser(s).split(' ').filter(Boolean);
 const inclus = (texte, mot) => (' '+texte+' ').includes(' '+mot+' ');
 function sortie(donnees) {
-  const exercice=donnees.vue==='exercice'?donnees.resultats?.[0]:undefined;
-  const texte=exercice?[
-    `**${exercice.titre}**`, [exercice.matiere,exercice.difficulte].filter(Boolean).join(' · '),
-    exercice.contexte, exercice.extrait, exercice.question,
-    exercice.choix?.map((choix,i)=>`${i+1}. ${choix}`).join('\n'),
-  ].filter(Boolean).join('\n\n'):JSON.stringify(donnees);
+  const exercices = donnees.catalogue !== 'demonstration' && donnees.resultats?.some(r => r.question);
+  const texte = exercices
+    ? 'Les énoncés figurent dans structuredContent.resultats. Présenter chaque exercice demandé une seule fois dans le fil.'
+    : JSON.stringify(donnees);
   return {structuredContent:{...donnees,connexion_disponible:!!configCompte()},content:[{type:'text',text:texte}]};
 }
 const avecCarte = (resultat) => ({...resultat,
@@ -65,8 +63,8 @@ function rechercher(requete,limite,filtres={}) {
   if(!banque.length) return rechercherDemo(requete,limite);
   const {curseur=0,difficulte,...criteres}=filtres;
   const r=rechercherChapitres(banque,{requete,...criteres,limite:banque.length});
-  const groupes=r.resultats.map(chapitre=>({chapitre,exercices:difficulte
-    ? chapitre.exercices.filter(e=>e.niveau===difficulte) : chapitre.exercices}));
+  const groupes=r.resultats.map(chapitre=>({chapitre,exercices:ordonnerExercices(difficulte
+    ? chapitre.exercices.filter(e=>e.niveau===difficulte) : chapitre.exercices, requete, chapitre)}));
   const total=groupes.reduce((n,g)=>n+g.exercices.length,0);
   const profondeur=groupes.reduce((n,g)=>Math.max(n,g.exercices.length),0);
   const resultats=[];
