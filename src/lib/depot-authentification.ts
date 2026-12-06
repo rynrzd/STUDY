@@ -152,14 +152,19 @@ export class DepotSupabase implements DepotAuthentification {
   }
 
   async lireSession(empreinte: Buffer): Promise<LigneSession | null> {
+    const debut = performance.now();
     const delai = AbortSignal.timeout(6_000);
     const { data, error } = await this.client().rpc("auth_lire_session_v2", {
       p_empreinte: enHexa(empreinte),
     }).abortSignal(delai);
 
+    if (process.env.STUDY_MESURES_SESSION === "1" && process.env.APP_ENV === "recette") {
+      console.info(JSON.stringify({ mesure: "lecture-session", ms: Math.round(performance.now() - debut),
+        code: error === null ? "OK" : delai.aborted ? "DELAI_DEPASSE" : error.code || "INDISPONIBLE" }));
+    }
     if (error !== null) {
       journaliser("lecture_session", delai.aborted ? "DELAI_DEPASSE" : error.code);
-      return null;
+      throw new Error("Vérification de session temporairement indisponible.");
     }
 
     const ligne = Array.isArray(data) ? data[0] : null;
