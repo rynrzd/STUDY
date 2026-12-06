@@ -79,7 +79,7 @@ export function VueAgenda({ debut, fin, evenements, cibles }: { debut: Date; fin
               return (
                 <section key={iso(j)} className="panneau min-h-[96px] p-3 md:min-h-[260px] md:p-3" aria-label={dateLisible(j.toISOString(), { weekday: "long", day: "numeric", month: "long" })}>
                   <h2 className="mb-3 flex items-center gap-2 text-[0.8125rem] font-semibold text-[color:var(--color-encre-faible)]">
-                    <span className={`grid h-8 w-8 place-items-center rounded-full text-[0.875rem] font-extrabold ${aujourdhui ? "bg-[color:var(--color-accent)] text-white" : "text-[color:var(--color-encre)]"}`}>
+                    <span className={`grid h-8 w-8 place-items-center rounded-full text-[0.875rem] font-extrabold ${aujourdhui ? "bg-[color:var(--color-accent)] text-[color:var(--color-sur-accent)]" : "text-[color:var(--color-encre)]"}`}>
                       {dateLisible(j.toISOString(), { day: "numeric" })}
                     </span>
                     {dateLisible(j.toISOString(), { weekday: "long" })}

@@ -45,6 +45,10 @@ async function devoirOuvert(db, options = {}) {
       ACTEURS.profMartin,
     ],
   );
+  await db.query(
+    "insert into study.assignment_recipients (organization_id, assignment_id, profile_id) values ($1, $2, $3)",
+    [ACTEURS.lyceeA, rows[0].id, ACTEURS.eleveA1Rayan],
+  );
   return rows[0].id;
 }
 

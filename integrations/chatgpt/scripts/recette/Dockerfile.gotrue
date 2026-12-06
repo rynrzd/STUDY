@@ -1,0 +1,3 @@
+FROM public.ecr.aws/supabase/gotrue:v2.199.0
+LABEL fr.avecstudy.recette="103" fr.avecstudy.adaptation="wget-loopback-health-only"
+COPY --chmod=0755 wget-loopback /usr/local/bin/wget

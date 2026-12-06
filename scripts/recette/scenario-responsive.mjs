@@ -17,6 +17,44 @@
 // =============================================================================
 
 import { connecter, contexteDe, verifierEcran } from "./navigateur.mjs";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+
+const ROUTES_CAPTUREES = new Set(["/professeur", "/professeur/classes", "/studio", "/app", "/app/devoirs"]);
+const LARGEURS_CAPTUREES = new Set([320, 390, 1280]);
+
+/** Captures du terrain synthétique seulement ; aucun cookie ou état de stockage exporté. */
+async function capturer(page, { base, espace, chemin, largeur, captures }) {
+  if (!ROUTES_CAPTUREES.has(chemin) || !LARGEURS_CAPTUREES.has(largeur)) return;
+  const origine = new URL(base);
+  if (process.env.APP_ENV !== "recette" || process.env.STUDY_ENV_ISOLE !== "1" ||
+      origine.protocol !== "http:" || !["127.0.0.1", "localhost", "[::1]"].includes(origine.hostname)) {
+    throw new Error("Captures connectées refusées hors de la recette locale isolée.");
+  }
+  const execution = /^\d+$/u.test(process.env.GITHUB_RUN_ID ?? "") ? process.env.GITHUB_RUN_ID : "local";
+  const dossier = new URL(`../../docs/recette-finale/preuves/reprise-connectee/${execution}/`, import.meta.url);
+  await mkdir(dossier, { recursive: true });
+  const image = `${espace}-${chemin.slice(1).replaceAll("/", "-")}-${largeur}.png`;
+  const masque = page.locator([
+    "input", "textarea", "select", "code", "pre", ".font-mono", "canvas",
+    'img[src*="qr"]', 'img[alt*="QR" i]', 'svg[aria-label*="QR" i]',
+    '[data-testid*="secret"]', '[data-testid*="invitation"]', '[data-testid*="code"]',
+    '[data-secret]', '[data-code]', 'a[href*="jeton="]', 'a[href*="token="]', 'a[href*="code="]',
+  ].join(","));
+  await page.screenshot({ path: fileURLToPath(new URL(image, dossier)), fullPage: true, mask: [masque], maskColor: "#29282e" });
+  captures.push({ chemin, espace, largeur, image, horodatage: new Date().toISOString() });
+  let tetePR = null;
+  if (process.env.GITHUB_EVENT_PATH) {
+    const evenement = JSON.parse(await readFile(process.env.GITHUB_EVENT_PATH, "utf8"));
+    tetePR = evenement.pull_request?.head?.sha ?? null;
+  }
+  await writeFile(new URL("captures.json", dossier), JSON.stringify({
+    execution, shaTeste: process.env.GITHUB_SHA ?? null, tetePR,
+    environnement: "recette locale ; comptes exclusivement synthétiques",
+    masquage: "Champs, codes, identifiants monospace, QR, invitations et liens à jeton masqués à la capture seulement.",
+    captures,
+  }, null, 2));
+}
 
 /** Les largeurs du cahier, des plus petits téléphones aux postes de bureau. */
 const TAILLES = [
@@ -198,6 +236,7 @@ async function ouvrir(page, base, chemin, marqueur) {
 
 export async function scenarioResponsive({ navigateur, base, terrain, verifier }) {
   console.log("\n§8. Responsive connecte et accessibilite");
+  const captures = [];
 
   // Les cibles conformes a la norme mais en dessous des 44 px visés : on les
   // nomme a la fin, sans faire echouer la recette.
@@ -232,7 +271,8 @@ export async function scenarioResponsive({ navigateur, base, terrain, verifier }
       pages: [
         ["/professeur", "main"],
         ["/professeur/classes", "main"],
-        ["/professeur/devoirs", '[data-testid="devoir-formulaire"]'],
+        ["/professeur/devoirs", '[data-testid="devoirs-priorites"]'],
+        ["/professeur/devoirs/nouveau", '[data-testid="devoir-formulaire"]'],
         ["/studio", '[data-testid="chapitre-nouveau"]'],
       ],
     },
@@ -244,10 +284,10 @@ export async function scenarioResponsive({ navigateur, base, terrain, verifier }
         motDePasse: terrain.comptes.eleveA.motDePasse ?? terrain.comptes.eleveA.motDePasseTemporaire,
       },
       pages: [
-        ["/eleve", "main"],
-        ["/eleve/cours", "main"],
-        ["/eleve/devoirs", "main"],
-        ["/eleve/entraide", "main"],
+        ["/app", "main"],
+        ["/app/cours", "main"],
+        ["/app/devoirs", "main"],
+        ["/app/entraide", "main"],
         ["/parametres", "main"],
       ],
     },
@@ -273,6 +313,7 @@ export async function scenarioResponsive({ navigateur, base, terrain, verifier }
           }
 
           const mesure = await mesurer(page);
+          await capturer(page, { base, espace: espace.cle, chemin, largeur, captures });
 
           if (mesure.scrollWidth > mesure.innerWidth + 1) {
             fautes.push(`${largeur}px deborde (${mesure.debordant ?? "?"})`);

@@ -26,6 +26,7 @@ import {
   soumettre,
   verifierEcran,
 } from "./navigateur.mjs";
+import { ouvrirAjoutBloc } from "./parcours-actuels.mjs";
 
 /** Les cinq types, avec ce qu'il faut saisir et ce qu'on doit relire. */
 function blocsAttendus(marque) {
@@ -64,7 +65,7 @@ export async function scenarioStudio({ navigateur, base, terrain, sql, verifier,
 
     /* --- Chapitre ---------------------------------------------------------- */
 
-    await exigerPage(page, base, "/studio", {
+    await exigerPage(page, base, `/studio?cours=${terrain.cours.cible}`, {
       attendu: "/studio",
       marqueur: '[data-testid="chapitre-nouveau"]',
     });
@@ -82,24 +83,15 @@ export async function scenarioStudio({ navigateur, base, terrain, sql, verifier,
 
     /* --- Séance ------------------------------------------------------------ */
 
-    // « Ajouter une leçon » ouvre d'abord le choix du mode (TEACH-03).
-
-    const menuLecon = page.locator('[data-testid="ajouter-lecon"]').first();
-
-    if ((await menuLecon.count()) > 0) await menuLecon.click();
-
-    const ouvrir = page.locator('[data-testid="ouvrir-nouvelle-seance"]').first();
-    if ((await ouvrir.count()) > 0) await ouvrir.click();
-
-    await page.fill('[data-testid="seance-titre"]', `Seance ${marque}`);
-    const reponseCreation = await Promise.all([
-      page.waitForResponse((r) => r.request().method() === "POST" && r.url().startsWith(base)),
-      page.click('[data-testid="seance-valider"]'),
-    ]);
+    // Le formulaire principal est distinct des raccourcis de chaque chapitre.
+    await page.locator('#creer-une-seance [data-testid="ouvrir-nouvelle-seance"]').click();
+    await page.fill('#creer-une-seance [data-testid="seance-titre"]', `Seance ${marque}`);
+    await page.selectOption('#creer-une-seance [data-testid="seance-chapitre"]', chapitres[0].id);
+    const reponseCreation = await soumettre(page, '#creer-une-seance [data-testid="seance-valider"]');
     verifier(
-      reponseCreation[0].status() < 400,
+      reponseCreation.status() < 400,
       "la creation de seance repond sans erreur reseau",
-      `HTTP ${reponseCreation[0].status()}`,
+      `HTTP ${reponseCreation.status()}`,
     );
 
     await page.waitForLoadState("networkidle");
@@ -114,6 +106,7 @@ export async function scenarioStudio({ navigateur, base, terrain, sql, verifier,
       return;
     }
     const seance = seances[0];
+    verifier(seance.chapter_id === chapitres[0].id, "la leçon rejoint le chapitre explicitement choisi");
     verifier(seance.state !== "publiee", "une seance nait en brouillon", seance.state);
 
     await exigerPage(page, base, `/studio/${seance.id}`, {
@@ -124,17 +117,14 @@ export async function scenarioStudio({ navigateur, base, terrain, sql, verifier,
     /* --- Les cinq types de blocs ------------------------------------------- */
 
     for (const bloc of blocsAttendus(marque)) {
-      await page.click(`[data-testid="ajouter-${bloc.type}"]`);
+      await ouvrirAjoutBloc(page, bloc.type);
       await page.waitForSelector('[data-testid="bloc-nouveau"]');
 
       for (const [champ, valeur] of Object.entries(bloc.saisie)) {
         await page.fill(`[data-testid="${champ}"]`, valeur);
       }
 
-      const [reponse] = await Promise.all([
-        page.waitForResponse((r) => r.request().method() === "POST" && r.url().startsWith(base)),
-        soumettre(page, '[data-testid="bloc-ajouter"]'),
-      ]);
+      const reponse = await soumettre(page, '[data-testid="bloc-ajouter"]');
 
       verifier(
         reponse.status() < 400,
@@ -147,7 +137,7 @@ export async function scenarioStudio({ navigateur, base, terrain, sql, verifier,
     }
 
     // Le document : un vrai fichier, déposé depuis le disque.
-    await page.click('[data-testid="ajouter-document"]');
+    await ouvrirAjoutBloc(page, "document");
     await page.waitForSelector('[data-testid="champ-fichier"]');
     await page.setInputFiles('[data-testid="champ-fichier"]', {
       name: `fiche-${marque}.pdf`,
@@ -333,14 +323,17 @@ export async function scenarioStudio({ navigateur, base, terrain, sql, verifier,
       });
       terrain.comptes.eleveA.motDePasse = sessionEleve.motDePasse;
 
-      await exigerPage(vueEleve.page, base, "/eleve/cours", { attendu: "/eleve/cours" });
+      await exigerPage(vueEleve.page, base, "/app/cours", { attendu: "/app/cours" });
+      await exigerPage(vueEleve.page, base, `/app/cours/${terrain.cours.cible}`, {
+        attendu: `/app/cours/${terrain.cours.cible}`,
+      });
       texteEleve = await vueEleve.page.evaluate(() => document.body.innerText);
       verifier(texteEleve.includes(`Seance ${marque}`), "l eleve voit la seance publiee");
 
       // On ouvre la seance par son adresse : le rendu eleve doit etre
       // atteignable directement, et cela evite de dependre d un libelle de lien.
-      await exigerPage(vueEleve.page, base, `/eleve/cours/${seance.id}`, {
-        attendu: `/eleve/cours/${seance.id}`,
+      await exigerPage(vueEleve.page, base, `/app/seances/${seance.id}`, {
+        attendu: `/app/seances/${seance.id}`,
       });
       {
         const rendu = await vueEleve.page.evaluate(() => document.body.innerText);
@@ -378,7 +371,10 @@ export async function scenarioStudio({ navigateur, base, terrain, sql, verifier,
       });
       terrain.comptes.eleveTemoin.motDePasse = sessionTemoin.motDePasse;
 
-      await exigerPage(vueTemoin.page, base, "/eleve/cours", { attendu: "/eleve/cours" });
+      await exigerPage(vueTemoin.page, base, "/app/cours", { attendu: "/app/cours" });
+      await exigerPage(vueTemoin.page, base, `/app/cours/${terrain.cours.temoin}`, {
+        attendu: `/app/cours/${terrain.cours.temoin}`,
+      });
       const vu = await vueTemoin.page.evaluate(() => document.body.innerText);
       verifier(!vu.includes(marque), "l eleve d une autre classe ne voit rien de cette seance");
     } finally {

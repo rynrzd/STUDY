@@ -1,0 +1,42 @@
+✖ recette : refuser autre port partageant le même préfixe (3.7459ms)
+✖ recette : refuser autre domaine partageant le même préfixe (0.6087ms)
+✔ recette : refuser protocole différent (1.0566ms)
+✔ recette : accepter exactement la même origine avec un autre chemin (0.4545ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 2
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2946.5349
+
+✖ failing tests:
+
+test at tests\unite\recette-origine.test.mjs:15:3
+✖ recette : refuser autre port partageant le même préfixe (3.7459ms)
+  AssertionError [ERR_ASSERTION]: The "string" argument must be of type string. Received type object (null)
+      at TestContext.<anonymous> (file:///C:/Users/RAYAN/Documents/Codex/2026-12-03/reprends-et-termine-int-gralement-la/study/tests/unite/recette-origine.test.mjs:16:12)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: /origine inattendue/u,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests\unite\recette-origine.test.mjs:15:3
+✖ recette : refuser autre domaine partageant le même préfixe (0.6087ms)
+  AssertionError [ERR_ASSERTION]: The "string" argument must be of type string. Received type object (null)
+      at TestContext.<anonymous> (file:///C:/Users/RAYAN/Documents/Codex/2026-12-03/reprends-et-termine-int-gralement-la/study/tests/unite/recette-origine.test.mjs:16:12)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: /origine inattendue/u,
+    operator: 'match',
+    diff: 'simple'
+  }

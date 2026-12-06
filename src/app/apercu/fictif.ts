@@ -17,6 +17,7 @@ export const CONTEXTE_FICTIF: ContexteApp = {
     roles: ["eleve"],
     portee: "etablissement",
     niveauAssurance: "aal1",
+    mfaObligatoire: false,
     activationRequise: false,
     appareil: "partage",
     empreinte: Buffer.alloc(32),

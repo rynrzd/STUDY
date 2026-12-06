@@ -29,12 +29,13 @@ interface LigneEspace {
 }
 
 /** Les cours auxquels l'élève assiste. */
-export async function coursDeLEleve(jeton: string): Promise<CoursEleve[]> {
-  const { data, error } = await clientUtilisateur(jeton)
+export async function coursDeLEleve(jeton: string, coursId?: string): Promise<CoursEleve[]> {
+  const requete = clientUtilisateur(jeton)
     .from("teaching_spaces")
     .select("id, subjects(label), classes(label), teaching_groups(label)")
     .is("archived_at", null)
     .limit(60);
+  const { data, error } = await (coursId ? requete.eq("id", coursId) : requete);
 
   if (error !== null) return [];
 

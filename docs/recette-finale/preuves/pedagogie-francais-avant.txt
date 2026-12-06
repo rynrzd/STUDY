@@ -1,0 +1,53 @@
+✖ les dix chapitres de français proposent dix activités distinctes, liées au cours (5.6126ms)
+✖ la préparation spécifique de dissertation n'est pas attribuée à l'épreuve technologique (1.9512ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1673.9044
+
+✖ failing tests:
+
+test at tests\unite\banque-dix-exercices-francais.test.ts:7:1
+✖ les dix chapitres de français proposent dix activités distinctes, liées au cours (5.6126ms)
+  AssertionError [ERR_ASSERTION]: francais-1-argumenter : 3/10
+      at TestContext.<anonymous> (file:///C:/Users/RAYAN/Documents/Codex/2026-12-02/reprends-int-gralement-la-mission-github/STUDY-102/tests/unite/banque-dix-exercices-francais.test.ts:13:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.start (node:internal/test_runner/test:1096:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\unite\banque-dix-exercices-francais.test.ts:27:1
+✖ la préparation spécifique de dissertation n'est pas attribuée à l'épreuve technologique (1.9512ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'toutes'
+  - 'generale'
+  
+      at TestContext.<anonymous> (file:///C:/Users/RAYAN/Documents/Codex/2026-12-02/reprends-int-gralement-la-mission-github/STUDY-102/tests/unite/banque-dix-exercices-francais.test.ts:29:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'toutes',
+    expected: 'generale',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

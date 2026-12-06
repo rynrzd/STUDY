@@ -22,6 +22,7 @@ import { jetonAccesDe, sessionCourante } from "@/lib/session-serveur";
 import { chapitresDuCours, coursDuProfesseur } from "@/lib/studio";
 import { clientUtilisateur } from "@/lib/supabase-serveur";
 import { trouverChapitreDeBanque } from "@/lib/banque-devoir";
+import { coursAvecNiveauxDeBanque } from "@/lib/niveaux-banque-serveur";
 import { nomNormalise } from "@/lib/projet-professeur";
 
 import { type EtatDevoirAction } from "./etats";
@@ -116,9 +117,9 @@ async function sauvegarderSaisiePrivee(
   const organisation = session.personne.organizationId;
   if (!organisation) return null;
 
-  const banqueId = trouverChapitreDeBanque({
-    id: coursAutorise.id, matiere: coursAutorise.matiere, classe: coursAutorise.classe ?? coursAutorise.groupe,
-  }, { titre: saisie.titre, consigne: saisie.consigne, chapitre: saisie.chapitre });
+  const contexteCours = { id: coursAutorise.id, matiere: coursAutorise.matiere, classe: coursAutorise.classe ?? coursAutorise.groupe };
+  const [coursBanque] = await coursAvecNiveauxDeBanque(session.jeton, [contexteCours]);
+  const banqueId = trouverChapitreDeBanque(coursBanque ?? contexteCours, { titre: saisie.titre, consigne: saisie.consigne, chapitre: saisie.chapitre });
   const chapitrePrive = (await chapitresDuCours(session.jeton, coursAutorise.id))
     .find((chapitre) => nomNormalise(chapitre.label) === nomNormalise(saisie.chapitre) && saisie.chapitre !== "");
   const instructions = {
@@ -263,9 +264,9 @@ export async function modifierUnDevoir(
   const [leDevoir, cours] = await Promise.all([lireDevoir(session.jeton, analyse.data.devoir), coursDuProfesseur(session.jeton)]);
   const coursAutorise = cours.find((c) => c.id === leDevoir?.cours);
   if (!leDevoir || !coursAutorise) return REFUS;
-  const banqueId = trouverChapitreDeBanque({
-    id: coursAutorise.id, matiere: coursAutorise.matiere, classe: coursAutorise.classe ?? coursAutorise.groupe,
-  }, { titre: analyse.data.titre, consigne: analyse.data.consigne, chapitre: analyse.data.chapitre });
+  const contexteCours = { id: coursAutorise.id, matiere: coursAutorise.matiere, classe: coursAutorise.classe ?? coursAutorise.groupe };
+  const [coursBanque] = await coursAvecNiveauxDeBanque(session.jeton, [contexteCours]);
+  const banqueId = trouverChapitreDeBanque(coursBanque ?? contexteCours, { titre: analyse.data.titre, consigne: analyse.data.consigne, chapitre: analyse.data.chapitre });
   const chapitrePrive = (await chapitresDuCours(session.jeton, coursAutorise.id))
     .find((chapitre) => nomNormalise(chapitre.label) === nomNormalise(analyse.data.chapitre) && analyse.data.chapitre !== "");
 

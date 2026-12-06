@@ -40,7 +40,7 @@ export function ChoixCours({ cours, choisi, favoris = [] }: { cours: readonly Co
   const filtres = cours.length > 6;
 
   return (
-    <div className="mb-6">
+    <div className="mb-6 min-w-0">
       {filtres ? (
         <div className="mb-3 grid gap-2 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]" role="search" aria-label="Chercher un cours">
           <label className="sr-only" htmlFor="cours-q">
@@ -67,9 +67,9 @@ export function ChoixCours({ cours, choisi, favoris = [] }: { cours: readonly Co
           </select>
         </div>
       ) : null}
-      <nav aria-label="Choisir un cours" className="flex flex-wrap gap-2">
+      <nav aria-label="Choisir un cours" className="flex min-w-0 flex-wrap gap-2">
         {visibles.map((autre) => (
-          <Link key={autre.id} href={`/studio?cours=${autre.id}`} aria-current={autre.id === choisi ? "page" : undefined} className="pilule">
+          <Link key={autre.id} href={`/studio?cours=${autre.id}`} aria-current={autre.id === choisi ? "page" : undefined} className="pilule min-h-11 min-w-0 max-w-full whitespace-normal break-words py-2 leading-5">
             {favoris.includes(autre.id) ? <Star size={13} strokeWidth={2} aria-label="Favori" className="mr-1 inline fill-current" /> : null}
             {autre.libelle}
           </Link>
@@ -87,8 +87,7 @@ function Favori({ cours, favori }: { cours: string; favori: boolean }) {
     <form action={action} className="mt-2">
       <input type="hidden" name="cours" value={cours} />
       <input type="hidden" name="favori" value={favori ? "oui" : "non"} />
-      <button type="submit" className="inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold text-[color:var(--color-accent)]">
-        <Star size={14} strokeWidth={1.75} aria-hidden="true" className={favori ? "fill-current" : ""} /> {favori ? "Retirer ce cours des favoris" : "Mettre ce cours en favori"}
+      <button type="submit" className="inline-flex min-h-11 items-center gap-1.5 text-left text-[0.8125rem] font-semibold text-[color:var(--color-accent)]">        <Star size={14} strokeWidth={1.75} aria-hidden="true" className={favori ? "fill-current" : ""} /> {favori ? "Retirer ce cours des favoris" : "Mettre ce cours en favori"}
       </button>
     </form>
   );

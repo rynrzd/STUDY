@@ -18,7 +18,7 @@ export function Progression({ matieres }: { matieres: readonly MatiereSuivie[] |
         Où j&apos;en suis
       </h2>
       <p className="meta m-0 mb-3 mt-1">
-        Une notion est « consolidée » après trois réussites sans aide, sur deux jours et deux exercices différents. Ce sont des repères pour toi : personne d&apos;autre ne les voit.
+        Une notion est « consolidée » après trois réussites sans aide, sur deux jours et deux exercices différents. Les détails de tes réponses restent privés ; ton professeur peut voir des mesures agrégées de la classe.
       </p>
       {matieres === null ? (
         <p role="alert" className="m-0 text-[color:var(--color-erreur)]">
@@ -54,14 +54,15 @@ export function Progression({ matieres }: { matieres: readonly MatiereSuivie[] |
                     <span className="min-w-0">
                       <span className="block font-semibold">{n.notion}</span>
                       <span className="meta block">
-                      {n.tentativesRecentes > 0 ? `${n.reussitesRecentes} réussite${n.reussitesRecentes > 1 ? "s" : ""} sans aide sur ${n.tentativesRecentes}` : "Pas encore essayée"}
-                      {n.statut !== "consolide"
-                        ? !n.rappelsActifs
+                      {n.tentativesRecentes > 0 ? `${n.reussitesRecentes} réussite${n.reussitesRecentes > 1 ? "s" : ""} sans aide sur ${n.tentativesRecentes} réponses évaluées récentes` : "Aucune réponse évaluée récente"}
+                      {n.nonEvaluees ? ` · ${n.nonEvaluees} réponse${n.nonEvaluees > 1 ? "s" : ""} rédigée${n.nonEvaluees > 1 ? "s" : ""} non évaluée${n.nonEvaluees > 1 ? "s" : ""} récente${n.nonEvaluees > 1 ? "s" : ""} (8 dernières au plus)` : ""}
+                      {!n.rappelsActifs
                           ? " · rappels coupés"
                           : n.prochaineRevision
                             ? ` · à revoir le ${dateLisible(`${n.prochaineRevision}T12:00:00Z`, { day: "numeric", month: "short" })}`
                             : ""
-                        : ""}
+                        }
+                      {n.incertitude ? <span className="block">{n.incertitude}</span> : null}
                       </span>
                     </span>
                     <Etiquette ton={TON[n.statut]}>{n.libelleStatut}</Etiquette>

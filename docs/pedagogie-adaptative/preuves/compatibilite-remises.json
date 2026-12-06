@@ -1,0 +1,75 @@
+{
+  "date": "2026-12-04T08:21:05.928Z",
+  "phase": "correction professeur",
+  "erreur": null,
+  "preuves": [
+    {
+      "controle": "création libre hors catalogue : brouillon réel, aucune recherche obligatoire",
+      "reussi": true
+    },
+    {
+      "controle": "brouillon inaccessible à l’élève",
+      "reussi": true
+    },
+    {
+      "controle": "publication explicite visible dans la classe",
+      "reussi": true
+    },
+    {
+      "controle": "publication invisible à l’autre classe",
+      "reussi": true
+    },
+    {
+      "controle": "remise officielle : une version avec fichier, à l’heure, écrite en base",
+      "reussi": true
+    },
+    {
+      "controle": "accusé affiché après enregistrement avec référence",
+      "reussi": true
+    },
+    {
+      "controle": "rechargement : l’auteur retrouve et télécharge les octets PDF de sa copie",
+      "reussi": true
+    },
+    {
+      "controle": "un camarade de la même classe ne reçoit ni copie ni nom de fichier",
+      "reussi": true
+    },
+    {
+      "controle": "une autre classe ne reçoit ni copie ni nom de fichier",
+      "reussi": true
+    },
+    {
+      "controle": "preuve durable : date en heure de Paris",
+      "reussi": true
+    },
+    {
+      "controle": "le professeur autorisé ouvre réellement les octets de la copie",
+      "reussi": true
+    },
+    {
+      "controle": "la correction publiée est reçue par son destinataire",
+      "reussi": true
+    },
+    {
+      "controle": "un camarade ne reçoit pas la correction individuelle",
+      "reussi": true
+    },
+    {
+      "controle": "retrait de publication : correction à nouveau masquée",
+      "reussi": true
+    },
+    {
+      "controle": "les remises officielles ne créent aucune tentative adaptative",
+      "reussi": true
+    },
+    {
+      "controle": "fichiers synthétiques retirés du stockage, absence vérifiée",
+      "reussi": true
+    },
+    {
+      "controle": "nettoyage des seuls comptes synthétiques et vérification en base",
+      "reussi": true
+    }
+  ]
+}

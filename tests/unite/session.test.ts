@@ -131,3 +131,10 @@ test("la reauthentification recente a une fenetre stricte", () => {
     `au-dela de ${FENETRE_REAUTH_MINUTES} minutes : refus`,
   );
 });
+
+test("une échéance illisible ferme la session", () => {
+  const future = new Date(Date.now() + 60_000);
+  for (const [idleExpiresAt, absoluteExpiresAt] of [[new Date(NaN), future], [future, new Date(NaN)]] as const) {
+    assert.equal(sessionUtilisable({ revokedAt: null, idleExpiresAt, absoluteExpiresAt }), false);
+  }
+});

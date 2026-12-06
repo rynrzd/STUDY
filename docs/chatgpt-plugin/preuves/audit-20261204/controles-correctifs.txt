@@ -1,0 +1,27 @@
+OK role OAuth sans accès direct aux tables scolaires
+OK trois comptes fictifs Auth et sessions site réelles
+OK consentement refusé sans jeton
+OK OAuth PKCE S256, consentement navigateur, mauvais verifier et rejeu du code refusés
+OK profil élève et droit de synchronisation
+OK profil professeur en lecture seule
+OK invité réel sans OAuth et sans stockage
+OK validation MCP réellement synchronisée, concurrence idempotente
+OK une seule tentative éditoriale réelle en base
+OK tentative MCP retrouvée dans l’interface AvecStudy
+OK historique éditorial invisible à l’autre élève
+OK portée lecture ne permet pas de synchroniser
+OK professeur ne peut pas enregistrer au nom d’un élève
+OK retrait explicite du professeur limité à sa session
+OK brouillon du professeur absent des révisions de l’élève
+OK exercice scolaire publié accessible à sa classe
+OK aucune fuite dans les révisions d’une autre classe
+OK écriture directe interclasse refusée
+OK tentative scolaire synchronisée via RPC réelle
+OK rejeu scolaire sans doublon
+OK une seule tentative scolaire retrouvée en base
+OK tentative MCP intégrée à la progression scolaire standard
+OK jeton OAuth expiré refusé, autre jeton de la session encore valide
+OK session AvecStudy inactive expirée, jeton OAuth encore valide refusé
+OK suspension relue immédiatement
+OK révocation du site invalide OAuth
+OK invité toujours utilisable après révocation

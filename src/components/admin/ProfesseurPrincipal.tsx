@@ -44,8 +44,7 @@ export function ProfesseurPrincipal({
           </span>
         </span>
         {!ouvert ? (
-          <button type="button" className="shrink-0 text-[0.8125rem] font-semibold text-[color:var(--color-accent)]" onClick={() => setOuvert(true)} aria-label={`Changer le professeur principal de ${libelleClasse}`}>
-            {actuel ? "Changer" : "Désigner"}
+          <button type="button" className="min-h-11 shrink-0 text-[0.8125rem] font-semibold text-[color:var(--color-accent)]" onClick={() => setOuvert(true)} aria-label={`Changer le professeur principal de ${libelleClasse}`}>            {actuel ? "Changer" : "Désigner"}
           </button>
         ) : null}
       </div>

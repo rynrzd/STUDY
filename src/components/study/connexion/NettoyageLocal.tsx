@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 
 /**
  * Données locales de Study dans le navigateur : brouillons (`study-note-*`,
@@ -10,6 +10,19 @@ import { useEffect, useState } from "react";
  */
 const PREFIXE = "study-";
 const CLE_PROPRIETAIRE = "study-proprietaire";
+
+const ProprietaireLocal = createContext<string | null>(null);
+export function useProprietaireLocal() {
+  return useContext(ProprietaireLocal);
+}
+
+export function lireProprietaireLocal(): string | null {
+  try {
+    return window.localStorage.getItem(CLE_PROPRIETAIRE);
+  } catch {
+    return null;
+  }
+}
 
 function viderStockage(garder: readonly string[] = []) {
   for (const zone of [window.localStorage, window.sessionStorage]) {
@@ -41,12 +54,6 @@ export function NettoyageApresDeconnexion() {
         .then((cles) => Promise.all(cles.filter((c) => c.startsWith(PREFIXE)).map((c) => caches.delete(c))))
         .catch(() => undefined);
     }
-    if ("serviceWorker" in navigator) {
-      void navigator.serviceWorker
-        .getRegistrations()
-        .then((r) => Promise.all(r.map((x) => x.unregister())))
-        .catch(() => undefined);
-    }
   }, []);
   return null;
 }
@@ -62,7 +69,7 @@ export function NettoyageApresDeconnexion() {
  * ne le lisent (initialiseur d'état, exécuté au premier rendu, avant les
  * enfants).
  */
-export function GardienBrouillons({ proprietaire, children }: { proprietaire: string; children: React.ReactNode }) {
+export function GardienBrouillons({ proprietaire, copiesAutorisees = false, children }: { proprietaire: string; copiesAutorisees?: boolean; children: React.ReactNode }) {
   useState(() => {
     if (typeof window === "undefined") return true;
     try {
@@ -77,11 +84,25 @@ export function GardienBrouillons({ proprietaire, children }: { proprietaire: st
           )).catch(() => undefined);
         }
         window.localStorage.setItem(CLE_PROPRIETAIRE, proprietaire);
+      } else {
+        const ancienne = window.localStorage.getItem("study-hors-ligne-v1");
+        const cle = `study-hors-ligne-v2:${proprietaire}`;
+        if (copiesAutorisees && ancienne !== null && window.localStorage.getItem(cle) === null) {
+          window.localStorage.setItem(cle, ancienne);
+        }
+        window.localStorage.removeItem("study-hors-ligne-v1");
+        if (!copiesAutorisees) {
+          window.localStorage.removeItem(cle);
+          for (let i = window.localStorage.length - 1; i >= 0; i--) {
+            const entree = window.localStorage.key(i);
+            if (entree?.startsWith("study-eval-")) window.localStorage.removeItem(entree);
+          }
+        }
       }
     } catch {
       /* stockage bloqué : les composants n'y trouveront rien non plus */
     }
     return true;
   });
-  return children;
+  return <ProprietaireLocal.Provider value={copiesAutorisees ? proprietaire : null}>{children}</ProprietaireLocal.Provider>;
 }

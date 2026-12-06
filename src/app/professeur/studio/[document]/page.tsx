@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { FileWarning, History } from "lucide-react";
@@ -10,6 +11,7 @@ import { reanalyserOriginal } from "@/app/professeur/studio/actions";
 import { jetonAccesDe, sessionCourante } from "@/lib/session-serveur";
 import { document as lireDocument, revision } from "@/lib/studio-documents";
 import { clientUtilisateur } from "@/lib/supabase-serveur";
+import { preparerSupport } from "./revision-actions";
 
 export const metadata: Metadata = { title: "Mise en page" };
 
@@ -32,7 +34,7 @@ export default async function PageMiseEnPage({
   searchParams,
 }: {
   params: Promise<{ document: string }>;
-  searchParams: Promise<{ deja?: string; vue?: string; reanalyse?: string }>;
+  searchParams: Promise<{ deja?: string; vue?: string; reanalyse?: string; support?: string }>;
 }) {
   const personne = await sessionCourante();
   if (personne === null) redirect("/connexion");
@@ -43,7 +45,7 @@ export default async function PageMiseEnPage({
   const { document: id } = await params;
   const doc = await lireDocument(jeton, id);
   if (doc === null) notFound();
-  const { deja: dejaParam, vue, reanalyse } = await searchParams;
+  const { deja: dejaParam, vue, reanalyse, support } = await searchParams;
 
   // L'original est deja disponible apres le transfert. Pas besoin d'attendre
   // l'extraction, qui peut echouer sur un PDF scanne sans couche de texte.
@@ -165,6 +167,17 @@ export default async function PageMiseEnPage({
         </details>
       ) : null}
       <div className="mt-4">
+        {support ? <p role="alert">{support === "illisible" ? "Pas assez de texte lisible pour préparer un support. Corrige les passages reconnus ou complète le document manuellement." : "Le support n'a pas pu être préparé. Réessaie après avoir enregistré le document."}</p> : null}
+        <details className="panneau mb-4">
+          <summary className="min-h-11 cursor-pointer py-3 font-semibold">Préparer une révision à partir de ce document</summary>
+          <p>Crée un autre document privé avec des extraits cités et des propositions d&apos;activités à relire. Enregistre tes modifications avant de commencer. Tu pourras l&apos;éditer, le vérifier et l&apos;exporter en A4 dans le Studio.</p>
+          <form action={preparerSupport}>
+            <input type="hidden" name="source" value={doc.id} />
+            <input type="hidden" name="revision" value={courante.id} />
+            <input type="hidden" name="cle" value={randomUUID()} />
+            <button className="bouton bouton-secondaire">Créer le brouillon de révision</button>
+          </form>
+        </details>
         <EditeurDocument
           initial={{
             id: doc.id,

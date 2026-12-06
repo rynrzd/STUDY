@@ -18,6 +18,8 @@ export async function register() {
   // Ce module n'a de sens que côté serveur Node.
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
 
+  const { verifierApercuVercel } = await import("./lib/vercel-environnement");
+  verifierApercuVercel();
   const { diagnostiquer, verifierAuDemarrage, ConfigurationInvalide } = await import("./lib/config");
 
   try {

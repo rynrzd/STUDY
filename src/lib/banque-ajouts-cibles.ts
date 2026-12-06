@@ -38,7 +38,7 @@ export const CHAPITRES_CIBLES: readonly { fiche: RessourceInformation; parcours:
   },
   {
     fiche: {
-      id: "maths-tech-1-derivation-taux", matiere: "Mathématiques", niveau: "premiere", voie: "technologique", type: "mathematiques",
+      id: "maths-tech-1-derivation-taux", matiere: "Mathématiques", niveau: "premiere", voie: "toutes", type: "mathematiques",
       titre: "Dérivation : taux de variation et tangente",
       resume: "Le nombre dérivé décrit la variation instantanée d'une fonction : il se lit comme la pente de la tangente à la courbe au point étudié.",
       points: ["Calculer un taux de variation entre deux abscisses.", "Interpréter f'(a) comme coefficient directeur de la tangente.", "Dériver les fonctions simples, notamment x² et ax + b."],
@@ -64,7 +64,7 @@ export const CHAPITRES_CIBLES: readonly { fiche: RessourceInformation; parcours:
         { id: "deriv-taux-2", partieId: "tangente", rubrique: "Interpréter", niveau: "Appliquer", type: "calcul", enonce: "Si f(x) = x², calcule le coefficient directeur de la tangente en x = 4.", indice: "La dérivée de x² est 2x : remplace x par la valeur demandée.", correction: "f'(x) = 2x, donc f'(4) = 2 × 4 = 8. La pente de la tangente en x = 4 est égale à 8." },
         { id: "deriv-taux-3", partieId: "tangente", rubrique: "Raisonner", niveau: "Approfondir", type: "redaction", enonce: "Une courbe a une tangente horizontale en x = 2. Que peux-tu dire de f'(2) ? Est-ce suffisant pour affirmer que f a un maximum ?", indice: "Une pente horizontale vaut zéro. Une pente nulle suffit-elle à caractériser un sommet ?", correction: "Si la fonction est dérivable, f'(2) = 0. Cela ne suffit pas à démontrer un maximum : par exemple, f(x) = (x − 2)³ a une dérivée nulle en 2 sans maximum local." },
       ],
-      precisionSource: "Parcours original sur la dérivation en première technologique ; exemples algébriques vérifiables et référence générale au programme Éduscol de mathématiques.",
+      precisionSource: "Introduction originale à la dérivation en première générale et technologique ; exemples algébriques vérifiables et référence au programme Éduscol de mathématiques. L'identifiant historique est conservé pour préserver les liens existants.",
     },
   },
   {

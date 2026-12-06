@@ -51,6 +51,9 @@ test("L01 — accueil, recherche et connexion au premier rendu", async () => {
   assert.equal(norm(await onglet.locator("h1").innerText()), "Tu veux travailler quoi aujourd'hui ?");
   assert.equal(await onglet.locator("canvas").count(), 0);
   assert.equal(await champ(onglet).isVisible(), true);
+  const recherche = onglet.getByRole("button", { name: "Rechercher", exact: true });
+  const dimensions = await recherche.boundingBox();
+  assert.ok(dimensions && dimensions.width >= 44 && dimensions.height >= 44, "cible de recherche de 44 × 44 px");
   const connexion = onglet.getByRole("link", { name: "Se connecter" });
   assert.equal(await connexion.getAttribute("href"), "/connexion");
   assert.equal(await connexion.isVisible(), true);
@@ -88,10 +91,14 @@ test("L03 — le sujet peut changer depuis la recherche ou les notions", async (
   await onglet.getByRole("heading", { name: /dé équilibré/ }).waitFor();
   assert.equal(await onglet.getByRole("button", { name: "Probabilités" }).getAttribute("aria-pressed"), "true");
   await onglet.getByRole("button", { name: "Fonctions" }).click();
+  // startViewTransition applique son callback après le clic : attendre le
+  // contenu attendu, sans désactiver l'animation ni changer les assertions.
+  await onglet.getByRole("heading", { name: "Si f(x) = 2x + 1, que vaut f(3) ?" }).waitFor();
   assert.equal(await onglet.getByRole("heading", { name: "Si f(x) = 2x + 1, que vaut f(3) ?" }).isVisible(), true);
   await champ(onglet).fill("anglais");
   await champ(onglet).press("Enter");
   await onglet.getByText("Anglais", { exact: true }).waitFor();
+  await onglet.getByRole("heading", { name: /joue au tennis/ }).waitFor();
   assert.equal(await onglet.getByRole("heading", { name: /joue au tennis/ }).isVisible(), true);
   await onglet.close();
 });
@@ -133,15 +140,18 @@ test("L05b — schémas de physique et STI2D, calculs et corrections sur mobile"
   const onglet = await page("/", { largeur: 390, hauteur: 844 });
   await champ(onglet).fill("physique");
   await champ(onglet).press("Enter");
+  await onglet.getByRole("img", { name: /Circuit en série/ }).waitFor();
   assert.equal(await onglet.getByRole("img", { name: /Circuit en série/ }).isVisible(), true);
   const nombre = onglet.getByRole("textbox", { name: "Ta réponse" });
   await nombre.fill("2,0");
   await onglet.getByRole("button", { name: "Vérifier" }).click();
   assert.equal(await onglet.getByText(/U = 10 × 0,2 = 2 V/).isVisible(), true);
   await onglet.getByRole("button", { name: "Exercice suivant" }).click();
+  await onglet.getByRole("heading", { name: /équation chimique équilibrée/ }).waitFor();
   assert.equal(await onglet.getByRole("heading", { name: /équation chimique équilibrée/ }).isVisible(), true);
   await champ(onglet).fill("STI2D");
   await champ(onglet).press("Enter");
+  await onglet.getByRole("img", { name: /100 joules/ }).waitFor();
   assert.equal(await onglet.getByRole("img", { name: /100 joules/ }).isVisible(), true);
   await onglet.getByRole("textbox", { name: "Ta réponse" }).fill("80 %");
   await onglet.getByRole("button", { name: "Vérifier" }).click();
@@ -154,15 +164,19 @@ test("L06 — la recherche français propose des méthodes avec un exemple", asy
   const onglet = await page("/", { largeur: 390, hauteur: 844 });
   await champ(onglet).fill("français");
   await champ(onglet).press("Enter");
-  assert.equal(await onglet.getByRole("heading", { name: "Qu'est-ce que tu veux travailler ?" }).isVisible(), true);
+  await onglet.getByRole("heading", { name: "Qu’est-ce que tu veux travailler ?" }).waitFor();
+  assert.equal(await onglet.getByRole("heading", { name: "Qu’est-ce que tu veux travailler ?" }).isVisible(), true);
   await onglet.getByRole("button", { name: "Commentaire de texte" }).click();
   await onglet.getByText("Voir un exemple de réponse").click();
   assert.equal(await onglet.getByText(/personnifie la nuit/).isVisible(), true);
   await onglet.getByRole("button", { name: "Dissertation" }).click();
+  await onglet.getByText(/Le rire sert-il seulement/).waitFor();
   assert.equal(await onglet.getByText(/Le rire sert-il seulement/).isVisible(), true);
   await onglet.getByRole("button", { name: "Figures de style" }).click();
+  await onglet.getByRole("heading", { name: /figure de style reconnais-tu/ }).waitFor();
   assert.equal(await onglet.getByRole("heading", { name: /figure de style reconnais-tu/ }).isVisible(), true);
   await onglet.getByRole("button", { name: "Revenir aux méthodes de français" }).click();
+  await onglet.getByRole("button", { name: "Dissertation" }).waitFor();
   assert.equal(await onglet.getByRole("button", { name: "Dissertation" }).isVisible(), true);
   assert.equal(await onglet.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   await onglet.close();

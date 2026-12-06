@@ -1,0 +1,63 @@
+{
+  "date": "2026-12-04T10:27:43.580559+00:00",
+  "application_sha": "506e855",
+  "checks": {
+    "unite": {
+      "tests": 12312,
+      "pass": 12312,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "sql_rls": {
+      "tests": 422,
+      "pass": 422,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "navigateur": {
+      "tests": 31,
+      "pass": 31,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    }
+  },
+  "typecheck": "exit 0",
+  "lint": "exit 0; deux avertissements jsx-ast-utils préexistants",
+  "build": "exit 0",
+  "harnais": {
+    "reussis": 12,
+    "echecs": 0
+  },
+  "design": {
+    "reussis": 120,
+    "echecs": 0,
+    "mode": "next dev; aperçus synthétiques, sans session Auth"
+  },
+  "audits": {
+    "complet": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "production": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    }
+  },
+  "contenu": {
+    "nsi": 43,
+    "svt": 11,
+    "ses": 17
+  },
+  "recette_connectee": "en cours; ne pas déduire une réussite"
+}

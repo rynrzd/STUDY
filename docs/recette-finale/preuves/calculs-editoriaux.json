@@ -1,0 +1,206 @@
+{
+  "date": "2026-12-03T08:11:36.363Z",
+  "controles": 19,
+  "methode": "Recalcul indépendant d'un échantillon, avec vérification des données de l'énoncé et de la valeur arrondie dans le corrigé. Ne valide pas l'intégralité des raisonnements ou du catalogue.",
+  "resultats": [
+    {
+      "id": "maths-proportion-revision-retrouver-total",
+      "donneesVerifiees": [
+        "42",
+        "35 %"
+      ],
+      "valeurCalculee": 120.00000000000001,
+      "resultatAttendu": "120 réponses",
+      "presentDansCorrection": true
+    },
+    {
+      "id": "maths-trigonometrie-revision-angle-inverse",
+      "donneesVerifiees": [
+        "3 cm",
+        "5 cm"
+      ],
+      "valeurCalculee": 36.86989764584402,
+      "resultatAttendu": "36,9°",
+      "presentDansCorrection": true
+    },
+    {
+      "id": "maths-trigonometrie-revision-pente-route",
+      "donneesVerifiees": [
+        "12 m",
+        "100 m"
+      ],
+      "valeurCalculee": 6.84277341263094,
+      "resultatAttendu": "6,8°",
+      "presentDansCorrection": true
+    },
+    {
+      "id": "maths-trigonometrie-revision-echelle-modele",
+      "donneesVerifiees": [
+        "5 m",
+        "3 m"
+      ],
+      "valeurCalculee": 53.13010235415598,
+      "resultatAttendu": "53,1°",
+      "presentDansCorrection": true
+    },
+    {
+      "id": "maths-statistiques-revision-moyenne-effectifs",
+      "donneesVerifiees": [
+        "8",
+        "2 élèves",
+        "12",
+        "3 élèves",
+        "16",
+        "5 élèves"
+      ],
+      "valeurCalculee": 13.2,
+      "resultatAttendu": "13,2",
+      "presentDansCorrection": true
+    },
+    {
+      "id": "maths-tech-1-suites-arithmetiques-revision-sommer-versements",
+      "donneesVerifiees": [
+        "10 minutes",
+        "2 minutes",
+        "sept jours"
+      ],
+      "valeurCalculee": 112,
+      "resultatAttendu": "112 minutes",
+      "presentDansCorrection": true
+    },
+    {
+      "id": "maths-1-probas-conditionnelles-revision-tri-defauts",
+      "donneesVerifiees": [
+        "80 %",
+        "20 %",
+        "1 %",
+        "5 %"
+      ],
+      "valeurCalculee": 55.55555555555556,
+      "resultatAttendu": "55,6 %",
+      "presentDansCorrection": true
+    },
+    {
+      "id": "maths-t-exponentielle-revision-seuil-logarithme",
+      "donneesVerifiees": [
+        "80exp(0,2t)",
+        "160"
+      ],
+      "valeurCalculee": 3.465735902799726,
+      "resultatAttendu": "3,466 h",
+      "presentDansCorrection": true
+    },
+    {
+      "id": "maths-t-exponentielle-revision-modele-decay",
+      "donneesVerifiees": [
+        "120exp(−0,3t)"
+      ],
+      "valeurCalculee": 0.7408182206817179,
+      "resultatAttendu": "0,7408",
+      "presentDansCorrection": true
+    },
+    {
+      "id": "maths-t-exponentielle-revision-modele-decay",
+      "donneesVerifiees": [
+        "120exp(−0,3t)"
+      ],
+      "valeurCalculee": 25.91817793182821,
+      "resultatAttendu": "25,92 %",
+      "presentDansCorrection": true
+    },
+    {
+      "id": "pc-ohm-revision-courant-inconnu",
+      "donneesVerifiees": [
+        "470 Ω",
+        "12,0 V"
+      ],
+      "valeurCalculee": 25.53191489361702,
+      "resultatAttendu": "25,5 mA",
+      "presentDansCorrection": true
+    },
+    {
+      "id": "pc-puissance-revision-regimes-successifs",
+      "donneesVerifiees": [
+        "1 000 W",
+        "15 minutes",
+        "200 W",
+        "45 minutes"
+      ],
+      "valeurCalculee": 400,
+      "resultatAttendu": "400 W",
+      "presentDansCorrection": true
+    },
+    {
+      "id": "pc-periode-frequence-revision-periode-oscillogramme",
+      "donneesVerifiees": [
+        "4 divisions",
+        "0,5 ms"
+      ],
+      "valeurCalculee": 500,
+      "resultatAttendu": "500 Hz",
+      "presentDansCorrection": true
+    },
+    {
+      "id": "pc-chimie-quantite-revision-melange-concentrations",
+      "donneesVerifiees": [
+        "100 mL",
+        "0,20 mol/L",
+        "300 mL",
+        "0,10 mol/L"
+      ],
+      "valeurCalculee": 0.125,
+      "resultatAttendu": "0,125 mol/L",
+      "presentDansCorrection": true
+    },
+    {
+      "id": "pc-tech-1-tension-sinusoidale-revision-offset-continu",
+      "donneesVerifiees": [
+        "3 + 4 sin"
+      ],
+      "valeurCalculee": 4.123105625617661,
+      "resultatAttendu": "4,12 V",
+      "presentDansCorrection": true
+    },
+    {
+      "id": "pc-t-dosage-titrage-revision-coefficient-stoechiometrique",
+      "donneesVerifiees": [
+        "2A + 3B",
+        "0,0060 mol",
+        "25,0 mL"
+      ],
+      "valeurCalculee": 0.16,
+      "resultatAttendu": "0,160 mol/L",
+      "presentDansCorrection": true
+    },
+    {
+      "id": "pc-1-ondes-revision-echo-aller-retour",
+      "donneesVerifiees": [
+        "0,60 s",
+        "340 m/s"
+      ],
+      "valeurCalculee": 102,
+      "resultatAttendu": "102 m",
+      "presentDansCorrection": true
+    },
+    {
+      "id": "pc-1-optique-revision-conjugaison-trente",
+      "donneesVerifiees": [
+        "+10 cm",
+        "−30 cm"
+      ],
+      "valeurCalculee": 14.999999999999996,
+      "resultatAttendu": "15 cm",
+      "presentDansCorrection": true
+    },
+    {
+      "id": "pc-t-acide-base-revision-melange-ph",
+      "donneesVerifiees": [
+        "pH 2 et 4",
+        "volumes égaux"
+      ],
+      "valeurCalculee": 2.2967086218813386,
+      "resultatAttendu": "2,30",
+      "presentDansCorrection": true
+    }
+  ]
+}

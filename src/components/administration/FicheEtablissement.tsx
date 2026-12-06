@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import Link from "next/link";
+import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import {
   ajouterAdministrateur,
@@ -20,15 +21,26 @@ import type { Etablissement, MembreEtablissement } from "@/lib/administration";
  */
 export function FicheEtablissement({
   etablissement,
-  membres,
+  nombreComptes,
+  page,
+  pageComptes,
+  afficherEtat,
+  afficherComptes,
+  comptes,
 }: {
   etablissement: Etablissement;
-  membres: MembreEtablissement[];
+  nombreComptes: number;
+  page: number;
+  pageComptes: number;
+  afficherEtat: boolean;
+  afficherComptes: boolean;
+  comptes: { membres: MembreEtablissement[]; suite: boolean } | null;
 }) {
-  const [onglet, setOnglet] = useState<"etat" | "comptes">("etat");
+  const ancre = `etablissement-${etablissement.id}`;
+  const lienComptes = (numero: number) => `?page=${page}&comptes=${etablissement.id}&pageComptes=${numero}#${ancre}`;
 
   return (
-    <article className="carte p-6">
+    <article id={ancre} className="carte scroll-mt-24 p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-3">
@@ -40,40 +52,35 @@ export function FicheEtablissement({
           <p className="m-0 mt-1.5 text-[length:var(--text-tableau)] text-[color:var(--color-encre-faible)]">
             Code <span className="font-mono font-semibold">{etablissement.public_code}</span>
             {etablissement.commune === null ? "" : ` · ${etablissement.commune}`}
-            {` · ${membres.length} compte${membres.length > 1 ? "s" : ""}`}
+            {` · ${nombreComptes} compte${nombreComptes > 1 ? "s" : ""}`}
           </p>
         </div>
       </div>
 
-      <div role="tablist" aria-label="Sections" className="mt-5 flex gap-6 border-b border-[color:var(--color-bordure)]">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={onglet === "etat"}
-          onClick={() => setOnglet("etat")}
-          className="onglet"
-        >
-          État et accès
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={onglet === "comptes"}
-          onClick={() => setOnglet("comptes")}
-          className="onglet"
-        >
-          Comptes ({membres.length})
-        </button>
-      </div>
+      <nav aria-label={`Sections · ${etablissement.name}`} className="mt-5 flex flex-wrap gap-2 border-b border-[color:var(--color-bordure)] pb-2">
+        <Link prefetch={false} href={`?page=${page}&etablissement=${etablissement.id}#${ancre}`} aria-current={afficherEtat ? "page" : undefined} className="bouton bouton-secondaire">État et accès</Link>
+        <Link prefetch={false} href={lienComptes(1)} aria-current={afficherComptes ? "page" : undefined} className="bouton bouton-secondaire">Comptes ({nombreComptes})</Link>
+      </nav>
 
-      {onglet === "etat" ? (
+      {afficherEtat && (
         <div className="grid gap-6 pt-5 lg:grid-cols-2">
           <FormulaireEtat etablissement={etablissement} />
           <FormulaireAdministrateur etablissement={etablissement} />
         </div>
-      ) : (
-        <ListeComptes etablissement={etablissement} membres={membres} />
       )}
+      {afficherComptes && (comptes === null ? (
+        <p role="alert" className="mt-4">Les comptes sont temporairement indisponibles.</p>
+      ) : (
+        <>
+          <ListeComptes etablissement={etablissement} membres={comptes.membres} />
+          {(pageComptes > 1 || comptes.suite) && (
+            <nav aria-label="Pages des comptes" className="mt-4 flex flex-wrap gap-3">
+              {pageComptes > 1 && <Link prefetch={false} className="bouton bouton-secondaire" href={lienComptes(pageComptes - 1)}>Précédente</Link>}
+              {comptes.suite && <Link prefetch={false} className="bouton bouton-secondaire" href={lienComptes(pageComptes + 1)}>Suivante</Link>}
+            </nav>
+          )}
+        </>
+      ))}
     </article>
   );
 }

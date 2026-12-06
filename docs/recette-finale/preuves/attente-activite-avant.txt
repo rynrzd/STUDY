@@ -1,0 +1,7 @@
+{"scenario":"#sur-place","reussi":true,"dureeMs":1726}
+{"scenario":"#sans-corps","reussi":true,"dureeMs":1495}
+{"scenario":"#bruitee","reussi":false,"dureeMs":1667,"erreur":"la réponse attendue appartient à l'action, pas au signal d'activité en arrière-plan\n+ actual - expected\n\n+ '/activite'\n- '/action-bruitee'\n        ^\n"}
+{"scenario":"#navigation-fetch","reussi":true,"dureeMs":1522}
+{"scenario":"#navigation","reussi":true,"dureeMs":1555}
+{"scenario":"#inachevee","reussi":true}
+{"diagnostic":"attente du corps d’action","action":"#inachevee","statut":200,"contenu":"text/plain","chemin":"/"}

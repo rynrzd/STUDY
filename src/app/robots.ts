@@ -10,37 +10,23 @@ import { DOMAINE } from "@/lib/identite-legale";
  * un résultat de recherche.
  */
 export default function robots(): MetadataRoute.Robots {
+  if (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production") {
+    return { rules: { userAgent: "*", disallow: "/" } };
+  }
+
   return {
     rules: [
       {
         userAgent: "*",
         allow: "/",
-        // Tous les espaces fermés, pas seulement trois. La liste précédente
-        // oubliait /admin/, /eleve/, /professeur/, /studio/, /parametres et
-        // /documents/ : rien de grave — ces routes redirigent vers la
-        // connexion — mais un moteur y passait pour rien, et une adresse de
-        // document signé n'a aucune raison d'être visitée par un robot.
         disallow: [
-          "/activation",
-          "/admin/",
-          "/administration/",
-          "/api/",
-          "/app/",
-          "/connexion",
-          "/documents/",
-          "/eleve/",
-          "/app/",
-          "/acces-oublie",
-          "/rejoindre",
-          "/acces-en-attente",
-          "/invitation/",
-          "/parametres",
-          "/professeur/",
-          "/studio/",
+          "/activation", "/admin$", "/admin/", "/administration$", "/administration/",
+          "/api/", "/app$", "/app/", "/app?", "/documents/", "/eleve$", "/eleve/",
+          "/inscription/", "/invitation/", "/parametres", "/professeur$", "/professeur/",
+          "/studio$", "/studio/", "/images-studio/",
         ],
       },
     ],
     sitemap: `${DOMAINE}/sitemap.xml`,
-    host: DOMAINE,
   };
 }

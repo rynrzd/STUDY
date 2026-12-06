@@ -1,0 +1,5140 @@
+{
+  "date": "2026-12-04T08:16:55.360Z",
+  "chapitres": 327,
+  "exercices": 3270,
+  "complets": 327,
+  "manquants": 0,
+  "matieres": [
+    {
+      "matiere": "Mathématiques",
+      "chapitres": 10,
+      "exercices": 100,
+      "complets": 10,
+      "manquants": 0
+    },
+    {
+      "matiere": "Français",
+      "chapitres": 10,
+      "exercices": 100,
+      "complets": 10,
+      "manquants": 0
+    },
+    {
+      "matiere": "Anglais",
+      "chapitres": 10,
+      "exercices": 100,
+      "complets": 10,
+      "manquants": 0
+    },
+    {
+      "matiere": "Physique-chimie",
+      "chapitres": 10,
+      "exercices": 100,
+      "complets": 10,
+      "manquants": 0
+    },
+    {
+      "matiere": "SVT",
+      "chapitres": 10,
+      "exercices": 100,
+      "complets": 10,
+      "manquants": 0
+    },
+    {
+      "matiere": "Histoire-géographie",
+      "chapitres": 17,
+      "exercices": 170,
+      "complets": 17,
+      "manquants": 0
+    },
+    {
+      "matiere": "Espagnol",
+      "chapitres": 10,
+      "exercices": 100,
+      "complets": 10,
+      "manquants": 0
+    },
+    {
+      "matiere": "Allemand",
+      "chapitres": 10,
+      "exercices": 100,
+      "complets": 10,
+      "manquants": 0
+    },
+    {
+      "matiere": "Philosophie",
+      "chapitres": 10,
+      "exercices": 100,
+      "complets": 10,
+      "manquants": 0
+    },
+    {
+      "matiere": "SES",
+      "chapitres": 10,
+      "exercices": 100,
+      "complets": 10,
+      "manquants": 0
+    },
+    {
+      "matiere": "NSI",
+      "chapitres": 10,
+      "exercices": 100,
+      "complets": 10,
+      "manquants": 0
+    },
+    {
+      "matiere": "Sciences de l'ingénieur",
+      "chapitres": 10,
+      "exercices": 100,
+      "complets": 10,
+      "manquants": 0
+    },
+    {
+      "matiere": "STI2D",
+      "chapitres": 10,
+      "exercices": 100,
+      "complets": 10,
+      "manquants": 0
+    },
+    {
+      "matiere": "ETLV",
+      "chapitres": 10,
+      "exercices": 100,
+      "complets": 10,
+      "manquants": 0
+    },
+    {
+      "matiere": "EPS",
+      "chapitres": 10,
+      "exercices": 100,
+      "complets": 10,
+      "manquants": 0
+    },
+    {
+      "matiere": "Enseignement scientifique",
+      "chapitres": 10,
+      "exercices": 100,
+      "complets": 10,
+      "manquants": 0
+    },
+    {
+      "matiere": "SNT",
+      "chapitres": 10,
+      "exercices": 100,
+      "complets": 10,
+      "manquants": 0
+    },
+    {
+      "matiere": "HGGSP",
+      "chapitres": 10,
+      "exercices": 100,
+      "complets": 10,
+      "manquants": 0
+    },
+    {
+      "matiere": "HLP",
+      "chapitres": 10,
+      "exercices": 100,
+      "complets": 10,
+      "manquants": 0
+    },
+    {
+      "matiere": "LLCER",
+      "chapitres": 10,
+      "exercices": 100,
+      "complets": 10,
+      "manquants": 0
+    },
+    {
+      "matiere": "Italien",
+      "chapitres": 10,
+      "exercices": 100,
+      "complets": 10,
+      "manquants": 0
+    },
+    {
+      "matiere": "Chinois",
+      "chapitres": 10,
+      "exercices": 100,
+      "complets": 10,
+      "manquants": 0
+    },
+    {
+      "matiere": "Latin",
+      "chapitres": 10,
+      "exercices": 100,
+      "complets": 10,
+      "manquants": 0
+    },
+    {
+      "matiere": "Grec ancien",
+      "chapitres": 10,
+      "exercices": 100,
+      "complets": 10,
+      "manquants": 0
+    },
+    {
+      "matiere": "Arts",
+      "chapitres": 10,
+      "exercices": 100,
+      "complets": 10,
+      "manquants": 0
+    },
+    {
+      "matiere": "Technologie",
+      "chapitres": 10,
+      "exercices": 100,
+      "complets": 10,
+      "manquants": 0
+    },
+    {
+      "matiere": "Économie-gestion",
+      "chapitres": 10,
+      "exercices": 100,
+      "complets": 10,
+      "manquants": 0
+    },
+    {
+      "matiere": "Management",
+      "chapitres": 10,
+      "exercices": 100,
+      "complets": 10,
+      "manquants": 0
+    },
+    {
+      "matiere": "Architecture et construction",
+      "chapitres": 10,
+      "exercices": 100,
+      "complets": 10,
+      "manquants": 0
+    },
+    {
+      "matiere": "Énergies et environnement",
+      "chapitres": 10,
+      "exercices": 100,
+      "complets": 10,
+      "manquants": 0
+    },
+    {
+      "matiere": "Innovation technologique et éco-conception",
+      "chapitres": 10,
+      "exercices": 100,
+      "complets": 10,
+      "manquants": 0
+    },
+    {
+      "matiere": "Systèmes d'information et numérique",
+      "chapitres": 10,
+      "exercices": 100,
+      "complets": 10,
+      "manquants": 0
+    }
+  ],
+  "detail": [
+    {
+      "id": "histoire-gen-1-revolutions",
+      "matiere": "Histoire-géographie",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5799/programmes-et-ressources-en-histoire-geographie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "geo-gen-1-metropolisation",
+      "matiere": "Histoire-géographie",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5799/programmes-et-ressources-en-histoire-geographie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "histoire-gen-t-1945",
+      "matiere": "Histoire-géographie",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5799/programmes-et-ressources-en-histoire-geographie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "geo-gen-t-oceans",
+      "matiere": "Histoire-géographie",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5799/programmes-et-ressources-en-histoire-geographie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "histoire-tech-1-revolution",
+      "matiere": "Histoire-géographie",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5799/programmes-et-ressources-en-histoire-geographie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "histoire-tech-1-1848",
+      "matiere": "Histoire-géographie",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5799/programmes-et-ressources-en-histoire-geographie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "histoire-tech-1-troisieme-republique",
+      "matiere": "Histoire-géographie",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5799/programmes-et-ressources-en-histoire-geographie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "histoire-tech-1-premiere-guerre",
+      "matiere": "Histoire-géographie",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5799/programmes-et-ressources-en-histoire-geographie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "geo-tech-1-metropolisation",
+      "matiere": "Histoire-géographie",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5799/programmes-et-ressources-en-histoire-geographie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "geo-tech-1-production",
+      "matiere": "Histoire-géographie",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5799/programmes-et-ressources-en-histoire-geographie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "geo-tech-1-rotterdam",
+      "matiere": "Histoire-géographie",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5799/programmes-et-ressources-en-histoire-geographie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "geo-tech-1-espaces-ruraux",
+      "matiere": "Histoire-géographie",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5799/programmes-et-ressources-en-histoire-geographie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "geo-tech-1-chine",
+      "matiere": "Histoire-géographie",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5799/programmes-et-ressources-en-histoire-geographie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "histoire-tech-t-guerre",
+      "matiere": "Histoire-géographie",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5799/programmes-et-ressources-en-histoire-geographie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "geo-tech-t-mondialisation",
+      "matiere": "Histoire-géographie",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5799/programmes-et-ressources-en-histoire-geographie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "sti2d-chaine-energie",
+      "matiere": "STI2D",
+      "niveau": "tous",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "sti2d-pwm",
+      "matiere": "STI2D",
+      "niveau": "tous",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "sti2d-rendement",
+      "matiere": "STI2D",
+      "niveau": "tous",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "maths-proportion",
+      "matiere": "Mathématiques",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5817/programmes-et-ressources-en-mathematiques-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "pc-puissance",
+      "matiere": "Physique-chimie",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5829/programmes-et-ressources-en-physique-chimie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "francais-1-argumenter",
+      "matiere": "Français",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5793/programmes-et-ressources-en-francais-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "francais-1-commentaire",
+      "matiere": "Français",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5793/programmes-et-ressources-en-francais-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "anglais-comprehension",
+      "matiere": "Anglais",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "anglais-tech-systeme",
+      "matiere": "Anglais",
+      "niveau": "tous",
+      "voie": "technologique",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "maths-trigonometrie",
+      "matiere": "Mathématiques",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5817/programmes-et-ressources-en-mathematiques-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "maths-fonctions-affines",
+      "matiere": "Mathématiques",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5817/programmes-et-ressources-en-mathematiques-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "maths-statistiques",
+      "matiere": "Mathématiques",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5817/programmes-et-ressources-en-mathematiques-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "pc-ohm",
+      "matiere": "Physique-chimie",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5829/programmes-et-ressources-en-physique-chimie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "pc-periode-frequence",
+      "matiere": "Physique-chimie",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5829/programmes-et-ressources-en-physique-chimie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "svt-cellules",
+      "matiere": "SVT",
+      "niveau": "seconde",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5835/programmes-et-ressources-en-sciences-de-la-vie-et-de-la-terre-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "svt-biodiversite",
+      "matiere": "SVT",
+      "niveau": "seconde",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5835/programmes-et-ressources-en-sciences-de-la-vie-et-de-la-terre-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "nsi-algorithmique",
+      "matiere": "NSI",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5823/programmes-et-ressources-en-numerique-et-sciences-informatiques-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "nsi-structures",
+      "matiere": "NSI",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5823/programmes-et-ressources-en-numerique-et-sciences-informatiques-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ses-marche",
+      "matiere": "SES",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5838/programmes-et-ressources-en-sciences-economiques-et-sociales-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ses-socialisation",
+      "matiere": "SES",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5838/programmes-et-ressources-en-sciences-economiques-et-sociales-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "philo-dissertation",
+      "matiere": "Philosophie",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5826/programmes-et-ressources-en-philosophie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "philo-liberte",
+      "matiere": "Philosophie",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5826/programmes-et-ressources-en-philosophie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "espagnol-document",
+      "matiere": "Espagnol",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "espagnol-argumenter",
+      "matiere": "Espagnol",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "allemand-document",
+      "matiere": "Allemand",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "allemand-argumenter",
+      "matiere": "Allemand",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "si-demarche",
+      "matiere": "Sciences de l'ingénieur",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5832/programmes-et-ressources-en-sciences-de-l-ingenieur-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "etlv-systeme",
+      "matiere": "ETLV",
+      "niveau": "tous",
+      "voie": "technologique",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5868/ressources-en-enseignement-technologique-en-langue-vivante-etlv-au-cycle-terminal-de-la-voie-technologique",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "eps-effort",
+      "matiere": "EPS",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5784/programmes-et-ressources-en-education-physique-et-sportive-eps-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "arts-composition",
+      "matiere": "Arts plastiques",
+      "niveau": "tous",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5772/programmes-et-ressources-en-arts-plastiques-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "hggsp-information",
+      "matiere": "HGGSP",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5802/programmes-et-ressources-en-histoire-geographie-geopolitique-et-sciences-politiques-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "hggsp-environnement",
+      "matiere": "HGGSP",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5802/programmes-et-ressources-en-histoire-geographie-geopolitique-et-sciences-politiques-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "technologie-systemes",
+      "matiere": "Technologie",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "francais-2-roman",
+      "matiere": "Français",
+      "niveau": "seconde",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5793/programmes-et-ressources-en-francais-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "francais-1-poesie",
+      "matiere": "Français",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5793/programmes-et-ressources-en-francais-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "anglais-argumentation",
+      "matiere": "Anglais",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "maths-second-degre",
+      "matiere": "Mathématiques",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5817/programmes-et-ressources-en-mathematiques-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "maths-suites",
+      "matiere": "Mathématiques",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5817/programmes-et-ressources-en-mathematiques-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "svt-gen-1-adn",
+      "matiere": "SVT",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5835/programmes-et-ressources-en-sciences-de-la-vie-et-de-la-terre-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "svt-gen-t-climat",
+      "matiere": "SVT",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5835/programmes-et-ressources-en-sciences-de-la-vie-et-de-la-terre-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "pc-chimie-quantite",
+      "matiere": "Physique-chimie",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5829/programmes-et-ressources-en-physique-chimie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "snt-web",
+      "matiere": "SNT",
+      "niveau": "seconde",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5841/programmes-et-ressources-en-sciences-numeriques-et-technologie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "snt-donnees",
+      "matiere": "SNT",
+      "niveau": "seconde",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5841/programmes-et-ressources-en-sciences-numeriques-et-technologie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "scientifique-soleil",
+      "matiere": "Enseignement scientifique",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5790/programmes-et-ressources-en-enseignement-scientifique-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "scientifique-climat",
+      "matiere": "Enseignement scientifique",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5790/programmes-et-ressources-en-enseignement-scientifique-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "management-stmg-1-organisation",
+      "matiere": "Management",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": "STMG",
+      "source": "https://eduscol.education.gouv.fr/5862/programmes-et-ressources-en-serie-stmg",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "management-stmg-t-decision",
+      "matiere": "Management",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STMG",
+      "source": "https://eduscol.education.gouv.fr/5862/programmes-et-ressources-en-serie-stmg",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "eco-gestion-stmg-marche",
+      "matiere": "Économie-gestion",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": "STMG",
+      "source": "https://eduscol.education.gouv.fr/5862/programmes-et-ressources-en-serie-stmg",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "hlp-1-parole",
+      "matiere": "HLP",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5805/programmes-et-ressources-en-humanites-litterature-et-philosophie-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "hlp-t-soi",
+      "matiere": "HLP",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5805/programmes-et-ressources-en-humanites-litterature-et-philosophie-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "llcer-anglais-culture",
+      "matiere": "LLCER",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5814/programmes-et-ressources-en-langues-litteratures-et-cultures-etrangeres-et-regionales-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "arts-cadrage",
+      "matiere": "Arts",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5772/programmes-et-ressources-en-arts-plastiques-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "italien-comprendre",
+      "matiere": "Italien",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "chinois-document",
+      "matiere": "Chinois",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "latin-cas",
+      "matiere": "Latin",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5808/programmes-et-ressources-en-langues-et-cultures-de-l-antiquite-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "grec-ancien-alphabet",
+      "matiere": "Grec ancien",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5808/programmes-et-ressources-en-langues-et-cultures-de-l-antiquite-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ac-sti2d-projet",
+      "matiere": "Architecture et construction",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ee-sti2d-bilan",
+      "matiere": "Énergies et environnement",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "itec-sti2d-materiaux",
+      "matiere": "Innovation technologique et éco-conception",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "sin-sti2d-information",
+      "matiere": "Systèmes d'information et numérique",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "llcer-voix-recits",
+      "matiere": "LLCER",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5814/programmes-et-ressources-en-langues-litteratures-et-cultures-etrangeres-et-regionales-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "italien-passato-prossimo",
+      "matiere": "Italien",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "chinois-nombres-dates",
+      "matiere": "Chinois",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "latin-verbes-present",
+      "matiere": "Latin",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5808/programmes-et-ressources-en-langues-et-cultures-de-l-antiquite-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "grec-ancien-cas",
+      "matiere": "Grec ancien",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5808/programmes-et-ressources-en-langues-et-cultures-de-l-antiquite-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "si-modelisation",
+      "matiere": "Sciences de l'ingénieur",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5832/programmes-et-ressources-en-sciences-de-l-ingenieur-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "etlv-donnees",
+      "matiere": "ETLV",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5868/ressources-en-enseignement-technologique-en-langue-vivante-etlv-au-cycle-terminal-de-la-voie-technologique",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "eps-sports-collectifs",
+      "matiere": "EPS",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5784/programmes-et-ressources-en-education-physique-et-sportive-eps-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "technologie-capteurs",
+      "matiere": "Technologie",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "eco-gestion-couts",
+      "matiere": "Économie-gestion",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STMG",
+      "source": "https://eduscol.education.gouv.fr/5862/programmes-et-ressources-en-serie-stmg",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ac-sti2d-efforts",
+      "matiere": "Architecture et construction",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ee-sti2d-stockage",
+      "matiere": "Énergies et environnement",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "itec-sti2d-reparabilite",
+      "matiere": "Innovation technologique et éco-conception",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "sin-sti2d-reseaux",
+      "matiere": "Systèmes d'information et numérique",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "espagnol-passes",
+      "matiere": "Espagnol",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "allemand-perfekt",
+      "matiere": "Allemand",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ses-financement",
+      "matiere": "SES",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5838/programmes-et-ressources-en-sciences-economiques-et-sociales-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "nsi-boucles-tests",
+      "matiere": "NSI",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5823/programmes-et-ressources-en-numerique-et-sciences-informatiques-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "philo-verite-preuve",
+      "matiere": "Philosophie",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5826/programmes-et-ressources-en-philosophie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "snt-reseaux-sociaux",
+      "matiere": "SNT",
+      "niveau": "seconde",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5841/programmes-et-ressources-en-sciences-numeriques-et-technologie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "hggsp-frontieres",
+      "matiere": "HGGSP",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5802/programmes-et-ressources-en-histoire-geographie-geopolitique-et-sciences-politiques-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "eps-echauffement",
+      "matiere": "EPS",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5784/programmes-et-ressources-en-education-physique-et-sportive-eps-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "arts-contrastes",
+      "matiere": "Arts",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5772/programmes-et-ressources-en-arts-plastiques-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "si-boucle-fermee",
+      "matiere": "Sciences de l'ingénieur",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5832/programmes-et-ressources-en-sciences-de-l-ingenieur-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "sti2d-boucle-regulation",
+      "matiere": "STI2D",
+      "niveau": "tous",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "etlv-protocole-essai",
+      "matiere": "ETLV",
+      "niveau": "tous",
+      "voie": "technologique",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5868/ressources-en-enseignement-technologique-en-langue-vivante-etlv-au-cycle-terminal-de-la-voie-technologique",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "maths-tech-1-suites-arithmetiques",
+      "matiere": "Mathématiques",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5817/programmes-et-ressources-en-mathematiques-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "maths-tech-1-derivation-taux",
+      "matiere": "Mathématiques",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5817/programmes-et-ressources-en-mathematiques-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "geo-tech-t-mers-oceans",
+      "matiere": "Histoire-géographie",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5799/programmes-et-ressources-en-histoire-geographie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "francais-1-figures-styles",
+      "matiere": "Français",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5793/programmes-et-ressources-en-francais-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "pc-tech-1-loi-noeuds",
+      "matiere": "Physique-chimie",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "pc-tech-1-tension-sinusoidale",
+      "matiere": "Physique-chimie",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "nsi-t-sql-relations",
+      "matiere": "NSI",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5823/programmes-et-ressources-en-numerique-et-sciences-informatiques-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "svt-1-mitose-replication",
+      "matiere": "SVT",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5835/programmes-et-ressources-en-sciences-de-la-vie-et-de-la-terre-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "maths-1-probas-conditionnelles",
+      "matiere": "Mathématiques",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5817/programmes-et-ressources-en-mathematiques-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ens-scient-1-cristaux",
+      "matiere": "Enseignement scientifique",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5790/programmes-et-ressources-en-enseignement-scientifique-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "arts-plastiques-1-perspective",
+      "matiere": "Arts plastiques",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5772/programmes-et-ressources-en-arts-plastiques-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "hlp-t-memoire-identite",
+      "matiere": "HLP",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5805/programmes-et-ressources-en-humanites-litterature-et-philosophie-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "llcer-1-voices-identity",
+      "matiere": "LLCER",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5814/programmes-et-ressources-en-langues-litteratures-et-cultures-etrangeres-et-regionales-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "italien-1-futuro",
+      "matiere": "Italien",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "chinois-1-comparaison-bi",
+      "matiere": "Chinois",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "latin-1-ablatif",
+      "matiere": "Latin",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5808/programmes-et-ressources-en-langues-et-cultures-de-l-antiquite-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "management-t-diagnostic-swot",
+      "matiere": "Management",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STMG",
+      "source": "https://eduscol.education.gouv.fr/5862/programmes-et-ressources-en-serie-stmg",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "eco-gestion-1-marge",
+      "matiere": "Économie-gestion",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": "STMG",
+      "source": "https://eduscol.education.gouv.fr/5862/programmes-et-ressources-en-serie-stmg",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ac-sti2d-efforts-structures",
+      "matiere": "Architecture et construction",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ee-sti2d-solaire-energie",
+      "matiere": "Énergies et environnement",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "sin-sti2d-reseau-securise",
+      "matiere": "Systèmes d'information et numérique",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "itec-sti2d-cycle-vie",
+      "matiere": "Innovation technologique et éco-conception",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "etlv-1-measurements-comparison",
+      "matiere": "ETLV",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5868/ressources-en-enseignement-technologique-en-langue-vivante-etlv-au-cycle-terminal-de-la-voie-technologique",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "grec-ancien-genitif",
+      "matiere": "Grec ancien",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5808/programmes-et-ressources-en-langues-et-cultures-de-l-antiquite-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "technologie-algorithme-seuil",
+      "matiere": "Technologie",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ses-1-elasticite-prix",
+      "matiere": "SES",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5838/programmes-et-ressources-en-sciences-economiques-et-sociales-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "snt-2-cookies-sessions",
+      "matiere": "SNT",
+      "niveau": "seconde",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5841/programmes-et-ressources-en-sciences-numeriques-et-technologie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "allemand-1-weil-dass",
+      "matiere": "Allemand",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "hggsp-1-democratie-institutions",
+      "matiere": "HGGSP",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5802/programmes-et-ressources-en-histoire-geographie-geopolitique-et-sciences-politiques-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ses-t-chomage-indicateurs",
+      "matiere": "SES",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5838/programmes-et-ressources-en-sciences-economiques-et-sociales-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "nsi-t-graphes-parcours",
+      "matiere": "NSI",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5823/programmes-et-ressources-en-numerique-et-sciences-informatiques-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "espagnol-t-subjonctif-souhait",
+      "matiere": "Espagnol",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "anglais-t-passive-voice",
+      "matiere": "Anglais",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ens-scient-1-son-frequence",
+      "matiere": "Enseignement scientifique",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5790/programmes-et-ressources-en-enseignement-scientifique-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "management-1-parties-prenantes",
+      "matiere": "Management",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": "STMG",
+      "source": "https://eduscol.education.gouv.fr/5862/programmes-et-ressources-en-serie-stmg",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "eco-gestion-t-budget-tresorerie",
+      "matiere": "Économie-gestion",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STMG",
+      "source": "https://eduscol.education.gouv.fr/5862/programmes-et-ressources-en-serie-stmg",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "hlp-1-representations-monde",
+      "matiere": "HLP",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5805/programmes-et-ressources-en-humanites-litterature-et-philosophie-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "llcer-1-imaginary-worlds",
+      "matiere": "LLCER",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5814/programmes-et-ressources-en-langues-litteratures-et-cultures-etrangeres-et-regionales-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "italien-t-condizionale",
+      "matiere": "Italien",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "chinois-t-aspect-le",
+      "matiere": "Chinois",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "latin-t-parfait",
+      "matiere": "Latin",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5808/programmes-et-ressources-en-langues-et-cultures-de-l-antiquite-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "grec-t-accusatif",
+      "matiere": "Grec ancien",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5808/programmes-et-ressources-en-langues-et-cultures-de-l-antiquite-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ac-sti2d-t-isolation",
+      "matiere": "Architecture et construction",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ee-sti2d-t-conversion",
+      "matiere": "Énergies et environnement",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "itec-sti2d-t-tolerances",
+      "matiere": "Innovation technologique et éco-conception",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "sin-sti2d-t-logique-booleenne",
+      "matiere": "Systèmes d'information et numérique",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "si-t-cinematique-rotation",
+      "matiere": "Sciences de l'ingénieur",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5832/programmes-et-ressources-en-sciences-de-l-ingenieur-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "eps-endurance-allure",
+      "matiere": "EPS",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5784/programmes-et-ressources-en-education-physique-et-sportive-eps-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "technologie-t-organigramme",
+      "matiere": "Technologie",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "philo-t-justice-equite",
+      "matiere": "Philosophie",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5826/programmes-et-ressources-en-philosophie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "snt-2-gps-cartographie",
+      "matiere": "SNT",
+      "niveau": "seconde",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5841/programmes-et-ressources-en-sciences-numeriques-et-technologie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "arts-1-lumiere-contraste",
+      "matiere": "Arts",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5772/programmes-et-ressources-en-arts-plastiques-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "etlv-t-compare-materials",
+      "matiere": "ETLV",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5868/ressources-en-enseignement-technologique-en-langue-vivante-etlv-au-cycle-terminal-de-la-voie-technologique",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "espagnol-t-por-para",
+      "matiere": "Espagnol",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "allemand-t-passiv-werden",
+      "matiere": "Allemand",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "hggsp-t-histoire-memoires",
+      "matiere": "HGGSP",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5802/programmes-et-ressources-en-histoire-geographie-geopolitique-et-sciences-politiques-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "sti2d-1-transmission-mecanique",
+      "matiere": "STI2D",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "maths-t-exponentielle",
+      "matiere": "Mathématiques",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5817/programmes-et-ressources-en-mathematiques-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "pc-t-dosage-titrage",
+      "matiere": "Physique-chimie",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5829/programmes-et-ressources-en-physique-chimie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "francais-2-theatre-double-enonciation",
+      "matiere": "Français",
+      "niveau": "seconde",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5793/programmes-et-ressources-en-francais-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "histoire-2-renaissance-humanisme",
+      "matiere": "Histoire-géographie",
+      "niveau": "seconde",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5799/programmes-et-ressources-en-histoire-geographie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "svt-1-immunite-adaptative",
+      "matiere": "SVT",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5835/programmes-et-ressources-en-sciences-de-la-vie-et-de-la-terre-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ses-t-croissance-productivite",
+      "matiere": "SES",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5838/programmes-et-ressources-en-sciences-economiques-et-sociales-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "nsi-t-recursivite",
+      "matiere": "NSI",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5823/programmes-et-ressources-en-numerique-et-sciences-informatiques-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "anglais-1-reported-speech",
+      "matiere": "Anglais",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ens-scient-t-mix-electricite",
+      "matiere": "Enseignement scientifique",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5790/programmes-et-ressources-en-enseignement-scientifique-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "management-t-chaine-valeur",
+      "matiere": "Management",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STMG",
+      "source": "https://eduscol.education.gouv.fr/5862/programmes-et-ressources-en-serie-stmg",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "eco-gestion-1-revenu-epargne",
+      "matiere": "Économie-gestion",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": "STMG",
+      "source": "https://eduscol.education.gouv.fr/5862/programmes-et-ressources-en-serie-stmg",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "hlp-t-humanite-violence",
+      "matiere": "HLP",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5805/programmes-et-ressources-en-humanites-litterature-et-philosophie-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "llcer-t-public-discourse",
+      "matiere": "LLCER",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5814/programmes-et-ressources-en-langues-litteratures-et-cultures-etrangeres-et-regionales-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "italien-1-imperfetto",
+      "matiere": "Italien",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "chinois-1-modal-volonte",
+      "matiere": "Chinois",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "latin-t-proposition-relative",
+      "matiere": "Latin",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5808/programmes-et-ressources-en-langues-et-cultures-de-l-antiquite-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "grec-t-aoriste-actif",
+      "matiere": "Grec ancien",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5808/programmes-et-ressources-en-langues-et-cultures-de-l-antiquite-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ac-sti2d-t-plan-echelle",
+      "matiere": "Architecture et construction",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ee-sti2d-t-cout-electricite",
+      "matiere": "Énergies et environnement",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "itec-sti2d-t-fabrication-additive",
+      "matiere": "Innovation technologique et éco-conception",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "sin-sti2d-t-conversion-analogique",
+      "matiere": "Systèmes d'information et numérique",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "si-t-reponse-indicielle",
+      "matiere": "Sciences de l'ingénieur",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5832/programmes-et-ressources-en-sciences-de-l-ingenieur-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "eps-badminton-placement",
+      "matiere": "EPS",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5784/programmes-et-ressources-en-education-physique-et-sportive-eps-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "technologie-t-materiaux-proprietes",
+      "matiere": "Technologie",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "philo-t-conscience-inconscient",
+      "matiere": "Philosophie",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5826/programmes-et-ressources-en-philosophie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "eco-t-seuil-rentabilite",
+      "matiere": "Économie-gestion",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STMG",
+      "source": "https://eduscol.education.gouv.fr/5862/programmes-et-ressources-en-serie-stmg",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "eco-1-valeur-ajoutee",
+      "matiere": "Économie-gestion",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": "STMG",
+      "source": "https://eduscol.education.gouv.fr/5862/programmes-et-ressources-en-serie-stmg",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "eco-t-investissement-financement",
+      "matiere": "Économie-gestion",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STMG",
+      "source": "https://eduscol.education.gouv.fr/5862/programmes-et-ressources-en-serie-stmg",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "eco-1-inflation",
+      "matiere": "Économie-gestion",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": "STMG",
+      "source": "https://eduscol.education.gouv.fr/5862/programmes-et-ressources-en-serie-stmg",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "eco-t-contrat-echange",
+      "matiere": "Économie-gestion",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STMG",
+      "source": "https://eduscol.education.gouv.fr/5862/programmes-et-ressources-en-serie-stmg",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "management-t-performance",
+      "matiere": "Management",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STMG",
+      "source": "https://eduscol.education.gouv.fr/5862/programmes-et-ressources-en-serie-stmg",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "management-1-ressources",
+      "matiere": "Management",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": "STMG",
+      "source": "https://eduscol.education.gouv.fr/5862/programmes-et-ressources-en-serie-stmg",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "management-1-coordination",
+      "matiere": "Management",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": "STMG",
+      "source": "https://eduscol.education.gouv.fr/5862/programmes-et-ressources-en-serie-stmg",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "management-t-motivation",
+      "matiere": "Management",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STMG",
+      "source": "https://eduscol.education.gouv.fr/5862/programmes-et-ressources-en-serie-stmg",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "management-t-changement",
+      "matiere": "Management",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STMG",
+      "source": "https://eduscol.education.gouv.fr/5862/programmes-et-ressources-en-serie-stmg",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "tech-energie-alimentation",
+      "matiere": "Technologie",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "tech-dessin-vues",
+      "matiere": "Technologie",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "tech-signaux-capteurs",
+      "matiere": "Technologie",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "tech-reseau-local",
+      "matiere": "Technologie",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "tech-maintenance-diagnostic",
+      "matiere": "Technologie",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "eps-relai",
+      "matiere": "EPS",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5784/programmes-et-ressources-en-education-physique-et-sportive-eps-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "eps-orientation",
+      "matiere": "EPS",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5784/programmes-et-ressources-en-education-physique-et-sportive-eps-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "eps-danse-composition",
+      "matiere": "EPS",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5784/programmes-et-ressources-en-education-physique-et-sportive-eps-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "eps-natation-allure",
+      "matiere": "EPS",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5784/programmes-et-ressources-en-education-physique-et-sportive-eps-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "eps-musculation-projet",
+      "matiere": "EPS",
+      "niveau": "tous",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5784/programmes-et-ressources-en-education-physique-et-sportive-eps-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "etlv-1-describe-system",
+      "matiere": "ETLV",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5868/ressources-en-enseignement-technologique-en-langue-vivante-etlv-au-cycle-terminal-de-la-voie-technologique",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "etlv-1-flowcharts",
+      "matiere": "ETLV",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5868/ressources-en-enseignement-technologique-en-langue-vivante-etlv-au-cycle-terminal-de-la-voie-technologique",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "etlv-t-presentation-project",
+      "matiere": "ETLV",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5868/ressources-en-enseignement-technologique-en-langue-vivante-etlv-au-cycle-terminal-de-la-voie-technologique",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "etlv-t-environmental-claims",
+      "matiere": "ETLV",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5868/ressources-en-enseignement-technologique-en-langue-vivante-etlv-au-cycle-terminal-de-la-voie-technologique",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "etlv-1-instructions-safety",
+      "matiere": "ETLV",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5868/ressources-en-enseignement-technologique-en-langue-vivante-etlv-au-cycle-terminal-de-la-voie-technologique",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "hggsp-1-puissances",
+      "matiere": "HGGSP",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5802/programmes-et-ressources-en-histoire-geographie-geopolitique-et-sciences-politiques-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "hggsp-t-paix",
+      "matiere": "HGGSP",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5802/programmes-et-ressources-en-histoire-geographie-geopolitique-et-sciences-politiques-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "hggsp-t-patrimoine",
+      "matiere": "HGGSP",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5802/programmes-et-ressources-en-histoire-geographie-geopolitique-et-sciences-politiques-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "hggsp-t-connaissance",
+      "matiere": "HGGSP",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5802/programmes-et-ressources-en-histoire-geographie-geopolitique-et-sciences-politiques-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "hggsp-t-espaces-conquete",
+      "matiere": "HGGSP",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5802/programmes-et-ressources-en-histoire-geographie-geopolitique-et-sciences-politiques-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ar-1-matiere",
+      "matiere": "Arts",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5772/programmes-et-ressources-en-arts-plastiques-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ar-1-espace-installation",
+      "matiere": "Arts",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5772/programmes-et-ressources-en-arts-plastiques-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ar-t-serie-repetition",
+      "matiere": "Arts",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5772/programmes-et-ressources-en-arts-plastiques-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ar-t-temps-mouvement",
+      "matiere": "Arts",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5772/programmes-et-ressources-en-arts-plastiques-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ar-t-exposition",
+      "matiere": "Arts",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5772/programmes-et-ressources-en-arts-plastiques-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ll-1-poetry-voice",
+      "matiere": "LLCER",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5814/programmes-et-ressources-en-langues-litteratures-et-cultures-etrangeres-et-regionales-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ll-1-cultural-symbols",
+      "matiere": "LLCER",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5814/programmes-et-ressources-en-langues-litteratures-et-cultures-etrangeres-et-regionales-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ll-t-migration-narratives",
+      "matiere": "LLCER",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5814/programmes-et-ressources-en-langues-litteratures-et-cultures-etrangeres-et-regionales-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ll-t-media-adaptation",
+      "matiere": "LLCER",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5814/programmes-et-ressources-en-langues-litteratures-et-cultures-etrangeres-et-regionales-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ll-t-postcolonial-reading",
+      "matiere": "LLCER",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5814/programmes-et-ressources-en-langues-litteratures-et-cultures-etrangeres-et-regionales-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "hlp-1-autorite-parole",
+      "matiere": "HLP",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5805/programmes-et-ressources-en-humanites-litterature-et-philosophie-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "hlp-1-animal-humain",
+      "matiere": "HLP",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5805/programmes-et-ressources-en-humanites-litterature-et-philosophie-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "hlp-t-education",
+      "matiere": "HLP",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5805/programmes-et-ressources-en-humanites-litterature-et-philosophie-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "hlp-t-sensibilite",
+      "matiere": "HLP",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5805/programmes-et-ressources-en-humanites-litterature-et-philosophie-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "hlp-t-limites-humain",
+      "matiere": "HLP",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5805/programmes-et-ressources-en-humanites-litterature-et-philosophie-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ph-t-devoir",
+      "matiere": "Philosophie",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5826/programmes-et-ressources-en-philosophie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ph-t-bonheur",
+      "matiere": "Philosophie",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5826/programmes-et-ressources-en-philosophie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ph-t-art",
+      "matiere": "Philosophie",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5826/programmes-et-ressources-en-philosophie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ph-t-technique",
+      "matiere": "Philosophie",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5826/programmes-et-ressources-en-philosophie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ph-t-science-raison",
+      "matiere": "Philosophie",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5826/programmes-et-ressources-en-philosophie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "fr-1-dissertation",
+      "matiere": "Français",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5793/programmes-et-ressources-en-francais-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "fr-1-oral-explication",
+      "matiere": "Français",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5793/programmes-et-ressources-en-francais-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "fr-2-presse-argumentation",
+      "matiere": "Français",
+      "niveau": "seconde",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5793/programmes-et-ressources-en-francais-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "fr-1-grammaire-subordination",
+      "matiere": "Français",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5793/programmes-et-ressources-en-francais-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "sc-1-radioactivite",
+      "matiere": "Enseignement scientifique",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5790/programmes-et-ressources-en-enseignement-scientifique-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "sc-1-bilan-radiatif",
+      "matiere": "Enseignement scientifique",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5790/programmes-et-ressources-en-enseignement-scientifique-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "sc-t-effet-serre",
+      "matiere": "Enseignement scientifique",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5790/programmes-et-ressources-en-enseignement-scientifique-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "sc-t-evolution-populations",
+      "matiere": "Enseignement scientifique",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5790/programmes-et-ressources-en-enseignement-scientifique-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "sc-1-age-terre",
+      "matiere": "Enseignement scientifique",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5790/programmes-et-ressources-en-enseignement-scientifique-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ses-1-defaillances",
+      "matiere": "SES",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5838/programmes-et-ressources-en-sciences-economiques-et-sociales-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ses-1-monnaie",
+      "matiere": "SES",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5838/programmes-et-ressources-en-sciences-economiques-et-sociales-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ses-t-commerce-international",
+      "matiere": "SES",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5838/programmes-et-ressources-en-sciences-economiques-et-sociales-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ses-t-mobilite-sociale",
+      "matiere": "SES",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5838/programmes-et-ressources-en-sciences-economiques-et-sociales-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "nsi-1-tri",
+      "matiere": "NSI",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5823/programmes-et-ressources-en-numerique-et-sciences-informatiques-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "nsi-1-representation",
+      "matiere": "NSI",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5823/programmes-et-ressources-en-numerique-et-sciences-informatiques-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "nsi-t-arbres",
+      "matiere": "NSI",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5823/programmes-et-ressources-en-numerique-et-sciences-informatiques-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "nsi-t-processus",
+      "matiere": "NSI",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5823/programmes-et-ressources-en-numerique-et-sciences-informatiques-voie-g",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "svt-1-enzymes",
+      "matiere": "SVT",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5835/programmes-et-ressources-en-sciences-de-la-vie-et-de-la-terre-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "svt-2-photosynthese",
+      "matiere": "SVT",
+      "niveau": "seconde",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5835/programmes-et-ressources-en-sciences-de-la-vie-et-de-la-terre-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "svt-t-meiose",
+      "matiere": "SVT",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5835/programmes-et-ressources-en-sciences-de-la-vie-et-de-la-terre-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "svt-t-selection",
+      "matiere": "SVT",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5835/programmes-et-ressources-en-sciences-de-la-vie-et-de-la-terre-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "pc-1-ondes",
+      "matiere": "Physique-chimie",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5829/programmes-et-ressources-en-physique-chimie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "pc-1-optique",
+      "matiere": "Physique-chimie",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5829/programmes-et-ressources-en-physique-chimie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "pc-t-acide-base",
+      "matiere": "Physique-chimie",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5829/programmes-et-ressources-en-physique-chimie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "sin-t-binaire",
+      "matiere": "Systèmes d'information et numérique",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "sin-t-uart",
+      "matiere": "Systèmes d'information et numérique",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "sin-t-automate",
+      "matiere": "Systèmes d'information et numérique",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "sin-t-filtrage",
+      "matiere": "Systèmes d'information et numérique",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "sin-t-tests",
+      "matiere": "Systèmes d'information et numérique",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "itec-t-traction",
+      "matiere": "Innovation technologique et éco-conception",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "itec-t-prototypage",
+      "matiere": "Innovation technologique et éco-conception",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "itec-t-assemblages",
+      "matiere": "Innovation technologique et éco-conception",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "itec-t-usinage",
+      "matiere": "Innovation technologique et éco-conception",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "itec-t-ergonomie",
+      "matiere": "Innovation technologique et éco-conception",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ee-t-eolien",
+      "matiere": "Énergies et environnement",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ee-t-pac",
+      "matiere": "Énergies et environnement",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ee-t-stockage-thermique",
+      "matiere": "Énergies et environnement",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ee-t-transport",
+      "matiere": "Énergies et environnement",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ee-t-alternatif",
+      "matiere": "Énergies et environnement",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ac-t-fondations",
+      "matiere": "Architecture et construction",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ac-t-treillis",
+      "matiere": "Architecture et construction",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ac-t-acoustique",
+      "matiere": "Architecture et construction",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ac-t-eaux-pluviales",
+      "matiere": "Architecture et construction",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "ac-t-carbone-batiment",
+      "matiere": "Architecture et construction",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "gr-1-datif",
+      "matiere": "Grec ancien",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5808/programmes-et-ressources-en-langues-et-cultures-de-l-antiquite-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "gr-1-present-actif",
+      "matiere": "Grec ancien",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5808/programmes-et-ressources-en-langues-et-cultures-de-l-antiquite-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "gr-t-imparfait",
+      "matiere": "Grec ancien",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5808/programmes-et-ressources-en-langues-et-cultures-de-l-antiquite-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "gr-1-adjectifs",
+      "matiere": "Grec ancien",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5808/programmes-et-ressources-en-langues-et-cultures-de-l-antiquite-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "gr-t-participe",
+      "matiere": "Grec ancien",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5808/programmes-et-ressources-en-langues-et-cultures-de-l-antiquite-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "la-1-adjectifs",
+      "matiere": "Latin",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5808/programmes-et-ressources-en-langues-et-cultures-de-l-antiquite-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "la-1-imparfait",
+      "matiere": "Latin",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5808/programmes-et-ressources-en-langues-et-cultures-de-l-antiquite-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "la-t-proposition-infinitive",
+      "matiere": "Latin",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5808/programmes-et-ressources-en-langues-et-cultures-de-l-antiquite-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "la-t-participe-present",
+      "matiere": "Latin",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5808/programmes-et-ressources-en-langues-et-cultures-de-l-antiquite-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "la-1-datif",
+      "matiere": "Latin",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5808/programmes-et-ressources-en-langues-et-cultures-de-l-antiquite-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "zh-1-classificateurs",
+      "matiere": "Chinois",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "zh-1-questions",
+      "matiere": "Chinois",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "zh-t-experience-guo",
+      "matiere": "Chinois",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "zh-1-ordre-temps-lieu",
+      "matiere": "Chinois",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "zh-t-ba",
+      "matiere": "Chinois",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "it-1-pronoms-directs",
+      "matiere": "Italien",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "it-1-comparatifs",
+      "matiere": "Italien",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "it-t-congiuntivo-presente",
+      "matiere": "Italien",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "it-1-preposizioni",
+      "matiere": "Italien",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "it-t-argomentare",
+      "matiere": "Italien",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "de-1-dativ-akkusativ",
+      "matiere": "Allemand",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "de-1-modalverben",
+      "matiere": "Allemand",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "de-t-konjunktiv-ii",
+      "matiere": "Allemand",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "de-1-komparativ-superlativ",
+      "matiere": "Allemand",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "de-t-relative-saetze",
+      "matiere": "Allemand",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "es-1-futuro-simple",
+      "matiere": "Espagnol",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "es-t-condicional",
+      "matiere": "Espagnol",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "es-1-ser-estar",
+      "matiere": "Espagnol",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "es-1-pronoms-complements",
+      "matiere": "Espagnol",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "es-t-conectores-argumentacion",
+      "matiere": "Espagnol",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "en-1-present-perfect",
+      "matiere": "Anglais",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "en-1-conditionals",
+      "matiere": "Anglais",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "en-t-modals",
+      "matiere": "Anglais",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "en-t-relative-clauses",
+      "matiere": "Anglais",
+      "niveau": "terminale",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "en-1-summary-paraphrase",
+      "matiere": "Anglais",
+      "niveau": "premiere",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "snt-2-internet-routage",
+      "matiere": "SNT",
+      "niveau": "seconde",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5841/programmes-et-ressources-en-sciences-numeriques-et-technologie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "snt-2-photographie-numerique",
+      "matiere": "SNT",
+      "niveau": "seconde",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5841/programmes-et-ressources-en-sciences-numeriques-et-technologie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "snt-2-objets-connectes",
+      "matiere": "SNT",
+      "niveau": "seconde",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5841/programmes-et-ressources-en-sciences-numeriques-et-technologie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "snt-2-donnees-format-csv",
+      "matiere": "SNT",
+      "niveau": "seconde",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5841/programmes-et-ressources-en-sciences-numeriques-et-technologie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "snt-2-droit-image-traces",
+      "matiere": "SNT",
+      "niveau": "seconde",
+      "voie": "toutes",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5841/programmes-et-ressources-en-sciences-numeriques-et-technologie-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "si-1-statique-equilibre",
+      "matiere": "Sciences de l'ingénieur",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5832/programmes-et-ressources-en-sciences-de-l-ingenieur-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "si-t-dynamique-newton",
+      "matiere": "Sciences de l'ingénieur",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5832/programmes-et-ressources-en-sciences-de-l-ingenieur-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "si-1-liaisons-mecaniques",
+      "matiere": "Sciences de l'ingénieur",
+      "niveau": "premiere",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5832/programmes-et-ressources-en-sciences-de-l-ingenieur-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "si-t-ecart-performance",
+      "matiere": "Sciences de l'ingénieur",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5832/programmes-et-ressources-en-sciences-de-l-ingenieur-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "si-t-asservissement-erreur",
+      "matiere": "Sciences de l'ingénieur",
+      "niveau": "terminale",
+      "voie": "generale",
+      "serie": null,
+      "source": "https://eduscol.education.gouv.fr/5832/programmes-et-ressources-en-sciences-de-l-ingenieur-voie-gt",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "sti2d-1-lois-kirchhoff",
+      "matiere": "STI2D",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "sti2d-1-puissance-mecanique-translation",
+      "matiere": "STI2D",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "sti2d-1-cahier-charges",
+      "matiere": "STI2D",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "sti2d-1-capteur-calibration",
+      "matiere": "STI2D",
+      "niveau": "premiere",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    },
+    {
+      "id": "sti2d-t-reseau-fonctionnel",
+      "matiere": "STI2D",
+      "niveau": "terminale",
+      "voie": "technologique",
+      "serie": "STI2D",
+      "source": "https://eduscol.education.gouv.fr/5856/programmes-et-ressources-en-serie-sti2d",
+      "exercices": 10,
+      "manque": 0,
+      "niveaux": [
+        "Découvrir",
+        "Appliquer",
+        "Approfondir"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-04T11:10:06.333829+00:00",
+  "source_application": "59d8bf9",
+  "unitaires": {
+    "tests": 12335,
+    "pass": 12335,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "typecheck": "exit 0",
+  "build": "exit 0 après npm ci dans ce worktree",
+  "frontiere_client": "aucun chemin serveur atteint",
+  "catalogue": {
+    "chapitres": 327,
+    "exercices": 3270,
+    "chapitresAvecDix": 327,
+    "chapitresSousDix": 0,
+    "manquePourDixPartout": 0,
+    "chapitresSansTroisDifficultes": 0
+  },
+  "recherche": {
+    "corpusSha256": "3c16bc72703f7c2cf76f6c3061a1cb288a683c2fc362f24523b51878b028b221",
+    "date": "2026-12-04T11:08:53.376Z",
+    "repondables": 160,
+    "top1": 0.94375,
+    "top3": 0.975,
+    "refus": 40,
+    "refusCorrects": 40,
+    "horsMatiere": 0
+  },
+  "studio": {
+    "exports_a4": 6,
+    "document_long": 50,
+    "ordre_chiffres": "vérifiés",
+    "scans_illisibles_et_limites": "refus vérifiés"
+  },
+  "rls": "rejeu en cours; le passage interrompu pour réinstaller les dépendances ne compte pas comme un succès",
+  "connectee": "à vérifier sur la tête CI; aucune réussite déduite des branches parentes"
+}

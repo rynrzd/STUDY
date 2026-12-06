@@ -2,6 +2,7 @@
 
 import { CloudDownload, Trash2 } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { lireProprietaireLocal, useProprietaireLocal } from "./connexion/NettoyageLocal";
 
 /**
  * Copies hors ligne, bornées (dossier V6, §10) : seulement des séances
@@ -11,7 +12,9 @@ import { useEffect, useState, useSyncExternalStore } from "react";
  * ce qui a déjà été lu ou copié ailleurs ne s'efface pas à distance.
  */
 
-const CLE = "study-hors-ligne-v1";
+function cleCopies(proprietaire: string | null): string | null {
+  return proprietaire && lireProprietaireLocal() === proprietaire ? `study-hors-ligne-v2:${proprietaire}` : null;
+}
 const MAX = 30;
 
 export interface CopieLocale {
@@ -23,17 +26,21 @@ export interface CopieLocale {
   readonly enregistreeLe: string;
 }
 
-function lire(): CopieLocale[] {
+function lire(proprietaire: string | null): CopieLocale[] {
+  const cle = cleCopies(proprietaire);
+  if (!cle) return [];
   try {
-    return JSON.parse(window.localStorage.getItem(CLE) ?? "[]") as CopieLocale[];
+    return JSON.parse(window.localStorage.getItem(cle) ?? "[]") as CopieLocale[];
   } catch {
     return [];
   }
 }
 
-function ecrire(copies: CopieLocale[]) {
+function ecrire(proprietaire: string | null, copies: CopieLocale[]) {
+  const cle = cleCopies(proprietaire);
+  if (!cle) return;
   try {
-    window.localStorage.setItem(CLE, JSON.stringify(copies.slice(0, MAX)));
+    window.localStorage.setItem(cle, JSON.stringify(copies.slice(0, MAX)));
     window.dispatchEvent(new Event("study-hors-ligne"));
   } catch {
     /* stockage plein ou indisponible */
@@ -49,18 +56,18 @@ function abonner(rappel: () => void) {
   };
 }
 
-let instantane = "[]";
-function lireBrut() {
+function lireBrut(proprietaire: string | null) {
+  const cle = cleCopies(proprietaire);
+  if (!cle) return "[]";
   try {
-    instantane = window.localStorage.getItem(CLE) ?? "[]";
+    return window.localStorage.getItem(cle) ?? "[]";
   } catch {
-    instantane = "[]";
+    return "[]";
   }
-  return instantane;
 }
 
-export function useCopies(): CopieLocale[] {
-  const brut = useSyncExternalStore(abonner, lireBrut, () => "[]");
+function useCopies(proprietaire: string | null): CopieLocale[] {
+  const brut = useSyncExternalStore(abonner, () => lireBrut(proprietaire), () => "[]");
   try {
     return JSON.parse(brut) as CopieLocale[];
   } catch {
@@ -68,52 +75,49 @@ export function useCopies(): CopieLocale[] {
   }
 }
 
-/** Enregistre le service worker borné, ou l'efface si les copies ne sont pas autorisées. */
 export function ServiceHorsLigne({ autorise }: { autorise: boolean }) {
-  useEffect(() => {
-    if (!("serviceWorker" in navigator)) return;
-    if (autorise) {
-      void navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => undefined);
-    } else {
-      void navigator.serviceWorker.getRegistrations()
-        .then((rs) => Promise.all(rs.filter((r) =>
-          [r.active, r.waiting, r.installing].some((w) => w && new URL(w.scriptURL).pathname === "/sw.js"),
-        ).map((r) => r.unregister())))
-        .catch(() => undefined);
-      if ("caches" in window) {
-        void caches.keys().then((cles) => Promise.all(
-          cles.filter((c) => c.startsWith("study-")).map((c) => caches.delete(c)),
-        )).catch(() => undefined);
-      }
-    }
-  }, [autorise]);
-
+  const proprietaire = useProprietaireLocal();
   // Au retour du réseau : les copies sont revalidées sous les droits actuels.
   useEffect(() => {
     if (!autorise) return;
+    const controle = new AbortController();
     const revalider = async () => {
-      const copies = lire();
-      const gardees: CopieLocale[] = [];
-      for (const c of copies) {
+      if (!cleCopies(proprietaire)) return;
+      const copies = lire(proprietaire);
+      const retirees = new Map<string, string>();
+      for (const copie of copies) {
+        if (controle.signal.aborted || lireProprietaireLocal() !== proprietaire) return;
         try {
-          const r = await fetch(`/api/v6/seances/${c.id}/texte`, { cache: "no-store" });
-          if (r.status === 404 || r.status === 403) continue; // retirée : effacée
-          gardees.push(c);
+          const reponse = await fetch(`/api/v6/seances/${copie.id}/texte`, {
+            cache: "no-store",
+            signal: controle.signal,
+          });
+          if (reponse.status === 404 || reponse.status === 403) {
+            retirees.set(copie.id, copie.enregistreeLe);
+          }
         } catch {
-          gardees.push(c);
+          // Un défaut réseau conserve les copies jusqu'à la prochaine vérification.
         }
       }
-      if (gardees.length !== copies.length) ecrire(gardees);
+      if (!controle.signal.aborted && retirees.size && lireProprietaireLocal() === proprietaire) {
+        // Relire pour conserver les nouvelles copies et les retraits manuels
+        // effectués pendant les requêtes.
+        ecrire(proprietaire, lire(proprietaire).filter((copie) => retirees.get(copie.id) !== copie.enregistreeLe));
+      }
     };
     window.addEventListener("online", revalider);
     if (navigator.onLine) void revalider();
-    return () => window.removeEventListener("online", revalider);
-  }, [autorise]);
+    return () => {
+      controle.abort();
+      window.removeEventListener("online", revalider);
+    };
+  }, [autorise, proprietaire]);
   return null;
 }
 
 export function BoutonHorsLigne({ seance, autorise }: { seance: string; autorise: boolean }) {
-  const copies = useCopies();
+  const proprietaire = useProprietaireLocal();
+  const copies = useCopies(proprietaire);
   const [etat, setEtat] = useState<"repos" | "envoi" | "erreur">("repos");
   if (!autorise) return null;
   const presente = copies.some((c) => c.id === seance);
@@ -124,15 +128,17 @@ export function BoutonHorsLigne({ seance, autorise }: { seance: string; autorise
       disabled={etat === "envoi"}
       onClick={async () => {
         if (presente) {
-          ecrire(lire().filter((c) => c.id !== seance));
+          ecrire(proprietaire, lire(proprietaire).filter((c) => c.id !== seance));
           return;
         }
         setEtat("envoi");
         try {
+          if (!cleCopies(proprietaire)) throw new Error("stockage indisponible");
           const r = await fetch(`/api/v6/seances/${seance}/texte`, { cache: "no-store" });
           if (!r.ok) throw new Error("refus");
           const d = (await r.json()) as Omit<CopieLocale, "enregistreeLe">;
-          ecrire([{ ...d, enregistreeLe: new Date().toISOString() }, ...lire().filter((c) => c.id !== seance)]);
+          if (lireProprietaireLocal() !== proprietaire) throw new Error("compte changé");
+          ecrire(proprietaire, [{ ...d, enregistreeLe: new Date().toISOString() }, ...lire(proprietaire).filter((c) => c.id !== seance)]);
           setEtat("repos");
         } catch {
           setEtat("erreur");
@@ -146,7 +152,8 @@ export function BoutonHorsLigne({ seance, autorise }: { seance: string; autorise
 }
 
 export function CopiesLocales() {
-  const copies = useCopies();
+  const proprietaire = useProprietaireLocal();
+  const copies = useCopies(proprietaire);
   const [ouverte, setOuverte] = useState<string | null>(null);
   if (copies.length === 0) {
     return <p className="m-0 text-[color:var(--color-encre-faible)]">Aucune copie sur cet appareil. Depuis une séance, choisis « Garder hors ligne ».</p>;
@@ -160,7 +167,7 @@ export function CopiesLocales() {
               <button type="button" className="cursor-pointer border-0 bg-transparent p-0 text-left font-semibold" aria-expanded={ouverte === c.id} onClick={() => setOuverte(ouverte === c.id ? null : c.id)}>
                 {c.titre}
               </button>
-              <button type="button" className="bouton bouton-discret bouton-compact" onClick={() => ecrire(lire().filter((x) => x.id !== c.id))}>
+              <button type="button" className="bouton bouton-discret bouton-compact" onClick={() => ecrire(proprietaire, lire(proprietaire).filter((x) => x.id !== c.id))}>
                 <Trash2 size={14} strokeWidth={1.75} aria-hidden="true" /> Retirer
               </button>
             </div>
@@ -182,13 +189,13 @@ export function CopiesLocales() {
         type="button"
         className="bouton bouton-danger mt-4"
         onClick={async () => {
-          ecrire([]);
+          ecrire(proprietaire, []);
           try {
-            window.localStorage.removeItem(CLE);
+            const cle = cleCopies(proprietaire);
+            if (!cle) return;
+            window.localStorage.removeItem(cle);
             const cles = await caches.keys();
             await Promise.all(cles.filter((k) => k.startsWith("study-")).map((k) => caches.delete(k)));
-            const rs = await navigator.serviceWorker?.getRegistrations();
-            await Promise.all((rs ?? []).map((r) => r.unregister()));
           } catch {
             /* rien de plus à effacer */
           }

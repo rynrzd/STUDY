@@ -4,26 +4,39 @@ import { AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, Clock, CloudOff
 import { useCallback, useEffect, useRef, useState } from "react";
 import { commencer, rendre, repondre, signalerSortie, type CopieOuverte } from "@/app/app/evaluations/actions";
 import { EnteteRemise } from "@/components/study/Celebrations";
+import { useProprietaireLocal, lireProprietaireLocal } from "@/components/study/connexion/NettoyageLocal";
 import type { ElementSujet } from "@/lib/evaluations/sujet";
 
 type Reponse = Record<string, unknown>;
 type Sauvegarde = "enregistree" | "en_cours" | "en_attente";
 
 const lettre = (i: number) => String.fromCharCode(65 + i);
-const cleLocale = (copie: string) => `study-eval-${copie}`;
+function cleLocale(copie: string, proprietaire: string | null) {
+  return proprietaire && lireProprietaireLocal() === proprietaire ? `study-eval-v2:${proprietaire}:${copie}` : null;
+}
 
 /** Copie de secours sur l'appareil : seulement les réponses pas encore confirmées par le serveur. */
-function lireSecours(copie: string): Record<string, Reponse> {
+function lireSecours(copie: string, proprietaire: string | null): Record<string, Reponse> {
+  const cle = cleLocale(copie, proprietaire);
+  if (!cle) return {};
   try {
-    return JSON.parse(window.localStorage.getItem(cleLocale(copie)) ?? "{}") as Record<string, Reponse>;
+    const historique = `study-eval-${copie}`;
+    const ancienne = window.localStorage.getItem(historique);
+    if (ancienne !== null) {
+      if (window.localStorage.getItem(cle) === null) window.localStorage.setItem(cle, ancienne);
+      window.localStorage.removeItem(historique);
+    }
+    return JSON.parse(window.localStorage.getItem(cle) ?? "{}") as Record<string, Reponse>;
   } catch {
     return {};
   }
 }
-function ecrireSecours(copie: string, valeurs: Record<string, Reponse>) {
+function ecrireSecours(copie: string, proprietaire: string | null, valeurs: Record<string, Reponse>) {
+  const cle = cleLocale(copie, proprietaire);
+  if (!cle) return;
   try {
-    if (Object.keys(valeurs).length === 0) window.localStorage.removeItem(cleLocale(copie));
-    else window.localStorage.setItem(cleLocale(copie), JSON.stringify(valeurs));
+    if (Object.keys(valeurs).length === 0) window.localStorage.removeItem(cle);
+    else window.localStorage.setItem(cle, JSON.stringify(valeurs));
   } catch {
     // Stockage indisponible (navigation privée) : le serveur reste la référence.
   }
@@ -67,6 +80,7 @@ export function Passation({
   /** Aperçu de développement seulement : une copie déjà ouverte, sans appel au serveur. */
   apercu?: CopieOuverte | null;
 }) {
+  const proprietaire = useProprietaireLocal();
   const [copie, setCopie] = useState<CopieOuverte | null>(apercu);
   const [reponses, setReponses] = useState<Record<string, Reponse>>(() => ({ ...(apercu?.reponses ?? {}) }));
   const [etats, setEtats] = useState<Record<string, Sauvegarde>>({});
@@ -89,12 +103,12 @@ export function Passation({
     }
     setCopie(r.donnees);
     setRendueLe(r.donnees.rendueLe);
-    const secours = lireSecours(r.donnees.copieId);
+    const secours = lireSecours(r.donnees.copieId, proprietaire);
     setReponses({ ...r.donnees.reponses, ...secours });
     // Ce qui n'avait pas atteint le serveur repart.
     for (const [q, rep] of Object.entries(secours)) void envoyer(r.donnees.copieId, q, rep);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [evaluation]);
+  }, [evaluation, proprietaire]);
 
   const rendreCopie = useCallback(async () => {
     if (!copie) return;
@@ -104,9 +118,9 @@ export function Passation({
     setEnvoi(false);
     if (r.ok) {
       setRendueLe(r.donnees);
-      ecrireSecours(copie.copieId, {});
+      ecrireSecours(copie.copieId, proprietaire, {});
     } else setErreur(r.message);
-  }, [copie, evaluation]);
+  }, [copie, evaluation, proprietaire]);
 
   useEffect(() => {
     if (!copie || rendueLe) return;
@@ -136,10 +150,10 @@ export function Passation({
     const r = await repondre(copieId, question, rep).catch(() => null);
     if (r?.ok) {
       setEtats((e) => ({ ...e, [question]: "enregistree" }));
-      const secours = lireSecours(copieId);
+      const secours = lireSecours(copieId, proprietaire);
       if (JSON.stringify(secours[question]) === JSON.stringify(rep)) {
         delete secours[question];
-        ecrireSecours(copieId, secours);
+        ecrireSecours(copieId, proprietaire, secours);
       }
       return;
     }
@@ -154,7 +168,7 @@ export function Passation({
   function changer(question: string, rep: Reponse, immediat = false) {
     if (!copie) return;
     setReponses((x) => ({ ...x, [question]: rep }));
-    ecrireSecours(copie.copieId, { ...lireSecours(copie.copieId), [question]: rep });
+    ecrireSecours(copie.copieId, proprietaire, { ...lireSecours(copie.copieId, proprietaire), [question]: rep });
     setEtats((e) => ({ ...e, [question]: "en_attente" }));
     clearTimeout(minuteries.current[question]);
     minuteries.current[question] = setTimeout(() => void envoyer(copie.copieId, question, rep), immediat ? 0 : 700);
@@ -221,7 +235,7 @@ export function Passation({
         <p className="m-0 inline-flex items-center gap-2 text-[0.875rem]" aria-live="polite">
           {enAttente ? (
             <>
-              <CloudOff size={16} aria-hidden="true" className="text-[color:var(--color-attention)]" /> En attente du réseau, gardé sur ton appareil
+              <CloudOff size={16} aria-hidden="true" className="text-[color:var(--color-attention)]" /> En attente du réseau. Garde cette page ouverte.
             </>
           ) : (
             <>
@@ -252,7 +266,7 @@ export function Passation({
             onClick={() => setIndex(i)}
             aria-current={i === index ? "step" : undefined}
             aria-label={`Question ${i + 1}${repondue(s, reponses[s.question_id]) ? ", répondue" : ", sans réponse"}`}
-            className={`grid h-10 w-10 place-items-center rounded-full border text-[0.875rem] font-bold ${i === index ? "border-[color:var(--color-accent)] bg-[color:var(--color-accent)] text-white" : repondue(s, reponses[s.question_id]) ? "border-[color:var(--color-accent)] bg-[color:var(--color-rose-clair)]" : "border-[color:var(--color-bordure-forte)] bg-[color:var(--color-surface)]"}`}
+            className={`grid h-10 w-10 place-items-center rounded-full border text-[0.875rem] font-bold ${i === index ? "border-[color:var(--color-accent)] bg-[color:var(--color-accent)] text-[color:var(--color-sur-accent)]" : repondue(s, reponses[s.question_id]) ? "border-[color:var(--color-accent)] bg-[color:var(--color-rose-clair)]" : "border-[color:var(--color-bordure-forte)] bg-[color:var(--color-surface)]"}`}
           >
             {i + 1}
           </button>

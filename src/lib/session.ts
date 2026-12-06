@@ -161,9 +161,8 @@ export function sessionUtilisable(session: {
   absoluteExpiresAt: Date;
 }, maintenant = new Date()): boolean {
   if (session.revokedAt !== null) return false;
-  if (session.idleExpiresAt <= maintenant) return false;
-  if (session.absoluteExpiresAt <= maintenant) return false;
-  return true;
+  return session.idleExpiresAt.getTime() > maintenant.getTime()
+    && session.absoluteExpiresAt.getTime() > maintenant.getTime();
 }
 
 /** La réauthentification est-elle assez récente pour une action sensible ? */

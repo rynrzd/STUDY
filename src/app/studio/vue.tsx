@@ -53,8 +53,8 @@ export function VueStudio({ cours, choisi, chapitres, seances, sansChapitre, bro
         <CopierStructure cible={choisi.id} sources={sourcesCopie} />
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
-        <div className="space-y-8">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
+        <div className="min-w-0 space-y-8">
           {chapitres.length === 0 && (total ?? seances.length) === 0 ? (
             <EtatVide
               icone={FilePen}

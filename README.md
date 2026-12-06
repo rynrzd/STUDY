@@ -1,5 +1,12 @@
 # AvecStudy
 
+Intégration #102 : [327 chapitres × 10 activités, décisions et recette](docs/recette-finale/INTEGRATION-102.md). Branche distincte de main ; aucune mise en production autorisée.
+
+État de la reprise **#102, décembre 2026** : [dossier de recette actuel](docs/recette-finale/README.md).
+La PR [#100](https://github.com/rynrzd/STUDY/pull/100) reste en brouillon ; aucune fusion ni mise en production n'est autorisée.
+Le catalogue commun est enrichi sans supprimer les contenus historiques. La mission #103 est temporairement en pause.
+Les résultats de septembre ci-dessous sont historiques : le code courant possède notamment une inscription professeur avec confirmation par courriel.
+
 Plateforme pédagogique d'établissement. **Sans IA.** Financée par le lycée,
 utilisable en classe et à la maison.
 
@@ -18,7 +25,7 @@ Elles sont consignées dans
 Ailleurs, quand ce README et le cahier des charges divergent, **le cahier des
 charges fait foi**.
 
-## État réel
+## État historique — septembre 2026
 
 L'état de livraison détaillé est dans
 [`docs/10-finition-v1.md`](docs/10-finition-v1.md). Résumé :
@@ -76,7 +83,7 @@ npm run lint             # ESLint
 npm run build            # build de production
 npm run test:unite       # sessions, CSRF, connexion, devis, mots de passe, import
 npm run test:rls         # isolation et parcours complets sur PostgreSQL réel
-npm run test:navigateur  # sort en échec : aucun parcours automatisé (et le dit)
+npm run test:navigateur  # suite navigateur réelle ; serveur local démarré requis
 npm run diagnostic       # état de la configuration, sans secrets
 npm run db:dictionnaire  # régénère docs/03-dictionnaire-de-donnees.md
 ```

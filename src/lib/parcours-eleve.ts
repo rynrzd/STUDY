@@ -62,11 +62,11 @@ export async function classeActive(jeton: string): Promise<string | null> {
  * copie, et la montrer transformerait une note pour soi en évaluation. La
  * politique `travaux_faits_eleve` tient cette règle en base.
  */
-export async function travauxFaits(jeton: string): Promise<Set<string>> {
-  const { data, error } = await clientUtilisateur(jeton)
+export async function travauxFaits(jeton: string, devoir?: string): Promise<Set<string>> {
+  const requete = clientUtilisateur(jeton)
     .from("travaux_faits")
-    .select("assignment_id")
-    .limit(500);
+    .select("assignment_id");
+  const { data, error } = await (devoir ? requete.eq("assignment_id", devoir).limit(1) : requete.limit(500));
 
   if (error !== null) return new Set();
   return new Set(((data ?? []) as { assignment_id: string }[]).map((l) => l.assignment_id));

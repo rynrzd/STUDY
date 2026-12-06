@@ -1,0 +1,10 @@
+{"scenario":"#sur-place","reussi":true,"dureeMs":1448}
+{"scenario":"#sans-corps","reussi":true,"dureeMs":1573}
+{"scenario":"#bruitee","reussi":true,"dureeMs":1640}
+{"scenario":"#navigation-fetch","reussi":true,"dureeMs":1517}
+{"scenario":"#navigation","reussi":true,"dureeMs":1813}
+{"scenario":"#redirect-abort","reussi":true,"dureeMs":2310}
+{"diagnostic":"attente du corps d’action","action":"#coupee","statut":200,"contenu":"text/plain","requete":"/coupee","finTransport":296.209,"transportEchoue":true,"chemin":"/"}
+{"scenario":"#coupee","reussi":true}
+{"diagnostic":"attente du corps d’action","action":"#inachevee","statut":200,"contenu":"text/plain","requete":"/inachevee","finTransport":-1,"transportEchoue":false,"chemin":"/"}
+{"scenario":"#inachevee","reussi":true}

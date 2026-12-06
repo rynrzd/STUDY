@@ -22,6 +22,7 @@ import { connecter, contexteDe, ouvrirNavigateur } from "./navigateur.mjs";
 import { balayer, residuDeRecette } from "./nettoyage.mjs";
 import { marqueurUnique, preparerTerrain } from "./terrain.mjs";
 import { scenarioStudio } from "./scenario-studio.mjs";
+import { scenarioStudioDocuments } from "./scenario-studio-documents.mjs";
 import { scenarioClasse } from "./scenario-classe.mjs";
 import { scenarioImport } from "./scenario-import.mjs";
 import { scenarioFichiers } from "./scenario-fichiers.mjs";
@@ -31,10 +32,19 @@ import { scenarioRemises } from "./scenario-remises.mjs";
 import { scenarioModeration } from "./scenario-moderation.mjs";
 import { scenarioRemisesIndividuelles } from "./scenario-remises-individuelles.mjs";
 import { scenarioContraste } from "./scenario-contraste.mjs";
+import { scenarioExploitation } from "./scenario-exploitation.mjs";
+import { scenarioComptesLocaux } from "./scenario-comptes-locaux.mjs";
 
+// Ce scénario crée et supprime des comptes : une exécution directe avec
+// .env.local ne doit jamais atteindre le projet historique.
+if (process.env.STUDY_ENV_ISOLE !== "1" || process.env.APP_ENV !== "recette") {
+  console.error("Recette connectée refusée : utiliser scripts/recette-isolee/lancer.mjs avec .env.recette.");
+  process.exit(1);
+}
 chargerEnv();
 
 const BASE = (process.env.SITE_BASE ?? "").replace(/\/+$/, "");
+const experience = process.argv.includes("--experience");
 if (BASE === "") {
   console.log("SITE_BASE absente : la recette connectee ne sait pas quoi viser.");
   process.exit(1);
@@ -57,6 +67,13 @@ function service() {
   return createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SECRET_KEY, {
     auth: { autoRefreshToken: false, persistSession: false },
     db: { schema: "study" },
+    global: {
+      fetch: (url, options) => {
+        const delai = AbortSignal.timeout(30_000);
+        const signal = options?.signal ? AbortSignal.any([options.signal, delai]) : delai;
+        return fetch(url, { ...options, signal });
+      },
+    },
   });
 }
 
@@ -64,6 +81,9 @@ function connexionSql() {
   return new pg.Client({
     ...connexionPostgresSecurisee(process.env.WORKER_DATABASE_URL),
     application_name: "recette-connectee",
+    connectionTimeoutMillis: 10_000,
+    statement_timeout: 30_000,
+    query_timeout: 35_000,
   });
 }
 
@@ -107,12 +127,14 @@ let navigateur = null;
 try {
   console.log("\n0. Terrain de recette");
   navigateur = await ouvrirNavigateur();
+  console.log("  Chromium prêt.");
 
   terrain = await preparerTerrain({
     service: service(),
     exploitant: exploitants[0].profile_id,
     marqueur,
     lib,
+    observerEtape: (etape) => console.log("       terrain : " + etape),
     /**
      * L'activation de l'administrateur, jouée dans le navigateur.
      *
@@ -122,9 +144,12 @@ try {
      * définitif et clé TOTP — reste en mémoire.
      */
     activerAdministrateur: async (identite) => {
+      console.log("  Établissement créé. Activation et MFA de l’administrateur synthétique.");
       const { contexte, page } = await contexteDe(navigateur);
       try {
-        const session = await connecter(page, BASE, identite);
+        const session = await connecter(page, BASE, identite, {
+          observerEtape: (etape) => console.log("       activation : " + etape),
+        });
         if (!session.destination.startsWith("/admin")) {
           const titre = await page.locator("h1").first().innerText().catch(() => "(aucun h1)");
           console.log(`       diagnostic : arrive sur ${session.destination} — « ${titre} »`);
@@ -139,6 +164,19 @@ try {
           session.destination,
         );
         return session;
+      } catch (erreur) {
+        // Diagnostic sans valeur de cookie, mot de passe, JWT ou clé TOTP.
+        const cookies = await contexte.cookies();
+        console.log("       diagnostic cookies : " + JSON.stringify(cookies.map(({ name, secure, httpOnly, domain }) => ({ name, secure, httpOnly, domain }))));
+        console.log("       diagnostic route : " + new URL(page.url()).pathname);
+        const { rows } = await sql.query(`
+          select count(*)::int nombre,
+                 count(*) filter (where niveau_assurance = 'aal2')::int verifiees
+            from study_prive.sessions
+           where profile_id = (select profile_id from study.organization_memberships where local_login = $1 limit 1)
+        `, [identite.login]);
+        console.log(`       diagnostic sessions créées : ${rows[0].nombre}, MFA vérifiées : ${rows[0].verifiees}`);
+        throw erreur;
       } finally {
         await contexte.close();
       }
@@ -152,18 +190,27 @@ try {
   // réussie, et la taire laisserait croire qu'elle l'était.
   const commun = { navigateur, base: BASE, terrain, sql, verifier };
 
-  for (const [nom, scenario, arguments_] of [
+  const scenarios = [
     ["§1 Studio", scenarioStudio, { ...commun, service: service() }],
+    ["Studio import PDF et DOCX", scenarioStudioDocuments, commun],
+    ["#106 exploitation, MFA et sonde", scenarioExploitation, commun],
+    ["#106 changement de compte et données locales", scenarioComptesLocaux, commun],
     ["§2-§4 devoirs, entraide, case « fait »", scenarioClasse, commun],
     ["§5 imports .xlsx", scenarioImport, commun],
+    ["CONTRASTE_01 contraste des ecrans connectes", scenarioContraste, commun],
+    ["§8 responsive connecte et accessibilite", scenarioResponsive, commun],
     ["§6 fichiers et stockage", scenarioFichiers, commun],
     ["§7 formulaire de demonstration", scenarioDemande, { navigateur, base: BASE, sql, verifier }],
     ["§13 devoirs, remises et corrections", scenarioRemises, commun],
     ["§14 correction commune, signalement, nouveautes", scenarioModeration, commun],
     ["§15 remises et corrections individuelles", scenarioRemisesIndividuelles, commun],
-    ["CONTRASTE_01 contraste des ecrans connectes", scenarioContraste, commun],
-    ["§8 responsive connecte et accessibilite", scenarioResponsive, commun],
-  ]) {
+  ];
+  // La classe fournit la leçon publiée relue ensuite dans la banque professionnelle.
+  const parcoursExperience = [scenarioStudioDocuments, scenarioClasse, scenarioContraste, scenarioResponsive];
+  if (experience) console.log("Recette ciblée : imports Studio, classe, banque, deux thèmes et accessibilité.");
+
+  for (const [nom, scenario, arguments_] of scenarios) {
+    if (experience && !parcoursExperience.includes(scenario)) continue;
     try {
       await scenario(arguments_);
     } catch (erreur) {

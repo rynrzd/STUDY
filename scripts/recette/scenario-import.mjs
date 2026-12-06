@@ -22,9 +22,10 @@ const ENTETES = ["Nom", "Prénom", "Classe", "INE"];
 
 /** Dépose une série de fichiers et rend l'identifiant du lot ouvert. */
 async function deposer(page, base, fichiers) {
-  await exigerPage(page, base, "/admin/import", { marqueur: '[data-testid="depot-rentree"]' });
-  await page.setInputFiles('[data-testid="depot-fichiers"]', fichiers);
-  await soumettre(page, '[data-testid="depot-valider"]');
+  await exigerPage(page, base, "/admin/import", { marqueur: "#fichiers-eleves" });
+  // La page porte aussi un formulaire professeur : viser le dépôt élève exact.
+  await page.setInputFiles("#fichiers-eleves", fichiers);
+  await soumettre(page, 'section[aria-labelledby="titre-eleves"] [data-testid="depot-valider"]');
 
   const adresse = new URL(page.url()).pathname;
   const trouve = /\/admin\/import\/([0-9a-f-]{36})/.exec(adresse);
@@ -122,7 +123,7 @@ export async function scenarioImport({ navigateur, base, terrain, sql, verifier 
       return;
     }
 
-    await soumettre(page, '[data-testid="creer-comptes"]');
+    await page.locator('[data-testid="creer-comptes"]').click();
 
     const crees = await attendreEnBase(
       sql,
@@ -176,7 +177,10 @@ export async function scenarioImport({ navigateur, base, terrain, sql, verifier 
       await exigerPage(page, base, `/admin/import/${lotBis}`, {});
       const boutonBis = page.locator('[data-testid="creer-comptes"]');
       if ((await boutonBis.count()) > 0 && !(await boutonBis.isDisabled())) {
-        await soumettre(page, '[data-testid="creer-comptes"]');
+        await boutonBis.click();
+        const applique = await attendreEnBase(sql, "select state from study.import_batches where id = $1",
+          [lotBis], (rows) => rows[0]?.state === "applique");
+        verifier(applique[0]?.state === "applique", "le lot rejoué est appliqué en base");
       }
 
       const apresReimport = (

@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { lireGroupe } from "./config.ts";
 
@@ -32,14 +33,13 @@ import { lireGroupe } from "./config.ts";
 const SCHEMA = "study";
 
 /** Client agissant au nom d'une personne : RLS s'applique. */
-export function clientUtilisateur(jetonAcces: string) {
+export const clientUtilisateur = cache(function clientUtilisateur(jetonAcces: string) {
   const config = lireGroupe("donnees");
   return createClient(config.SUPABASE_URL!, config.SUPABASE_PUBLISHABLE_KEY!, {
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    accessToken: async () => jetonAcces,
     db: { schema: SCHEMA },
-    global: { headers: { Authorization: `Bearer ${jetonAcces}` } },
   });
-}
+});
 
 /**
  * Client privilégié : RLS est contournée.
@@ -51,12 +51,33 @@ export function clientUtilisateur(jetonAcces: string) {
  * journalisé : une ligne par requête noierait les journaux sans rien apprendre.
  */
 export function clientExploitation(motif: MotifPrivilegie) {
-  void motif;
   const config = lireGroupe("donnees");
   return createClient(config.SUPABASE_URL!, config.SUPABASE_SECRET_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     db: { schema: SCHEMA },
+    ...(motif === "stockage_des_supports" && { global: { fetch: fetchStockage } }),
   });
+}
+
+const fetchStockage: typeof fetch = (entree, init) => {
+  const requete = new Request(entree, init);
+  if (!new URL(requete.url).pathname.startsWith("/storage/v1/")) return fetch(requete);
+  // Même délai pour les en-têtes et le corps de la réponse.
+  const signal = AbortSignal.any([requete.signal, AbortSignal.timeout(8_000)]);
+  return fetch(requete, { signal });
+};
+
+export async function telechargerObjetPrive(
+  client: ReturnType<typeof clientExploitation>, bucket: string, cle: string,
+): Promise<Blob | null> {
+  try {
+    const { data, error } = await client.storage.from(bucket).download(cle);
+    if (error === null) return data;
+  } catch {
+    // Le SDK peut lever une exception si la réponse s’interrompt à mi-transfert.
+  }
+  console.error(JSON.stringify({ niveau: "erreur", contexte: "stockage.telechargement" }));
+  return null;
 }
 
 /** Les seuls motifs admis pour contourner RLS. */
@@ -91,8 +112,13 @@ export type MotifPrivilegie =
  */
 export function clientAuthentification() {
   const config = lireGroupe("donnees");
+  const delai = AbortSignal.timeout(5_000);
   return createClient(config.SUPABASE_URL!, config.SUPABASE_PUBLISHABLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    global: { fetch: (url, init) => fetch(url, {
+      ...init,
+      signal: init?.signal ? AbortSignal.any([delai, init.signal]) : delai,
+    }) },
   });
 }
 

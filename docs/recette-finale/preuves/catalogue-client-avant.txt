@@ -1,0 +1,4 @@
+src\app\inscription\professeur\Formulaire.tsx  →  src\lib\banque-informations.ts
+src\app\inscription\professeur\FormulaireEtapes.tsx  →  src\lib\banque-informations.ts
+src\app\professeur\classes\FormulaireCreation.tsx  →  src\lib\banque-informations.ts
+3 composant(s) client atteignent du code serveur.

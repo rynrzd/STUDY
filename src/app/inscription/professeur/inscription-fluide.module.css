@@ -1,7 +1,8 @@
 .inscription { color: var(--color-encre); }
 .enteteProgression { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 22px; color:var(--color-accent-fonce); font-size:11px; font-weight:800; letter-spacing:.11em; }
 .progressionRetour { display:flex; align-items:center; gap:10px; min-width:0; }
-.flecheRetour { display:inline-flex; align-items:center; justify-content:center; flex:none; width:37px; height:37px; margin:-6px 0; border:1px solid var(--color-bordure); border-radius:11px; background:var(--color-surface); color:var(--color-accent-fonce); cursor:pointer; transition:background-color 160ms ease, transform 160ms ease, border-color 160ms ease; }
+.enteteProgression > span { flex:none; white-space:nowrap; }
+.flecheRetour { display:inline-flex; align-items:center; justify-content:center; flex:none; width:44px; height:44px; margin:-6px 0; border:1px solid var(--color-bordure); border-radius:11px; background:var(--color-surface); color:var(--color-accent-fonce); cursor:pointer; transition:background-color 160ms ease, transform 160ms ease, border-color 160ms ease; }
 .flecheRetour:hover { border-color:var(--color-accent); background:var(--color-rose-clair); transform:translateX(-2px); }
 .flecheRetour:focus-visible { outline:2px solid var(--color-accent); outline-offset:2px; }
 .fenetre { position:relative; overflow:clip; min-width:0; }
@@ -14,14 +15,15 @@
 .sousTitre { margin:10px 0 0; color:var(--color-encre-faible); font-size:.95rem; line-height:1.5; }
 .corps { display:grid; gap:16px; margin-top:28px; }
 .deuxColonnes { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; }
+.colonnesEnseignement { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:12px; }
 .champGroupe { min-width:0; }
 .champGroupe :global(.etiquette) { display:block; margin:0 0 7px; font-size:.86rem; font-weight:700; }
 .champEnveloppe { position:relative; }
 .champ { width:100%; min-width:0; height:48px; border-radius:12px; font-size:16px; box-shadow:none; }
-.champ::placeholder { color:#9d9298; opacity:1; }
+.champ::placeholder { color:var(--color-encre-faible); opacity:1; }
 .champ:focus-visible { border-color:var(--color-accent); outline:2px solid var(--color-rose-decor); outline-offset:1px; }
 .champEnveloppe .champ { padding-right:45px; }
-.voirSecret { position:absolute; right:5px; top:50%; transform:translateY(-50%); display:grid; place-items:center; width:40px; height:40px; border:0; border-radius:10px; background:transparent; color:var(--color-encre-faible); cursor:pointer; }
+.voirSecret { position:absolute; right:2px; top:50%; transform:translateY(-50%); display:grid; place-items:center; width:44px; height:44px; border:0; border-radius:10px; background:transparent; color:var(--color-encre-faible); cursor:pointer; }
 .voirSecret:hover { color:var(--color-accent); background:var(--color-rose-clair); }
 .voirSecret:focus-visible, .retirer:focus-visible, .ajouter:focus-visible, .corrigerAdresse:focus-visible { outline:2px solid var(--color-accent); outline-offset:2px; }
 .grilleMatieres { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
@@ -30,7 +32,7 @@
 .caseMatiere:focus-within { outline:2px solid var(--color-accent); outline-offset:2px; }
 .caseMatiere input { position:absolute; width:1px; height:1px; opacity:0; }
 .caseMatiere input:disabled + .caseCheck { opacity:.4; }
-.caseCheck { display:grid; flex:none; place-items:center; width:19px; height:19px; border:1.5px solid var(--color-bordure-forte); border-radius:5px; background:white; color:white; }
+.caseCheck { display:grid; flex:none; place-items:center; width:19px; height:19px; border:1.5px solid var(--color-bordure-forte); border-radius:5px; background:var(--color-surface); color:var(--color-sur-accent); }
 .caseMatiere[data-cochee] .caseCheck { border-color:var(--color-accent); background:var(--color-accent); }
 .autresMatieres { padding:4px 0; }
 .autresMatieres summary { width:fit-content; color:var(--color-accent-fonce); font-size:.86rem; font-weight:700; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
@@ -41,14 +43,14 @@
 .enseignements { display:grid; gap:12px; }
 .enseignement { padding:13px; border:1px solid var(--color-bordure); border-radius:14px; background:var(--color-surface); }
 .ligneEnseignement { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px; font-size:.85rem; }
-.retirer { display:grid; place-items:center; width:30px; height:30px; border:0; border-radius:8px; background:transparent; color:var(--color-encre-faible); cursor:pointer; }
+.retirer { display:grid; place-items:center; width:44px; height:44px; border:0; border-radius:8px; background:transparent; color:var(--color-encre-faible); cursor:pointer; }
 .retirer:hover { background:var(--color-rose-clair); color:var(--color-accent); }
-.ajouter { display:inline-flex; justify-self:start; align-items:center; gap:7px; border:0; padding:5px 0; background:transparent; color:var(--color-accent-fonce); font-size:.88rem; font-weight:700; cursor:pointer; }
+.ajouter { display:inline-flex; justify-self:start; align-items:center; gap:7px; min-width:44px; min-height:44px; border:0; padding:5px 0; background:transparent; color:var(--color-accent-fonce); font-size:.88rem; font-weight:700; cursor:pointer; }
 .ajouter:disabled { opacity:.4; cursor:not-allowed; }
-.plusTard { display:flex; align-items:center; gap:10px; font-size:.87rem; cursor:pointer; }
+.plusTard { display:flex; min-height:44px; align-items:center; gap:10px; font-size:.87rem; cursor:pointer; }
 .plusTard input { width:17px; height:17px; accent-color:var(--color-accent); }
 .actions { display:flex; justify-content:flex-end; gap:10px; margin-top:15px; }
-.continuer { flex:1; display:flex; justify-content:center; align-items:center; min-height:49px; padding:11px 16px; border:1px solid var(--color-accent-fonce); border-radius:12px; background:var(--color-accent-fonce); color:white; font-size:.97rem; font-weight:750; cursor:pointer; transition:transform 180ms ease, background-color 180ms ease, box-shadow 180ms ease; }
+.continuer { flex:1; display:flex; justify-content:center; align-items:center; min-height:49px; padding:11px 16px; border:1px solid var(--color-accent-fonce); border-radius:12px; background:var(--color-accent-fonce); color:var(--color-sur-accent); font-size:.97rem; font-weight:750; cursor:pointer; transition:transform 180ms ease, background-color 180ms ease, box-shadow 180ms ease; }
 .continuer:hover:not(:disabled) { transform:translateY(-1px); background:var(--color-accent); box-shadow:0 8px 20px -14px var(--color-accent-fonce); }
 .continuer:disabled { opacity:.6; cursor:wait; }
 .retour { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:49px; padding:11px 14px; border:1px solid var(--color-bordure-forte); border-radius:12px; background:var(--color-surface); color:var(--color-encre); font-weight:700; cursor:pointer; }
@@ -63,9 +65,10 @@
 .erreurLocale { text-align:center; }
 @keyframes etape-apparait { from { opacity:0; transform:translateX(35px); } to { opacity:1; transform:translateX(0); } }
 @media (max-width:480px) {
+  .champsEnseignement { grid-template-columns:minmax(0,1fr); }
   .enteteProgression { margin-bottom:18px; font-size:10px; }
   .progressionRetour { gap:7px; }
-  .flecheRetour { width:34px; height:34px; }
+  .flecheRetour { width:44px; height:44px; }
   .titre { font-size:1.63rem; }
   .corps { margin-top:22px; gap:13px; }
   .deuxColonnes { gap:9px; }
@@ -75,5 +78,16 @@
   .ecran { min-height:390px; }
 }
 @media (prefers-reduced-motion:reduce) {
-  .ecran, .entreeVerification, .point, .continuer, .caseMatiere, .flecheRetour { animation:none; transition:none; }
+  .ecran, .ecran[data-position], .entreeVerification, .point, .continuer, .caseMatiere, .flecheRetour { animation:none; transition:none; }
+}
+/* Les durées universelles réduites vivent dans la couche base avec
+   !important. Annuler dans cette même couche garantit zéro transition,
+   notamment la transition discrète de visibility avant le focus. */
+@layer base {
+  @media (prefers-reduced-motion:reduce) {
+    .inscription .ecran[data-position], .inscription .entreeVerification {
+      animation:none !important;
+      transition:none !important;
+    }
+  }
 }

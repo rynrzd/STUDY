@@ -1,33 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { MARQUE } from "@/lib/identite-legale";
-import { capaciteAdministrationEditeur } from "@/lib/administration";
-import { etapeSecondFacteur } from "@/lib/second-facteur";
-import { estExploitant, sessionCourante } from "@/lib/session-serveur";
+import { exigerExploitantPourLecture } from "@/lib/garde-exploitation";
 
 export const metadata: Metadata = {
   title: "Administration",
   robots: { index: false, follow: false },
 };
 
-/**
- * Espace d'exploitation — réservé au compte propriétaire.
- *
- * Le contrôle est fait ici, sur le gabarit, donc pour toutes les pages de la
- * section. Il est doublé côté base : les fonctions `study.admin_*` revérifient
- * l'habilitation de l'acteur. Un oubli de garde sur une route future ne suffit
- * donc pas à ouvrir l'administration.
- *
- * Une personne non habilitée est renvoyée vers la connexion, pas vers un
- * « accès refusé » : l'existence de cette section ne se confirme pas.
- */
 export const dynamic = "force-dynamic";
 
 const ONGLETS = [
   { href: "/administration", libelle: "Demandes" },
   { href: "/administration/etablissements", libelle: "Établissements" },
   { href: "/administration/journal", libelle: "Journal" },
+  { href: "/administration/supervision", libelle: "Supervision" },
 ] as const;
 
 export default async function GabaritAdministration({
@@ -35,15 +22,7 @@ export default async function GabaritAdministration({
 }: {
   children: React.ReactNode;
 }) {
-  const personne = await sessionCourante();
-  if (personne === null || !estExploitant(personne)) redirect("/connexion");
-  if (!(await capaciteAdministrationEditeur(personne.profileId))) redirect("/connexion");
-
-  // Le gabarit emmène la personne là où elle peut agir. Ce qui refuse
-  // réellement, c'est la garde posée au début de chaque action serveur :
-  // cacher un écran ne protège pas une ressource.
-  const etape = await etapeSecondFacteur(personne);
-  if (etape === "a_enroler" || etape === "a_verifier") redirect("/second-facteur");
+  const personne = await exigerExploitantPourLecture();
 
   return (
     <div className="sans-debordement min-h-screen bg-[color:var(--color-fond)]">

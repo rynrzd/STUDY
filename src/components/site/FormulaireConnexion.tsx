@@ -211,6 +211,7 @@ export function FormulaireConnexion({ suite = null, code = null, mobileDesign = 
               onClick={() => setVisible((v) => !v)}
               aria-pressed={visible}
               aria-controls="motDePasse"
+              aria-label={visible ? "Masquer le mot de passe" : "Afficher le mot de passe"}
               className="absolute inset-y-0 right-0 flex min-w-[5.5rem] items-center justify-center px-3 text-[0.875rem] font-semibold text-[color:var(--color-accent)]"
             >
               <span className={rose.desktopLabel}>{visible ? "Masquer" : "Afficher"}</span>

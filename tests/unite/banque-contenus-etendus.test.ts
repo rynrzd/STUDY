@@ -71,13 +71,20 @@ test("le programme STMG ne se mélange pas avec le programme STI2D dans les fich
   assert.equal(ressourcesPour(sti2d).some((r) => r.id === "management-stmg-1-organisation"), false);
 });
 
-test("les spécialités de terminale STI2D ne sont pas projetées en première ni en STMG", () => {
-  for (const matiere of ["Architecture et construction", "Énergies et environnement", "Innovation technologique et éco-conception", "Systèmes d'information et numérique"]) {
+test("les enseignements spécifiques STI2D et leurs chapitres restent en terminale", () => {
+  for (const [matiere, chapitreTerminale] of [
+    ["Architecture et construction", "ac-sti2d-efforts-structures"],
+    ["Énergies et environnement", "ee-sti2d-solaire-energie"],
+    ["Innovation technologique et éco-conception", "itec-sti2d-cycle-vie"],
+    ["Systèmes d'information et numérique", null],
+  ] as const) {
     const [premiere] = affectationsDeLaBanque([matiere], [], [{ matiere, classe: "Première STI2D" }]);
     const [stmg] = affectationsDeLaBanque([matiere], [], [{ matiere, classe: "Terminale STMG" }]);
     const [terminale] = affectationsDeLaBanque([matiere], [], [{ matiere, classe: "Terminale STI2D" }]);
     assert.ok(premiere && stmg && terminale);
-    assert.equal(ressourcesPour(premiere).length, 0, matiere);
+    const idsPremiere = ressourcesPour(premiere).map((r) => r.id);
+    assert.deepEqual(idsPremiere, [], matiere);
+    if (chapitreTerminale) assert.ok(ressourcesPour(terminale).some((r) => r.id === chapitreTerminale), matiere);
     assert.equal(ressourcesPour(stmg).length, 0, matiere);
     assert.ok(ressourcesPour(terminale).length > 0, matiere);
   }
@@ -107,7 +114,10 @@ test("les nouvelles ressources éditoriales et leurs exercices sont uniques, vé
   }
   for (const parcours of PARCOURS_COMPLEMENTAIRES) {
     assert.ok(ids.has(parcours.ressourceId), parcours.ressourceId);
-    assert.equal(parcoursPourRessource(parcours.ressourceId), parcours);
+    const disponible = parcoursPourRessource(parcours.ressourceId);
+    assert.ok(disponible, parcours.ressourceId);
+    assert.deepEqual({ ...disponible, exercices: parcours.exercices }, parcours);
+    assert.deepEqual(disponible.exercices.slice(0, parcours.exercices.length), parcours.exercices);
     assert.ok(parcours.parties.length >= 2 && parcours.exercices.length >= 3, parcours.ressourceId);
     const partieIds = new Set(parcours.parties.map((p) => p.id));
     const exerciceIds = new Set(parcours.exercices.map((e) => e.id));

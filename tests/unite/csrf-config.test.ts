@@ -17,6 +17,7 @@ import {
   groupeUtilisable,
   ConfigurationInvalide,
 } from "../../src/lib/config.ts";
+import { verifierApercuVercel } from "../../src/lib/vercel-environnement.ts";
 
 const ORIGINE = "https://study.exemple.test";
 
@@ -383,4 +384,18 @@ test("le protocole est ajoute quand l hebergeur donne un domaine nu", () => {
     originesAutorisees(null, { VERCEL_PROJECT_PRODUCTION_URL: "https://etude.vercel.app" }),
     ["https://etude.vercel.app"],
   );
+});
+
+test("un aperçu Vercel refuse les liaisons hébergées héritées sans divulguer leurs valeurs", () => {
+  const contenuFictif = "valeur-sensible-fictive";
+  for (const nom of ["SUPABASE_URL", "SUPABASE_SECRET_KEY", "WORKER_DATABASE_URL", "SESSION_ENCRYPTION_KEY", "SMTP_PASSWORD", "CHATGPT_OAUTH_DATABASE_URL", "CHATGPT_OAUTH_SIGNING_KEY"]) {
+    assert.throws(() => verifierApercuVercel({ VERCEL_ENV: "preview", [nom]: contenuFictif }), erreur => {
+      assert.ok(erreur instanceof Error);
+      assert.ok(erreur.message.includes(nom));
+      assert.ok(!erreur.message.includes(contenuFictif));
+      return true;
+    });
+  }
+  assert.doesNotThrow(() => verifierApercuVercel({ VERCEL_ENV: "preview" }));
+  assert.doesNotThrow(() => verifierApercuVercel({ VERCEL_ENV: "production", SUPABASE_SECRET_KEY: contenuFictif }));
 });

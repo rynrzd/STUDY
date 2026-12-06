@@ -30,6 +30,9 @@ export function pagePublique(options: {
     alternates: { canonical: options.chemin },
     openGraph: {
       url: options.chemin,
+      type: "website",
+      siteName: MARQUE,
+      locale: "fr_FR",
       // Le titre social porte la marque : hors du site, « Offre » seul ne dit
       // rien de qui publie.
       title: `${options.titre} — ${MARQUE}`,

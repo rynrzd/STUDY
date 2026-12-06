@@ -1,0 +1,15 @@
+Commande : npm run test:unite
+Résultat avant correction du test de dissertation commune aux deux voies :
+✖ le français en première générale ou technologique garde seulement les méthodes de français (4.4257ms)
+ℹ tests 12308
+ℹ suites 0
+ℹ pass 12307
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 201421.7622
+✖ failing tests:
+✖ le français en première générale ou technologique garde seulement les méthodes de français (4.4257ms)
+La seule attente en échec est remplacée par une assertion explicite de dissertation réservée à la voie générale.
+Contrôle ciblé ensuite : pedagogie-francais-filtres.txt, 22/22 réussis.

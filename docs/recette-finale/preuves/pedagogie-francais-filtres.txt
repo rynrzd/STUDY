@@ -1,0 +1,30 @@
+✔ les dix chapitres de français proposent dix activités distinctes, liées au cours (7.7396ms)
+✔ la préparation spécifique de dissertation n'est pas attribuée à l'épreuve technologique (6.3157ms)
+✔ inscription : histoire-géographie + première STI2D ouvre l'histoire technologique, jamais le français (10.5354ms)
+✔ parcours complet : histoire déclarée → classe créée → élève inscrit → banque d'histoire disponible (14.9564ms)
+✔ les banques de l'élève ne viennent que des cours réellement suivis, pas des cours qu'il enseigne (5.287ms)
+✔ deux groupes d'anglais distincts ne partagent pas artificiellement la même banque (0.8092ms)
+✔ cinq nouveaux chapitres d'histoire-géographie de première technologique relient leçons et exercices (8.4438ms)
+✔ classes de première et terminale STI2D sont deux banques distinctes (16.2735ms)
+✔ une classe STI2D2 non datée n'est pas prise pour une classe de seconde (4.1164ms)
+✔ niveau choisi explicitement : STI2D2 devient première, sans ouvrir de matière étrangère (3.67ms)
+✔ un prof multimatères n'obtient que ses banques déclarées, jamais une matière forgée (5.9595ms)
+✔ les cours authentifiés priment sur les souhaits, sans révéler un cours non enseigné (0.7552ms)
+✔ sans classe renseignée, une banque disciplinaire est visible sans prétendre connaître la voie (6.8157ms)
+✔ la recherche reste confinée à la discipline et au programme sélectionnés (42.6599ms)
+✔ Rotterdam comporte une vraie leçon en plusieurs parties et dix exercices corrigés (0.6222ms)
+✔ tous les chapitres détaillés ont des exercices cohérents et des corrections disponibles (3.0896ms)
+✔ la leçon et les exercices d'une séance de Rotterdam se retrouvent dans les deux sens (11.7947ms)
+✔ l'association pédagogique refuse un chapitre d'une autre matière ou niveau (6.6734ms)
+✔ l'anglais en STI2D reçoit des méthodes d'anglais et d'ETLV, jamais de français (1.552ms)
+✔ le français en première générale ou technologique garde seulement les méthodes de français (3.8317ms)
+✔ les niveaux communs priment sur les préférences privées de la banque (8.1845ms)
+✔ les classes abrégées générales et toutes les séries technologiques gardent leur niveau (0.6237ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2979.919

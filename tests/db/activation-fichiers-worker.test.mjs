@@ -13,6 +13,24 @@ import {
   baseDeTest, enTantQue, lirePour, lirePourAdmin, doitEchouer, ACTEURS, OBJETS,
 } from "./harness.mjs";
 
+test("#106 — la sonde compte les travaux privés en retard ou récemment échoués", async (t) => {
+  const db = await baseDeTest();
+  t.after(() => db.close());
+  const privileges = await db.query(`select
+    has_function_privilege('anon', 'study.travaux_etat()', 'execute') as anonyme,
+    has_function_privilege('authenticated', 'study.travaux_etat()', 'execute') as session,
+    has_function_privilege('service_role', 'study.travaux_etat()', 'execute') as service`);
+  assert.deepEqual(privileges.rows[0], { anonyme: false, session: false, service: true });
+  await db.exec(`insert into study_prive.jobs (kind, state, scheduled_at, created_at, finished_at) values
+    ('recette', 'en_attente', now() - interval '16 minutes', now(), null),
+    ('recette', 'en_attente', now() - interval '14 minutes', now(), null),
+    ('recette', 'abandonne', now() - interval '2 days', now() - interval '2 days', now()),
+    ('recette', 'echoue', now() - interval '2 days', now() - interval '2 days', now() - interval '25 hours')`);
+  await db.exec("set role service_role");
+  const { rows } = await db.query("select * from study.travaux_etat()");
+  assert.deepEqual(rows, [{ en_retard: 1, echecs_24h: 1 }]);
+});
+
 // -----------------------------------------------------------------------------
 // T07 — activation : le secret temporaire n'ouvre que l'activation
 // -----------------------------------------------------------------------------

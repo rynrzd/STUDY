@@ -1,0 +1,19 @@
+{"scenario":"téléchargement anonyme redirigé","reussi":true}
+{"scenario":"téléchargement authentifié exact","reussi":true}
+{"scenario":"refus 404 conservé","reussi":true}
+{"scenario":"lecture hors origine refusée","reussi":true}
+{"scenario":"#sur-place","reussi":true,"dureeMs":1352}
+{"scenario":".doublon","reussi":true,"dureeMs":1319}
+{"scenario":"#sans-corps","reussi":true,"dureeMs":1357}
+{"scenario":"#bruitee","reussi":true,"dureeMs":1415}
+{"scenario":"#navigation-fetch","reussi":true,"dureeMs":1327}
+{"scenario":"#navigation","reussi":true,"dureeMs":1372}
+{"scenario":"#redirect-abort","reussi":true,"dureeMs":1931}
+{"scenario":"#sur-place-abort","reussi":true,"dureeMs":1941}
+{"diagnostic":"attente du corps d’action","action":"#coupee","statut":200,"contenu":"text/plain","requete":"/coupee","finTransport":273.759,"transportEchoue":true,"chemin":"/"}
+{"scenario":"#coupee","reussi":true}
+{"diagnostic":"attente du corps d’action","action":"#abandon-sans-rendu","statut":200,"contenu":"text/plain","requete":"/abandon-sur-place","finTransport":172.426,"transportEchoue":true,"chemin":"/"}
+{"scenario":"#abandon-sans-rendu","reussi":true}
+{"scenario":"deux formulaires visibles refusés","reussi":true}
+{"diagnostic":"attente du corps d’action","action":"#inachevee","statut":200,"contenu":"text/plain","requete":"/inachevee","finTransport":-1,"transportEchoue":false,"chemin":"/"}
+{"scenario":"#inachevee","reussi":true}

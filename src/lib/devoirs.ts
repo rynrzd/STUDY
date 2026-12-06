@@ -340,7 +340,8 @@ export async function maRemise(jeton: string, devoirId: string): Promise<MaRemis
     listes.filter((v) => v.est_la_derniere).map((v) => v.file_id),
   );
 
-  const retour = listes.length === 0 ? null : await retourDeLaVersion(client, listes[0]!.id);
+  const derniere = listes[0];
+  const retour = derniere ? (await retoursDesVersions(client, [derniere.id])).get(derniere.id) ?? null : null;
 
   return {
     etat: ligne.state,
@@ -458,33 +459,41 @@ async function nomsDeFichiers(
   );
 }
 
-async function retourDeLaVersion(
+async function retoursDesVersions(
   client: ReturnType<typeof clientUtilisateur>,
-  version: string,
-): Promise<Retour | null> {
-  const { data } = await client
-    .from("feedback")
-    .select("id, general_comment, file_id, published_at")
-    .eq("submission_version_id", version)
-    .maybeSingle();
-
-  if (data === null) return null;
-  const ligne = data as unknown as {
-    id: string;
-    general_comment: string | null;
-    file_id: string | null;
-    published_at: string | null;
-  };
-
-  const noms = await nomsDeFichiers(client, [ligne.file_id]);
-
-  return {
-    id: ligne.id,
-    commentaire: ligne.general_comment,
-    fichier: ligne.file_id,
-    nomFichier: ligne.file_id === null ? null : (noms.get(ligne.file_id) ?? null),
-    publieLe: ligne.published_at,
-  };
+  versions: readonly string[],
+): Promise<Map<string, Retour>> {
+  const retours = new Map<string, Retour>();
+  // Les identifiants passent dans l’URL PostgREST. Des lots de 100 la gardent
+  // sous les limites du proxy, même pour les groupes les plus nombreux.
+  for (let debut = 0; debut < versions.length; debut += 100) {
+    const { data, error } = await client
+      .from("feedback")
+      .select("id, submission_version_id, general_comment, file_id, published_at, fichier:files!feedback_file_fk(display_name)")
+      .in("submission_version_id", versions.slice(debut, debut + 100));
+    if (error !== null) {
+      journaliser("devoirs.retours", error.code);
+      continue;
+    }
+    const lignes = (data ?? []) as unknown as {
+      id: string;
+      submission_version_id: string;
+      general_comment: string | null;
+      file_id: string | null;
+      published_at: string | null;
+      fichier: { display_name: string } | null;
+    }[];
+    for (const ligne of lignes) {
+      retours.set(ligne.submission_version_id, {
+        id: ligne.id,
+        commentaire: ligne.general_comment,
+        fichier: ligne.file_id,
+        nomFichier: ligne.fichier?.display_name ?? null,
+        publieLe: ligne.published_at,
+      });
+    }
+  }
+  return retours;
 }
 
 /**
@@ -613,7 +622,6 @@ export async function suiviDuDevoir(jeton: string, devoirId: string): Promise<Re
   }
 
   const listes = (versions ?? []) as unknown as LigneVersionProf[];
-  const noms = await nomsDeFichiers(client, listes.map((v) => v.file_id));
 
   const derniereParCopie = new Map<string, (typeof listes)[number]>();
   const compte = new Map<string, number>();
@@ -624,11 +632,13 @@ export async function suiviDuDevoir(jeton: string, devoirId: string): Promise<Re
     }
   }
 
-  // Les références des dernières versions, en un seul aller-retour.
-  const reference = await referencesDesVersions(
-    client,
-    [...derniereParCopie.values()].map((v) => v.id),
-  );
+  const dernieres = [...derniereParCopie.values()];
+  const versionsRecentes = dernieres.map((v) => v.id);
+  const [reference, noms, retours] = await Promise.all([
+    referencesDesVersions(client, versionsRecentes),
+    nomsDeFichiers(client, dernieres.map((v) => v.file_id)),
+    retoursDesVersions(client, versionsRecentes),
+  ]);
 
   const lignes: LigneSuivi[] = [];
   for (const profil of (profils ?? []) as { id: string; first_name: string; last_name: string }[]) {
@@ -657,7 +667,7 @@ export async function suiviDuDevoir(jeton: string, devoirId: string): Promise<Re
               reference: reference.get(derniere.id) ?? "",
               estLaDerniere: true,
             },
-      retour: derniere === undefined ? null : await retourDeLaVersion(client, derniere.id),
+      retour: derniere === undefined ? null : retours.get(derniere.id) ?? null,
     });
   }
 
@@ -680,11 +690,11 @@ export async function remettre(options: {
   fichier: string;
   idempotence: string;
 }): Promise<
-  | { ok: true; reference: string; remisLe: string; enRetard: boolean; numero: number }
-  | { ok: false; message: string }
+  | { ok: true; reference: string; remisLe: string; enRetard: boolean; numero: number; fichier: string | null }
+  | { ok: false; message: string; refusConfirme: boolean }
 > {
   const { data, error } = await clientExploitation("administration_des_comptes").rpc(
-    "devoir_remettre",
+    "devoir_remettre_avec_fichier",
     {
       p_eleve: options.eleve,
       p_assignment: options.devoir,
@@ -695,11 +705,13 @@ export async function remettre(options: {
 
   if (error !== null) {
     journaliser("devoirs.remettre", error.code);
-    return { ok: false, message: messageDeRefus(error.message) };
+    // En cas de panne réseau, la transaction peut déjà avoir été validée.
+    const refusConfirme = ["P0001", "23505", "23514"].includes(error.code);
+    return { ok: false, message: messageDeRefus(error.message), refusConfirme };
   }
 
-  const ligne = Array.isArray(data) ? data[0] : null;
-  if (ligne === null) return { ok: false, message: "La remise n'a pas pu être enregistrée." };
+  const ligne = Array.isArray(data) ? data[0] ?? null : null;
+  if (ligne === null) return { ok: false, message: "La remise n'a pas pu être vérifiée.", refusConfirme: false };
 
   return {
     ok: true,
@@ -707,6 +719,7 @@ export async function remettre(options: {
     remisLe: String(ligne.remis_le),
     enRetard: ligne.en_retard === true,
     numero: Number(ligne.numero),
+    fichier: typeof ligne.fichier_id === "string" ? ligne.fichier_id : null,
   };
 }
 
@@ -1077,32 +1090,22 @@ export async function publierDevoir(options: {
     return error === null ? { ok: true } : { ok: false, message: "La publication a échoué. Réessayez." };
   }
 
-  if (!options.publier) {
-    const { count } = await client
-      .from("submissions")
-      .select("id", { count: "exact", head: true })
-      .eq("assignment_id", options.devoir)
-      .in("state", ["remis", "remis_en_retard"]);
-
-    if ((count ?? 0) > 0) {
-      return {
-        ok: false,
-        message:
-          "Ce devoir a déjà reçu des copies : le dépublier les ferait disparaître de l'écran des élèves. Vous pouvez encore le modifier, ou l'archiver.",
-      };
-    }
-  }
-
-  const { error } = await client
+  const { data, error } = await client
     .from("assignments")
-    .update({
-      state: options.publier ? "publiee" : "brouillon",
-      published_at: options.publier ? new Date().toISOString() : null,
-    })
-    .eq("id", options.devoir);
+    .update({ state: "brouillon", published_at: null })
+    .eq("id", options.devoir)
+    .select("id")
+    .maybeSingle();
 
-  if (error !== null) {
-    journaliser("devoirs.publier", error.code);
+  if (error?.message === "DEVOIR_DEJA_REMIS") {
+    return {
+      ok: false,
+      message:
+        "Ce devoir a déjà reçu des copies : le dépublier les ferait disparaître de l'écran des élèves. Vous pouvez encore le modifier, ou l'archiver.",
+    };
+  }
+  if (error !== null || data === null) {
+    journaliser("devoirs.publier", error?.code);
     return { ok: false, message: "L'état du devoir n'a pas pu être changé." };
   }
   return { ok: true };

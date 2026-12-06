@@ -1,0 +1,88 @@
+{
+  "date": "2026-12-04T07:20:58.100Z",
+  "environnement": "Supabase local réel, données entièrement fictives",
+  "callback": "intercepté localement : pas une installation ChatGPT",
+  "tls": "certificat local ; vérification Node active, contexte navigateur de recette accepte ce certificat",
+  "checks": [
+    {
+      "controle": "role OAuth sans accès direct aux tables scolaires",
+      "statut": "reussi"
+    },
+    {
+      "controle": "trois comptes fictifs Auth et sessions site réelles",
+      "statut": "reussi"
+    },
+    {
+      "controle": "consentement refusé sans jeton",
+      "statut": "reussi"
+    },
+    {
+      "controle": "OAuth PKCE S256, consentement navigateur, mauvais verifier et rejeu du code refusés",
+      "statut": "reussi"
+    },
+    {
+      "controle": "profil élève et droit de synchronisation",
+      "statut": "reussi"
+    },
+    {
+      "controle": "profil professeur en lecture seule",
+      "statut": "reussi"
+    },
+    {
+      "controle": "invité réel sans OAuth et sans stockage",
+      "statut": "reussi"
+    },
+    {
+      "controle": "validation MCP réellement synchronisée, concurrence idempotente",
+      "statut": "reussi"
+    },
+    {
+      "controle": "une seule tentative éditoriale réelle en base",
+      "statut": "reussi"
+    },
+    {
+      "controle": "portée lecture ne permet pas de synchroniser",
+      "statut": "reussi"
+    },
+    {
+      "controle": "professeur ne peut pas enregistrer au nom d’un élève",
+      "statut": "reussi"
+    },
+    {
+      "controle": "exercice scolaire publié accessible à sa classe",
+      "statut": "reussi"
+    },
+    {
+      "controle": "aucune fuite dans les révisions d’une autre classe",
+      "statut": "reussi"
+    },
+    {
+      "controle": "écriture directe interclasse refusée",
+      "statut": "reussi"
+    },
+    {
+      "controle": "tentative scolaire synchronisée via RPC réelle",
+      "statut": "reussi"
+    },
+    {
+      "controle": "rejeu scolaire sans doublon",
+      "statut": "reussi"
+    },
+    {
+      "controle": "une seule tentative scolaire retrouvée en base",
+      "statut": "reussi"
+    },
+    {
+      "controle": "suspension relue immédiatement",
+      "statut": "reussi"
+    },
+    {
+      "controle": "révocation du site invalide OAuth",
+      "statut": "reussi"
+    },
+    {
+      "controle": "invité toujours utilisable après révocation",
+      "statut": "reussi"
+    }
+  ]
+}

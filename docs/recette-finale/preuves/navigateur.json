@@ -1,0 +1,171 @@
+{
+  "date": "2026-12-02T19:45:35.535Z",
+  "cible": "http://127.0.0.1:3101",
+  "resultats": [
+    {
+      "nom": "connexion",
+      "largeur": 320,
+      "statut": 200,
+      "dimensions": {
+        "largeur": 320,
+        "contenu": 320
+      }
+    },
+    {
+      "nom": "inscription",
+      "largeur": 320,
+      "statut": 200,
+      "dimensions": {
+        "largeur": 320,
+        "contenu": 320
+      }
+    },
+    {
+      "nom": "lecon",
+      "largeur": 320,
+      "statut": 200,
+      "dimensions": {
+        "largeur": 320,
+        "contenu": 320
+      }
+    },
+    {
+      "nom": "inscription-retour-validation-conservation",
+      "largeur": 320,
+      "resultat": "réussi",
+      "limite": "trois premières étapes, sans création Auth ni envoi de courriel"
+    },
+    {
+      "nom": "connexion",
+      "largeur": 390,
+      "statut": 200,
+      "dimensions": {
+        "largeur": 390,
+        "contenu": 390
+      }
+    },
+    {
+      "nom": "inscription",
+      "largeur": 390,
+      "statut": 200,
+      "dimensions": {
+        "largeur": 390,
+        "contenu": 390
+      }
+    },
+    {
+      "nom": "lecon",
+      "largeur": 390,
+      "statut": 200,
+      "dimensions": {
+        "largeur": 390,
+        "contenu": 390
+      }
+    },
+    {
+      "nom": "inscription-retour-validation-conservation",
+      "largeur": 390,
+      "resultat": "réussi",
+      "limite": "trois premières étapes, sans création Auth ni envoi de courriel"
+    },
+    {
+      "nom": "connexion",
+      "largeur": 768,
+      "statut": 200,
+      "dimensions": {
+        "largeur": 768,
+        "contenu": 768
+      }
+    },
+    {
+      "nom": "inscription",
+      "largeur": 768,
+      "statut": 200,
+      "dimensions": {
+        "largeur": 768,
+        "contenu": 768
+      }
+    },
+    {
+      "nom": "lecon",
+      "largeur": 768,
+      "statut": 200,
+      "dimensions": {
+        "largeur": 768,
+        "contenu": 768
+      }
+    },
+    {
+      "nom": "inscription-retour-validation-conservation",
+      "largeur": 768,
+      "resultat": "réussi",
+      "limite": "trois premières étapes, sans création Auth ni envoi de courriel"
+    },
+    {
+      "nom": "connexion",
+      "largeur": 1280,
+      "statut": 200,
+      "dimensions": {
+        "largeur": 1280,
+        "contenu": 1280
+      }
+    },
+    {
+      "nom": "inscription",
+      "largeur": 1280,
+      "statut": 200,
+      "dimensions": {
+        "largeur": 1280,
+        "contenu": 1280
+      }
+    },
+    {
+      "nom": "lecon",
+      "largeur": 1280,
+      "statut": 200,
+      "dimensions": {
+        "largeur": 1280,
+        "contenu": 1280
+      }
+    },
+    {
+      "nom": "inscription-retour-validation-conservation",
+      "largeur": 1280,
+      "resultat": "réussi",
+      "limite": "trois premières étapes, sans création Auth ni envoi de courriel"
+    },
+    {
+      "nom": "connexion",
+      "largeur": 1440,
+      "statut": 200,
+      "dimensions": {
+        "largeur": 1440,
+        "contenu": 1440
+      }
+    },
+    {
+      "nom": "inscription",
+      "largeur": 1440,
+      "statut": 200,
+      "dimensions": {
+        "largeur": 1440,
+        "contenu": 1440
+      }
+    },
+    {
+      "nom": "lecon",
+      "largeur": 1440,
+      "statut": 200,
+      "dimensions": {
+        "largeur": 1440,
+        "contenu": 1440
+      }
+    },
+    {
+      "nom": "inscription-retour-validation-conservation",
+      "largeur": 1440,
+      "resultat": "réussi",
+      "limite": "trois premières étapes, sans création Auth ni envoi de courriel"
+    }
+  ]
+}

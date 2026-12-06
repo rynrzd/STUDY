@@ -401,7 +401,7 @@ function Correction({
   version: string;
   retour: LigneEleve["retour"];
 }) {
-  const [etat, action] = useActionState<EtatDevoirAction, FormData>(
+  const [etat, action, attente] = useActionState<EtatDevoirAction, FormData>(
     enregistrerUneCorrection,
     ETAT_DEVOIR_INITIAL,
   );
@@ -457,6 +457,7 @@ function Correction({
             name="publier"
             value="non"
             data-testid="correction-brouillon"
+            disabled={attente}
             className="bouton bouton-secondaire"
           >
             Enregistrer en brouillon
@@ -466,6 +467,7 @@ function Correction({
             name="publier"
             value="oui"
             data-testid="correction-publier"
+            disabled={attente}
             className="bouton bouton-primaire"
           >
             {publiee ? "Enregistrer et republier" : "Publier à l'élève"}

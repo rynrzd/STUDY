@@ -1,10 +1,10 @@
 "use client";
 
-import { useActionState, useRef, useState, type FormEvent } from "react";
+import { useActionState, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowLeft, Check, Eye, EyeOff, Plus, X } from "lucide-react";
 import { MATIERES_PROFESSEUR, MAX_MATIERES_PROFESSEUR } from "@/lib/matieres-professeur";
-import { contexteDeClasse } from "@/lib/banque-informations";
+import { libelleVoieInscription } from "@/lib/contexte-classe";
 import { MAX_ENSEIGNEMENTS_SOUHAITES, schemaEtablissementInscription } from "@/lib/projet-professeur";
 import type { EtablissementInscription } from "@/lib/annuaire-inscription-professeur";
 import { RenvoyerCode, UtiliserCode } from "./AccesCourriel";
@@ -16,6 +16,7 @@ type NomChamp = "prenom" | "nom" | "email" | "motDePasse" | "confirmation";
 type Etape = 0 | 1 | 2 | 3;
 type Enseignement = { id: number; classe: string; matiere: string };
 const ETAPES = ["Compte", "Matières", "Lycée et classes", "Vérification"] as const;
+const ERREUR_LYCEE = "Indique le nom de ton lycée ou de ton établissement (au moins 2 caractères).";
 const INITIAL = { prenom: "", nom: "", email: "", motDePasse: "", confirmation: "" };
 
 function Champ({ nom, label, valeur, changer, erreurs, type = "text", autoComplete }: {
@@ -32,14 +33,15 @@ function Champ({ nom, label, valeur, changer, erreurs, type = "text", autoComple
         type={secret && visible ? "text" : type} autoComplete={autoComplete} value={valeur}
         placeholder={placeholder} onChange={(e) => changer(e.target.value)} required
         minLength={secret ? 12 : undefined} maxLength={secret ? 200 : nom === "email" ? 180 : 80}
-        aria-invalid={Boolean(erreurs?.[nom]) || undefined} />
+        aria-invalid={Boolean(erreurs?.[nom]) || undefined}
+        aria-describedby={erreurs?.[nom] ? `erreur-${nom}` : undefined} />
       {secret ? <button type="button" className={styles.voirSecret}
         aria-label={visible ? `Masquer ${label.toLowerCase()}` : `Afficher ${label.toLowerCase()}`}
         aria-pressed={visible} onClick={() => setVisible(!visible)}>
         {visible ? <EyeOff size={18} /> : <Eye size={18} />}
       </button> : null}
     </div>
-    {erreurs?.[nom] ? <p role="alert" className={styles.erreurChamp}>{erreurs[nom]}</p> : null}
+    {erreurs?.[nom] ? <p id={`erreur-${nom}`} role="alert" className={styles.erreurChamp}>{erreurs[nom]}</p> : null}
   </div>;
 }
 
@@ -62,10 +64,36 @@ export function FormulaireInscriptionEtapes({ etablissements }: { etablissements
   const soumissionExplicite = useRef(false);
   const verification = etat.etat === "envoyee" && etat !== aCorriger;
   const erreurActive = etat.etat === "refus" && etat !== erreurIgnoree;
+  const champs = erreurActive ? etat.champs : undefined;
+  const erreurLycee = erreur === ERREUR_LYCEE ? erreur : champs?.etablissement;
   const etapeErreur: Etape | null = !erreurActive ? null
     : etat.champs?.prenom || etat.champs?.nom || etat.champs?.email || etat.champs?.motDePasse || etat.champs?.confirmation ? 0
     : etat.champs?.matieres ? 1 : etat.champs?.etablissement || etat.champs?.projet ? 2 : null;
   const etapeVisible: Etape = verification ? 3 : etapeErreur ?? etape;
+  const etapePrecedente = useRef(etapeVisible);
+
+  useEffect(() => {
+    if (etapePrecedente.current === etapeVisible) return;
+    // Le contenu précédent devient inert : placer le focus sur le nouveau
+    // titre évite de laisser clavier et lecteur d'écran dans l'étape masquée.
+    const identifiant = ["titre-compte", "titre-matieres", "titre-classes", "confirmation-code-valeur"][etapeVisible]!;
+    let image: number;
+    function ciblerEtapeVisible() {
+      const cible = document.getElementById(identifiant);
+      // La première image peut encore avoir visibility:hidden pendant la
+      // transition. Le navigateur ignore alors focus(), même sans inert.
+      // Attendre la visibilité réelle, sans délai arbitraire ni animation forcée.
+      if (cible && !cible.closest("[inert]") && cible.getClientRects().length > 0 &&
+          window.getComputedStyle(cible).visibility === "visible") {
+        cible.focus({ preventScroll: true });
+        etapePrecedente.current = etapeVisible;
+        return;
+      }
+      image = window.requestAnimationFrame(ciblerEtapeVisible);
+    }
+    image = window.requestAnimationFrame(ciblerEtapeVisible);
+    return () => window.cancelAnimationFrame(image);
+  }, [etapeVisible]);
 
   function compteValide() {
     for (const nom of ["prenom", "nom", "email", "motDePasse", "confirmation"] as NomChamp[]) {
@@ -92,7 +120,7 @@ export function FormulaireInscriptionEtapes({ etablissements }: { etablissements
       setErreur("Vérifie le code du collègue : 10 lettres ou chiffres."); return false;
     }
     if (!schemaEtablissementInscription.safeParse(etablissement).success) {
-      setErreur("Indique le nom de ton lycée ou de ton établissement (au moins 2 caractères).");
+      setErreur(ERREUR_LYCEE);
       formulaire.current?.querySelector<HTMLInputElement>("#etablissement")?.focus();
       return false;
     }
@@ -109,6 +137,16 @@ export function FormulaireInscriptionEtapes({ etablissements }: { etablissements
     if (etapeVisible === 1 && matieres.length === 0) { setErreur("Sélectionne au moins une matière pour continuer."); return; }
     if (etapeVisible < 2) { setErreurIgnoree(etat); setEtape((etapeVisible + 1) as Etape); }
   }
+  function changerLycee(valeur: string) {
+    setEtablissement(valeur);
+    if (!schemaEtablissementInscription.safeParse(valeur).success) return;
+    if (erreur === ERREUR_LYCEE) setErreur("");
+    if (champs?.etablissement) {
+      setEtape(2);
+      setErreurIgnoree(etat);
+    }
+  }
+
   function revenir() {
     setErreur("");
     setErreurIgnoree(etat);
@@ -167,21 +205,21 @@ export function FormulaireInscriptionEtapes({ etablissements }: { etablissements
     <div className={styles.fenetre}>
       <form ref={formulaire} id="inscription-professeur-etapes" action={action} onSubmit={soumettre} noValidate className={styles.formulaire}>
         <section className={styles.ecran} data-position={position(0)} inert={etapeVisible !== 0} aria-hidden={etapeVisible !== 0} aria-labelledby="titre-compte">
-          <h1 id="titre-compte" className={styles.titre}>Crée ton espace professeur.</h1>
+          <h1 id="titre-compte" tabIndex={-1} className={styles.titre}>Crée ton espace professeur.</h1>
           <p className={styles.sousTitre}>Commençons par l’essentiel.</p>
           <div className={styles.corps}>
             <div className={styles.deuxColonnes}>
-              <Champ nom="prenom" label="Prénom" valeur={compte.prenom} changer={(v) => setCompte((c) => ({ ...c, prenom: v }))} autoComplete="given-name" erreurs={etat.champs} />
-              <Champ nom="nom" label="Nom" valeur={compte.nom} changer={(v) => setCompte((c) => ({ ...c, nom: v }))} autoComplete="family-name" erreurs={etat.champs} />
+              <Champ nom="prenom" label="Prénom" valeur={compte.prenom} changer={(v) => setCompte((c) => ({ ...c, prenom: v }))} autoComplete="given-name" erreurs={champs} />
+              <Champ nom="nom" label="Nom" valeur={compte.nom} changer={(v) => setCompte((c) => ({ ...c, nom: v }))} autoComplete="family-name" erreurs={champs} />
             </div>
-            <Champ nom="email" label="Adresse e-mail" type="email" valeur={compte.email} changer={(v) => setCompte((c) => ({ ...c, email: v }))} autoComplete="email" erreurs={etat.champs} />
-            <Champ nom="motDePasse" label="Mot de passe" type="password" valeur={compte.motDePasse} changer={(v) => setCompte((c) => ({ ...c, motDePasse: v }))} autoComplete="new-password" erreurs={etat.champs} />
-            <Champ nom="confirmation" label="Confirmer le mot de passe" type="password" valeur={compte.confirmation} changer={(v) => setCompte((c) => ({ ...c, confirmation: v }))} autoComplete="new-password" erreurs={etat.champs} />
+            <Champ nom="email" label="Adresse e-mail" type="email" valeur={compte.email} changer={(v) => setCompte((c) => ({ ...c, email: v }))} autoComplete="email" erreurs={champs} />
+            <Champ nom="motDePasse" label="Mot de passe" type="password" valeur={compte.motDePasse} changer={(v) => setCompte((c) => ({ ...c, motDePasse: v }))} autoComplete="new-password" erreurs={champs} />
+            <Champ nom="confirmation" label="Confirmer le mot de passe" type="password" valeur={compte.confirmation} changer={(v) => setCompte((c) => ({ ...c, confirmation: v }))} autoComplete="new-password" erreurs={champs} />
           </div>
         </section>
 
         <section className={styles.ecran} data-position={position(1)} inert={etapeVisible !== 1} aria-hidden={etapeVisible !== 1} aria-labelledby="titre-matieres">
-          <h1 id="titre-matieres" className={styles.titre}>Quelles matières enseignes-tu ?</h1>
+          <h1 id="titre-matieres" tabIndex={-1} className={styles.titre}>Quelles matières enseignes-tu ?</h1>
           <p className={styles.sousTitre}>Une ou plusieurs, c’est toi qui choisis.</p>
           <div className={styles.corps}>
             <div className={styles.grilleMatieres} role="group" aria-label="Matières enseignées, choix obligatoire">{casesMatieres(MATIERES_PROFESSEUR.slice(0, 8))}</div>
@@ -192,7 +230,7 @@ export function FormulaireInscriptionEtapes({ etablissements }: { etablissements
         </section>
 
         <section className={styles.ecran} data-position={position(2)} inert={etapeVisible !== 2} aria-hidden={etapeVisible !== 2} aria-labelledby="titre-classes">
-          <h1 id="titre-classes" className={styles.titre}>Ton établissement et tes classes.</h1>
+          <h1 id="titre-classes" tabIndex={-1} className={styles.titre}>Ton établissement et tes classes.</h1>
           <p className={styles.sousTitre}>Crée librement tes cours, ou retrouve les classes déjà partagées par ton lycée.</p>
           <div className={styles.corps}>
             <input type="hidden" name="modeInscription" value={modeInscription} />
@@ -220,7 +258,7 @@ export function FormulaireInscriptionEtapes({ etablissements }: { etablissements
               <div className={styles.enseignements}>
                 {enseignements.map((enseignement, index) => <div key={enseignement.id} className={styles.enseignement}>
                   <div className={styles.ligneEnseignement}><strong>Enseignement {index + 1}</strong><button type="button" className={styles.retirer} onClick={() => setEnseignements((actuels) => actuels.length === 1 ? [{ id: enseignement.id, classe: "", matiere: "" }] : actuels.filter((e) => e.id !== enseignement.id))} aria-label={`Retirer l'enseignement ${index + 1}`}><X size={17} /></button></div>
-                  <div className={styles.deuxColonnes}>
+                  <div className={styles.colonnesEnseignement}>
                     <div className={styles.champGroupe}><label className="etiquette" htmlFor={`classe-${enseignement.id}`}>Classe</label><select className={`champ ${styles.champ}`} id={`classe-${enseignement.id}`} name="classeIdSouhaitee" value={enseignement.classe} onChange={(e) => setEnseignements((actuels) => actuels.map((a) => a.id === enseignement.id ? { ...a, classe: e.target.value } : a))}><option value="">Choisir une classe</option>{ecole?.classes.map((classe) => <option key={classe.id} value={classe.id}>{classe.label}</option>)}</select></div>
                     <div className={styles.champGroupe}><label className="etiquette" htmlFor={`matiere-${enseignement.id}`}>Matière</label><select className={`champ ${styles.champ}`} id={`matiere-${enseignement.id}`} name="matiereSouhaitee" value={enseignement.matiere} onChange={(e) => setEnseignements((actuels) => actuels.map((a) => a.id === enseignement.id ? { ...a, matiere: e.target.value } : a))}><option value="">Choisir ma matière</option>{matieres.map((matiere) => <option key={matiere} value={matiere}>{matiere}</option>)}</select></div>
                   </div>
@@ -230,13 +268,13 @@ export function FormulaireInscriptionEtapes({ etablissements }: { etablissements
               {ecole && ecole.classes.length === 0 ? <p role="status" className={styles.note}>Aucune classe enregistrée. Choisis « Créer mon espace » pour commencer dès aujourd&apos;hui.</p> : null}
             </> : <>
               <div className={styles.champGroupe}><label className="etiquette" htmlFor="etablissement">Ton lycée ou établissement</label>
-                <input className={`champ champ-acces ${styles.champ}`} id="etablissement" name="etablissement" type="text" minLength={2} maxLength={120} value={etablissement} onChange={(e) => setEtablissement(e.target.value)} placeholder="Ex. Lycée Raoul-Follereau" autoComplete="organization" aria-invalid={Boolean(etat.champs?.etablissement) || undefined} />
-                {etat.champs?.etablissement ? <p role="alert" className={styles.erreurChamp}>{etat.champs.etablissement}</p> : null}</div>
+                <input className={`champ champ-acces ${styles.champ}`} id="etablissement" name="etablissement" type="text" minLength={2} maxLength={120} value={etablissement} onChange={(e) => changerLycee(e.target.value)} placeholder="Ex. Lycée Raoul-Follereau" autoComplete="organization" aria-invalid={Boolean(erreurLycee) || undefined} aria-describedby={erreurLycee ? "erreur-etablissement" : undefined} />
+                {erreurLycee ? <p id="erreur-etablissement" role="alert" className={styles.erreurChamp}>{erreurLycee}</p> : null}</div>
               <p className={styles.note}>Tu peux publier tes propres cours sans attendre qu&apos;un établissement valide ta demande.</p>
               {!classesPlusTard ? <div className={styles.enseignements}>
                 {enseignements.map((enseignement, index) => <div key={enseignement.id} className={styles.enseignement}>
                   <div className={styles.ligneEnseignement}><strong>Classe {index + 1}</strong><button type="button" className={styles.retirer} onClick={() => setEnseignements((actuels) => actuels.length === 1 ? [{ id: enseignement.id, classe: "", matiere: "" }] : actuels.filter((e) => e.id !== enseignement.id))} aria-label={`Retirer la classe ${index + 1}`}><X size={17} /></button></div>
-                  <div className={styles.deuxColonnes}>
+                  <div className={styles.colonnesEnseignement}>
                     <div className={styles.champGroupe}><label className="etiquette" htmlFor={`classe-${enseignement.id}`}>Classe</label><input className={`champ ${styles.champ}`} id={`classe-${enseignement.id}`} name="classeSouhaitee" value={enseignement.classe} onChange={(e) => setEnseignements((actuels) => actuels.map((a) => a.id === enseignement.id ? { ...a, classe: e.target.value } : a))} maxLength={80} placeholder="Terminale STI2D" list="niveaux-enseignants" /></div>
                     <div className={styles.champGroupe}><label className="etiquette" htmlFor={`matiere-${enseignement.id}`}>Matière</label><select className={`champ ${styles.champ}`} id={`matiere-${enseignement.id}`} name="matiereSouhaitee" value={enseignement.matiere} onChange={(e) => setEnseignements((actuels) => actuels.map((a) => a.id === enseignement.id ? { ...a, matiere: e.target.value } : a))}><option value="">Choisir ma matière</option>{matieres.map((matiere) => <option key={matiere} value={matiere}>{matiere}</option>)}</select></div>
                   </div>
@@ -248,7 +286,9 @@ export function FormulaireInscriptionEtapes({ etablissements }: { etablissements
               <div className="rounded-xl border border-[color:var(--color-bordure)] bg-[color:var(--color-surface-douce)] p-4" aria-live="polite">
                 <p className="m-0 text-sm font-bold text-[color:var(--color-accent)]">Ta future banque d&apos;informations</p>
                 {!classesPlusTard && enseignements.some((e) => e.classe.trim() && e.matiere) ? <ul className="mb-0 mt-2 grid list-disc gap-1 pl-5 text-sm leading-6">
-                  {enseignements.filter((e) => e.classe.trim() && e.matiere).map((enseignement) => { const contexte = contexteDeClasse(enseignement.classe); return <li key={enseignement.id}><strong>{enseignement.matiere}</strong> · {enseignement.classe}{contexte.voie === "technologique" ? " · programme technologique" : contexte.voie === "generale" ? " · programme général" : " · voie à préciser"}</li>; })}
+                  {enseignements.filter((e) => e.classe.trim() && e.matiere).map((enseignement) => (
+                    <li key={enseignement.id}><strong>{enseignement.matiere}</strong> · {enseignement.classe} · {libelleVoieInscription(enseignement.classe)}</li>
+                  ))}
                 </ul> : <p className="mb-0 mt-2 text-sm leading-6 text-[color:var(--color-encre-faible)]">Les ressources seront reliées à tes matières et à tes classes, sans mélange entre disciplines.</p>}
               </div>
             </>}
@@ -267,7 +307,7 @@ export function FormulaireInscriptionEtapes({ etablissements }: { etablissements
       {etapeVisible < 2 ? <button type="button" className={styles.continuer} onClick={continuer}>Continuer</button>
         : <button type="button" className={styles.continuer} onClick={validerLyceeEtContinuer} disabled={attente}>{attente ? "Création du compte…" : "Continuer vers la vérification"}</button>}
     </div> : null}
-    {erreur && !verification ? <p role="alert" className={styles.erreurLocale}>{erreur}</p> : null}
+    {erreur && erreur !== ERREUR_LYCEE && !verification ? <p role="alert" className={styles.erreurLocale}>{erreur}</p> : null}
     <ol className={styles.points} aria-label="Progression de l'inscription">
       {ETAPES.map((titre, index) => <li key={titre} className={styles.point} data-actif={index === etapeVisible || undefined} aria-current={index === etapeVisible ? "step" : undefined}><span className="sr-only">Étape {index + 1} sur 4 : {titre}</span></li>)}
     </ol>

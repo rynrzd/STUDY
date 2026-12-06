@@ -1,3 +1,4 @@
+import { typePaquetOffice } from "./paquet-office.ts";
 import { TAILLE_MAX_DEPOT } from "./limites-depot.ts";
 /**
  * Formats de documents acceptés — cahier V2, §12.
@@ -119,6 +120,11 @@ export function reconnaitre(octets: Buffer, mimeDeclare: string | null): TypeRec
 
   const departage = candidats.find((signature) => signature.mime === mimeDeclare);
   if (departage === undefined) return null;
+  try {
+    if (typePaquetOffice(octets) !== departage.extension) return null;
+  } catch {
+    return null;
+  }
 
   const { mime, extension, libelle } = departage;
   return { mime, extension, libelle };

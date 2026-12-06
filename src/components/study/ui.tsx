@@ -287,8 +287,8 @@ export function Ligne({
     <>
       {icone ? <TuileIcone icone={icone} /> : null}
       <span className="min-w-0 flex-1">
-        <span className="block font-semibold">{titre}</span>
-        {detail ? <span className="meta block">{detail}</span> : null}
+        <span className="block font-semibold [overflow-wrap:anywhere]">{titre}</span>
+        {detail ? <span className="meta block [overflow-wrap:anywhere]">{detail}</span> : null}
       </span>
       {fin ? <span className="flex shrink-0 items-center gap-2">{fin}</span> : null}
       {href ? <ChevronRight size={18} strokeWidth={1.75} aria-hidden="true" className="chevron" /> : null}
@@ -345,7 +345,7 @@ export function Etapes({
         return (
           <li key={e.titre} aria-current={n === courante ? "step" : undefined} className="flex items-center gap-3">
             <span
-              className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-[0.9375rem] font-extrabold ${n <= courante ? "bg-[color:var(--color-accent)] text-white" : "border border-[color:var(--color-bordure-forte)] bg-[color:var(--color-surface)] text-[color:var(--color-encre-faible)]"}`}
+              className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-[0.9375rem] font-extrabold ${n <= courante ? "bg-[color:var(--color-accent)] text-[color:var(--color-sur-accent)]" : "border border-[color:var(--color-bordure-forte)] bg-[color:var(--color-surface)] text-[color:var(--color-encre-faible)]"}`}
               aria-hidden="true"
             >
               {n < courante ? <Check size={18} strokeWidth={2.25} /> : n}

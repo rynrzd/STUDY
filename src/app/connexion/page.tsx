@@ -6,7 +6,7 @@ import { BandeauEtablissement, CadreConnexion, LiensAcces } from "@/components/s
 import { FormulaireEtablissement } from "@/components/study/connexion/FormulaireEtablissement";
 import { NettoyageApresDeconnexion } from "@/components/study/connexion/NettoyageLocal";
 import { pagePrivee } from "@/lib/metadonnees";
-import { destinationApresConnexion, jetonAccesDe, sessionCourante } from "@/lib/session-serveur";
+import { destinationApresConnexion, jetonAccesDe, sessionIdentification } from "@/lib/session-serveur";
 import { normaliserCode } from "@/lib/v6/contexte-etablissement";
 import { lireContexteEtablissement } from "@/lib/v6/connexion-serveur";
 import { suiteSure } from "@/lib/v6/redirection";
@@ -41,10 +41,12 @@ export default async function PageConnexion({
 }) {
   const p = await searchParams;
   const suite = suiteSure(p.suite);
-  const personne = await sessionCourante();
+  const personne = await sessionIdentification();
 
   if (personne !== null) {
-    const utilisable = personne.activationRequise || (await jetonAccesDe(personne)) !== null;
+    const secondFacteur = personne.mfaObligatoire && personne.niveauAssurance !== "aal2";
+    if (!personne.activationRequise && secondFacteur && p.changer !== "1") redirect("/second-facteur");
+    const utilisable = personne.activationRequise || secondFacteur || (await jetonAccesDe(personne)) !== null;
     if (utilisable && p.changer !== "1") {
       redirect(personne.activationRequise ? "/activation" : (suite ?? destinationApresConnexion(personne)));
     }

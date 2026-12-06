@@ -1,28 +1,24 @@
 import type { MetadataRoute } from "next";
 import { MARQUE } from "@/lib/identite-legale";
 
-/**
- * Manifeste PWA.
- *
- * Volontairement minimal : le produit s'utilise dans un navigateur, il n'y a
- * pas d'application installable à promettre. Le manifeste sert ici à donner un
- * nom et une icône corrects quand quelqu'un ajoute le site à son écran
- * d'accueil — c'est tout.
- */
 export default function manifeste(): MetadataRoute.Manifest {
   return {
+    id: "/",
     name: MARQUE,
     short_name: MARQUE,
     description:
-      "Cours, séances, devoirs et entraide, organisés par classe et contrôlés par l'établissement.",
+      "Cours, séances, devoirs et entraide, organisés par classe et contrôlés par l’établissement.",
     lang: "fr",
     start_url: "/",
-    display: "browser",
-    background_color: "#fafbfd",
-    theme_color: "#fafbfd",
-    icons: [
-      { src: "/icon", sizes: "32x32", type: "image/png" },
-      { src: "/apple-icon", sizes: "180x180", type: "image/png" },
-    ],
+    scope: "/",
+    display: "standalone",
+    background_color: "#f8f7f9",
+    theme_color: "#f8f7f9",
+    icons: [192, 512].map((pixels) => ({
+      src: `/icones-application/avecstudy-${pixels}-v1.png`,
+      sizes: `${pixels}x${pixels}`,
+      type: "image/png",
+      purpose: "any",
+    })),
   };
 }

@@ -9,6 +9,7 @@ import { clientUtilisateur } from "@/lib/supabase-serveur";
 import { reveiller } from "@/lib/travaux";
 import { contexteApp, idRequete } from "@/lib/v6/contexte";
 import { traduire, type CodeErreur } from "@/lib/v6/erreurs";
+import { suggestionsDeRevision } from "@/lib/v6/revision";
 
 /**
  * Révisions — E04 à E08, E23, E40. La génération est un travail persistant :
@@ -17,6 +18,70 @@ import { traduire, type CodeErreur } from "@/lib/v6/erreurs";
  */
 
 const uuid = z.string().uuid();
+
+export async function preferencesAdaptatives(donnees: FormData): Promise<void> {
+  const ctx = await contexteApp();
+  const duree = Number(donnees.get("duree"));
+  if (![5, 10, 20].includes(duree)) redirect("/app/reviser?erreur=validation");
+  const { error } = await clientUtilisateur(ctx.jeton).from("pedagogie_preferences").upsert({
+    owner_id: ctx.personne.profileId, duree, suggestions: donnees.get("suggestions") === "oui",
+  });
+  if (error) redirect("/app/reviser?erreur=preferences");
+  revalidatePath("/app/reviser");
+}
+
+export async function lancerSeanceAdaptive(donnees: FormData): Promise<void> {
+  const cle = uuid.safeParse(donnees.get("cle"));
+  const duree = Number(donnees.get("duree"));
+  const notion = String(donnees.get("notion") ?? "");
+  if (!cle.success || ![5, 10, 20].includes(duree) || notion && !uuid.safeParse(notion).success) redirect("/app/reviser?erreur=validation");
+  const ctx = await contexteApp();
+  const client = clientUtilisateur(ctx.jeton);
+  const ancienne = await client.from("sessions_entrainement").select("titre, versions, pedagogie_duree")
+    .eq("owner_id", ctx.personne.profileId).eq("pedagogie_cle", cle.data).maybeSingle();
+  if (ancienne.error) redirect("/app/reviser?erreur=indisponible");
+  if (ancienne.data) {
+    const reprise = await client.rpc("pedagogie_ouvrir", { p_titre: ancienne.data.titre, p_versions: ancienne.data.versions, p_cle: cle.data, p_duree: ancienne.data.pedagogie_duree });
+    if (reprise.error) redirect("/app/reviser?erreur=indisponible");
+    redirect(`/app/entrainements/${String(reprise.data)}`);
+  }
+  // Le plan est recalculé sous le jeton courant ; aucun ID d'exercice du formulaire ne fait autorité.
+  const priorites = await suggestionsDeRevision(ctx.jeton, { limite: 24 });
+  if (priorites.indisponible) redirect("/app/reviser?erreur=indisponible");
+  const choix = priorites.suggestions.filter(s => !notion || s.notionId === notion);
+  const versions: string[] = [];
+  const limite = duree === 5 ? 2 : duree === 10 ? 5 : 10;
+  for (let tour = 0; tour < 10 && versions.length < limite; tour++) {
+    for (const s of choix) {
+      const version = s.versions[tour];
+      if (version && !versions.includes(version)) versions.push(version);
+      if (versions.length === limite) break;
+    }
+  }
+  if (!versions.length) redirect("/app/reviser?erreur=aucun-exercice");
+  const resultat = await clientUtilisateur(ctx.jeton).rpc("pedagogie_ouvrir", {
+    p_titre: notion ? choix[0]?.notion : `Ma séance de ${duree} minutes`, p_versions: versions,
+    p_cle: cle.data, p_duree: duree,
+  });
+  if (resultat.error || !resultat.data) redirect("/app/reviser?erreur=indisponible");
+  await client.from("pedagogie_preferences").update({ duree }).eq("owner_id", ctx.personne.profileId);
+  redirect(`/app/entrainements/${String(resultat.data)}`);
+}
+
+/** Refaire volontairement une séance terminée crée un nouveau travail réel.
+ * Les anciennes réponses et leur bilan restent conservés. */
+export async function recommencerSeance(donnees:FormData):Promise<void>{
+  const source=uuid.safeParse(donnees.get("session")),cle=uuid.safeParse(donnees.get("cle"));
+  if(!source.success||!cle.success)redirect("/app/reviser?erreur=validation");
+  const ctx=await contexteApp(),client=clientUtilisateur(ctx.jeton);
+  const ancienne=await client.from("sessions_entrainement").select("titre,versions,pedagogie_duree,finished_at")
+    .eq("id",source.data).eq("owner_id",ctx.personne.profileId).maybeSingle();
+  if(ancienne.error||!ancienne.data?.finished_at||![5,10,20].includes(ancienne.data.pedagogie_duree))redirect("/app/reviser?erreur=NON_ACCESSIBLE");
+  // La base revalide le cours courant, la publication, la durée et les droits.
+  const r=await client.rpc("pedagogie_ouvrir",{p_titre:ancienne.data.titre,p_versions:ancienne.data.versions,p_cle:cle.data,p_duree:ancienne.data.pedagogie_duree});
+  if(r.error||!r.data)redirect("/app/reviser?erreur=indisponible");
+  redirect(`/app/entrainements/${String(r.data)}`);
+}
 
 export async function creerFiche(_p: EtatFormulaire, donnees: FormData): Promise<EtatFormulaire> {
   const lecons = donnees.getAll("seance").map(String).filter((s) => uuid.safeParse(s).success).slice(0, 8);

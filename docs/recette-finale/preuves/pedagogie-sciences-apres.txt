@@ -1,0 +1,11 @@
+✔ l'enrichissement conserve les 327 leçons et chaque activité du SHA 90b5947 sans modification (355.1283ms)
+✔ chaque chapitre de mathématiques propose dix activités et les trois difficultés (11.569ms)
+✔ chaque chapitre de physique-chimie propose dix activités liées et trois difficultés (25.3434ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 43037.3447

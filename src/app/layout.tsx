@@ -1,4 +1,5 @@
 import { GardeDepots } from "@/components/app/GardeDepots";
+import { ServiceAvecStudy } from "@/components/site/ServiceAvecStudy";
 import type { Metadata, Viewport } from "next";
 import "../styles/globals.css";
 import { SynchroEffets } from "@/components/study/mouvement";
@@ -31,23 +32,16 @@ export const metadata: Metadata = {
     images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: MARQUE }],
   },
   twitter: { card: "summary_large_image" },
-  icons: {
-    icon: [{ url: "/icon", type: "image/svg+xml" }],
-    apple: [{ url: "/apple-icon" }],
-  },
   manifest: "/manifest.webmanifest",
-  robots: {
-    // Le site public est indexable ; les espaces privés ne le sont pas (ch. 05).
-    // Chaque route privée redéfinit cette valeur, et robots.txt n'est jamais
-    // considéré comme une protection d'accès.
-    index: true,
-    follow: true,
-  },
+  robots: { index: false, follow: false },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f8f7f9",
-  colorScheme: "light",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f8f7f9" },
+    { media: "(prefers-color-scheme: dark)", color: "#19161b" },
+  ],
+  colorScheme: "light dark",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -59,6 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="fr" style={variablesMouvement() as React.CSSProperties} suppressHydrationWarning>
       <body>
         <SynchroEffets />
+        <ServiceAvecStudy />
         <GardeDepots />
         <a className="lien-evitement" href="#contenu">
           Aller au contenu principal
