@@ -24,7 +24,8 @@ const service = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SECR
 const cle = Buffer.from(process.env.SESSION_ENCRYPTION_KEY, "base64");
 const sql = new pg.Client({ connectionString: process.env.WORKER_DATABASE_URL, statement_timeout: 30_000 });
 const mille = process.argv.includes("--mille");
-const paliers = mille ? [1000] : process.argv.includes("--ci") ? [30] : [30, 100, 300];
+const paliers = mille ? [100, 300, 500, 1000] : process.argv.includes("--ci") ? [30] : [30, 100, 300];
+const effectif = mille ? paliers.reduce((total, n) => total + n, 0) : Math.max(...paliers);
 const etalement = mille ? 0 : process.argv.includes("--ci") ? 12_000 : 25_000;
 const empreinte = octets => createHash("sha256").update(octets).digest("hex");
 const portee = ["aaaaaaaa", "bbbbbbbb"];
@@ -60,7 +61,7 @@ async function terrain() {
     "Base applicative vide obligatoire");
   await sql.query(await readFile(new URL("../../supabase/seed/seed_recette.sql", import.meta.url), "utf8"));
   const eleves = [];
-  for (let classe = 0; classe < Math.ceil(Math.max(...paliers) / 30); classe++) {
+  for (let classe = 0; classe < Math.ceil(effectif / 30); classe++) {
     const prefixe = portee[classe % 2];
     const organisation = `${prefixe}-0000-4000-8000-000000000001`;
     const annee = `${prefixe}-0001-4000-8000-000000000001`;
@@ -81,7 +82,7 @@ async function terrain() {
       (organization_id,teaching_space_id,lesson_id,title,submission_mode,state,published_at,due_at,created_by,allow_replacement)
       values ($1,$2,$3,$4,'numerique','publiee',now(),now()+interval '3 days',$5,true) returning id`,
     [organisation, cours, seance, titre, prof]);
-    for (let i = 0; i < 30 && eleves.length < Math.max(...paliers); i++) {
+    for (let i = 0; i < 30 && eleves.length < effectif; i++) {
       const id = randomUUID();
       await sql.query("insert into study.profiles (id,first_name,last_name) values ($1,'Élève','Recette scolaire')", [id]);
       await sql.query(`insert into study.organization_memberships
@@ -246,6 +247,8 @@ async function concurrence(modele, eleve, pdf) {
 
 async function palier(modele, eleves) {
   const r = [];
+  const recusParEleve = new Map();
+  const debut = Date.now();
   const usages = async (nom, action, valide) => {
     const debut = performance.now();
     let resultat;
@@ -277,7 +280,11 @@ async function palier(modele, eleves) {
     await lire(cheminDevoir(eleve), eleve.titre, "devoir");
     if (index % 5 === 0) {
       await pause(800);
-      await usages("remise", () => deposer(modele, eleve, randomUUID()), texte => recus(texte).length >= 1);
+      await usages("remise", () => deposer(modele, eleve, randomUUID()), texte => {
+        const [reference] = recus(texte);
+        if (reference) recusParEleve.set(eleve.id, reference);
+        return Boolean(reference);
+      });
       await lire(cheminDevoir(eleve) + "/preuve", "Preuve de remise", "preuve");
     }
   }));
@@ -290,7 +297,28 @@ async function palier(modele, eleves) {
       octetsDecodes: lignes.reduce((a,x) => a+x.octets,0) }];
   }));
   console.log(JSON.stringify({ mesure: "palier-scolaire", eleves: eleves.length, etalementMs: etalement, detail }));
-  assert.ok(r.every(x => x.ok), `Toutes les réponses du palier ${eleves.length} doivent être conformes`);
+  if (mille) {
+    const mesures = (await readFile("tests/.tmp/serveur-scolaire.log", "utf8")).split("\n")
+      .filter(l => l.startsWith('{"mesure":"lecture-session"')).map(l => JSON.parse(l))
+      .filter(m => m.instant >= debut);
+    const durees = mesures.map(m => m.ms).sort((a,b) => a-b);
+    console.log(JSON.stringify({ mesure: "sessions", eleves: eleves.length, debut, fin: Date.now(),
+      lectures: durees.length, p95Ms: durees[Math.ceil(durees.length * .95)-1],
+      codes: mesures.reduce((codes,m) => { codes[m.code] = (codes[m.code] ?? 0)+1; return codes; }, {}) }));
+    let copies = 0, preuves = 0;
+    for (const eleve of eleves.filter((_, i) => i % 5 === 0)) {
+      try {
+        await verifierObjet(eleve, modele.pdf);
+        copies++;
+        const preuve = await fetch(origine + cheminDevoir(eleve) + "/preuve", { headers: cookies(eleve), redirect: "manual", signal: AbortSignal.timeout(10000) });
+        const reference = recusParEleve.get(eleve.id);
+        if (preuve.ok && reference && recus(await preuve.text()).includes(reference)) preuves++;
+      } catch { /* Absence ou erreur de relecture comptabilisée dans le bilan. */ }
+    }
+    console.log(JSON.stringify({ mesure: "copies-relues", eleves: eleves.length, attendues: eleves.length/5, copies, preuves }));
+    return copies === eleves.length/5 && preuves === copies && r.every(x => x.ok);
+  }
+  return r.every(x => x.ok);
 }
 
 await sql.connect();
@@ -299,5 +327,13 @@ try {
   const pdf = await creerCopie();
   const modele = await modeleDepot(eleves[1], pdf);
   await concurrence(modele, eleves[2], pdf);
-  for (const n of paliers) await palier(modele, eleves.slice(0,n));
+  let position = 0;
+  let conforme = true;
+  for (const n of paliers) {
+    const ok = await palier(modele, eleves.slice(position, position+n));
+    if (!mille) assert.ok(ok, `Échec du palier ${n}`);
+    conforme = conforme && ok;
+    if (mille) position += n;
+  }
+  assert.ok(conforme, "Un ou plusieurs paliers sont dégradés");
 } finally { await sql.end(); }
