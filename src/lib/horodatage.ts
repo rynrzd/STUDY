@@ -16,6 +16,24 @@
 
 const FUSEAU = "Europe/Paris";
 const LANGUE = "fr-FR";
+const formatJour = new Intl.DateTimeFormat(LANGUE, {
+  timeZone: FUSEAU,
+  day: "numeric",
+  month: "long",
+});
+const formatInstant = new Intl.DateTimeFormat(LANGUE, {
+  timeZone: FUSEAU,
+  day: "numeric",
+  month: "long",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+const formatDateComplete = new Intl.DateTimeFormat(LANGUE, {
+  timeZone: FUSEAU,
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
 
 /** « 20 septembre » — pour une date qu'on situe dans l'année scolaire. */
 export function jourLisible(iso: string | null | undefined): string {
@@ -24,11 +42,7 @@ export function jourLisible(iso: string | null | undefined): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "—";
 
-  return date.toLocaleDateString(LANGUE, {
-    timeZone: FUSEAU,
-    day: "numeric",
-    month: "long",
-  });
+  return formatJour.format(date);
 }
 
 /** « 20 septembre à 16:32 » — quand l'heure compte, pour une modification. */
@@ -38,13 +52,7 @@ export function instantLisible(iso: string | null | undefined): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "—";
 
-  return date.toLocaleString(LANGUE, {
-    timeZone: FUSEAU,
-    day: "numeric",
-    month: "long",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  return formatInstant.format(date);
 }
 
 /** « 20 septembre 2026 » — pour une trace, un journal, une facture. */
@@ -54,10 +62,5 @@ export function dateCompleteLisible(iso: string | null | undefined): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "—";
 
-  return date.toLocaleDateString(LANGUE, {
-    timeZone: FUSEAU,
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
+  return formatDateComplete.format(date);
 }
