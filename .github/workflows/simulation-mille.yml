@@ -45,9 +45,12 @@ jobs:
           bash tests/.tmp/demarrer-pile.sh
           node node_modules/playwright-core/cli.js install --with-deps chromium --only-shell
           node scripts/recette-isolee/lancer.mjs -- node node_modules/next/dist/bin/next build > tests/.tmp/build-scolaire.log 2>&1
+          export STUDY_MESURES_SESSION=1
+          vmstat -t 5 > tests/.tmp/rapports/ressources.txt &
+          ressources_pid=$!
           node scripts/recette-isolee/lancer.mjs -- node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3101 > tests/.tmp/serveur-scolaire.log 2>&1 &
           serveur_pid=$!
-          trap 'kill "$serveur_pid" 2>/dev/null || true' EXIT
+          trap 'kill "$serveur_pid" "$ressources_pid" 2>/dev/null || true' EXIT
           for essai in $(seq 1 30); do
             if curl --silent --fail http://127.0.0.1:3101/connexion > /dev/null; then break; fi
             sleep 1
@@ -66,3 +69,4 @@ jobs:
           name: simulation-mille-${{ github.sha }}
           path: |
             tests/.tmp/rapports/usages-scolaires.jsonl
+            tests/.tmp/rapports/ressources.txt
