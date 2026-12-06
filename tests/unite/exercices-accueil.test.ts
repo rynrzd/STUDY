@@ -71,3 +71,13 @@ test("un calcul accepte la virgule française et son unité sans accepter du tex
   assert.equal(corrigerExercice(rendement, "80 %"), true);
   assert.equal(corrigerExercice(rendement, "81"), false);
 });
+
+test("la recherche respecte la matière explicite et distingue SI et SES des mots usuels", () => {
+  for (const matiere of matieres) {
+    assert.equal(trouverMatiere(matiere.titre)?.matiere.titre, matiere.titre);
+  }
+  assert.equal(trouverMatiere("physique puissance")?.matiere.titre, "Physique-chimie");
+  assert.equal(trouverMatiere("français phrase")?.matiere.titre, "Français");
+  assert.equal(trouverMatiere("si on révise ses fonctions")?.exercice.titre, "Fonctions");
+  assert.equal(trouverMatiere("en SES le marché")?.exercice.titre, "Marché");
+});

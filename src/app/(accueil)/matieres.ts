@@ -378,12 +378,27 @@ export function motsDe(texte: string) {
 export function trouverMatiere(recherche: string): { matiere: Matiere; exercice: Exercice; rechercheMatiere?: true } | undefined {
   const mots = ` ${motsDe(recherche)} `;
   const correspond = (mot: string) => mots.includes(` ${mot} `);
+  // Une matière nommée borne la recherche. Son intitulé complet prime
+  // sur un mot partagé, comme « littérature » dans le titre de HLP.
+  let matiereDemandee: Matiere | undefined;
+  let meilleureLongueur = 0;
   for (const matiere of matieres) {
+    for (const alias of [motsDe(matiere.titre), ...matiere.motsCles]) {
+      if ((alias === "si" || alias === "ses") && mots.trim() !== alias &&
+          !recherche.split(/[^A-Za-z]+/).includes(alias.toUpperCase())) continue;
+      if (alias.length > meilleureLongueur && correspond(alias)) {
+        matiereDemandee = matiere;
+        meilleureLongueur = alias.length;
+      }
+    }
+  }
+  for (const matiere of matiereDemandee ? [matiereDemandee] : matieres) {
     const exercice = matiere.exercices.find((item) => item.motsCles.some(correspond));
     if (exercice) return { matiere, exercice };
   }
-  const matiere = matieres.find((item) => item.motsCles.some(correspond));
-  return matiere ? { matiere, exercice: matiere.exercices[0]!, rechercheMatiere: true } : undefined;
+  return matiereDemandee
+    ? { matiere: matiereDemandee, exercice: matiereDemandee.exercices[0]!, rechercheMatiere: true }
+    : undefined;
 }
 
 /** Accepte la virgule française et les écritures décimales équivalentes. */
