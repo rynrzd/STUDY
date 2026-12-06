@@ -51,11 +51,8 @@ jobs:
           vmstat -t 5 > tests/.tmp/rapports/ressources.txt &
           ressources_pid=$!
           echo "CPU disponibles $(nproc)"
-          serveurs=()
-          for port in 3102 3103 3104; do
-            node scripts/recette-isolee/lancer.mjs -- node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port "$port" >> tests/.tmp/serveur-scolaire.log 2>&1 &
-            serveurs+=("$!")
-          done
+          node scripts/recette-isolee/lancer.mjs -- node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3102 > tests/.tmp/serveur-scolaire.log 2>&1 &
+          serveur_pid=$!
           cat > tests/.tmp/admission.cfg <<'CFG'
           global
             maxconn 4096
@@ -66,7 +63,7 @@ jobs:
             timeout queue 28s
             timeout client 35s
             timeout server 35s
-            option http-keep-alive
+            option http-server-close
             log global
             log-format "%[var(txn.devoir)] %Tw %Tr %Ta %ST"
           frontend entree
@@ -74,14 +71,11 @@ jobs:
             http-request set-var(txn.devoir) str(devoir) if { method GET } { path_reg ^/app/devoirs/[^/]+$ }
             default_backend application
           backend application
-            balance leastconn
-            server next1 127.0.0.1:3102 maxconn 16
-            server next2 127.0.0.1:3103 maxconn 16
-            server next3 127.0.0.1:3104 maxconn 16
+            server next 127.0.0.1:3102 maxconn 40
           CFG
           haproxy -db -f tests/.tmp/admission.cfg > tests/.tmp/rapports/admission.txt &
           admission_pid=$!
-          trap 'kill "${serveurs[@]}" "$ressources_pid" "$admission_pid" 2>/dev/null || true' EXIT
+          trap 'kill "$serveur_pid" "$ressources_pid" "$admission_pid" 2>/dev/null || true' EXIT
           for essai in $(seq 1 30); do
             if curl --silent --fail http://127.0.0.1:3101/connexion > /dev/null; then break; fi
             sleep 1
