@@ -2,7 +2,7 @@ import "server-only";
 
 import { cookies } from "next/headers";
 import { cache } from "react";
-import { DepotSupabase, type LigneSession } from "./depot-authentification.ts";
+import { DepotSupabase } from "./depot-authentification.ts";
 import { chiffrer, dechiffrer, lireCles } from "./chiffrement.ts";
 import type { JetonsFournisseur } from "./identite.ts";
 import {
@@ -61,12 +61,7 @@ export const sessionIdentification = cache(async function sessionIdentification(
 
   const empreinte = empreinteJeton(jeton);
 
-  let ligne: LigneSession | null;
-  try {
-    ligne = await lireSessionPourRendu(empreinte);
-  } catch {
-    return null;
-  }
+  const ligne = await lireSessionPourRendu(empreinte);
   if (ligne === null) return null;
 
   const utilisable = sessionUtilisable(
