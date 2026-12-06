@@ -4,8 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { RemiseCopie } from "@/components/eleve/RemiseCopie";
 import { CaseFaite } from "@/components/app/CaseFaite";
 import { ApercuDevoirEleve } from "@/components/devoirs/ApercuDevoirEleve";
-import { correctionCommune, devoir as lireDevoir, maRemise } from "@/lib/devoirs";
-import { coursDeLEleve } from "@/lib/espace-eleve";
+import { correctionCommune, devoirAvecCours as lireDevoir, maRemise } from "@/lib/devoirs";
 import { instantLisible, jourLisible } from "@/lib/horodatage";
 import { pagePrivee } from "@/lib/metadonnees";
 import { travauxFaits } from "@/lib/parcours-eleve";
@@ -59,8 +58,7 @@ export default async function PageDevoirEleve({
     notFound();
   }
 
-  const [cours, remise, commune, faits] = await Promise.all([
-    coursDeLEleve(jeton, leDevoir.cours),
+  const [remise, commune, faits] = await Promise.all([
     maRemise(jeton, identifiant),
     // Rend `null` avant publication : la politique RLS ne descend une
     // correction commune que publiée. L'élève n'apprend donc même pas qu'une
@@ -68,9 +66,7 @@ export default async function PageDevoirEleve({
     correctionCommune(jeton, identifiant),
     travauxFaits(jeton, identifiant),
   ]);
-  const coursDuDevoir = cours.find((unCours) => unCours.id === leDevoir.cours) ?? null;
-  if (!coursDuDevoir) notFound();
-  const libelle = coursDuDevoir.libelle;
+  const libelle = leDevoir.libelleCours;
 
   const attendUnFichier = leDevoir.mode === "numerique" || leDevoir.mode === "mixte";
   // L echeance est passee ? On ne le recalcule pas ici : l etat vient du
