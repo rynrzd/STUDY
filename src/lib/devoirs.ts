@@ -273,13 +273,10 @@ export async function devoir(jeton: string, id: string): Promise<Devoir | null> 
 }
 
 /** Charge le devoir et le libellé de son cours actif avec le jeton de l'élève. */
-export async function devoirAvecCours(jeton: string, id: string, profil: string) {
+export async function devoirAvecCours(jeton: string, id: string) {
   const { data, error } = await clientUtilisateur(jeton)
     .from("assignments")
-    .select(CHAMPS_DEVOIR + ", cours:teaching_spaces!inner(subjects(label), classes(label), teaching_groups(label)), " +
-      "copies:submissions(id,state), coches:travaux_faits(assignment_id), correction:assignment_corrections(id,body,file_id,published_at,updated_at)")
-    .eq("copies.profile_id", profil)
-    .eq("coches.profile_id", profil)
+    .select(CHAMPS_DEVOIR + ", cours:teaching_spaces!inner(subjects(label), classes(label), teaching_groups(label))")
     .eq("id", id)
     .is("cours.archived_at", null)
     .maybeSingle();
@@ -289,16 +286,11 @@ export async function devoirAvecCours(jeton: string, id: string, profil: string)
   }
   if (!data) return null;
   const ligne = data as unknown as LigneDevoir & {
-    copies: { id: string; state: EtatRemise }[];
-    coches: { assignment_id: string }[];
-    correction: LigneCorrection | LigneCorrection[] | null;
     cours: { subjects: { label: string } | null; classes: { label: string } | null; teaching_groups: { label: string } | null };
   };
   const matiere = ligne.cours.subjects?.label ?? "Matière";
   const classe = ligne.cours.classes?.label ?? ligne.cours.teaching_groups?.label;
-  const correction = Array.isArray(ligne.correction) ? ligne.correction[0] : ligne.correction;
-  return { ...enDevoir(ligne), copie: ligne.copies[0] ?? null, fait: ligne.coches.length > 0,
-    correction: correction ? enCorrection(correction) : null, libelleCours: classe == null ? matiere : `${matiere} — ${classe}` };
+  return { ...enDevoir(ligne), libelleCours: classe == null ? matiere : `${matiere} — ${classe}` };
 }
 
 /**
@@ -349,11 +341,7 @@ export async function maRemise(jeton: string, devoirId: string): Promise<MaRemis
   }
   if (copie === null) return { etat: "non_commence", versions: [], retour: null };
 
-  return detailRemise(jeton, devoirId, copie.state as EtatRemise);
-}
-
-export async function detailRemise(jeton: string, devoirId: string, etat: EtatRemise): Promise<MaRemise> {
-  const client = clientUtilisateur(jeton);
+  const ligne = copie as unknown as { id: string; state: EtatRemise };
 
   // `mes_remises` rend la référence avec la version : elle se calcule en base,
   // où vit son sel, et la recopier ici ferait deux définitions d'une même
@@ -377,7 +365,7 @@ export async function detailRemise(jeton: string, devoirId: string, etat: EtatRe
   const retour = derniere ? (await retoursDesVersions(client, [derniere.id])).get(derniere.id) ?? null : null;
 
   return {
-    etat,
+    etat: ligne.state,
     versions: listes.map((version) => ({
       id: version.id,
       numero: version.numero,
@@ -985,18 +973,13 @@ export async function correctionCommune(
     return null;
   }
 
-  return enCorrection(data as LigneCorrection);
-}
-
-interface LigneCorrection {
-  id: string;
-  body: string | null;
-  file_id: string | null;
-  published_at: string | null;
-  updated_at: string;
-}
-
-function enCorrection(ligne: LigneCorrection): CorrectionCommune {
+  const ligne = data as {
+    id: string;
+    body: string | null;
+    file_id: string | null;
+    published_at: string | null;
+    updated_at: string;
+  };
 
   return {
     id: ligne.id,
