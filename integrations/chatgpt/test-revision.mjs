@@ -28,6 +28,7 @@ test('séance réelle, contexte stable, progression et épuisement honnête',()=
     assert.equal(seen.size,c.exercices.length);assert.equal(x.resultats.length,0);
   }
   const a=demarrer(banque,{requete:'trigonométrie',difficulte:'Découvrir'});
+  assert.equal(demarrer(banque,{requete:'trigonométrie'}).contexte.difficulte,'Découvrir');
   const b=poursuivre(banque,{exercice_id:a.contexte.exercice_id,action:'plus_difficile',niveau:'premiere',voie:'generale'});
   assert.equal(b.contexte.chapitre_id,a.contexte.chapitre_id);
   assert.equal(b.contexte.niveau,'premiere');assert.equal(b.contexte.voie,'generale');

@@ -27,8 +27,10 @@ function indexChapitre(c) {
   }
   return indexChapitres.get(c);
 }
-export function ordonnerExercices(exercices, requete) {
-  const mots = termesRechercheBanque(requete);
+export function ordonnerExercices(exercices, requete, chapitre) {
+  // A chapter-wide request starts with its introductory exercise.
+  const titre = indexChapitre(chapitre).titre.mots;
+  const mots = termesRechercheBanque(requete).filter(mot => !titre.has(mot));
   if (!mots.length) return exercices;
   const pertinence = e => {
     if (!indexQuestions.has(e)) indexQuestions.set(e, new Set(termesRechercheBanque(e.enonce)));

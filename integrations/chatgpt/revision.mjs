@@ -26,7 +26,7 @@ export function demarrer(banque, { requete, difficulte, format, exclus = [], ...
   const { resultats: chapitres } = rechercherChapitres(banque, { requete, ...filtres, limite: banque.length });
   const vus = new Set(exclus);
   for (const c of chapitres) {
-    const candidat = ordonnerExercices(c.exercices, requete).find(e => (!difficulte || e.niveau === difficulte) && (!format || e.type===format) && !vus.has(idExercice(c,e)));
+    const candidat = ordonnerExercices(c.exercices, requete, c).find(e => (!difficulte || e.niveau === difficulte) && (!format || e.type===format) && !vus.has(idExercice(c,e)));
     if (!candidat) continue;
     return exerciceActif(c,candidat,{requete,...filtres,exclus:[...vus]});
   }

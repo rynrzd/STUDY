@@ -64,7 +64,7 @@ function rechercher(requete,limite,filtres={}) {
   const {curseur=0,difficulte,...criteres}=filtres;
   const r=rechercherChapitres(banque,{requete,...criteres,limite:banque.length});
   const groupes=r.resultats.map(chapitre=>({chapitre,exercices:ordonnerExercices(difficulte
-    ? chapitre.exercices.filter(e=>e.niveau===difficulte) : chapitre.exercices, requete)}));
+    ? chapitre.exercices.filter(e=>e.niveau===difficulte) : chapitre.exercices, requete, chapitre)}));
   const total=groupes.reduce((n,g)=>n+g.exercices.length,0);
   const profondeur=groupes.reduce((n,g)=>Math.max(n,g.exercices.length),0);
   const resultats=[];
