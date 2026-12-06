@@ -294,7 +294,7 @@ async function palier(modele, eleves) {
     return [nom, { requetes: lignes.length, conformes: lignes.filter(x => x.ok).length,
       erreurs: lignes.filter(x => !x.ok).reduce((a,x) => ({...a,[x.statut]:(a[x.statut]??0)+1}), {}),
       p95Ms: Math.round(durees[Math.ceil(.95 * durees.length)-1]),
-      maximumMs: Math.round(durees.at(-1)), auDelaDe10s: durees.filter(ms => ms > 10_000).length,
+      maximumMs: Math.round(durees.at(-1)), auDelaDe7s: durees.filter(ms => ms > 7_000).length, auDelaDe10s: durees.filter(ms => ms > 10_000).length,
       octetsDecodes: lignes.reduce((a,x) => a+x.octets,0) }];
   }));
   console.log(JSON.stringify({ mesure: "palier-scolaire", eleves: eleves.length, etalementMs: etalement, detail }));
@@ -317,7 +317,7 @@ async function palier(modele, eleves) {
       } catch { /* Absence ou erreur de relecture comptabilisée dans le bilan. */ }
     }
     console.log(JSON.stringify({ mesure: "copies-relues", eleves: eleves.length, attendues: eleves.length/5, copies, preuves }));
-    return copies === eleves.length/5 && preuves === copies && r.every(x => x.ok);
+    return copies === eleves.length/5 && preuves === copies && r.every(x => x.ok) && detail.devoir.auDelaDe7s === 0;
   }
   return r.every(x => x.ok);
 }
