@@ -23,8 +23,9 @@ const auth = { persistSession: false, autoRefreshToken: false, detectSessionInUr
 const service = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SECRET_KEY, { auth });
 const cle = Buffer.from(process.env.SESSION_ENCRYPTION_KEY, "base64");
 const sql = new pg.Client({ connectionString: process.env.WORKER_DATABASE_URL, statement_timeout: 30_000 });
-const paliers = process.argv.includes("--ci") ? [30] : [30, 100, 300];
-const etalement = process.argv.includes("--ci") ? 12_000 : 25_000;
+const mille = process.argv.includes("--mille");
+const paliers = mille ? [1000] : process.argv.includes("--ci") ? [30] : [30, 100, 300];
+const etalement = mille ? 0 : process.argv.includes("--ci") ? 12_000 : 25_000;
 const empreinte = octets => createHash("sha256").update(octets).digest("hex");
 const portee = ["aaaaaaaa", "bbbbbbbb"];
 
@@ -80,7 +81,7 @@ async function terrain() {
       (organization_id,teaching_space_id,lesson_id,title,submission_mode,state,published_at,due_at,created_by,allow_replacement)
       values ($1,$2,$3,$4,'numerique','publiee',now(),now()+interval '3 days',$5,true) returning id`,
     [organisation, cours, seance, titre, prof]);
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 30 && eleves.length < Math.max(...paliers); i++) {
       const id = randomUUID();
       await sql.query("insert into study.profiles (id,first_name,last_name) values ($1,'Élève','Recette scolaire')", [id]);
       await sql.query(`insert into study.organization_memberships
@@ -247,8 +248,16 @@ async function palier(modele, eleves) {
   const r = [];
   const usages = async (nom, action, valide) => {
     const debut = performance.now();
-    const resultat = await action();
-    const corps = await resultat.text();
+    let resultat;
+    let corps;
+    try {
+      resultat = await action();
+      corps = await resultat.text();
+    } catch (error) {
+      r.push({ nom, ok: false, statut: error.name, octets: 0, ms: performance.now()-debut });
+      return;
+    }
+
     if (resultat.status === 307) {
       const cible = new URL(resultat.headers.get("location") ?? "/", origine);
       console.log(JSON.stringify({ mesure: "redirection", usage: nom,
