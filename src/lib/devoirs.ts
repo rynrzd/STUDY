@@ -272,6 +272,27 @@ export async function devoir(jeton: string, id: string): Promise<Devoir | null> 
   return data === null ? null : enDevoir(data as unknown as LigneDevoir);
 }
 
+/** Charge le devoir et le libellé de son cours actif avec le jeton de l'élève. */
+export async function devoirAvecCours(jeton: string, id: string) {
+  const { data, error } = await clientUtilisateur(jeton)
+    .from("assignments")
+    .select(CHAMPS_DEVOIR + ", cours:teaching_spaces!inner(subjects(label), classes(label), teaching_groups(label))")
+    .eq("id", id)
+    .is("cours.archived_at", null)
+    .maybeSingle();
+  if (error) {
+    journaliser("devoirs.avec_cours", error.code);
+    throw new Error("Lecture du devoir indisponible");
+  }
+  if (!data) return null;
+  const ligne = data as unknown as LigneDevoir & {
+    cours: { subjects: { label: string } | null; classes: { label: string } | null; teaching_groups: { label: string } | null };
+  };
+  const matiere = ligne.cours.subjects?.label ?? "Matière";
+  const classe = ligne.cours.classes?.label ?? ligne.cours.teaching_groups?.label;
+  return { ...enDevoir(ligne), libelleCours: classe == null ? matiere : `${matiere} — ${classe}` };
+}
+
 /**
  * Les devoirs visibles par un élève : publiés, non archivés. Le filtre de
  * cours est appliqué en SQL AVANT la limite, sans élargir les droits RLS.
