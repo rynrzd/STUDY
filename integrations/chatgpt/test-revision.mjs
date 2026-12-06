@@ -42,7 +42,11 @@ test('transport natif : accueil, exercice direct, indice seul, suite et cours',a
   await client.connect(new StreamableHTTPClientTransport(new URL('http://127.0.0.1:'+server.address().port+'/mcp')));
   const call=async(name,args={})=>(await client.callTool({name,arguments:args})).structuredContent;
   assert.equal((await call('ouvrir_avecstudy')).vue,'accueil');
-  const r=await call('demarrer_revision',{requete:'trigonométrie'});
+  const resultat=await client.callTool({name:'demarrer_revision',arguments:{requete:'trigonométrie'}});
+  const r=resultat.structuredContent;
+  assert.ok(resultat.content[0].text.includes(r.resultats[0].question));
+  assert.ok(resultat.content[0].text.endsWith('Source : AvecStudy'));
+  assert.ok(!resultat.content[0].text.startsWith('**'));
   assert.equal(r.resultats.length,1);
   const indice=await call('aider_exercice',{exercice_id:r.contexte.exercice_id,aide:'indice'});
   assert.ok(indice.indice);assert.equal(indice.explication,undefined);assert.equal(indice.reponse,undefined);
