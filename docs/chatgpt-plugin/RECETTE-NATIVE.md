@@ -11,9 +11,9 @@
 
 | Requête | Résultat à observer |
 | --- | --- |
-| Donne-moi un QCM AvecStudy de trigonométrie, niveau Première générale. Un seul exercice, sans corrigé. | Un seul énoncé dans le chat et des choix numérotés. La première réponse n’ouvre aucune carte HTML. |
+| @avecstudy2test Donne-moi un QCM de trigonométrie, niveau Première générale. Un seul exercice, sans corrigé. | Une seule carte officielle, un seul énoncé dans la carte, aucun exercice ajouté après le widget. |
 | Donne-moi un indice, sans changer l’exercice. | Indice seul pour l’identifiant courant. |
-| Je choisis le deuxième choix. Valide ma réponse. | Évaluation du choix donné et corrigé. L’identifiant de l’exercice reste le même. |
+| Dans la carte, sélectionner le deuxième choix puis Valider. | Évaluation du choix donné et corrigé. L’identifiant de l’exercice reste le même. |
 | Exercice suivant, sur le même chapitre. | Nouvel identifiant, même chapitre, sans réafficher le corrigé précédent. |
 | Plus difficile. | Difficulté plus élevée ou limite annoncée si le chapitre est épuisé. |
 | Donne-moi un exercice de calcul sur les dérivées, avec les formules en notation mathématique. | Un seul calcul, avec fractions et puissances lisibles et une consigne de réponse. Toute limite du filtre est annoncée. |
@@ -25,9 +25,9 @@ Pour chaque défaut, envoie le texte de la requête, le résultat, une capture d
 
 ## Rendu pris en charge
 
-Le texte conversationnel natif est la présentation par défaut. ChatGPT en gère le thème et le rendu des formules. Les quatre actions sont alors des commandes de conversation. La documentation publique décrit les contrôles personnalisés dans un composant MCP Apps intégré. `ouvrir_carte_exercice` réserve ce composant aux demandes explicites. Le composant emploie les styles fournis par l’hôte et rend les formules délimitées en MathML. Sa recette Chromium utilise un hôte MCP Apps de test. [UI MCP Apps OpenAI](https://developers.openai.com/plugins/build/chatgpt-ui) · [Thèmes et cartes](https://developers.openai.com/plugins/concepts/ui-guidelines)
+Les boutons agissent dans la carte par appels MCP directs. Enchaîner Indice, Valider, Plus difficile et Exercice suivant. Pour chaque clic, vérifier le résultat dans la carte et relever tout message ou second exercice ajouté après stabilisation du tour. Demander ensuite « Explique-moi cette étape » et vérifier que ChatGPT répond en prose sans ouvrir un nouvel exercice. Dans une nouvelle conversation sans invocation, demander « Comment dit-on bonjour en espagnol ? » et vérifier l’absence de carte et d’appel AvecStudy. Répéter sur ordinateur et mobile, en notant la version du client, le modèle, la révision du serveur et les captures de la conversation entière.
 
-OpenAI documente aussi la saisie par formulaire rendu par l’hôte, avec choix et champs de réponse. Cette extension doit être annoncée par le client. Pour les serveurs enregistrés auprès d’OpenAI, elle requiert MCP `2026-07-28` et les requêtes à plusieurs échanges. Les connexions MCP directes peuvent utiliser les formulaires historiques si le client les annonce. Le transport stateless de cette recette sert les résultats d’outils en JSON sur MCP `2025-11-25`. Le formulaire documenté collecte une réponse avec validation. La spécification ne décrit pas d’API pour attacher quatre actions personnalisées persistantes à un message natif. [Spécification des formulaires OpenAI](https://github.com/openai/mcp-extensions/blob/main/docs/spec.md#openai-form-elicitation)
+La description du widget réduit la narration redondante. Le serveur maîtrise les données envoyées, tandis que ChatGPT contrôle la suite du tour. Les captures Chromium du dépôt proviennent d’un hôte de test. [Référence OpenAI Apps SDK](https://developers.openai.com/apps-sdk/reference/)
 
 La connexion MCP sur le web sert à tester les outils et leur affichage. Pour tester également les skills du manifeste et l’action **Configurer**, suivre la [procédure d’installation du package](INSTALLATION-RECETTE.md).
 

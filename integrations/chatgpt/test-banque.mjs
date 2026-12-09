@@ -49,7 +49,7 @@ test('MCP : banque éditoriale réelle, cours, liste, évaluation et refus',asyn
   const cours=await call('consulter_cours',{chapitre_id:'geo-tech-1-rotterdam'});
   assert.ok(cours.structuredContent.parties.length);assert.equal(cours.structuredContent.exercices,undefined);
   const liste=await call('lister_exercices',{chapitre_id:'geo-tech-1-rotterdam',limite:1});
-  const e=liste.structuredContent.resultats[0];assert.equal(e.exercice_id_site,'rot-1');assert.equal(e.correction,undefined);
+  const e=liste._meta.widget.resultats[0];assert.equal(e.exercice_id_site,'rot-1');assert.equal(e.correction,undefined);
   assert.equal(e.reponse,undefined);
   const indice=await call('aider_exercice',{exercice_id:e.id,aide:'indice'});
   assert.ok(indice.structuredContent.indice);assert.equal(indice.structuredContent.reponse,undefined);
@@ -67,15 +67,15 @@ test('MCP : banque éditoriale réelle, cours, liste, évaluation et refus',asyn
   assert.equal(validation.reponse,corrige.structuredContent.reponse);
   assert.equal(validation.explication,corrige.structuredContent.explication);
   for(const [requete,matiere] of [['pourcentages','Mathématiques'],['puissance','Physique-chimie']]){
-    const v=(await call('chercher_exercices',{requete,matiere,limite:3})).structuredContent;
+    const v=(await call('chercher_exercices',{requete,matiere,limite:3}))._meta.widget;
     assert.ok(v.resultats.length,requete);
     assert.ok(v.resultats.every(x=>x.matiere===matiere));
     assert.equal(v.catalogue,'editorial');
   }
-  const mauvais=(await call('chercher_exercices',{requete:'probabilités',matiere:'Physique-chimie'})).structuredContent;
+  const mauvais=(await call('chercher_exercices',{requete:'probabilités',matiere:'Physique-chimie'}))._meta.widget;
   assert.equal(mauvais.resultats.length,0);
   const filtres={requete:'mathématiques',matiere:'Mathématiques',difficulte:'Appliquer'};
-  const rechercheExercices=async args=>(await call('chercher_exercices',{...filtres,...args})).structuredContent;
+  const rechercheExercices=async args=>(await call('chercher_exercices',{...filtres,...args}))._meta.widget;
   const ensemble=await rechercheExercices({limite:4});
   const page=await rechercheExercices({limite:2});
   const suivante=await rechercheExercices({limite:2,curseur:page.prochain_curseur});
