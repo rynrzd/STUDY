@@ -40,9 +40,18 @@ test('transport natif : accueil, exercice direct, indice seul, suite et cours',a
   const client=new Client({name:'recette',version:'1'});
   t.after(async()=>{await client.close();await new Promise(r=>server.close(r));});
   await client.connect(new StreamableHTTPClientTransport(new URL('http://127.0.0.1:'+server.address().port+'/mcp')));
-  const call=async(name,args={})=>(await client.callTool({name,arguments:args})).structuredContent;
+  const call=async(name,args={})=>{
+    const r=await client.callTool({name,arguments:args});return r._meta?.widget??r.structuredContent;
+  };
   assert.equal((await call('ouvrir_avecstudy')).vue,'accueil');
-  const r=await call('demarrer_revision',{requete:'trigonométrie'});
+  const direct=await client.callTool({name:'demarrer_revision',arguments:{requete:'trigonométrie'}});
+  const r=direct._meta.widget;
+  const visible=JSON.stringify([direct.structuredContent,direct.content]);
+  for(const texte of [r.resultats[0].question,...(r.resultats[0].choix??[])])assert.ok(!visible.includes(texte));
+  assert.deepEqual(direct.content,[]);
+  assert.equal(direct.structuredContent.contexte.exercice_id,r.resultats[0].id);
+  const resource=await client.readResource({uri:'ui://avecstudy/revision-v3.html'});
+  assert.match(resource.contents[0]._meta['openai/widgetDescription'],/Carte officielle AvecStudy/);
   assert.equal(r.resultats.length,1);
   const indice=await call('aider_exercice',{exercice_id:r.contexte.exercice_id,aide:'indice'});
   assert.ok(indice.indice);assert.equal(indice.explication,undefined);assert.equal(indice.reponse,undefined);
@@ -51,12 +60,13 @@ test('transport natif : accueil, exercice direct, indice seul, suite et cours',a
   const chapters=await call('rechercher_chapitres',{requete:'dérivation'});
   const cours=await call('consulter_cours',{chapitre_id:chapters.resultats[0].id});assert.equal(cours.vue,'cours');assert.ok(cours.parties.length);
   const tools=(await client.listTools()).tools;
-  assert.deepEqual(tools.filter(t=>t._meta?.ui?.resourceUri||t._meta?.['openai/outputTemplate']).map(t=>t.name),['ouvrir_carte_exercice']);
-  assert.equal(tools.find(t=>t.name==='ouvrir_carte_exercice')._meta.ui.resourceUri,'ui://avecstudy/revision-v2.html');
+  assert.deepEqual(tools.filter(t=>t._meta?.ui?.resourceUri||t._meta?.['openai/outputTemplate']).map(t=>t.name),['ouvrir_avecstudy', 'demarrer_revision', 'poursuivre_revision', 'ouvrir_carte_exercice', 'revision_invite', 'chercher_exercices', 'construire_session_revision', 'lister_exercices']);
+  assert.equal(tools.find(t=>t.name==='ouvrir_carte_exercice')._meta.ui.resourceUri,'ui://avecstudy/revision-v3.html');
   const carte=await client.callTool({name:'ouvrir_carte_exercice',arguments:{exercice_id:next.contexte.exercice_id,exclus:next.contexte.exclus}});
   assert.equal(carte.structuredContent.presentation,'carte_interactive');
-  assert.deepEqual(carte.structuredContent.resultats,next.resultats);
+  assert.deepEqual(carte._meta.widget.resultats,next.resultats);
   assert.deepEqual(carte.structuredContent.contexte.exclus,next.contexte.exclus);
+  assert.equal(carte.structuredContent.resultats,undefined);
   assert.ok(carte.content.every(c=>!c.text?.includes(next.resultats[0].question)));
   for(const [format,attendu] of [['qcm','choix'],['calcul','calcul'],['redaction','redaction']]){
     const chapitre=banque.find(c=>c.exercices.some(e=>e.type===format));
