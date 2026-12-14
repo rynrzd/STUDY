@@ -359,31 +359,19 @@ async function verifierSecurite() {
   verifier(csp.includes("frame-ancestors 'none'"), "CSP : page non encadrable");
   verifier(csp.includes("object-src 'none'"), "CSP : aucun objet externe");
 
-  // ---------------------------------------------------------------------
-  // Deux politiques de scripts, et chacune à sa place.
-  //
-  // Ce contrôle exigeait un nonce partout. C'était une exigence impossible à
-  // tenir sur les pages prérendues — elles sont écrites une fois, au build, et
-  // ne peuvent pas porter une valeur régénérée à chaque requête. Le résultat
-  // en production a été exactement l'inverse du but recherché : un nonce
-  // promis dans l'en-tête, absent des balises, et `'strict-dynamic'` qui fait
-  // ignorer `'self'` — donc plus un seul script chargé, et aucune
-  // interactivité.
-  //
-  // Ce qu'on vérifie désormais tient en deux phrases. Une page rendue à la
-  // demande porte la politique stricte à nonce. Une page prérendue porte
-  // `'self' 'unsafe-inline'` et **surtout pas** de nonce, puisqu'elle ne
-  // pourrait pas l'honorer.
-  // ---------------------------------------------------------------------
   const directiveScript = (valeur) =>
     (valeur.split(";").find((d) => d.trim().startsWith("script-src")) ?? "").trim();
 
   const scriptVitrine = directiveScript(csp);
-  verifier(
-    !/nonce-/.test(scriptVitrine) && scriptVitrine.includes("'unsafe-inline'"),
-    "CSP : la vitrine prerendue ne promet pas de nonce",
-    scriptVitrine,
-  );
+  const nonceVitrine = scriptVitrine.match(/'nonce-([^']+)'/)?.[1];
+  const balises = (await reponse.text()).match(/<script\b[^>]*>/g) ?? [];
+  const executables = balises.filter((balise) => !balise.includes('type="application/ld+json"'));
+  verifier(Boolean(nonceVitrine) && scriptVitrine.includes("'strict-dynamic'")
+    && !scriptVitrine.includes("'unsafe-inline'") && executables.length > 0
+    && executables.every((balise) => balise.includes(`nonce="${nonceVitrine}"`)),
+    "CSP : chaque script exécutable de l’accueil porte le nonce annoncé");
+  verifier(reponse.headers.get("access-control-allow-origin") === DOMAINE,
+    "CORS : origine canonique sur l’accueil");
 
   const connexion = await demander("/connexion");
   const cspApplication = directiveScript(connexion.headers.get("content-security-policy") ?? "");
@@ -420,9 +408,7 @@ async function verifierSecurite() {
   if (interdits.includes("/")) {
     verifier(!canonique, "robots.txt bloque la prévisualisation entière");
   } else {
-    verifier(!interdits.includes("/connexion"), "robots.txt laisse lire le noindex de la connexion");
-    verifier(["/app/", "/api/", "/invitation/", "/documents/"].every((chemin) => interdits.includes(chemin)),
-      "robots.txt écarte les espaces sensibles");
+    verifier(interdits.length === 0, "robots.txt laisse lire les directives noindex");
     verifier(robots.includes(`Sitemap: ${DOMAINE}/sitemap.xml`), "robots.txt annonce le sitemap canonique");
   }
   verifier(/noindex/.test(connexion.headers.get("x-robots-tag") ?? ""), "connexion : noindex HTTP");
