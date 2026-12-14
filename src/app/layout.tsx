@@ -1,5 +1,6 @@
 import { GardeDepots } from "@/components/app/GardeDepots";
 import { ServiceAvecStudy } from "@/components/site/ServiceAvecStudy";
+import { connection } from "next/server";
 import type { Metadata, Viewport } from "next";
 import "../styles/globals.css";
 import { SynchroEffets } from "@/components/study/mouvement";
@@ -44,7 +45,9 @@ export const viewport: Viewport = {
   colorScheme: "light dark",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Le nonce des scripts est propre à chaque réponse HTML.
+  await connection();
   return (
     // `data-effets` (préférence « Effets visuels ») est posé sur <html> au
     // chargement par `SynchroEffets`, après l'hydratation ; d'où
