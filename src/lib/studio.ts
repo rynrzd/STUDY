@@ -20,6 +20,7 @@ import { clientUtilisateur } from "./supabase-serveur.ts";
 /* -------------------------------------------------------------------------- */
 
 export interface Cours {
+  readonly classeId?: string | null;
   readonly id: string;
   readonly matiere: string;
   readonly classe: string | null;
@@ -31,7 +32,7 @@ export interface Cours {
 interface LigneEspace {
   id: string;
   subjects: { label: string } | null;
-  classes: { label: string } | null;
+  classes: { id: string; label: string } | null;
   teaching_groups: { label: string } | null;
   academic_years: { label: string } | null;
 }
@@ -44,7 +45,7 @@ export async function coursDuProfesseur(jeton: string): Promise<Cours[]> {
 
   const { data, error } = await client
     .from("teaching_spaces")
-    .select("id, subjects(label), classes(label), teaching_groups(label), academic_years(label)")
+    .select("id, subjects(label), classes(id, label), teaching_groups(label), academic_years(label)")
     .is("archived_at", null)
     // 500 : bien au-delà d'un service réel. Si la borne est atteinte, on le
     // journalise au lieu de tronquer en silence (DATA-09).
@@ -64,6 +65,7 @@ export async function coursDuProfesseur(jeton: string): Promise<Cours[]> {
     return {
       id: ligne.id,
       matiere,
+      classeId: ligne.classes?.id ?? null,
       classe: ligne.classes?.label ?? null,
       groupe: ligne.teaching_groups?.label ?? null,
       libelle: [matiere, cible, ligne.academic_years?.label].filter(Boolean).join(" — "),

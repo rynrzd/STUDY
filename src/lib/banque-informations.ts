@@ -1,3 +1,7 @@
+import { ATELIERS_SYSTEMES } from "./banque-ateliers-systemes.ts";
+import { ATELIERS_SCIENCES } from "./banque-ateliers-sciences.ts";
+import { ATELIERS_SOCIETE } from "./banque-ateliers-societe.ts";
+import { ATELIERS_LANGUES } from "./banque-ateliers-langues.ts";
 import { nomNormalise, type EnseignementSouhaite } from "./projet-professeur.ts";
 import { contexteDeClasse, type ContextePedagogique, type NiveauBanque, type VoieBanque } from "./contexte-classe.ts";
 export { contexteDeClasse, type ContextePedagogique, type NiveauBanque, type VoieBanque } from "./contexte-classe.ts";
@@ -654,4 +658,8 @@ export const RESSOURCES_BANQUE: readonly RessourceInformation[] = [
   ...DIX_SNT.map((entree) => entree.fiche),
   ...DIX_SI.map((entree) => entree.fiche),
   ...DIX_STI2D.map((entree) => entree.fiche),
+  ...ATELIERS_SYSTEMES.map((atelier) => atelier.fiche),
+  ...ATELIERS_SCIENCES.map((atelier) => atelier.fiche),
+  ...ATELIERS_SOCIETE.map((atelier) => atelier.fiche),
+  ...ATELIERS_LANGUES.map((atelier) => atelier.fiche),
 ] as const;

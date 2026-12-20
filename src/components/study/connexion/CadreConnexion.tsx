@@ -57,7 +57,7 @@ export function CadreConnexion({
         <header className="mx-auto flex h-16 w-full max-w-[1200px] items-center px-5 sm:px-8 lg:h-[72px]">
           <Link href="/" aria-label="AvecStudy, retour au site" className="inline-flex min-h-[44px] items-center text-[color:var(--color-encre)]">
             <MotSymbole titre="Study" className={`${maquetteMobile ? rose.brandDesktop : ""} block h-auto w-[80px] lg:w-[92px]`} />
-            {maquetteMobile ? <span aria-hidden="true" className={rose.brandMobile}>study<span>.</span></span> : null}
+            {maquetteMobile ? <span aria-hidden="true" className={rose.brandMobile}>AvecStudy<span>.</span></span> : null}
             {professeur && !maquetteMobile ? <span aria-hidden="true" className="ml-3 border-l border-[color:var(--color-bordure-forte)] pl-3 text-xs font-semibold tracking-wide text-[color:var(--color-encre-faible)]">
               AvecStudy
             </span> : null}

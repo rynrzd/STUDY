@@ -215,6 +215,7 @@ async function palier(origine, utilisateurs) {
     utilisateurs, pic, etalementMs, requetes: resultats.length,
     reussies: resultats.filter((r) => r.conforme).length,
     erreurs: Object.fromEntries(Object.entries(erreurs).map(([k, v]) => [k, v.length])),
+    maximumMs: Math.ceil(durees.at(-1)), auDelaDe7s: durees.filter(ms => ms > 7000).length,
     p50Ms: quantile(durees, .5), p95Ms: quantile(durees, .95), p99Ms: quantile(durees, .99),
     requetesSeconde: Math.round(utilisateurs * 1000 / (performance.now() - debut)),
     octets: resultats.reduce((somme, r) => somme + r.octets, 0),

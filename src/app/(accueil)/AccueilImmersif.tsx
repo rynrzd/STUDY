@@ -7,6 +7,7 @@ import { ViewTransition, useEffect, useRef, useState, type FormEvent, type React
 import { niveauEffets } from "@/components/study/mouvement";
 import tissu from "@/components/site/bouton-tissu.module.css";
 import { corrigerExercice, matieres, trouverMatiere, type Exercice } from "./matieres";
+import { RevisionPublique } from "./RevisionPublique";
 import { ResultatsFrancais, trouverMethodeFrancais } from "./ResultatsFrancais";
 import { CircuitElectrique, FluxEnergie, Triangle } from "./SchemasExercice";
 import s from "./accueil.module.css";
@@ -175,7 +176,10 @@ export function AccueilImmersif() {
     animer(() => {
       setSaisie(requete);
       setRecherche(requete);
-      setApercu(requete ? trouverMatiere(requete) : undefined);
+      const local = requete ? trouverMatiere(requete) : undefined;
+      const matiereSeule = local && [local.matiere.titre, ...local.matiere.motsCles].some(
+        mot => mot.localeCompare(requete, "fr", { sensitivity: "base" }) === 0);
+      setApercu((local?.rechercheMatiere && !matiereSeule) || /\bqcms?\b/iu.test(requete) ? undefined : local);
     });
   }
 
@@ -205,7 +209,7 @@ export function AccueilImmersif() {
   }
 
   return (
-    <div className={s.page} data-mode={apercu || afficherFrancais ? "matiere" : "accueil"}>
+    <div className={s.page} data-mode={apercu || afficherFrancais || recherche ? "matiere" : "accueil"}>
       <header className={s.entete}>
         <Link className={s.marque} href="/" onNavigate={(event) => {
           event.preventDefault();
@@ -269,10 +273,8 @@ export function AccueilImmersif() {
               suivant={prochainExercice && (() => choisirExercice(prochainExercice))}
             />
           </div>
-        ) : (
-          <div className={s.accueil}>
-            <h1 ref={titre} tabIndex={-1}>Tu veux travailler quoi <em className={s.heroAccent}>aujourd’hui&nbsp;?</em></h1>
-            {recherche ? (
+        ) : recherche ? (
+          <RevisionPublique key={recherche} recherche={recherche}>
               <div className={s.aideRecherche}>
                 <p role="status">On n’a pas d’exemple pour « {recherche} ». Essaie une de ces matières.</p>
                 <div className={`${s.chapitres} ${s.suggestionsToutes}`} role="group" aria-label="Matières à essayer">
@@ -281,9 +283,13 @@ export function AccueilImmersif() {
                   ))}
                 </div>
               </div>
-            ) : (
+          </RevisionPublique>
+        ) : (
+          <div className={s.accueil}>
+            <h1 ref={titre} tabIndex={-1}>Tu veux travailler quoi <em className={s.heroAccent}>aujourd’hui&nbsp;?</em></h1>
+
               <div className={s.aideRecherche}>
-                <p>Un exercice pour commencer, même si tu ne sais pas par où commencer.</p>
+                <p>Écris un chapitre ou choisis une matière.</p>
                 <div className={s.suggestions} role="group" aria-label="Essayer une matière">
                   {matieres.filter((matiere) => ["Mathématiques", "Français", "Physique-chimie", "STI2D"].includes(matiere.titre)).map((matiere) => (
                     <button key={matiere.titre} type="button" onClick={() => chercher(matiere.motsCles[0] ?? matiere.titre)}>{matiere.titre}</button>
@@ -295,7 +301,7 @@ export function AccueilImmersif() {
                 </div>
                 <p className={s.noteAcces}>Élève : active l’accès donné par ton établissement. Professeur : crée ton espace.</p>
               </div>
-            )}
+
           </div>
         )}
       </main>

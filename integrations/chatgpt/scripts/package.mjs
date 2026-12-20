@@ -17,19 +17,20 @@ try{
  await client.connect(new StreamableHTTPClientTransport(u));
  const tools=(await client.listTools()).tools;
  for(const name of ['ouvrir_avecstudy','demarrer_revision','poursuivre_revision','consulter_cours'])if(!tools.some(t=>t.name===name))throw Error('Déploiement incomplet : '+name);
- const outilsAvecCarte=tools.filter(t=>t._meta?.ui?.resourceUri||t._meta?.['openai/outputTemplate']);
- if(outilsAvecCarte.length!==1||outilsAvecCarte[0].name!=='ouvrir_carte_exercice'||outilsAvecCarte[0]._meta?.ui?.resourceUri!==uri)throw Error('Le déploiement ne réserve pas la carte au parcours explicite.');
+ for(const name of ['ouvrir_avecstudy','demarrer_revision','poursuivre_revision','ouvrir_carte_exercice','lister_exercices','chercher_exercices','revision_invite','construire_session_revision']){
+   if(tools.find(t=>t.name===name)?._meta?.ui?.resourceUri!==uri)throw Error('Carte absente : '+name);
+ }
  const resource=await client.readResource({uri});
  const local=readFileSync(new URL('ui.generated.html',root),'utf8');
  if(resource.contents[0]?.text!==local)throw Error('Le composant déployé diffère du build local.');
  const home=await client.callTool({name:'ouvrir_avecstudy',arguments:{}});
- if(home.structuredContent?.message!=='Quelle matière veux-tu réviser ?')throw Error('Accueil déployé non conforme.');
- if(home.structuredContent.connexion_disponible)throw Error('Le package invité exige un déploiement public sans comptes activés. Préparer une configuration OAuth de recette séparée.');
+ if(home._meta.widget?.message!=='Quelle matière veux-tu réviser ?')throw Error('Accueil déployé non conforme.');
+ if(home._meta.widget.connexion_disponible)throw Error('Le package invité exige un déploiement public sans comptes activés. Préparer une configuration OAuth de recette séparée.');
  const banque=lireBanque();
  if(!banque.length||home._meta?.catalogue_version!==empreinteBanque(banque))throw Error('La banque déployée diffère du build local ou sa version est absente.');
 }finally{await client.close();}
 rmSync(out,{recursive:true,force:true});mkdirSync(out,{recursive:true});
-for(const p of ['plugin.json','skills','assets','api','server.mjs','ui.mjs','ui.generated.html','banque.mjs','banque.generated.json','revision.mjs','compte.mjs','catalogue.json','package-lock.json','vercel.json'])cpSync(new URL(p,root),new URL(p,out),{recursive:true});
+for(const p of ['plugin.json','skills','assets','api','server.mjs','ui.mjs','ui.generated.html','banque.mjs','recherche.generated.mjs','banque.generated.json','revision.mjs','compte.mjs','catalogue.json','package-lock.json','vercel.json'])cpSync(new URL(p,root),new URL(p,out),{recursive:true});
 const pkg=JSON.parse(readFileSync(new URL('package.json',root)));
 pkg.scripts={start:'node server.mjs'};delete pkg.devDependencies;
 writeFileSync(new URL('package.json',out),JSON.stringify(pkg,null,2)+'\n');

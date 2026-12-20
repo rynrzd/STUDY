@@ -1,5 +1,17 @@
 # AvecStudy
 
+## Vérifier la version candidate
+
+La recherche publique et le plugin utilisent le même classement éditorial dans `src/lib/banque-catalogue.ts`. Les aperçus locaux et les méthodes de français restent disponibles. Les exercices libres n’enregistrent aucune tentative. Le Studio propose la comparaison des pages signalées lors de l’import PDF.
+
+- Application sous Node 22 ou 24 — `npm ci`, `npm run typecheck`, `npm run lint`, `npm run test:unite`, `npm run test:rls` puis `npm run build`.
+- Plugin sous Node 24 dans `integrations/chatgpt` — `npm ci`, `npm run build`, `npm test` puis `CHROMIUM_PATH=/chemin/vers/chromium npm run test:ui`.
+- Avant diffusion, vérifier la migration `20261205000100_audit_final_acces.sql`, les parcours connectés sur une pile isolée, la restauration et les résultats de charge du commit retenu. Le banc de charge affiche aussi le maximum et les dépassements de sept secondes.
+
+## Archives des livraisons précédentes
+
+Les notes ci-dessous décrivent des versions antérieures. L’inscription professeur utilise désormais une confirmation par courriel.
+
 Intégration #102 : [327 chapitres × 10 activités, décisions et recette](docs/recette-finale/INTEGRATION-102.md). Branche distincte de main ; aucune mise en production autorisée.
 
 État de la reprise **#102, décembre 2026** : [dossier de recette actuel](docs/recette-finale/README.md).

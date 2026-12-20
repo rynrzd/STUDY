@@ -45,7 +45,7 @@ export default async function PageDevoirsEleve() {
   // Les états de remise en un seul aller-retour : une requête par devoir
   // multiplierait les allers-retours sans rien apporter.
   const client = clientUtilisateur(jeton);
-  const { data: copies, error } = await client
+  const { data: copies, error } = devoirs.length === 0 ? { data: [], error: null } : await client
     .from("submissions")
     .select("assignment_id, state, versions:submission_versions!submission_versions_submission_fk(retours:feedback!feedback_version_fk(published_at))")
     .eq("profile_id", personne.profileId)

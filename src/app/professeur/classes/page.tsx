@@ -47,9 +47,8 @@ export default async function PageClasses({
   const jeton = await jetonAccesDe(personne);
   if (jeton === null) redirect("/connexion");
 
-  const cours = await coursDuProfesseur(jeton);
-  const [classes, effectifs, projetInitial, organisation, matieresDeclarees, rattachement] = await Promise.all([
-    classesDuProfesseur(jeton, cours),
+  const [cours, effectifs, projetInitial, organisation, matieresDeclarees, rattachement] = await Promise.all([
+    coursDuProfesseur(jeton),
     effectifsParClasse(jeton),
     projetDuProfesseur(jeton),
     personne.organizationId ? clientUtilisateur(jeton).from("organizations")
@@ -58,6 +57,7 @@ export default async function PageClasses({
     clientUtilisateur(jeton).from("teacher_school_choices").select("organization_id")
       .eq("profile_id", personne.profileId).maybeSingle(),
   ]);
+  const classes = classesDuProfesseur(cours);
   const ecoleEnAttente = organisation.data?.autonome === true && Boolean(rattachement.data);
   const creationAutonome = organisation.data?.autonome === true && !ecoleEnAttente;
   const matieresAutorisees = creationAutonome ? matieresDeclarees : [...new Set(cours.map((c) => c.matiere))];

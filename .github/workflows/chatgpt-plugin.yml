@@ -65,7 +65,7 @@ jobs:
           import { PARCOURS_BANQUE } from '../../src/lib/banque-parcours.ts';
           const { chapitres } = JSON.parse(readFileSync('banque.generated.json', 'utf8'));
           const parId = new Map(chapitres.map(c => [c.id, c]));
-          assert.equal(parId.size, 327);
+          assert.equal(parId.size, PARCOURS_BANQUE.length);
           assert.equal(chapitres.length, PARCOURS_BANQUE.length);
           for (const parcours of PARCOURS_BANQUE) {
             const exercices = parId.get(parcours.ressourceId).exercices;
