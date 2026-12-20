@@ -21,7 +21,7 @@ async function call(name,args={}) {
   if(!ready)throw Error('La connexion à ChatGPT est indisponible. Demande à ChatGPT de reprendre la révision.');
   const r=await app.callServerTool({name,arguments:args});
   if(r.isError)throw Error(r.structuredContent?.message ?? 'Action non confirmée. Réessaie ; tu peux continuer sans compte.');
-  return r.structuredContent??{};
+  return r._meta?.widget??r.structuredContent??{};
 }
 function button(label,fn,cls) {
   const b=node('button',label,cls);b.type='button';b.onclick=async()=>{
@@ -166,6 +166,12 @@ function render(data) {
   if(x.provenance==='editorial_avecstudy')void remember({...data,contexte:{...data.contexte,exercice_id:x.id,chapitre_id:x.chapitre_id}});
 }
 $('connect').onclick=async()=>{if(busy)return;busy=true;try{render(await call('connecter_compte'));}catch(e){status(e.message);}finally{busy=false;}};
-app.ontoolresult=r=>render(r.structuredContent);
+app.ontoolresult=r=>{
+  if(r.structuredContent?.presentation==='carte_interactive'&&!r._meta?.widget){
+    status('Les données de la carte sont indisponibles. Rouvre la carte AvecStudy.');
+    return;
+  }
+  render(r._meta?.widget??r.structuredContent);
+};
 app.onhostcontextchanged=theme;
-try{await app.connect();ready=true;theme(app.getHostContext());}catch{status('Le composant nécessite ChatGPT. Tu peux demander la même révision dans la conversation.');}
+try{await app.connect();ready=true;theme(app.getHostContext());}catch{status('La carte nécessite une connexion à ChatGPT. Rouvre AvecStudy pour reprendre la révision.');}

@@ -23,8 +23,8 @@ test('protocole MCP de bout en bout', async (t) => {
   assert.deepEqual(outils.map(x => x.name).sort(), ['aider_exercice','chercher_exercices','construire_session_revision','demarrer_revision','evaluer_reponse','ouvrir_avecstudy','poursuivre_revision','revision_invite']);
   assert.ok(outils.every(x => x.annotations.readOnlyHint && !x.annotations.destructiveHint));
   const trigo = await appeler('chercher_exercices',{requete:'Trigonométrie en maths'});
-  assert.equal(trigo.structuredContent.resultats.length,1);
-  const exercice = trigo.structuredContent.resultats[0];
+  assert.equal(trigo._meta.widget.resultats.length,1);
+  const exercice = trigo._meta.widget.resultats[0];
   assert.equal(exercice.titre,'Trigonométrie');
   assert.equal(exercice.reponse,undefined);
   assert.equal(exercice.explication,undefined);
@@ -37,21 +37,21 @@ test('protocole MCP de bout en bout', async (t) => {
   assert.equal(corrige.structuredContent.reponse,'Cosinus');
   for (const requete of ['rotterdam','!!!','classe privée fictive','français grammaire Première propositions subordonnées négation interrogation','maths dérivation','maths électricité']) {
     const r = await appeler('chercher_exercices',{requete});
-    assert.deepEqual(r.structuredContent.resultats, []);
+    assert.deepEqual(r._meta.widget.resultats, []);
   }
   const maths = await appeler('chercher_exercices',{requete:'mathématiques Première STI2D probabilités'});
-  assert.equal(maths.structuredContent.resultats[0].id,'mathematiques--probabilites');
-  assert.equal(maths.structuredContent.niveau_verifie,false);
-  assert.equal(maths.structuredContent.catalogue,'demonstration');
+  assert.equal(maths._meta.widget.resultats[0].id,'mathematiques--probabilites');
+  assert.equal(maths._meta.widget.niveau_verifie,false);
+  assert.equal(maths._meta.widget.catalogue,'demonstration');
   const physique = await appeler('chercher_exercices',{requete:'Physique chimie Première STI2D électricité énergie'});
-  assert.equal(physique.structuredContent.resultats[0].id,'physique-chimie--electricite');
+  assert.equal(physique._meta.widget.resultats[0].id,'physique-chimie--electricite');
   const sti2d = await appeler('chercher_exercices',{requete:'STI2D',limite:1});
-  assert.equal(sti2d.structuredContent.resultats.length,1);
-  assert.equal(sti2d.structuredContent.resultats[0].matiere,'STI2D');
+  assert.equal(sti2d._meta.widget.resultats.length,1);
+  assert.equal(sti2d._meta.widget.resultats[0].matiere,'STI2D');
   const session = await appeler('construire_session_revision',{requete:'maths',limite:3});
-  assert.equal(session.structuredContent.nombre,3);
-  assert.equal(new Set(session.structuredContent.resultats.map(x=>x.id)).size,3);
-  assert.ok(session.structuredContent.resultats.every(x=>!('reponse' in x)));
+  assert.equal(session._meta.widget.nombre,3);
+  assert.equal(new Set(session._meta.widget.resultats.map(x=>x.id)).size,3);
+  assert.ok(session._meta.widget.resultats.every(x=>!('reponse' in x)));
   for (const x of catalogue) {
     const evaluation=await appeler('evaluer_reponse',{exercice_id:x.id,reponse:x.reponse,...(x.unite?{unite:x.unite}:{})});
     assert.equal(evaluation.structuredContent.statut,'correct',x.id);
@@ -62,15 +62,15 @@ test('protocole MCP de bout en bout', async (t) => {
     assert.equal(r.structuredContent.statut,statut);
   }
   const accueil=await appeler('ouvrir_avecstudy',{});
-  assert.equal(accueil.structuredContent.message,'Quelle matière veux-tu réviser ?');
-  assert.equal(accueil.structuredContent.connexion_disponible,false);
+  assert.equal(accueil._meta.widget.message,'Quelle matière veux-tu réviser ?');
+  assert.equal(accueil._meta.widget.connexion_disponible,false);
   const invite=await appeler('revision_invite',{niveau:'Première',filiere:'STI2D',matiere:'probabilités'});
-  assert.equal(invite.structuredContent.profil_persistant,false);
-  assert.equal(invite.structuredContent.niveau_verifie,false);
-  assert.equal(invite.structuredContent.resultats[0].id,'mathematiques--probabilites');
+  assert.equal(invite._meta.widget.profil_persistant,false);
+  assert.equal(invite._meta.widget.niveau_verifie,false);
+  assert.equal(invite._meta.widget.resultats[0].id,'mathematiques--probabilites');
   const invalide=await appeler('revision_invite',{niveau:'invalide',filiere:'STI2D',matiere:'maths'});
   assert.ok(invalide.isError);
-  const resource=await client.readResource({uri:'ui://avecstudy/revision-v2.html'});
+  const resource=await client.readResource({uri:'ui://avecstudy/revision-v3.html'});
   assert.equal(resource.contents[0].mimeType,'text/html;profile=mcp-app');
   assert.match(resource.contents[0].text,/Commencer à réviser/);
   assert.doesNotMatch(resource.contents[0].text,/Retrouve ton espace de travail/);

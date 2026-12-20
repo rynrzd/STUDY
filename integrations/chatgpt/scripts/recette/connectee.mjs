@@ -107,8 +107,8 @@ try{
  const p=await (await api('profil',token)).json();ok('profil élève et droit de synchronisation',p.roles.includes('eleve')&&p.synchronisation===true&&!('nom' in p));
  const pp=await (await api('profil',tokenProf)).json();ok('profil professeur en lecture seule',pp.roles.includes('professeur')&&pp.synchronisation===false);
  const call=async(t,name,args={})=>{const c=new Client({name:'recette-reelle-103',version:'1'});clients.push(c);await c.connect(new StreamableHTTPClientTransport(new URL(resource),t?{requestInit:{headers:{Authorization:'Bearer '+t}}}:{}));return c.callTool({name,arguments:args});};
- const guest=await call(null,'demarrer_revision',{requete:'trigonométrie'});ok('invité réel sans OAuth et sans stockage',guest.structuredContent.resultats[0].provenance==='editorial_avecstudy');
- const e=await call(token,'demarrer_revision',{requete:'pourcentages'});const x=e.structuredContent.resultats[0];assert.ok(x?.choix);
+ const guest=await call(null,'demarrer_revision',{requete:'trigonométrie'});ok('invité réel sans OAuth et sans stockage',guest._meta.widget.resultats[0].provenance==='editorial_avecstudy');
+ const e=await call(token,'demarrer_revision',{requete:'pourcentages'});const x=e._meta.widget.resultats[0];assert.ok(x?.choix);
  const tentativa={origine:'editorial',client_id:randomUUID(),chapitre_id:x.chapitre_id,exercice_id:x.exercice_id_site,reponse:x.choix[0]};
  const carte=await call(token,'ouvrir_carte_exercice',{exercice_id:x.id});
  await verifierConsentementEcriture({browser,carte,call:(name,args)=>call(token,name,args),

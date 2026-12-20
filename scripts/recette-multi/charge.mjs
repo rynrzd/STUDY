@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { createHash, createHmac, randomBytes } from "node:crypto";
+import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto";
 import { Agent, createServer, request } from "node:http";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
@@ -27,9 +27,9 @@ assert.ok(Number.isInteger(etalementMs) && etalementMs >= 0 && etalementMs <= 60
 
 const key = randomBytes(32);
 const cron = randomBytes(32).toString("hex");
-const jeton = (role, sub) => {
+const jeton = (role, sub, session_id, aal) => {
   const b64 = (valeur) => Buffer.from(JSON.stringify(valeur)).toString("base64url");
-  const corps = `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ role, sub, exp: Math.floor(Date.now() / 1000) + 3600 })}`;
+  const corps = `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ role, sub, session_id, aal, exp: Math.floor(Date.now() / 1000) + 3600 })}`;
   return `${corps}.${createHmac("sha256", jwtSecret).update(corps).digest("base64url")}`;
 };
 const appel = new Map();
@@ -75,7 +75,42 @@ const acteurs = [
   ["professeur", "aaaaaaaa-1111-4000-8000-000000000002", "aaaaaaaa-0000-4000-8000-000000000001"],
 ];
 const cookies = new Map();
-let enfant;
+const elevesDistincts = process.env.BANC_ELEVES === "1";
+const parcoursEleves = [];
+
+async function creerClasses() {
+  const cours = [];
+  for (let classe = 0; classe < 34; classe++) {
+    const prefixe = classe % 2 ? "bbbbbbbb" : "aaaaaaaa";
+    const org = `${prefixe}-0000-4000-8000-000000000001`;
+    const annee = `${prefixe}-0001-4000-8000-000000000001`;
+    const groupe = `bca00000-0000-4000-8000-${String(classe).padStart(12, "0")}`;
+    const espace = `bcb00000-0000-4000-8000-${String(classe).padStart(12, "0")}`;
+    cours.push(espace);
+    await db.query("insert into study.classes (id,organization_id,academic_year_id,label,class_code) values ($1,$2,$3,$4,'BANC') on conflict (id) do nothing",
+      [groupe,org,annee,`Seconde pic ${classe + 1}`]);
+    await db.query("insert into study.teaching_spaces (id,organization_id,academic_year_id,subject_id,class_id) values ($1,$2,$3,$4,$5) on conflict (id) do nothing",
+      [espace,org,annee,`${prefixe}-3334-4000-8000-000000000001`,groupe]);
+    for (let i = classe * 30; i < Math.min(1000, (classe + 1) * 30); i++) {
+      const profil = `bcc00000-0000-4000-8000-${String(i).padStart(12, "0")}`;
+      const nom = "pic." + i;
+      await db.query("insert into study.profiles (id,first_name,last_name) values ($1,'Élève','Fictif') on conflict (id) do nothing", [profil]);
+      await db.query(`insert into study.organization_memberships
+        (organization_id,profile_id,roles,local_login,account_state,activated_at,must_change_password)
+        values ($1,$2,array['eleve']::study.role_type[],$3,'actif',now(),false) on conflict do nothing`, [org,profil,nom]);
+      await db.query(`insert into study.class_enrollments (organization_id,class_id,profile_id,starts_on,is_principal)
+        select $1,$2,$3,current_date-1,true where not exists (select 1 from study.class_enrollments where profile_id=$3 and class_id=$2)`, [org,groupe,profil]);
+      acteurs.push([nom, profil, org]);
+      parcoursEleves.push(["/app/cours", nom, espace]);
+    }
+  }
+  for (const parcours of parcoursEleves) parcours.push(cours[cours.indexOf(parcours[2]) ^ 1]);
+  assert.equal(new Set(parcoursEleves.map(p => p[1])).size, 1000);
+}
+
+const instances = Number(process.env.BANC_INSTANCES ?? "1");
+assert.ok(Number.isInteger(instances) && instances >= 1 && instances <= 8);
+const enfants = [];
 
 async function terrain() {
   const { rows } = await db.query("select slug from study.organizations where slug not like 'banc-multi-%' order by slug");
@@ -99,9 +134,24 @@ async function terrain() {
       from generate_series(1,1200) i join study.organizations o on o.slug = 'banc-multi-1'
       on conflict do nothing;
   `);
+  // Même doublure que tests/db/audit-final-acces, dans la base jetable uniquement.
+  // Refuser tout schéma Auth existant qui ne porte pas la marque du banc.
+  await db.query("create schema if not exists auth");
+  const marque = await db.query("select to_regclass('auth.sessions') as sessions, to_regclass('auth.banc_multi_fictif') as banc");
+  if (!marque.rows[0].banc) {
+    assert.equal(marque.rows[0].sessions, null, "Le banc requiert une base sans serveur Auth");
+    await db.query(`create table auth.sessions(id uuid primary key, user_id uuid not null, not_after timestamptz);
+      create table auth.banc_multi_fictif(id uuid primary key references auth.sessions(id) on delete cascade)`);
+  }
+  await db.query("delete from auth.sessions where id in (select id from auth.banc_multi_fictif)");
+  if (elevesDistincts) await creerClasses();
   for (const [nom, profil, organisation] of acteurs) {
+    const session = randomUUID();
+    await db.query(`with fictive as (
+      insert into auth.sessions values ($1,$2,now()+interval '1 hour') returning id
+    ) insert into auth.banc_multi_fictif select id from fictive`, [session, profil]);
     const cookie = randomBytes(32).toString("base64url");
-    const chiffre = chiffrer(JSON.stringify({ access: jeton("authenticated", profil), expire: new Date(Date.now() + 3600_000).toISOString() }), [{ version: 1, octets: key }]);
+    const chiffre = chiffrer(JSON.stringify({ access: jeton("authenticated", profil, session, organisation ? "aal1" : "aal2"), expire: new Date(Date.now() + 3600_000).toISOString() }), [{ version: 1, octets: key }]);
     await db.query(`select study.auth_creer_session($1,$2,$3,$4,'personnel',$5,now()+interval '1 hour',now()+interval '2 hours',$6,1)`, [
       profil, organisation, createHash("sha256").update(cookie).digest(), organisation ? "etablissement" : "editeur",
       organisation ? "aal1" : "aal2", Buffer.from(chiffre),
@@ -189,19 +239,21 @@ const trafic = [
 const quantile = (valeurs, n) => Math.round(valeurs[Math.ceil(valeurs.length * n) - 1] ?? 0);
 const contenuConforme = (texte, attendu, interdit) => texte.includes(attendu) && (!interdit || !texte.includes(interdit));
 
-async function palier(origine, utilisateurs) {
+async function palier(origines, utilisateurs) {
   appel.clear();
   const debut = performance.now();
   let actifs = 0;
   let pic = 0;
   const resultats = await Promise.all(Array.from({ length: utilisateurs }, async (_, i) => {
     if (etalementMs) await pause(Math.floor(i * etalementMs / utilisateurs));
-    const [chemin, acteur, attendu, interdit] = trafic[i % trafic.length];
+    const [chemin, acteur, attendu, interdit] = elevesDistincts ? parcoursEleves[i] : trafic[i % trafic.length];
     const depart = performance.now();
     actifs++;
     pic = Math.max(pic, actifs);
     try {
-      const rep = await lire(origine, chemin, acteur);
+      // Décaler à chaque tour complet pour répartir chaque parcours sur toutes les instances.
+      const cible = origines[(i + Math.floor(i / trafic.length)) % origines.length];
+      const rep = await lire(cible, chemin, acteur);
       const conforme = rep.statut === 200 && contenuConforme(rep.texte, attendu, interdit);
       const statut = rep.statut === 200 && !conforme ? "contenu-inattendu" : rep.statut;
       return { chemin, statut, conforme, ms: rep.ms, octets: rep.octets };
@@ -212,9 +264,10 @@ async function palier(origine, utilisateurs) {
   const durees = resultats.map((r) => r.ms).sort((a, b) => a - b);
   const erreurs = Object.groupBy(resultats.filter((r) => !r.conforme), (r) => `${r.chemin} ${r.statut}`);
   return {
-    utilisateurs, pic, etalementMs, requetes: resultats.length,
+    instances, elevesDistincts, utilisateurs, pic, etalementMs, requetes: resultats.length,
     reussies: resultats.filter((r) => r.conforme).length,
     erreurs: Object.fromEntries(Object.entries(erreurs).map(([k, v]) => [k, v.length])),
+    maximumMs: Math.ceil(durees.at(-1)), auDelaDe7s: durees.filter(ms => ms > 7000).length,
     p50Ms: quantile(durees, .5), p95Ms: quantile(durees, .95), p99Ms: quantile(durees, .99),
     requetesSeconde: Math.round(utilisateurs * 1000 / (performance.now() - debut)),
     octets: resultats.reduce((somme, r) => somme + r.octets, 0),
@@ -227,11 +280,12 @@ async function palier(origine, utilisateurs) {
 }
 
 async function arreter() {
-  if (enfant?.exitCode === null && enfant.signalCode === null) {
+  await Promise.all(enfants.splice(0).map(async enfant => {
+    if (enfant.exitCode !== null || enfant.signalCode !== null) return;
     const fin = once(enfant, "exit");
     enfant.kill();
     await fin;
-  }
+  }));
 }
 
 async function verifierPanneAuth(env) {
@@ -350,21 +404,25 @@ try {
       SUPABASE_PUBLISHABLE_KEY: jeton("anon"), SUPABASE_SECRET_KEY: jeton("service_role"),
       SESSION_ENCRYPTION_KEY: key.toString("base64"), CRON_SECRET: cron,
     };
-    enfant = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "--port", String(port)], {
-      cwd: racine, env, stdio: ["ignore", "ignore", "inherit"],
-    });
-    let pret = false;
-    for (let essai = 0; essai < 50 && !pret; essai++) {
-      if (enfant.exitCode !== null) throw new Error("Arrêt du build de recette");
-      pret = await lire(origine, "/", undefined, 1000).then((r) => r.statut === 200, () => false);
-      if (!pret) await pause(250);
-    }
-    assert.ok(pret, "Démarrage du build");
-    for (const [chemin, acteur, attendu, interdit] of trafic) {
-      const rep = await lire(origine, chemin, acteur);
-      assert.equal(rep.statut, 200, `Échauffement ${chemin} ${acteur ?? ""}`);
-      assert.ok(contenuConforme(rep.texte, attendu, interdit), `Contenu attendu sur ${chemin} ${acteur ?? ""}`);
-    }
+    const origines = Array.from({ length: instances }, (_, index) => `http://127.0.0.1:${port + index}`);
+    await Promise.all(origines.map(async (cible, index) => {
+      const enfant = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "--port", String(port + index)], {
+        cwd: racine, env: { ...env, APP_ORIGIN: cible, SITE_BASE: cible }, stdio: ["ignore", "ignore", "inherit"],
+      });
+      enfants.push(enfant);
+      let pret = false;
+      for (let essai = 0; essai < 50 && !pret; essai++) {
+        if (enfant.exitCode !== null) throw new Error("Arrêt du build de recette");
+        pret = await lire(cible, "/", undefined, 1000).then((r) => r.statut === 200, () => false);
+        if (!pret) await pause(250);
+      }
+      assert.ok(pret, "Démarrage du build");
+      for (const [chemin, acteur, attendu, interdit] of trafic) {
+        const rep = await lire(cible, chemin, acteur);
+        assert.equal(rep.statut, 200, `Échauffement ${chemin} ${acteur ?? ""}`);
+        assert.ok(contenuConforme(rep.texte, attendu, interdit), `Contenu attendu sur ${chemin} ${acteur ?? ""}`);
+      }
+    }));
     appel.clear();
     const admin = await lire(origine, liste, "editeur");
     assert.ok(admin.texte.includes("Établissement fictif 1"));
@@ -384,7 +442,7 @@ try {
     if (process.env.BANC_SUIVI === "1") await mesurerSuivi(origine, i + 1);
     if (i === racines.length - 1 && process.env.BANC_VERIFIER_INTERFACE === "1") await verifierAdministrationNavigateur(origine);
     for (const utilisateurs of [100, 500, 1000]) {
-      console.log(JSON.stringify({ build: i + 1, mesure: "charge", ...await palier(origine, utilisateurs) }));
+      console.log(JSON.stringify({ build: i + 1, mesure: "charge", ...await palier(origines, utilisateurs) }));
       await pause(750);
     }
     if (i === racines.length - 1 && process.env.BANC_VERIFIER_CORRECTIFS === "1") {

@@ -3,3 +3,4 @@ node_modules/
 banque.generated.json
 ui.generated.html
 dist/
+recherche.generated.mjs

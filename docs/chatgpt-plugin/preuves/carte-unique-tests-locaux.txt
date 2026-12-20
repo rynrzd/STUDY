@@ -1,0 +1,62 @@
+
+> avecstudy-chatgpt@0.2.0 test
+> AVECSTUDY_DEMO=1 node --test test.mjs && node --test test-banque.mjs test-revision.mjs test-compte.mjs
+
+✔ catalogue : exercices publics identifiables et énoncés autonomes (1.663149ms)
+✔ protocole MCP de bout en bout (518.659855ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1069.736229
+✔ export réel, identifiants stables, exercices sans corrigé et filtres (490.477081ms)
+✔ MCP : banque éditoriale réelle, cours, liste, évaluation et refus (14617.347081ms)
+ℹ 191 QCM contrôlés avec une réponse correcte et une réponse incorrecte
+✔ resource metadata, scope and disabled production (3.881031ms)
+✔ private API uses only fixed HTTPS routes and propagates confirmed result (59.681824ms)
+✔ real MCP transport: anonymous challenge, authenticated read and write, denied response (930.240247ms)
+✔ budget du serveur borné et renouvelé avec le temps (1.120553ms)
+✔ accueil filtré sans compte, sans matière incompatible (23.23938ms)
+✔ séance réelle, contexte stable, progression et épuisement honnête (155.451408ms)
+✔ transport natif : accueil, exercice direct, indice seul, suite et cours (354.310695ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15695.700648
+(node:2675) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/STUDY/tests/unite/chatgpt-oauth.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/STUDY/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ configuration, PKCE, client, resource, redirect and signed consent (6.428633ms)
+✔ atomic SQL grants, PKCE, replay, scope, expiry and revocation (3865.687309ms)
+✔ server back-channel exemption cannot be used with browser credentials or elsewhere (40.785596ms)
+✔ consent form may redirect only to ChatGPT, only on the enabled recipe route (0.323413ms)
+✔ une production Vercel ferme les trois points d'entrée même avec les variables de recette (0.194622ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4236.867843
+
+> avecstudy-chatgpt@0.2.0 test:ui
+> node --test test-ui.mjs
+
+✔ MCP App réel dans un hôte de test : mobile/PC, thèmes, indice, correction, progression, contexte et cours (12090.64494ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12902.251197

@@ -24,8 +24,7 @@ window.addEventListener('message',async e=>{
    const preferences={niveau:'premiere',voie:'generale'};
    let r;
    if(direct){
-     const {structuredContent:{contexte}}=await call('demarrer_revision',{requete:'trigonométrie',...preferences});
-     r=await call('ouvrir_carte_exercice',{exercice_id:contexte.exercice_id,exclus:contexte.exclus,...preferences});
+     r=await call('demarrer_revision',{requete:'trigonométrie',...preferences});
    }else r=await call('ouvrir_avecstudy',preferences);
    notify('ui/notifications/tool-input',{arguments:{}});notify('ui/notifications/tool-result',r);
  }else if(method==='tools/call'){
@@ -74,10 +73,15 @@ test('MCP App réel dans un hôte de test : mobile/PC, thèmes, indice, correcti
   await f.getByRole('textbox',{name:'Ta réponse'}).waitFor();
   assert.notEqual(await f.locator('.question').innerText(),question);
   const context=await page.evaluate(()=>window.modelContexts.at(-1));assert.ok(context.structuredContent.avecstudy.exercice_id);assert.equal(context.structuredContent.avecstudy.niveau,'premiere');assert.equal(context.structuredContent.avecstudy.voie,'generale');assert.equal(context.structuredContent.avecstudy.reponse,undefined);
+  const harder=await f.locator('.question').innerText();
+  await f.getByRole('button',{name:'Exercice suivant →'}).click();
+  await page.waitForFunction(()=>window.calls.at(-1)?.arguments.action==='suivant');
+  await f.locator('.question').filter({hasNotText:harder}).waitFor();
+  assert.equal(await f.locator('.question').count(),1);
   const metrics=await f.locator('body').evaluate(e=>({scroll:e.scrollWidth,width:e.clientWidth}));assert.ok(metrics.scroll<=metrics.width,'horizontal overflow '+width);
   const style=await f.locator('html').getAttribute('data-theme');assert.equal(style,theme);
   assert.deepEqual(errors,[]);
-  checks.push({width,theme,overflow:false,errors,bridge:'MCP Apps 2026-01-26'});
+  checks.push({width,theme,overflow:false,errors,actions:['Indice','Valider','Plus difficile','Exercice suivant'],bridge:'MCP Apps 2026-01-26'});
   await page.close();
  }
  const direct=await browser.newPage();await direct.goto('http://127.0.0.1:'+web.address().port+'/?direct');

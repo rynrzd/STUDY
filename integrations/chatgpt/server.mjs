@@ -8,5 +8,5 @@ export const creerServeur = () => createServer((req,res) => {
 });
 if (process.argv[1] && import.meta.url === new URL(process.argv[1], 'file:').href) {
   const port = Number(process.env.PORT ?? 3101);
-  creerServeur().listen(port, '127.0.0.1', () => console.log('MCP : http://127.0.0.1:'+port+'/mcp'));
+  creerServeur().listen(port, '127.0.0.1', () => process.stdout.write('MCP : http://127.0.0.1:'+port+'/mcp\n'));
 }

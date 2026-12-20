@@ -152,34 +152,17 @@ export async function effectifsParClasse(jeton: string): Promise<Map<string, num
 }
 
 /** Les classes distinctes derrière les cours du professeur. */
-export async function classesDuProfesseur(
-  jeton: string,
-  cours: readonly Cours[],
-): Promise<{ id: string; label: string; matieres: string[]; enseignements: { id: string; matiere: string }[] }[]> {
-  const { data, error } = await clientUtilisateur(jeton)
-    .from("teaching_spaces")
-    .select("id, class_id, subjects(label), classes(id, label)")
-    .is("archived_at", null)
-    .not("class_id", "is", null)
-    .limit(200);
-
-  if (error !== null) return [];
-
+export function classesDuProfesseur(cours: readonly Cours[]) {
   const parClasse = new Map<string, { id: string; label: string; matieres: string[]; enseignements: { id: string; matiere: string }[] }>();
 
-  for (const ligne of (data ?? []) as unknown as {
-    id: string;
-    class_id: string | null;
-    subjects: { label: string } | null;
-    classes: { id: string; label: string } | null;
-  }[]) {
-    if (ligne.classes === null) continue;
-    const existante = parClasse.get(ligne.classes.id);
-    const matiere = ligne.subjects?.label ?? "Matière";
+  for (const ligne of cours) {
+    if (!ligne.classeId || ligne.classe === null) continue;
+    const existante = parClasse.get(ligne.classeId);
+    const matiere = ligne.matiere;
     if (existante === undefined) {
-      parClasse.set(ligne.classes.id, {
-        id: ligne.classes.id,
-        label: ligne.classes.label,
+      parClasse.set(ligne.classeId, {
+        id: ligne.classeId,
+        label: ligne.classe,
         matieres: [matiere],
         enseignements: [{ id: ligne.id, matiere }],
       });

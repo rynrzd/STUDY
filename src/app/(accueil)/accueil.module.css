@@ -1149,3 +1149,19 @@
     animation-timing-function: cubic-bezier(.22, 1, .36, 1);
   }
 }
+
+.intro .titreBanque {
+  font-size: clamp(1.7rem, 3.2vw, 3.5rem);
+  max-width: 22ch;
+  overflow-wrap: anywhere;
+}
+.brouillon { display: grid; min-width: 0; gap: .55rem; margin-top: 1rem; color: var(--prune); }
+.brouillon :is(select, textarea) {
+  width: 100%; min-width: 0; max-width: 100%; min-height: 46px; padding: .8rem;
+  border: 1px solid #dfc5cf; border-radius: 1rem; font: inherit; color: #502034;
+  background: #fff; resize: vertical; text-overflow: ellipsis;
+}
+.commandes { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; }
+.valider { min-height: 46px; padding: .75rem 1.4rem; border-radius: 2rem; background: var(--prune); color: white; font-weight: 650; cursor: pointer; }
+.valider:disabled { opacity: .55; cursor: default; }
+.exercice h2:focus { outline: none; }

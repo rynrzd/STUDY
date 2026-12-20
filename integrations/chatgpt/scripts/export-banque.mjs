@@ -17,4 +17,4 @@ for(const c of chapitres){
   }
 }
 writeFileSync(new URL('../banque.generated.json',import.meta.url),JSON.stringify({version:1,chapitres}));
-console.log(JSON.stringify({chapitres:chapitres.length,exercices:chapitres.reduce((n,c)=>n+c.exercices.length,0),matieres:new Set(chapitres.map(c=>c.cleMatiere)).size}));
+process.stdout.write(JSON.stringify({chapitres:chapitres.length,exercices:chapitres.reduce((n,c)=>n+c.exercices.length,0),matieres:new Set(chapitres.map(c=>c.cleMatiere)).size})+'\n');

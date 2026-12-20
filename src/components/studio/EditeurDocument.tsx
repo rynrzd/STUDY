@@ -69,6 +69,9 @@ export function EditeurDocument({ initial }: { initial: DocumentInitial }) {
   const [panneau, setPanneau] = useState<"resultat" | "original" | "reglages">("resultat");
   const [comparaison, setComparaison] = useState(false);
   const [pageSource, setPageSource] = useState<number | null>(null);
+  const pagesAVerifier = [...new Set(initial.document.rapport.alertes.flatMap(
+    a => a.page !== undefined && a.page > 0 ? [a.page] : [],
+  ))].sort((a, b) => a - b);
   const ouvrirSource = (page: number) => {
     setPanneau("original");
     setPageSource(page);
@@ -257,6 +260,21 @@ export function EditeurDocument({ initial }: { initial: DocumentInitial }) {
         ))}
       </div> : null}
 
+      {initial.fichierSource && initial.document.format === "pdf" && pagesAVerifier.length > 0 && (
+        <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
+          <strong>Vérifier avec le PDF original</strong>
+          <select className="min-h-11 max-w-full rounded-lg bg-white px-3" aria-label="Page à comparer"
+            value={pageSource ?? ""}
+            onChange={event => { setComparaison(true); ouvrirSource(Number(event.target.value)); }}>
+            <option value="" disabled>Choisir une page ({pagesAVerifier.length})</option>
+            {pagesAVerifier.map(page => <option key={page} value={page}>Page {page}</option>)}
+          </select>
+          <button type="button" className="min-h-11 px-2 underline" onClick={() => {
+            setComparaison(true);
+            ouvrirSource(pagesAVerifier.find(page => page > (pageSource ?? 0)) ?? pagesAVerifier[0]!);
+          }}>{pageSource && pagesAVerifier.length > 1 ? "Page suivante à vérifier" : "Comparer"}</button>
+        </div>
+      )}
       {comparaison ? (
         <p role="status" className="message-nouveau m-0 mt-4 rounded-xl bg-[color:var(--color-rose-clair)] px-4 py-3 text-sm text-[color:var(--color-accent)]">
           <strong>Comparaison en direct :</strong> la colonne « Original » reste inchangée ; la version de droite suit tes réglages sans modifier le texte source.

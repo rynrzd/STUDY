@@ -147,16 +147,10 @@ test("S05 — le plan du site ne contient aucune route privee", async () => {
   }
 });
 
-test("S06 — robots.txt ecarte les espaces fermes", async () => {
+test("S06 — robots.txt laisse lire le noindex sans publier les chemins privés", async () => {
   const robots = await (await fetch(`${BASE}/robots.txt`)).text();
-
-  for (const chemin of ["/admin/", "/eleve/", "/professeur/", "/studio/", "/api/"]) {
-    assert.match(
-      robots,
-      new RegExp(`Disallow:\\s*${chemin.replace(/\//g, "\\/")}`),
-      `${chemin} est ecarte`,
-    );
-  }
+  assert.match(robots, /^Allow:\s*\/\s*$/m);
+  assert.doesNotMatch(robots, /^Disallow:\s*\S+/m);
 
   assert.match(robots, /Sitemap:\s*https:/, "le plan du site est annonce");
 });
