@@ -66,7 +66,7 @@ test("recalculs indépendants des activités quantitatives SVT",()=>{
 test("#105 : les 327 chapitres atteignent dix activités propres, trois niveaux et aucun doublon ajouté",()=>{
  const socle=JSON.parse(readFileSync(new URL("../fixtures/pedagogie-adaptative/socle-1d950ec.json",import.meta.url),"utf8"));
  const signatures=new Map<string,string[]>();let ajouts=0;
- assert.equal(PARCOURS_BANQUE.length,360);
+ assert.equal(PARCOURS_BANQUE.length,365);
  for(const p of PARCOURS_BANQUE){
   assert.equal(p.exercices.length,10,p.ressourceId);
   assert.equal(new Set(p.exercices.map(e=>e.enonce)).size,10,p.ressourceId);
@@ -81,7 +81,7 @@ test("#105 : les 327 chapitres atteignent dix activités propres, trois niveaux 
    }
   }
  }
- assert.equal(ajouts,1923 + 330);
+ assert.equal(ajouts,1923 + 380);
  for(const [enonce,ids] of signatures)if(ids.some(id=>id.includes("-revision-105-")))assert.equal(ids.length,1,`${ids.join(", ")} : ${enonce}`);
 });
 test("recalculs indépendants : énergie, électronique, mécanique, statistiques et économie",()=>{

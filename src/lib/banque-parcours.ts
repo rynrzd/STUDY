@@ -1,3 +1,4 @@
+import { PREMIERE } from "./banque-premiere.ts";
 import { ATELIERS_SYSTEMES } from "./banque-ateliers-systemes.ts";
 import { ATELIERS_SCIENCES } from "./banque-ateliers-sciences.ts";
 import { ATELIERS_SOCIETE } from "./banque-ateliers-societe.ts";
@@ -550,6 +551,7 @@ const PARCOURS_INITIAUX: readonly ParcoursBanque[] = [
   ...DIX_SI.map((entree) => entree.parcours),
   ...DIX_STI2D.map((entree) => entree.parcours),
   ...ATELIERS_SYSTEMES.map((atelier) => atelier.parcours),
+  ...PREMIERE.map((chapitre) => chapitre.parcours),
   ...ATELIERS_SCIENCES.map((atelier) => atelier.parcours),
   ...ATELIERS_SOCIETE.map((atelier) => atelier.parcours),
   ...ATELIERS_LANGUES.map((atelier) => atelier.parcours),

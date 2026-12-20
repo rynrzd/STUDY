@@ -24,7 +24,7 @@ test("l'enrichissement conserve les 327 leçons et chaque activité du SHA 90b59
 
 test("chaque chapitre de mathématiques propose dix activités et les trois difficultés", () => {
   const mathematiques = PARCOURS_BANQUE.filter((p) => p.ressourceId.startsWith("maths-"));
-  assert.equal(mathematiques.length, 10);
+  assert.equal(mathematiques.length, 12);
   for (const chapitre of mathematiques) {
     assert.ok(chapitre.exercices.length >= 10, `${chapitre.ressourceId} : ${chapitre.exercices.length}/10`);
     assert.deepEqual(new Set(chapitre.exercices.map((e) => e.niveau)), new Set(["Découvrir", "Appliquer", "Approfondir"]));
