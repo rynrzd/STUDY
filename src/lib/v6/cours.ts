@@ -25,7 +25,11 @@ export interface CoursResume {
 export async function mesCours(jeton: string): Promise<CoursResume[] | null> {
   const { data, error } = await clientUtilisateur(jeton).rpc("mes_cours");
   if (error !== null) return null;
-  return ((data ?? []) as {
+  return convertirCours(data ?? []);
+}
+
+export function convertirCours(data: unknown[]): CoursResume[] {
+  return (data as {
     id: string;
     matiere: string;
     classe: string | null;

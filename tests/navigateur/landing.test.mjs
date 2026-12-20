@@ -303,3 +303,23 @@ test("N04 — aucun menu de bureau n est visible a 390 px", async () => {
   assert.equal(surface, 0, "la navigation de bureau n occupe aucune surface");
   await onglet.close();
 });
+
+test("L07 — chapitre précis, indice, correction et progression à 320 px", async () => {
+  const onglet = await page("/", { largeur: 320, hauteur: 780 });
+  try {
+    await champ(onglet).fill("moteur à courant continu");
+    await champ(onglet).press("Enter");
+    await onglet.getByRole("heading", { name: /Moteur à courant continu/ }).waitFor();
+    await onglet.getByRole("button", { name: "Voir un indice" }).click();
+    await onglet.getByRole("button", { name: "Force contre-électromotrice" }).click();
+    await onglet.getByRole("button", { name: "Valider", exact: true }).click();
+    await onglet.getByText("Bonne réponse !", { exact: true }).waitFor();
+    await onglet.getByRole("button", { name: "Exercice suivant" }).click();
+    await onglet.getByRole("heading", { name: /Un moteur vérifie/ }).waitFor();
+    assert.ok(await onglet.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await champ(onglet).fill("qcm de proba");
+    await champ(onglet).press("Enter");
+    await onglet.getByRole("heading", { name: /Probabilités conditionnelles/ }).waitFor();
+    assert.ok(await onglet.locator('[aria-labelledby="question-banque"] button[aria-pressed]').count() >= 2);
+  } finally { await onglet.close(); }
+});

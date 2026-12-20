@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { contexteApp, idRequete } from "@/lib/v6/contexte";
-import { mesCours } from "@/lib/v6/cours";
+import { convertirCours, mesCours } from "@/lib/v6/cours";
 import { clientUtilisateur } from "@/lib/supabase-serveur";
 import { EnTetePage, EtatErreur } from "@/components/study/ui";
 import { VueCours } from "./vue";
@@ -19,7 +19,9 @@ export const dynamic = "force-dynamic";
 export default async function PageCours({ searchParams }: { searchParams: Promise<{ classe?: string }> }) {
   const ctx = await contexteApp();
   const { classe } = await searchParams;
-  const [cours, ateliers] = await Promise.all([
+  const [cours, ateliers] = ctx.listeCours
+    ? [convertirCours(ctx.listeCours.cours), { data: ctx.listeCours.ateliers }] as const
+    : await Promise.all([
     mesCours(ctx.jeton),
     clientUtilisateur(ctx.jeton).from("ateliers").select("id, titre, kind, etat").neq("etat", "brouillon").order("published_at", { ascending: false }).limit(6),
   ]);

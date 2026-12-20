@@ -36,7 +36,13 @@ export interface ContexteClasse {
   readonly role: "eleve" | "delegue" | "professeur";
 }
 
+interface ListeCours {
+  cours: unknown[];
+  ateliers: { id: string; titre: string; kind: string; etat: string }[];
+}
+
 export interface ContexteApp {
+  readonly listeCours?: ListeCours;
   readonly personne: Personne;
   readonly jeton: string;
   readonly contextes: readonly ContexteClasse[];
@@ -75,7 +81,15 @@ export const contexteApp = cache(async (): Promise<ContexteApp> => {
 
   const client = clientUtilisateur(jeton);
   type ClasseLue = { classe: string; libelle: string; annee: string; role: ContexteClasse["role"] };
-  const { data, error } = await client.rpc("contexte_navigation").abortSignal(AbortSignal.timeout(4_000));
+  const surCours = chemin.split("?")[0] === "/app/cours";
+  const delaiLecture = AbortSignal.timeout(4_000);
+  let lecture = await client.rpc(surCours ? "lecture_cours" : "contexte_navigation").abortSignal(delaiLecture);
+  // Déploiement progressif : l’ancien schéma ne connaît que contexte_navigation.
+  if (surCours && lecture.error?.code === "PGRST202") {
+    lecture = await client.rpc("contexte_navigation").abortSignal(delaiLecture);
+  }
+  const { data, error } = lecture;
+  const liste = data?.[0] as ListeCours | undefined;
   let navigation = (data?.[0] ?? null) as { contextes: ClasseLue[]; notifications: number; messages: number; copies_locales: boolean } | null;
   // Pendant un retour arrière ou le rechargement du schéma PostgREST, les
   // clients restent compatibles avec la version antérieure de la base.
@@ -107,6 +121,7 @@ export const contexteApp = cache(async (): Promise<ContexteApp> => {
   return {
     personne,
     jeton,
+    listeCours: surCours && Array.isArray(liste?.cours) && Array.isArray(liste.ateliers) ? { cours: liste.cours, ateliers: liste.ateliers } : undefined,
     contextes,
     classeActive,
     roles: {

@@ -6,7 +6,7 @@ import { flushSync } from "react-dom";
 import { ViewTransition, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { niveauEffets } from "@/components/study/mouvement";
 import tissu from "@/components/site/bouton-tissu.module.css";
-import { corrigerExercice, matieres, trouverMatiere, type Exercice } from "./matieres";
+import { corrigerExercice, matieres, motsDe, trouverMatiere, type Exercice } from "./matieres";
 import { RevisionPublique } from "./RevisionPublique";
 import { ResultatsFrancais, trouverMethodeFrancais } from "./ResultatsFrancais";
 import { CircuitElectrique, FluxEnergie, Triangle } from "./SchemasExercice";
@@ -179,7 +179,10 @@ export function AccueilImmersif() {
       const local = requete ? trouverMatiere(requete) : undefined;
       const matiereSeule = local && [local.matiere.titre, ...local.matiere.motsCles].some(
         mot => mot.localeCompare(requete, "fr", { sensitivity: "base" }) === 0);
-      setApercu((local?.rechercheMatiere && !matiereSeule) || /\bqcms?\b/iu.test(requete) ? undefined : local);
+      // Ne pas substituer un aperçu générique à un sujet précis (« moteur à courant continu »).
+      const demande = motsDe(requete).replace(/\b(j aimerais|je veux|comprendre|reviser|les|le|la|un|une|des|du|exercice|de|sur)\b/g, " ").replace(/ +/g, " ").trim();
+      const notionSeule = local?.exercice.motsCles.includes(demande);
+      setApercu(matiereSeule || notionSeule || local?.matiere.titre === "Français" ? local : undefined);
     });
   }
 

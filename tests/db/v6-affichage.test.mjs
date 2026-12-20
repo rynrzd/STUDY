@@ -74,3 +74,18 @@ test("Membres de classe : roles publics pour l'eleve, etat du compte pour l'equi
   const intrus = await doitEchouer(() => lirePour(db, ACTEURS.eleveA2Samir, "select * from study.membres_classe($1)", [OBJETS.classeA1]));
   assert.match(intrus.message, /NON_ACCESSIBLE/);
 });
+
+test("Lecture groupée : mêmes cours et mêmes ateliers que sous les droits individuels", async t => {
+  const db = await baseDeTest();
+  t.after(() => db.close());
+  for (const id of [ACTEURS.eleveA1Rayan, ACTEURS.eleveB, ACTEURS.profMartin]) {
+    const [page] = await lirePour(db, id, "select * from study.lecture_cours()");
+    const cours = await lirePour(db, id, "select * from study.mes_cours()");
+    const ateliers = await lirePour(db, id, "select id from study.ateliers where etat <> 'brouillon' order by published_at desc limit 6");
+    assert.deepEqual(page.cours.map(c => c.id), cours.map(c => c.id));
+    assert.deepEqual(page.ateliers.map(a => a.id), ateliers.map(a => a.id));
+    const [navigation] = await lirePour(db, id, "select * from study.contexte_navigation()");
+    assert.deepEqual(page.contextes, navigation.contextes);
+    assert.equal(page.messages, navigation.messages);
+  }
+});
