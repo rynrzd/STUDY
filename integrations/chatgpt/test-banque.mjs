@@ -125,3 +125,21 @@ test('les ateliers des 32 matières sont accessibles avec leurs filtres et leurs
   assert.equal(rechercherChapitres(banque,{requete:'trigonometrie',matiere:'maths'}).resultats[0]?.id,'maths-trigonometrie');
   assert.equal(rechercherChapitres(banque,{requete:'MCC',matiere:'Français'}).total,0);
 });
+
+test('Première STI2D : les formulations courtes ouvrent le bon chapitre', () => {
+  for (const [requete, id] of [
+    ['sujet B', 'fr-tech-1-contraction-essai'],
+    ['essai français', 'fr-tech-1-contraction-essai'],
+    ['contraction de texte', 'fr-tech-1-contraction-essai'],
+    ['fréquences', 'maths-1-tableaux'],
+    ['tableau croisé', 'maths-1-tableaux'],
+    ['inequation', 'maths-1-inequations'],
+    ['transistor LED', 'sti2d-1-transistor'],
+    ['chaîne d’information', 'sti2d-1-chaine-information'],
+    ['qcm de proba', 'maths-1-probas-conditionnelles'],
+    ['période et fréquence', 'pc-periode-frequence'],
+  ]) {
+    const { resultats } = rechercherChapitres(banque, { requete, niveau: 'premiere', serie: 'STI2D' });
+    assert.equal(resultats[0]?.id, id, requete);
+  }
+});
